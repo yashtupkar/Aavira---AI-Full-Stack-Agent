@@ -232,7 +232,7 @@ const fetchChatHistory = async () => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.6, duration: 0.8 }}
-            className="flex flex-col items-center w-full bg-[#27272a6a] md:max-w-2xl border border-gray-500 rounded-xl shadow-lg "
+            className="flex flex-col mb-4 md:mb-0 items-center w-full bg-[#27272a6a] md:max-w-2xl border border-gray-500 rounded-xl shadow-lg "
           >
             {/* Input Field */}
             <textarea
