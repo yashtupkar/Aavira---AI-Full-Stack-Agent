@@ -342,23 +342,22 @@ const fetchChatHistory = async () => {
           </div>
         </div> */}
         <div
-          className={`fixed w-full bottom-0 left-0 z-50 transform transition-transform duration-500 ease-in-out ${
+          className={`fixed w-full bottom-0 left-0 block md:hidden transform transition-transform duration-500 ease-in-out ${
             isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
           }`}
         >
           {/* Overlay */}
-          <div className="fixed inset-0 bg-black/50 z-40"></div>
 
           {/* Top bar with close button */}
-          <div className="fixed bottom-[97vh] left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500 z-50">
-            <h2
-              onClick={() =>
-                setIsCodeEditorOpen((prev) =>
-                  prev === "true" ? "false" : "true"
-                )
-              }
-              className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer hover:bg-gray-800 transition"
-            >
+          <div
+            onClick={() =>
+              setIsCodeEditorOpen((prev) =>
+                prev === "true" ? "false" : "true"
+              )
+            }
+             className="fixed bottom-[97vh] z-20 left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500"
+          >
+            <h2 className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer transition">
               {isCodeEditorOpen === "true" ? (
                 <>
                   Close
@@ -374,7 +373,7 @@ const fetchChatHistory = async () => {
           </div>
 
           {/* Code Editor */}
-          <div className="relative w-full h-[97vh] z-50">
+          <div className="relative w-full h-[97vh] z-40">
             {loading && (
               <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-800/70 text-white">
                 <div className="flex flex-col items-center bg-black border border-white/20 px-4 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
