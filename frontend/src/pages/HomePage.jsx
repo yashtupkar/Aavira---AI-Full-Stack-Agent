@@ -86,9 +86,9 @@ const handleGenerate = async () => {
 
   return (
     <div className={`bg-black h-full min-h-screen ${user && "ml-0 md:ml-12"}`}>
-      <div className="hidden md:block">
+    
         <AppSideBar />
-      </div>
+      
 
       <div className="relative overflow-hidden  min-h-screen h-full pt-26  flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-bl from-black via-gray-900 to-black text-white">
         <motion.h1
@@ -180,13 +180,17 @@ const handleGenerate = async () => {
           </div>
         </motion.div>
 
-        <div className="bg-[#27272abd] text-sm md:text-base mt-6 rounded-lg p-4 flex items-center justify-center gap-3 max-w-md w-fit hover:bg-[#242424] transition-colors cursor-pointer">
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1, duration: 1 }}
+          className="bg-[#27272abd] text-sm md:text-base mt-6 rounded-lg p-4 flex items-center justify-center gap-3 max-w-md w-fit hover:bg-[#242424] transition-colors cursor-pointer"
+        >
           <img src="/assets/claude.png" alt="" className="w-8 h-8 rounded-md" />
           <span className="text-white font-medium">
             Claude 3.7 Sonnet is now available!
           </span>
-         
-        </div>
+        </motion.div>
 
         {/* Additional Features Section */}
         <motion.div
@@ -204,7 +208,7 @@ const handleGenerate = async () => {
       <Testimonials />
 
       <Pricing />
-      <Contact_form/>
+      <Contact_form />
       <FAQ />
       <Footer />
 

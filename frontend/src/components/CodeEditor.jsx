@@ -99,6 +99,18 @@ const CodeEditor = ({ sessionId, refetch}) => {
     fetchProjectFiles();
     
   };
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+    useEffect(() => {
+      const checkScreen = () => {
+        setIsSmallScreen(window.innerWidth < 768);
+      };
+
+      checkScreen(); // initial check
+
+      window.addEventListener("resize", checkScreen);
+      return () => window.removeEventListener("resize", checkScreen);
+    }, []);
 
 
   if (loading) return <p className="text-gray-300 p-4">Loading...</p>;
@@ -166,20 +178,36 @@ const CodeEditor = ({ sessionId, refetch}) => {
         <SandpackLayout>
           {activeTab === "code" ? (
             <>
-              <div className="flex flex-col">
-                <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
-                  Files
-                </h1>
-                <SandpackFileExplorer style={{ height: "75vh" }} />
-              </div>
-              <SandpackCodeEditor style={{ height: "80vh" }} />
+              {isSmallScreen ? (
+                <>
+                  <div className="flex overflow-x-scroll">
+                    <div className="flex flex-col">
+                      <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
+                        Files
+                      </h1>
+                      <SandpackFileExplorer style={{ height: "97vh" }} />
+                    </div>
+                    <SandpackCodeEditor style={{ height: "97vh",   }} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-col">
+                    <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
+                      Files
+                    </h1>
+                    <SandpackFileExplorer style={{ height: "75vh" }} />
+                  </div>
+                  <SandpackCodeEditor style={{ height: "80vh" }} />
+                </>
+              )}
             </>
           ) : (
             <div
               className={`transition-all duration-300 bg-white ${
                 isMaximized
                   ? "fixed top-0 left-0 w-full h-screen z-[9999]"
-                  : "relative w-full h-[80vh]"
+                  : "relative w-full h-[97vh] md:h-[80vh]"
               }`}
             >
               <button

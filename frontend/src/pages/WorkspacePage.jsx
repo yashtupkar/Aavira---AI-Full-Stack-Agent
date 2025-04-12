@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Avatar from 'react-avatar';
 import CodeEditor from "../components/CodeEditor";
 import AppSideBar from "../components/AppSideBar";
-import { Bot, CheckCircle, FolderGit2, FolderInput, Link, Rocket } from "lucide-react";
+import { Bot, CheckCircle, ChevronsDown, ChevronsUp, ExternalLink, FolderGit2, FolderInput, Link, Rocket, SendHorizontal } from "lucide-react";
 import { Check } from "lucide-react";
 import axios from "axios";
 import { FaFigma } from "react-icons/fa";
@@ -20,7 +20,8 @@ const WorkspacePage = () => {
   const [userPromt, setUserPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(user?.avatar);
- const apiURL = import.meta.env.VITE_BASE_URL;
+  const apiURL = import.meta.env.VITE_BASE_URL;
+  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState('false');
 
   // Fetch Chat History
 const fetchChatHistory = async () => {
@@ -40,6 +41,7 @@ const fetchChatHistory = async () => {
     }
 
     setChatHistory(data.messages);
+    setIsCodeEditorOpen(true);
   } catch (error) {
     console.error(
       "Error fetching chat history:",
@@ -103,45 +105,46 @@ const fetchChatHistory = async () => {
   };
 
   return (
-    <div className="w-full bg-black h-screen flex flex-col gap-2 overflow-hidden">
+    <div className="w-full overflow-y-hidden bg-black h-screen flex flex-col gap-2 overflow-hidden">
       {/* Navbar */}
       <div className="w-full flex items-center justify-between px-4 h-14 border-b border-white/20">
-        <div className="ml-18 px-2 flex gap-4 py-2 rounded bg-white/20">
+        <div className="ml-0 md:ml-18 px-2 flex gap-4 py-2 rounded bg-white/20">
           <h1 className="text-white flex items-center gap-2 text-sm">
             <FolderGit2 size={20} className="text-gray-300" />
-            <span className="truncate max-w-[300px]">{userPromt}</span>
+            <span className="truncate max-w-[150px] md:max-w-[300px]">
+              {userPromt}
+            </span>
           </h1>
         </div>
         <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
-          <div className="flex gap-1 items-center rounded bg-white/20 px-2 py-1">
-            <img src="/assets/coin.png" alt="coin" className="h-6" />
-            <h1 className="text-sm text-white">500</h1>
-          </div>
           <h2 className="text-sm flex gap-1 items-center text-gray-300 cursor-pointer bg-gray-900 hover:bg-gray-800 py-1 px-2 rounded">
             Export <FolderInput size={20} />
           </h2>
-          <h2 onClick={() => {
-            deployProject(sessionId);
-          }} className="text-sm flex gap-1 items-center text-white cursor-pointer bg-blue-600 hover:bg-blue-700 py-1 px-2 rounded">
-            Deploy <Rocket size={20} />
+          <h2
+            onClick={() => {
+              deployProject(sessionId);
+            }}
+            className="text-sm flex gap-1 items-center text-white cursor-pointer bg-blue-600 hover:bg-blue-700 py-1 px-2 rounded"
+          >
+            <span className="hidden md:block">Deploy</span> <Rocket size={20} />
           </h2>
         </div>
       </div>
 
-       <AppSideBar />
+      <AppSideBar />
 
-      <div className="flex gap-4 px-8">
-        <div className="w-1/2 h-[90vh] flex flex-col justify-between gap-4 ml-14 border border-white/20 p-6 rounded-lg bg-gray-900/50 backdrop-blur-sm">
+      <div className="flex gap-4 px-0 md:px-8">
+        <div className=" w-full md:w-1/2 h-[90vh] flex flex-col justify-between gap-4 ml-0 md:ml-12 md:border border-white/20 p-2 md:p-4 rounded-lg bg-gray-900/50 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.6, duration: 0.8 }}
-            className="flex flex-col gap-4 h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent pr-2"
+            className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent p-2 md:pr-2"
           >
             {chatHistory.map((chat, index) => (
               <div
                 key={index}
-                className={`w-full text-white py-4 px-5 rounded-lg ${
+                className={`w-full text-white md:py-4 p-2 md:px-5 md:rounded-lg rounded ${
                   chat.role === "user"
                     ? "bg-gray-800/70 flex items-start gap-4"
                     : "bg-gray-800/70"
@@ -159,7 +162,7 @@ const fetchChatHistory = async () => {
                   )}
                 </div>
                 <div className="flex-1">
-                  <p className="text-white leading-relaxed break-words whitespace-pre-wrap">
+                  <p className="text-white text-sm md:text-base leading-relaxed break-words whitespace-pre-wrap">
                     {chat.content}
                   </p>
 
@@ -189,7 +192,6 @@ const fetchChatHistory = async () => {
               </div>
             ))}
 
-            {/* Show Loading Indicator ONLY ONCE at the bottom */}
             {loading && (
               <div className="w-full bg-gray-800/70 text-white py-3 px-4 flex items-center gap-3 rounded-md animate-pulse">
                 <video autoPlay loop muted className="w-12 rounded-full">
@@ -199,55 +201,85 @@ const fetchChatHistory = async () => {
                 <span>Generating response...</span>
               </div>
             )}
+            <div
+              onClick={() => setIsCodeEditorOpen("true")}
+              className="w-full bg-gray-800/70 md:hidden text-white py-3 px-4 flex items-center justify-between gap-3 rounded-md "
+            >
+              <div className="flex items-center gap-2">
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
+                <span>
+                  Preview <br />
+                  <p className="text-xs">Project Developed Successfully</p>
+                </span>
+              </div>
+              <ExternalLink />
+            </div>
+            <div className="w-full bg-gray-800/70 hidden  text-white py-3 px-4 md:flex items-center justify-between gap-3 rounded-md ">
+              <div className="flex items-center gap-2">
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
+                <span>
+                  Preview <br />
+                  <p className="text-xs">Project Developed Successfully</p>
+                </span>
+              </div>
+              <ExternalLink />
+            </div>
 
             <div ref={bottomRef} className="h-0" />
           </motion.div>
+
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.6, duration: 0.8 }}
-            className=" flex flex-col items-center w-full max-w-md sm:max-w-xl  rounded-xl  shadow-lg "
+            className="flex flex-col items-center w-full bg-[#27272a6a] md:max-w-2xl border border-gray-500 rounded-xl shadow-lg "
           >
             {/* Input Field */}
             <textarea
               type="text"
               placeholder="How can Devplex help you today?"
               value={newPrompt}
-              rows={4}
+              rows={2}
               onChange={(e) => setNewPrompt(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-gray-500 focus:outline-none focus:ring-1 focus:ring-[#608dff] placeholder-gray-400 text-white bg-transparent resize-none text-sm sm:text-base"
+              className="w-full px-4 py-3 rounded-xl   focus:outline-none placeholder-gray-300 text-white  resize-none text-sm sm:text-base"
               autoFocus
             />
 
             {/* Generate Button */}
-            <div className="flex justify-between items-center mt-2 w-full">
-              {/* Group Import and Figma buttons together */}
-              <div className="flex gap-2">
-                <h1 className="px-2 py-1 text-white cursor-pointer text-sm rounded-lg border flex items-center gap-2 border-white ">
+            <div className="flex justify-between p-2 items-center mt-2 w-full">
+              <div className="flex gap-1">
+                <label
+                  htmlFor="file-upload"
+                  className="px-2 hover:bg-blue-500 py-1 text-white text-sm cursor-pointer rounded flex items-center gap-1"
+                >
                   <Link size={15} />
+                  Attach
+                  <input id="file-upload" type="file" className="hidden" />
+                </label>
+
+                <h1 className="px-2 py-1 hover:bg-blue-500 flex text-white cursor-pointer text-sm items-center gap-1 rounded   ">
+                  <FaFigma size={15} />
                   Import
                 </h1>
-                {/* <h1 className="px-2 py-1 text-white flex cursor-pointer text-sm items-center gap-2 rounded-lg border border-white ">
-                  <FaFigma size={15} />
-                  Figma
-                </h1> */}
               </div>
 
-              {/* Generate button */}
               <button
                 onClick={() => {
-                  enhanceProject(newPrompt, sessionId);
+                  enhanceProject();
                 }}
-                className="px-4 py-2 text-sm  font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={loading}
+                className="px-4 py-2 text-md font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Send
+                <div className="flex items-center gap-1">
+                  <SendHorizontal />
+                </div>
               </button>
             </div>
           </motion.div>
         </div>
         {/* Code Editor */}
         <motion.div
-          className="w-full relative max-w-[65%] h-[89vh]"
+          className="w-full relative hidden md:block max-w-[65%] h-[89vh]"
           initial={{ x: 100, opacity: 0, scale: 0.95 }}
           animate={{ x: 0, opacity: 1, scale: 1 }}
           transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
@@ -271,6 +303,97 @@ const fetchChatHistory = async () => {
 
           <CodeEditor sessionId={sessionId} refetch={refetch} />
         </motion.div>
+
+        {/*For mobile screens */}
+        {/* <div
+          className={`w-full absolute bottom-0 left-0 z-50 transition-transform duration-500 ease-in-out ${
+            isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
+          }`}
+        >
+          <div className="fixed inset-0 bg-black/50 z-40"></div>
+          <div
+            onClick={() => setIsCodeEditorOpen("false")}
+            className="fixed bottom-[89vh] left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500 z-50"
+          >
+            <h2 className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer hover:bg-gray-800 transition">
+              Close
+              <ChevronsDown size={20} />
+            </h2>
+          </div>
+          <div className="w-full relative max-w-[100%] h-[89vh] z-50">
+            {loading && (
+              <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-800/70 text-white">
+                <div className="relative flex flex-col items-center bg-black border border-white/20 px-2 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    className="w-24 h-24 rounded-full mb-2"
+                  >
+                    <source src="/assets/codevideo.mp4" type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                  <span className="text-sm tracking-wide ">Working On...</span>
+                </div>
+              </div>
+            )}
+
+            <CodeEditor sessionId={sessionId} refetch={refetch} />
+          </div>
+        </div> */}
+        <div
+          className={`fixed w-full bottom-0 left-0 z-50 transform transition-transform duration-500 ease-in-out ${
+            isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
+          }`}
+        >
+          {/* Overlay */}
+          <div className="fixed inset-0 bg-black/50 z-40"></div>
+
+          {/* Top bar with close button */}
+          <div className="fixed bottom-[97vh] left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500 z-50">
+            <h2
+              onClick={() =>
+                setIsCodeEditorOpen((prev) =>
+                  prev === "true" ? "false" : "true"
+                )
+              }
+              className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer hover:bg-gray-800 transition"
+            >
+              {isCodeEditorOpen === "true" ? (
+                <>
+                  Close
+                  <ChevronsDown size={20} />
+                </>
+              ) : (
+                <>
+                  Open
+                  <ChevronsUp size={20} />
+                </>
+              )}
+            </h2>
+          </div>
+
+          {/* Code Editor */}
+          <div className="relative w-full h-[97vh] z-50">
+            {loading && (
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-800/70 text-white">
+                <div className="flex flex-col items-center bg-black border border-white/20 px-4 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    className="w-24 h-24 rounded-full mb-2"
+                  >
+                    <source src="/assets/codevideo.mp4" type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                  <span className="text-sm tracking-wide">Working On...</span>
+                </div>
+              </div>
+            )}
+            <CodeEditor sessionId={sessionId} refetch={refetch} />
+          </div>
+        </div>
       </div>
     </div>
   );
