@@ -151,11 +151,11 @@ const AppSideBar = () => {
               >
                 <img
                   src="/assets/logo.png"
-                  alt="Devplex AI Logo"
+                  alt="Devplex Logo"
                   className="h-10 w-auto"
                 />
                 <span className="text-xl font-semibold text-white">
-                  Devplex AI
+                  Devplex
                 </span>
               </div>
 

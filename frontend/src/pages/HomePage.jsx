@@ -156,10 +156,10 @@ const handleGenerate = async () => {
                 <input id="file-upload" type="file" className="hidden" />
               </label>
 
-              <h1 className="px-2 py-1 hover:bg-blue-500 flex cursor-pointer text-sm items-center gap-1 rounded   ">
+              {/* <h1 className="px-2 py-1 hover:bg-blue-500 flex cursor-pointer text-sm items-center gap-1 rounded   ">
                 <FaFigma size={15} />
                 Import
-              </h1>
+              </h1> */}
             </div>
 
             <button

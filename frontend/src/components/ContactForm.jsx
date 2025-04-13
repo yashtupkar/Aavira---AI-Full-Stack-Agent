@@ -20,13 +20,27 @@ const ContactForm = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitMessage("Form submitted successfully!");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
 
+  const formPayload = {
+    ...formData,
+    access_key: "a95a956c-a1cf-4adc-b5b0-98df88f1d241",
+  };
+
+  try {
+    const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formPayload),
+    });
+
+    const result = await response.json();
+    if (result.success) {
+      setSubmitMessage("Form submitted successfully!");
       setFormData({
         name: "",
         email: "",
@@ -34,12 +48,18 @@ const ContactForm = () => {
         subject: "",
         message: "",
       });
+    } else {
+      setSubmitMessage("Submission failed. Please try again.");
+    }
+  } catch (error) {
+    console.error("Submission Error:", error);
+    setSubmitMessage("An error occurred. Please try again later.");
+  } finally {
+    setIsSubmitting(false);
+    setTimeout(() => setSubmitMessage(""), 3000);
+  }
+};
 
-      setTimeout(() => {
-        setSubmitMessage("");
-      }, 3000);
-    }, 1000);
-  };
 
   return (
     <div className="bg-gradient-to-br from-gray-900 to-black py-16">
@@ -141,6 +161,11 @@ const ContactForm = () => {
               <h3 className="text-2xl font-bold text-white mb-8">
                 Send us a message
               </h3>
+              {submitMessage && (
+                <div className="mt-6 p-4 bg-green-900/60 border border-green-700 text-green-100 rounded-lg text-center animate-pulse">
+                  {submitMessage}
+                </div>
+              )}
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -151,6 +176,11 @@ const ContactForm = () => {
                     >
                       Name
                     </label>
+                    <input
+                      type="hidden"
+                      name="access_key"
+                      value="a95a956c-a1cf-4adc-b5b0-98df88f1d241"
+                    ></input>
                     <input
                       type="text"
                       name="name"
@@ -294,12 +324,6 @@ const ContactForm = () => {
                   </button>
                 </div>
               </form>
-
-              {submitMessage && (
-                <div className="mt-6 p-4 bg-green-900/60 border border-green-700 text-green-100 rounded-lg text-center animate-pulse">
-                  {submitMessage}
-                </div>
-              )}
             </div>
           </div>
         </div>
