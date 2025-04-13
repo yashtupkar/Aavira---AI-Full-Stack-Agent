@@ -10,7 +10,7 @@ import Contact_form from "../components/ContactForm";
 import axios from "axios";
 import AppSideBar from "../components/AppSideBar";
 import { v4 as uuidv4 } from "uuid";
-import { AlertCircle, ArrowRight, CheckCircle, CircleCheck, Figma, Link, Send, SendHorizontal, X, Zap } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle, CircleCheck, CircleStop, Figma, Link, Send, SendHorizontal, X, Zap } from "lucide-react";
 import Process from "../components/Process";
 import Footer from "../components/Footer";
 import Testimonials from "../components/Testimonials";
@@ -86,9 +86,7 @@ const handleGenerate = async () => {
 
   return (
     <div className={`bg-black h-full min-h-screen ${user && "ml-0 md:ml-12"}`}>
-    
-        <AppSideBar />
-      
+      <AppSideBar />
 
       <div className="relative overflow-hidden  min-h-screen h-full pt-26  flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-bl from-black via-gray-900 to-black text-white">
         <motion.h1
@@ -122,6 +120,12 @@ const handleGenerate = async () => {
             value={prompt}
             rows={3}
             onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault(); // prevent newline
+                if (!loading) handleGenerate();
+              }
+            }}
             className="w-full px-4 py-3 rounded-xl   focus:outline-none placeholder-gray-300 text-white  resize-none text-sm sm:text-base"
             autoFocus
           />
@@ -170,7 +174,9 @@ const handleGenerate = async () => {
               className="px-4 py-2 text-md font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
-                "Generating..."
+                <div className="flex items-center gap-1">
+                  <CircleStop />
+                </div>
               ) : (
                 <div className="flex items-center gap-1">
                   <SendHorizontal />

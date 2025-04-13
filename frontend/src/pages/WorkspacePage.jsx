@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Avatar from 'react-avatar';
 import CodeEditor from "../components/CodeEditor";
 import AppSideBar from "../components/AppSideBar";
-import { Bot, CheckCircle, ChevronsDown, ChevronsUp, ExternalLink, FolderGit2, FolderInput, Link, Rocket, SendHorizontal } from "lucide-react";
+import { Bot, CheckCircle, ChevronsDown, ChevronsUp, CircleStop, ExternalLink, FolderGit2, FolderInput, Link, Rocket, SendHorizontal } from "lucide-react";
 import { Check } from "lucide-react";
 import axios from "axios";
 import { FaFigma } from "react-icons/fa";
@@ -206,33 +206,33 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
               </div>
             )}
 
-            {!loading &&
+            {!loading && (
               <>
                 <div
-              onClick={() => setIsCodeEditorOpen("true")}
-              className="w-full bg-gray-800/70 md:hidden text-white py-3 px-4 flex items-center justify-between gap-3 rounded-md "
-            >
-              <div className="flex items-center gap-2">
-                <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
-                <span>
-                  Preview <br />
-                  <p className="text-xs">Project Developed Successfully</p>
-                </span>
-              </div>
-              <ExternalLink />
-            </div>
-            <div className="w-full bg-gray-800/70 hidden  text-white py-3 px-4 md:flex items-center justify-between gap-3 rounded-md ">
-              <div className="flex items-center gap-2">
-                <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
-                <span>
-                  Preview <br />
-                  <p className="text-xs">Project Developed Successfully</p>
-                </span>
-              </div>
-              <ExternalLink />
-            </div>
-            </>}
-            
+                  onClick={() => setIsCodeEditorOpen("true")}
+                  className="w-full bg-gray-800/70 md:hidden text-white py-3 px-4 flex items-center justify-between gap-3 rounded-md "
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
+                    <span>
+                      Preview <br />
+                      <p className="text-xs">Project Developed Successfully</p>
+                    </span>
+                  </div>
+                  <ExternalLink />
+                </div>
+                <div className="w-full bg-gray-800/70 hidden  text-white py-3 px-4 md:flex items-center justify-between gap-3 rounded-md ">
+                  <div className="flex items-center gap-2">
+                    <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
+                    <span>
+                      Preview <br />
+                      <p className="text-xs">Project Developed Successfully</p>
+                    </span>
+                  </div>
+                  <ExternalLink />
+                </div>
+              </>
+            )}
 
             <div ref={bottomRef} className="h-0" />
           </motion.div>
@@ -276,12 +276,18 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
                 onClick={() => {
                   enhanceProject(newPrompt, sessionId);
                 }}
-                disabled={loading}
-                className="px-4 py-2 text-md font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                
+                className="px-3 cursor-pointer py-2 text-md font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <div className="flex items-center gap-1">
-                  <SendHorizontal />
-                </div>
+                {loading ? (
+                  <div className="flex items-center gap-1">
+                    <CircleStop/>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1">
+                    <SendHorizontal />
+                  </div>
+                )}
               </button>
             </div>
           </motion.div>
@@ -314,51 +320,12 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
         </motion.div>
 
         {/*For mobile screens */}
-        {/* <div
-          className={`w-full absolute bottom-0 left-0 z-50 transition-transform duration-500 ease-in-out ${
-            isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
-          }`}
-        >
-          <div className="fixed inset-0 bg-black/50 z-40"></div>
-          <div
-            onClick={() => setIsCodeEditorOpen("false")}
-            className="fixed bottom-[89vh] left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500 z-50"
-          >
-            <h2 className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer hover:bg-gray-800 transition">
-              Close
-              <ChevronsDown size={20} />
-            </h2>
-          </div>
-          <div className="w-full relative max-w-[100%] h-[89vh] z-50">
-            {loading && (
-              <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-800/70 text-white">
-                <div className="relative flex flex-col items-center bg-black border border-white/20 px-2 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    className="w-24 h-24 rounded-full mb-2"
-                  >
-                    <source src="/assets/codevideo.mp4" type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                  <span className="text-sm tracking-wide ">Working On...</span>
-                </div>
-              </div>
-            )}
-
-            <CodeEditor sessionId={sessionId} refetch={refetch} />
-          </div>
-        </div> */}
         <div
           className={`fixed w-full bottom-0 left-0 block md:hidden transform transition-transform duration-500 ease-in-out ${
             isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
           }`}
         >
-          {/* Overlay */}
-
-          {/* Top bar with close button */}
-          <div
+       <div
             onClick={() =>
               setIsCodeEditorOpen((prev) =>
                 prev === "true" ? "false" : "true"

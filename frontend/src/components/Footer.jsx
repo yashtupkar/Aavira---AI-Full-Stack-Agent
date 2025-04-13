@@ -34,14 +34,7 @@ const Footer = () => {
                 <Linkedin size={22} />
               </a>
               <a
-                href="https://github.com/devplexai"
-                className="text-gray-300 hover:text-indigo-400 transition-colors duration-300"
-                aria-label="GitHub"
-              >
-                <Github size={22} />
-              </a>
-              <a
-                href="mailto:contact@devplex.ai"
+                href="mailto:devplexai@yahoo.com"
                 className="text-gray-300 hover:text-indigo-400 transition-colors duration-300"
                 aria-label="Email"
               >

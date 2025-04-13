@@ -86,7 +86,7 @@ const AppSideBar = () => {
   };
 
   const bottomActions = [
-    { icon: Gift, label: "Get free tokens", className: "text-green-400" },
+
     { icon: Settings, label: "Settings", action: handleOpenPopup },
     { icon: HelpCircle, label: "Help Center" },
     { icon: CreditCard, label: "My Subscription", link: "/pricing" },
@@ -169,58 +169,7 @@ const AppSideBar = () => {
                 </button>
               </div>
 
-              {/* Chat List */}
-              {/* <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent pr-2 px-4">
-                <div className="space-y-4">
-                  {todayChats.length > 0 && (
-                    <div className="space-y-2">
-                      <h3 className="text-gray-400 px-2">Today</h3>
-                      {todayChats.reverse().map((chat) => (
-                        <button
-                          key={chat._id}
-                          onClick={() => {
-                            navigate(`/workspace/${chat.sessionId}`);
-                             setIsSidebarOpen(false);
-                          }
-                            
-                          }
-                          className="w-full cursor-pointer flex items-center gap-2 rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
-                        >
-                          <MessageSquare size={18} />
-                          <span className="truncate max-w-[180px]">
-                            {chat.messages.find((msg) => msg.role === "user")
-                              ?.content || "New Chat"}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {olderChats.length > 0 && (
-                    <div className="space-y-2">
-                      <h3 className="text-gray-400 px-2">Last 30 days</h3>
-                      {olderChats.reverse().map((chat) => (
-                        <button
-                          key={chat._id}
-                          onClick={() => {
-                            navigate(`/workspace/${chat.sessionId}`);
-                             setIsSidebarOpen(false);
-                          }
-                            
-                          }
-                          className="w-full cursor-pointer flex items-center gap-2 rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
-                        >
-                          <MessageSquare size={18} />
-                          <span className="truncate max-w-[180px]">
-                            {chat.messages.find((msg) => msg.role === "user")
-                              ?.content || "New Chat"}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div> */}
+        
               <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent pr-2 px-4">
                 {todayChats.length === 0 && olderChats.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-gray-500">
