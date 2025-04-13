@@ -73,6 +73,15 @@ const App = () => {
 const AppContent = () => {
   const location = useLocation();
 
+    // Google Analytics pageview tracking
+    useEffect(() => {
+      if (window.gtag) {
+        window.gtag("config", "G-WYM5G7Q1FT", {
+          page_path: location.pathname,
+        });
+      }
+    }, [location]);
+
   // Check if path matches /workspace/:sessionId
 const isWorkspacePage =
   location.pathname.startsWith("/workspace/") ||
