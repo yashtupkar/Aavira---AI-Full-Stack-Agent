@@ -55,42 +55,46 @@ const fetchChatHistory = async () => {
     fetchChatHistory();
   }, [sessionId]);
 
-  const enhanceProject = async (newPrompt, sessionId) => {
-    if (!newPrompt.trim()) return; 
-    if (refetch === true) {
-      setRefetch(false);
+const enhanceProject = async (newPrompt = "", sessionId) => {
+  // Prevent proceeding with empty or whitespace-only prompt
+  if (!newPrompt.trim()) return;
+
+  // Reset refetch if previously set to true
+  if (refetch === true) {
+    setRefetch(false);
+  }
+
+  const userMessage = { role: "user", content: newPrompt };
+
+  // Append user message to chat history and reset input
+  setChatHistory((prev) => [...prev, userMessage]);
+  setNewPrompt("");
+  setLoading(true);
+
+  try {
+    const res = await axios.post(`${apiURL}/api/enhance-chat`, {
+      sessionId,
+      prompt: newPrompt,
+    });
+
+    if (res.data.success) {
+      const { updatedFiles, chat, project } = res.data;
+
+      setChatHistory(chat.messages);
+      setRefetch(true);
+      console.log("API response:", res.data);
+    } else {
+      console.error("Enhance failed:", res.data.error);
     }
-
-      const userMessage = { role: "user", content: newPrompt };
-
-
-      setChatHistory((prev) => [...prev, userMessage]);
-      setNewPrompt("");
-    setLoading(true);
-    try {
-      const res = await axios.post(`${apiURL}/api/enhance-chat`, {
-        sessionId,
-        prompt: newPrompt,
-      });
-
-      if (res.data.success) {
-        const { updatedFiles, chat, project } = res.data;
-
-        setChatHistory(chat.messages);
-        setRefetch(true);
-        console.log("API response:", res.data);
-      } else {
-        console.error("Enhance failed:", res.data.error);
-      }
-    } catch (error) {
-      console.error(
-        "Error enhancing project:",
-        error.response?.data || error.message
-      );
-    } finally{
-       setLoading(false);
-    }
-  };
+  } catch (error) {
+    console.error(
+      "Error enhancing project:",
+      error.response?.data || error.message
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   
   const bottomRef = useRef(null);
@@ -201,7 +205,10 @@ const fetchChatHistory = async () => {
                 <span>Generating response...</span>
               </div>
             )}
-            <div
+
+            {!loading &&
+              <>
+                <div
               onClick={() => setIsCodeEditorOpen("true")}
               className="w-full bg-gray-800/70 md:hidden text-white py-3 px-4 flex items-center justify-between gap-3 rounded-md "
             >
@@ -224,6 +231,8 @@ const fetchChatHistory = async () => {
               </div>
               <ExternalLink />
             </div>
+            </>}
+            
 
             <div ref={bottomRef} className="h-0" />
           </motion.div>
@@ -265,7 +274,7 @@ const fetchChatHistory = async () => {
 
               <button
                 onClick={() => {
-                  enhanceProject();
+                  enhanceProject(newPrompt, sessionId);
                 }}
                 disabled={loading}
                 className="px-4 py-2 text-md font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -355,7 +364,7 @@ const fetchChatHistory = async () => {
                 prev === "true" ? "false" : "true"
               )
             }
-             className="fixed bottom-[97vh] z-20 left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500"
+            className="fixed bottom-[97vh] z-20 left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500"
           >
             <h2 className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer transition">
               {isCodeEditorOpen === "true" ? (

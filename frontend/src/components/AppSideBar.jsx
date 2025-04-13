@@ -16,6 +16,7 @@ import {
   MessageSquare,
   MessageSquareWarning,
 } from "lucide-react";
+import SettingPanel from "./SettingPanel";
 
 const AppSideBar = () => {
   const dispatch = useDispatch();
@@ -24,6 +25,15 @@ const AppSideBar = () => {
   const [chatHistory, setChatHistory] = useState([]);
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isSettingOpen, setIsSettingOpen] = useState(false);
+
+    const handleOpenPopup = () => {
+      setIsSettingOpen(true);
+    };
+
+    const handleClosePopup = () => {
+      setIsSettingOpen(false);
+    };
 
 
   useEffect(() => {
@@ -77,7 +87,7 @@ const AppSideBar = () => {
 
   const bottomActions = [
     { icon: Gift, label: "Get free tokens", className: "text-green-400" },
-    { icon: Settings, label: "Settings" },
+    { icon: Settings, label: "Settings", action: handleOpenPopup },
     { icon: HelpCircle, label: "Help Center" },
     { icon: CreditCard, label: "My Subscription", link: "/pricing" },
     { icon: LogOut, label: "Sign Out", action: handleLogout },
@@ -103,6 +113,7 @@ const AppSideBar = () => {
 
   return (
     <>
+      <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       {user && (
         <div className="fixed  top-0 left-0 h-screen w-16 group z-30">
           <div className="w-16 h-full flex flex-col items-center justify-between bg-transparent md:bg-black bg-opacity-25 md:border md:border-gray-800 overflow-hidden">
@@ -230,7 +241,7 @@ const AppSideBar = () => {
                             }}
                             className="w-full cursor-pointer flex items-center gap-2 rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
                           >
-                            <MessageSquareWarning  size={18} />
+                            <MessageSquareWarning size={18} />
                             <span className="truncate max-w-[180px]">
                               {chat.messages.find((msg) => msg.role === "user")
                                 ?.content || "New Chat"}
