@@ -153,7 +153,7 @@ const Navbar = () => {
                 </a>
                 <button
                   onClick={() => navigate("/login")}
-                  className="text-black bg-white px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-800 cursor-pointer transition"
+                  className="text-gray-400 bg-gray-800 px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-900 cursor-pointer transition"
                 >
                   Sign in
                 </button>
@@ -161,7 +161,7 @@ const Navbar = () => {
                   onClick={() => navigate("/signup")}
                   className="bg-blue-500 px-3 py-2 cursor-pointer rounded-md text-sm font-medium hover:bg-blue-600 transition"
                 >
-                  Sign up
+                 Get Started
                 </button>
               </div>
             </>
