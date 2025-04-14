@@ -4,10 +4,12 @@ import { logout } from "../../redux/authSlice";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import SettingPanel from "./SettingPanel";
+import { useNavigate } from "react-router-dom";
 
 export function DropdownMenu({ username }) {
   const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef(null);
+  const dropdownRef = useRef(null);
+  const navigate = useNavigate();
   const dispatch = useDispatch();
       const [isSettingOpen, setIsSettingOpen] = useState(false);
   
@@ -71,7 +73,10 @@ export function DropdownMenu({ username }) {
 
         {isOpen && (
           <div className="absolute right-0 mt-2 w-48 bg-black rounded-md shadow-lg py-1 z-50 border border-gray-700">
-            <button className="flex items-center w-full px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">
+            <button onClick={() => {
+              navigate('/profile');
+              setIsOpen(false);
+            }} className="flex items-center w-full px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">
               <User className="h-4 w-4 mr-3 text-gray-400" />
               Profile
             </button>

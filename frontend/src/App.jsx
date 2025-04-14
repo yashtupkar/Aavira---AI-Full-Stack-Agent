@@ -61,6 +61,7 @@ import Security from "./pages/Security";
 import AboutUs from "./pages/AboutUs";
 import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
+import ProfileSettings from "./pages/Profile";
 
 const App = () => {
   return (
@@ -92,7 +93,7 @@ const isWorkspacePage =
     <>
       <ToastContainer />
       {!isWorkspacePage && <Navbar />}
-      <ScrollToTop/>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -105,6 +106,7 @@ const isWorkspacePage =
         <Route path="/terms-conditions" element={<TermsConditions />} />
         <Route path="/security" element={<Security />} />
         <Route path="/about" element={<AboutUs />} />
+        <Route path="/profile" element={<ProfileSettings />} />
       </Routes>
     </>
   );
