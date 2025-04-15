@@ -1,7 +1,5 @@
-import React, { useContext, useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { FaRocket, FaBrain, FaServer, FaFigma } from "react-icons/fa";
-import Navbar from "../components/Navbar";
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import FAQ from "../components/FaqSection";
@@ -9,12 +7,10 @@ import Pricing from "../components/Pricing";
 import Contact_form from "../components/ContactForm";
 import axios from "axios";
 import AppSideBar from "../components/AppSideBar";
-import { v4 as uuidv4 } from "uuid";
-import { AlertCircle, ArrowRight, CheckCircle, CircleCheck, CircleStop, Figma, Link, Send, SendHorizontal, X, Zap } from "lucide-react";
+import { AlertCircle,  CheckCircle,  CircleStop, Figma, Link, Send, SendHorizontal, X, Zap } from "lucide-react";
 import Process from "../components/Process";
 import Footer from "../components/Footer";
 import Testimonials from "../components/Testimonials";
-import { SmoothScrollHero } from "../components/ParalexEffect";
 import HeroBottom from "../components/heroBottom";
 import Feature from "../components/Features";
 const Home = () => {
@@ -27,6 +23,13 @@ const Home = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("idel"); 
+  const [showChatModal, setShowChatModal] = useState(false);
+  const [isDeveloperMode, setIsDeveloperMode] = useState(true);
+
+  const toggleMode = () => {
+      setIsDeveloperMode(!isDeveloperMode);
+    };
+
   const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.auth);
@@ -41,6 +44,38 @@ const handleGenerate = async () => {
     setError("Please describe your idea.");
     return;
   }
+
+    const devKeywords = [
+      "website",
+      "web app",
+      "react",
+      "node",
+      "code",
+      "api",
+      "html",
+      "css",
+      "javascript",
+      "frontend",
+      "backend",
+      "database",
+      "project",
+      "developer",
+      "app",
+      "develop",
+      "create"
+    ];
+    const isDevPrompt = devKeywords.some((keyword) =>
+      prompt.toLowerCase().includes(keyword)
+    );
+
+   if (!isDevPrompt) {
+     setShowChatModal(true); 
+     setTimeout(() => {
+       setShowChatModal(false);
+       navigate("/chatbot", { state: { prompt } });
+     }, 2000);
+     return;
+   }
 
   setError("");
   setLoading(true);
@@ -88,7 +123,7 @@ const handleGenerate = async () => {
     <div className={`bg-black h-full min-h-screen ${user && "ml-0 md:ml-12"}`}>
       <AppSideBar />
 
-      <div className="relative overflow-hidden  min-h-screen h-full pt-26  flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-bl from-black via-gray-900 to-black text-white">
+      <div className="relative overflow-hidden  min-h-screen h-full pt-20  flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-bl from-black via-gray-900 to-black text-white">
         <motion.h1
           initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -109,10 +144,51 @@ const handleGenerate = async () => {
         </motion.p>
 
         <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 1 }}
+          className="flex items-center space-x-2 p-2 mt-2 max-w-md mx-auto bg-gray-950 rounded-lg shadow-md"
+        >
+          <span
+            className={`font-medium ${
+              isDeveloperMode ? "text-gray-500" : "text-blue-500"
+            }`}
+          >
+            Chat Mode
+          </span>
+
+          <button
+            onClick={toggleMode}
+            className="relative inline-flex h-6 w-12 items-center  rounded-full transition-colors cursor-pointer"
+            style={{ backgroundColor: isDeveloperMode ? "#10B981" : "#1075b9" }}
+            aria-pressed={isDeveloperMode}
+          >
+            <span className="sr-only">
+              {isDeveloperMode
+                ? "Switch to Chat Mode"
+                : "Switch to Developer Mode"}
+            </span>
+            <span
+              className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                isDeveloperMode ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+
+          <span
+            className={`font-medium ${
+              isDeveloperMode ? "text-green-400" : "text-gray-500"
+            }`}
+          >
+            Developer Mode
+          </span>
+        </motion.div>
+
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.6, duration: 0.8 }}
-          className="mt-6 flex flex-col items-center w-full bg-[#27272a6a] max-w-2xl border border-gray-500 rounded-xl shadow-lg mx-2"
+          className="mt-4 flex flex-col items-center w-full bg-[#27272a6a] max-w-2xl border border-gray-500 rounded-xl shadow-lg mx-2"
         >
           <textarea
             type="text"
@@ -225,6 +301,112 @@ const handleGenerate = async () => {
           status={status}
           onClose={() => setIsModalOpen(false)}
         />
+      )}
+      {showChatModal && (
+        <AnimatePresence>
+          <motion.div
+            className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <motion.div
+              className="bg-gray-950 p-8 rounded-xl shadow-2xl flex flex-col items-center gap-6 border border-gray-700"
+              initial={{ scale: 0.7, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.7, opacity: 0, y: 20 }}
+              transition={{
+                duration: 0.5,
+                ease: [0.19, 1, 0.22, 1],
+                opacity: { duration: 0.4 },
+              }}
+            >
+              {/* Animated Glow Effect */}
+              <motion.div
+                className="absolute inset-0 rounded-3xl opacity-30"
+                initial={{ boxShadow: "0 0 0 rgba(74, 222, 128, 0)" }}
+                animate={{
+                  boxShadow: [
+                    "0 0 20px rgba(74, 222, 128, 0.3)",
+                    "0 0 40px rgba(74, 222, 128, 0.2)",
+                    "0 0 20px rgba(74, 222, 128, 0.3)",
+                  ],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+              <motion.div
+                className="space-y-2 text-center"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4, duration: 0.5 }}
+              >
+                <motion.p
+                  className="text-2xl font-bold text-white"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  Chat Mode Activated
+                </motion.p>
+              </motion.div>
+
+              {/* Toggle Switch Animation with increased size */}
+              <motion.div
+                className="w-20 h-12 rounded-full flex items-center px-1 relative"
+                initial={{ backgroundColor: "#1f2937" }}
+                animate={{ backgroundColor: "#0d462e" }}
+                transition={{ duration: 0.6 }}
+              >
+                <motion.div
+                  className="absolute inset-0 rounded-full"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0.1, 0.3, 0.1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(74, 222, 128, 0.3) 0%, rgba(0, 0, 0, 0) 70%)",
+                  }}
+                />
+                <motion.div
+                  className="w-10 h-10 bg-green-400 rounded-full shadow-lg flex items-center justify-center"
+                  initial={{ x: 0 }}
+                  animate={{ x: 36 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 15,
+                  }}
+                ></motion.div>
+              </motion.div>
+
+              {/* Ripple animation dots */}
+              <motion.div className="absolute -z-10 flex gap-2">
+                {[...Array(3)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="h-2 w-2 rounded-full bg-green-500"
+                    initial={{ opacity: 0.4, scale: 1 }}
+                    animate={{
+                      opacity: [0.4, 0.8, 0.4],
+                      scale: [1, 1.3, 1],
+                    }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      delay: i * 0.3,
+                      ease: "easeInOut",
+                    }}
+                  />
+                ))}
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
       )}
     </div>
   );

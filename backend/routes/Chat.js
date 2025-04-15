@@ -6,6 +6,7 @@ const generateCodeFromAI = require("../services/geminiService");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
+const ChatResponse = require("../services/ChatAssistant");
 
 const router = express.Router();
 
@@ -364,5 +365,26 @@ router.get("/projects/:sessionId", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+router.post("/chatResponse", async (req, res) => {
+  const { prompt } = req.body;
+
+  if (!prompt) {
+    return res.status(400).json({ error: "Prompt is required" });
+  }
+
+  const result = await ChatResponse(prompt);
+
+
+  if (result.error) {
+    return res.status(500).json(result);
+  }
+
+
+  res.json({
+    user: { role: "user", content: prompt },
+    ai: { role: "ai", content: result.response }, 
+  });
+});
+
 
 module.exports = router;

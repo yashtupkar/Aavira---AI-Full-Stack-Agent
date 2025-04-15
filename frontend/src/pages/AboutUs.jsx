@@ -199,7 +199,7 @@ function ParallaxText({ text }) {
   return (
     <div className="overflow-hidden whitespace-nowrap py-4" ref={containerRef}>
       <motion.div
-        className="flex whitespace-nowrap text-7xl font-bold text-blue-900/10"
+        className="flex whitespace-nowrap text-7xl font-bold text-white"
         style={{ x: position }}
       >
         <span className="mr-12">{text}</span>
@@ -517,7 +517,7 @@ function AboutUs() {
       </motion.section>
 
       {/* Parallax Text - Fixed version */}
-      <div className="py-8 overflow-hidden">
+      <div className="py-8 text-white overflow-hidden">
         <ParallaxText text="INNOVATION · EXCELLENCE · ACCESSIBILITY · INTELLIGENCE · " />
       </div>
 
