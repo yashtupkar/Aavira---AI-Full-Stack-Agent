@@ -221,7 +221,10 @@ const Navbar = () => {
             {user ? (
               <>
                 <li className="hover:text-white transition cursor-pointer border-b border-white/10">
-                  <div className="flex items-center gap-3 px-6 py-4">
+                  <div onClick={() => {
+                    navigate('/profile');
+                    setIsOpen(false);
+                  }} className="flex items-center gap-3 px-6 py-4">
                     <Avatar
                       src={`${userAvatar}`}
                       alt="User Avatar"
