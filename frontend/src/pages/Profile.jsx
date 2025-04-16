@@ -1,46 +1,62 @@
 import { useState, useEffect } from "react";
 import Footer from "../components/Footer";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
-import { useDispatch } from "react-redux";
 import { setUser } from "../../redux/authSlice";
+import { toast } from "react-toastify";
+import MyProjects from "../components/MyProjects";
+import MySubscription from "../components/MySubscription";
 
 const ProfileSettings = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const dispatch = useDispatch();
- const { user, token } = useSelector((state) => state.auth);
-const [profileData, setProfileData] = useState({
-  username: "",
-  name: "",
-  bio: "",
-  email: "",
-  phone: "",
-});
+  const { user, token } = useSelector((state) => state.auth);
+  const [activeTab, setActiveTab] = useState("profile");
 
-const fetchUserData = async () => {
-  try {
-    const response = await axios.get(`${apiURL}/auth/user/${user._id}`);
-    const data = response.data;
-    console.log(data);
+  const handleTabChange = (tabName) => {
+    setActiveTab(tabName);
+  };
 
-    // Now update state
-    setProfileData({
-      username: data.username,
-      name: data.name,
-      bio: data.bio,
-      email: data.email,
-      phone: data.phone,
-    });
-  } catch (error) {
-    console.error("Error fetching user data:", error);
-  }
-};
+  // Single state object for profile data
+  const [profileData, setProfileData] = useState({
+    username: "",
+    name: "",
+    bio: "",
+    email: "",
+    phone: "",
+  });
 
-useEffect(() => {
-  fetchUserData();
-}, []);
+  // Loading state
+  const [isLoading, setIsLoading] = useState(true);
 
+  const fetchUserData = async () => {
+    try {
+      setIsLoading(true);
+      const response = await axios.get(`${apiURL}/auth/user/${user._id}`);
+      const userData = response.data;
 
+      // Update state with fetched data
+      setProfileData({
+        username: userData?.username || "",
+        name: userData?.name || "",
+        bio: userData?.bio || "",
+        email: userData?.email || "",
+        phone: userData?.phone || "",
+      });
+
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+      toast.error("Failed to load profile data");
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user?._id) {
+      fetchUserData();
+    }
+  }, [user?._id]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -50,33 +66,51 @@ useEffect(() => {
     }));
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    try {
-      
+const handleSave = async (e) => {
+  e.preventDefault();
+  try {
+    setIsLoading(true);
 
-      const response = await axios.put(
-        `${apiURL}/auth/update-user/${user._id}`,
-        profileData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+    const response = await axios.put(
+      `${apiURL}/auth/update-user/${user._id}`,
+      profileData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    // Get the updated user data from the response
+    const updatedUser = response.data.updatedUser || response.data.user || {};
+
+    // Update local state
+    setProfileData((prevData) => ({
+      username: updatedUser?.username || prevData.username,
+      name: updatedUser?.name || prevData.name,
+      bio: updatedUser?.bio || prevData.bio,
+      email: updatedUser?.email || prevData.email,
+      phone: updatedUser?.phone || prevData.phone,
+    }));
+
+    // Update Redux state with the proper structure
+    if (Object.keys(updatedUser).length > 0) {
+      dispatch(
+        setUser({
+          user: { ...user, ...updatedUser },
+          token: token,
+        })
       );
-    const updatedUser = response.data.updatedUser || response.data.user;
-
-
-     dispatch(setUser({ user: updatedUser }));
-
-    setProfileData(updatedUser);
-      console.log(response.data);
-      alert("Profile updated successfully!");
-    } catch (error) {
-      console.error("Error saving profile:", error);
-      alert("Failed to update profile.");
     }
-  };
+
+    toast.success("Profile updated successfully!");
+    setIsLoading(false);
+  } catch (error) {
+    console.error("Error saving profile:", error);
+    toast.error("Failed to update profile.");
+    setIsLoading(false);
+  }
+};
 
   return (
     <>
@@ -91,7 +125,7 @@ useEffect(() => {
               <p className="text-gray-300 text-sm sm:text-base">
                 Membership:{" "}
                 <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent font-semibold">
-                  Free
+                  Starter
                 </span>
               </p>
             </div>
@@ -101,7 +135,14 @@ useEffect(() => {
 
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2 mb-6 sm:mb-8 overflow-x-auto pb-1">
-            <button className="flex items-center bg-gradient-to-r from-green-500 to-blue-500 text-white px-3 sm:px-4 py-2 rounded-md font-medium text-sm sm:text-base">
+            <button
+              className={`flex items-center ${
+                activeTab === "profile"
+                  ? "bg-gradient-to-r from-green-500 to-blue-500 text-white"
+                  : "text-gray-300 hover:bg-gray-800"
+              } px-3 sm:px-4 py-2 rounded-md transition-colors font-medium text-sm sm:text-base`}
+              onClick={() => handleTabChange("profile")}
+            >
               <svg
                 className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2"
                 fill="none"
@@ -118,7 +159,14 @@ useEffect(() => {
               </svg>
               Profile
             </button>
-            <button className="flex items-center text-gray-300 px-3 sm:px-4 py-2 rounded-md hover:bg-gray-800 transition-colors font-medium text-sm sm:text-base">
+            <button
+              className={`flex items-center ${
+                activeTab === "projects"
+                  ? "bg-gradient-to-r from-green-500 to-blue-500 text-white"
+                  : "text-gray-300 hover:bg-gray-800"
+              } px-3 sm:px-4 py-2 rounded-md transition-colors font-medium text-sm sm:text-base`}
+              onClick={() => handleTabChange("projects")}
+            >
               <svg
                 className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2"
                 fill="none"
@@ -139,9 +187,16 @@ useEffect(() => {
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                 ></path>
               </svg>
-              Account
+              Projects
             </button>
-            <button className="flex items-center text-gray-300 px-3 sm:px-4 py-2 rounded-md hover:bg-gray-800 transition-colors font-medium text-sm sm:text-base">
+            <button
+              className={`flex items-center ${
+                activeTab === "subscription"
+                  ? "bg-gradient-to-r from-green-500 to-blue-500 text-white"
+                  : "text-gray-300 hover:bg-gray-800"
+              } px-3 sm:px-4 py-2 rounded-md transition-colors font-medium text-sm sm:text-base`}
+              onClick={() => handleTabChange("subscription")}
+            >
               <svg
                 className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2"
                 fill="none"
@@ -156,232 +211,255 @@ useEffect(() => {
                   d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
                 ></path>
               </svg>
-              Billing
+              My Subscription
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
-            {/* Left Column - Profile Picture */}
-            <div className="md:col-span-1">
-              <div className="bg-gray-900 border border-gray-600 rounded-xl p-4 sm:p-6 shadow-lg">
-                <div className="flex flex-col items-center">
-                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-700 mb-4 border-4 border-indigo-500 shadow-lg">
-                    <img
-                      src={user?.avatar}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <p className="text-base sm:text-lg font-medium mb-2">
-                    Username
-                  </p>
-                  <button className="bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white text-xs sm:text-sm px-4 py-2 rounded-md transition-colors w-full">
-                    Change Photo
-                  </button>
-                </div>
-              </div>
+          {isLoading ? (
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
             </div>
-
-            {/* Right Column - Form */}
-            <div className="md:col-span-2">
-              <form onSubmit={handleSave} className="space-y-4 sm:space-y-6">
-                {/* Username Block */}
-                <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
-                  <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
-                    <svg
-                      className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                      ></path>
-                    </svg>
-                    Username
-                  </h3>
-                  <div>
-                    <label htmlFor="username" className="sr-only">
-                      Username
-                    </label>
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        value={profileData.username}
-                        onChange={handleChange}
-                        className="flex-grow bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
-                        placeholder="Username"
-                      />
-                      <button
-                        type="button"
-                        className="bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors text-sm sm:text-base whitespace-nowrap"
-                      >
-                        Set Username
-                      </button>
+          ) : (
+            <>
+              {activeTab === "profile" && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+                  {/* Left Column - Profile Picture */}
+                  <div className="md:col-span-1">
+                    <div className="bg-gray-900 border border-gray-600 rounded-xl p-4 sm:p-6 shadow-lg">
+                      <div className="flex flex-col items-center">
+                        <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-700 mb-4 border-4 border-indigo-500 shadow-lg">
+                          <img
+                            src={user?.avatar}
+                            alt="Profile"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <p className="text-base sm:text-lg font-medium mb-2">
+                          {profileData.username || "Username"}
+                        </p>
+                        <button className="bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white text-xs sm:text-sm px-4 py-2 rounded-md transition-colors w-full">
+                          Change Photo
+                        </button>
+                      </div>
                     </div>
-                    <p className="text-gray-400 text-xs sm:text-sm mt-2">
-                      This is your public username, and address for your
-                      profile: devplex.dev/@{profileData.username || "username"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Name Block */}
-                <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
-                  <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
-                    <svg
-                      className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                      ></path>
-                    </svg>
-                    Name
-                  </h3>
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-gray-300 mb-1 sm:mb-2 text-sm"
-                    >
-                      Display Name
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={profileData.name}
-                      onChange={handleChange}
-                      className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
-                      placeholder="Your name"
-                    />
-                  </div>
-                </div>
-
-                {/* Description Block */}
-                <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
-                  <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
-                    <svg
-                      className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 0L11.828 15H9v-2.828l8.586-8.586z"
-                      ></path>
-                    </svg>
-                    Bio
-                  </h3>
-                  <div>
-                    <label
-                      htmlFor="bio"
-                      className="block text-gray-300 mb-1 sm:mb-2 text-sm"
-                    >
-                      Description
-                    </label>
-                    <textarea
-                      id="bio"
-                      name="bio"
-                      value={profileData.bio}
-                      onChange={handleChange}
-                      rows="3"
-                      className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
-                      placeholder="A short bio"
-                    />
-                    <p className="text-gray-400 text-xs sm:text-sm mt-2">
-                      Tell others a bit about yourself or your work
-                    </p>
-                  </div>
-                </div>
-
-                {/* Contact Information Block */}
-                <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
-                  <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
-                    <svg
-                      className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                      ></path>
-                    </svg>
-                    Contact Information
-                  </h3>
-
-                  {/* Email */}
-                  <div className="mb-4">
-                    <label
-                      htmlFor="email"
-                      className="block text-gray-300 mb-1 sm:mb-2 text-sm"
-                    >
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={profileData.email}
-                      onChange={handleChange}
-                      className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
-                      placeholder="your@email.com"
-                    />
                   </div>
 
-                  {/* Phone */}
-                  <div>
-                    <label
-                      htmlFor="phone"
-                      className="block text-gray-300 mb-1 sm:mb-2 text-sm"
+                  {/* Right Column - Form */}
+                  <div className="md:col-span-2">
+                    <form
+                      onSubmit={handleSave}
+                      className="space-y-4 sm:space-y-6"
                     >
-                      Phone
-                    </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={profileData.phone}
-                      onChange={handleChange}
-                      className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
-                      placeholder="Your phone number"
-                    />
+                      {/* Username Block */}
+                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
+                          <svg
+                            className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                            ></path>
+                          </svg>
+                          Username
+                        </h3>
+                        <div>
+                          <label htmlFor="username" className="sr-only">
+                            Username
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <input
+                              type="text"
+                              id="username"
+                              name="username"
+                              value={profileData.username}
+                              onChange={handleChange}
+                              className="flex-grow bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                              placeholder="Username"
+                            />
+                            <button
+                              type="button"
+                              className="bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors text-sm sm:text-base whitespace-nowrap"
+                            >
+                              Set Username
+                            </button>
+                          </div>
+                          <p className="text-gray-400 text-xs sm:text-sm mt-2">
+                            This is your public username, and address for your
+                            profile: devplex.dev/@
+                            {profileData.username || "username"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Name Block */}
+                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
+                          <svg
+                            className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            ></path>
+                          </svg>
+                          Name
+                        </h3>
+                        <div>
+                          <label
+                            htmlFor="name"
+                            className="block text-gray-300 mb-1 sm:mb-2 text-sm"
+                          >
+                            Display Name
+                          </label>
+                          <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            value={profileData.name}
+                            onChange={handleChange}
+                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            placeholder="Your name"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Description Block */}
+                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
+                          <svg
+                            className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 0L11.828 15H9v-2.828l8.586-8.586z"
+                            ></path>
+                          </svg>
+                          Bio
+                        </h3>
+                        <div>
+                          <label
+                            htmlFor="bio"
+                            className="block text-gray-300 mb-1 sm:mb-2 text-sm"
+                          >
+                            Description
+                          </label>
+                          <textarea
+                            id="bio"
+                            name="bio"
+                            value={profileData.bio}
+                            onChange={handleChange}
+                            rows="3"
+                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            placeholder="A short bio"
+                          />
+                          <p className="text-gray-400 text-xs sm:text-sm mt-2">
+                            Tell others a bit about yourself or your work
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Contact Information Block */}
+                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
+                          <svg
+                            className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                            ></path>
+                          </svg>
+                          Contact Information
+                        </h3>
+
+                        {/* Email */}
+                        <div className="mb-4">
+                          <label
+                            htmlFor="email"
+                            className="block text-gray-300 mb-1 sm:mb-2 text-sm"
+                          >
+                            Email
+                          </label>
+                          <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value={profileData.email}
+                            onChange={handleChange}
+                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            placeholder="your@email.com"
+                          />
+                        </div>
+
+                        {/* Phone */}
+                        <div>
+                          <label
+                            htmlFor="phone"
+                            className="block text-gray-300 mb-1 sm:mb-2 text-sm"
+                          >
+                            Phone
+                          </label>
+                          <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            value={profileData.phone}
+                            onChange={handleChange}
+                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            placeholder="Your phone number"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Save Button */}
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={isLoading}
+                          className={`bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white px-6 sm:px-8 py-2 sm:py-3 rounded-lg font-medium transition-colors shadow-lg text-sm sm:text-base ${
+                            isLoading ? "opacity-70 cursor-not-allowed" : ""
+                          }`}
+                        >
+                          {isLoading ? "Saving..." : "Save Changes"}
+                        </button>
+                      </div>
+                    </form>
                   </div>
                 </div>
-
-                {/* Save Button */}
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    className="bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white px-6 sm:px-8 py-2 sm:py-3 rounded-lg font-medium transition-colors shadow-lg text-sm sm:text-base"
-                  >
-                    Save Changes
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+              )}
+                {activeTab === "projects" && <>
+                <MyProjects/>
+                </>}
+                {activeTab === "subscription" && <>
+                  <MySubscription />
+                </>}
+            </>
+          )}
         </div>
       </div>
       <Footer />
