@@ -7,6 +7,8 @@ const passport = require("passport");
 const authRoute = require("./routes/auth")
 const chatRoute = require("./routes/Chat");
 const deployRoute = require("./routes/deploy")
+const path = require('path');
+const upload = require('./multer/upload');
 
 
 const app = express()
@@ -53,8 +55,21 @@ app.use("/api", chatRoute);
 app.use("/api", deployRoute);
 
 
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+
 app.get('/', (req, res) => {
   res.send('Hello, Devplex-AI!');
+});
+
+app.post("/upload", upload.single("file"), (req, res) => {
+  console.log("File Uploaded:", req.file); // Debugging
+
+  if (!req.file) {
+    return res.status(400).json({ error: "No file uploaded" });
+  }
+
+  res.json({ filePath: `${req.file.filename}` });
 });
 
 const PORT = process.env.PORT || 5000;

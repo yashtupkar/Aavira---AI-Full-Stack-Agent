@@ -591,7 +591,7 @@ function AboutUs() {
 
           <h2 className="text-3xl font-bold text-white text-center mb-6">
             <span className="bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-              Leadership Team
+             Founding Team
             </span>
           </h2>
 
@@ -725,19 +725,21 @@ function AboutUs() {
                 >
                   Start Free Trial
                 </motion.a>
-                <div className="flex items-center justify-center gap-2 text-indigo-200">
+               
+                {!user && (
+                  <div className="flex items-center justify-center gap-2 text-indigo-200">
                   <span className="hidden sm:inline">or</span>
-                  {!user && (
                     <motion.a
                       href="/login"
                       whileHover={{ scale: 1.03 }}
                       className="border border-indigo-700 hover:border-fuchsia-400/50 px-6 py-3 rounded-lg font-medium transition-colors w-full sm:w-auto text-center"
                     >
                       Existing Account? Sign In
-                    </motion.a>
-                  )}
+                  </motion.a>
                 </div>
-              </div>
+              
+                  )}
+               </div>
 
               <p className="text-indigo-200 mt-6 text-sm">
                 Join over 100 teams already transforming their development

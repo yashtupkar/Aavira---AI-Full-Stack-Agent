@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -7,12 +7,13 @@ import Pricing from "../components/Pricing";
 import Contact_form from "../components/ContactForm";
 import axios from "axios";
 import AppSideBar from "../components/AppSideBar";
-import { AlertCircle,  CheckCircle,  CircleStop, Figma, Link, Send, SendHorizontal, X, Zap } from "lucide-react";
+import { AlertCircle,  CheckCircle,  CircleStop, Figma, Link, Loader, Send, SendHorizontal, X, Zap } from "lucide-react";
 import Process from "../components/Process";
 import Footer from "../components/Footer";
 import Testimonials from "../components/Testimonials";
 import HeroBottom from "../components/heroBottom";
 import Feature from "../components/Features";
+import DragDropFileUpload from "../components/Drag&DropFIle";
 const Home = () => {
 
  const apiURL = import.meta.env.VITE_BASE_URL;
@@ -25,6 +26,11 @@ const Home = () => {
   const [status, setStatus] = useState("idel"); 
   const [showChatModal, setShowChatModal] = useState(false);
   const [isDeveloperMode, setIsDeveloperMode] = useState(true);
+ const fileInputRef = useRef(null);
+  const [uploadedFileUrl, setUploadedFileUrl] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+   const [isLoading, setIsLoading] = useState(false);
+
 
   const toggleMode = () => {
       setIsDeveloperMode(!isDeveloperMode);
@@ -48,6 +54,9 @@ const handleGenerate = async () => {
     const devKeywords = [
       "website",
       "web app",
+      "web",
+      "ui",
+      "make",
       "react",
       "node",
       "code",
@@ -116,7 +125,56 @@ const handleGenerate = async () => {
   } finally {
     setLoading(false);
   }
+  };
+  
+
+const handleFileUpload = async (file) => {
+  try {
+    // Show immediate preview before upload completes
+    const localPreviewUrl = URL.createObjectURL(file);
+     setIsLoading(true);
+
+     // Show loader for 2 seconds
+     setTimeout(() => {
+       setPreviewUrl(localPreviewUrl);
+       setIsLoading(false);
+     }, 1000);
+    // Upload the file
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await axios.post(`${apiURL}/upload`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    // Update with the server URL after upload
+    setUploadedFileUrl(res.data.fileUrl);
+  } catch (err) {
+    console.error("Upload error:", err);
+     setIsLoading(false);
+  }
 };
+
+const handleInputChange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    // Only handle image files
+    if (file.type.startsWith("image/")) {
+      handleFileUpload(file);
+    } else {
+      alert("Please select an image file");
+    }
+    // Reset input value so same file can be uploaded again
+    e.target.value = null;
+  }
+  };
+  
+    const handleRemoveImage = () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+      setPreviewUrl(null);
+      setUploadedFileUrl(null);
+    };
 
 
   return (
@@ -130,7 +188,7 @@ const handleGenerate = async () => {
           transition={{ duration: 1 }}
           className="text-3xl sm:text-4xl md:text-5xl font-bold  bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent"
         >
-          "Build faster. Launch smarter." <br /> With Devplex.
+          "Build faster, Launch smarter."
         </motion.h1>
 
         <motion.p
@@ -139,7 +197,7 @@ const handleGenerate = async () => {
           transition={{ delay: 0.3, duration: 1 }}
           className="mt-2 md:mt-4 text-xs sm:text-lg max-w-3xl text-gray-300 px-2"
         >
-          Devplex is your instant
+          Your instant
           <span className="text-[#00BFFF]"> MVP machine.</span>
         </motion.p>
 
@@ -147,10 +205,10 @@ const handleGenerate = async () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 1 }}
-          className="flex items-center space-x-2 p-2 mt-2 max-w-md mx-auto bg-gray-950 rounded-lg shadow-md"
+          className="flex mt-6 items-center space-x-2 p-2  max-w-md mx-auto bg-gray-950 rounded-lg shadow-md"
         >
           <span
-            className={`font-medium ${
+            className={` text-sm md:text-base font-medium ${
               isDeveloperMode ? "text-gray-500" : "text-blue-500"
             }`}
           >
@@ -176,7 +234,7 @@ const handleGenerate = async () => {
           </button>
 
           <span
-            className={`font-medium ${
+            className={`text-sm md:text-base font-medium ${
               isDeveloperMode ? "text-green-400" : "text-gray-500"
             }`}
           >
@@ -190,6 +248,50 @@ const handleGenerate = async () => {
           transition={{ delay: 0.6, duration: 0.8 }}
           className="mt-4 flex flex-col items-center w-full bg-[#27272a6a] max-w-2xl border border-gray-500 rounded-xl shadow-lg mx-2"
         >
+          {/* {previewUrl && (
+            <div className="bg-black w-full rounded-xl p-4 h-fit">
+              <div className="relative w-28 h-28  bg-gray-800  rounded-xl mr-auto">
+                <img
+                  src={uploadedFileUrl || previewUrl}
+                  alt="Selected preview"
+                  className="w-full h-full  rounded-lg  object-cover "
+                />
+                <button
+                  onClick={handleRemoveImage}
+                  className="absolute -top-2 -right-2 cursor-pointer bg-gray-500 text-white rounded-full p-1"
+                  aria-label="Remove image"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          )} */}
+          {(isLoading || previewUrl) && (
+            <div className="bg-black w-full rounded-xl p-4 h-fit">
+              {isLoading ? (
+                <div className="w-28 h-28 bg-gray-800 rounded-xl flex items-center justify-center">
+                  <Loader size={26} className="animate-spin text-white" />
+                </div>
+              ) : (
+                previewUrl && (
+                  <div className="relative w-28 h-28 bg-gray-800 rounded-xl mr-auto">
+                    <img
+                      src={uploadedFileUrl || previewUrl}
+                      alt="Selected preview"
+                      className="w-full h-full rounded-lg object-cover"
+                    />
+                    <button
+                      onClick={handleRemoveImage}
+                      className="absolute -top-2 -right-2 cursor-pointer bg-gray-500 text-white rounded-full p-1"
+                      aria-label="Remove image"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )
+              )}
+            </div>
+          )}
           <textarea
             type="text"
             placeholder="How can Devplex help you today?"
@@ -227,13 +329,15 @@ const handleGenerate = async () => {
 
           <div className="flex justify-between p-2 items-center mt-2 w-full">
             <div className="flex gap-1">
-              <label
-                htmlFor="file-upload"
-                className="px-2 hover:bg-blue-500 py-1 text-sm cursor-pointer rounded flex items-center gap-1"
-              >
+              <label className="px-2 hover:bg-blue-500 py-1 text-sm cursor-pointer rounded flex items-center gap-1">
                 <Link size={15} />
                 Attach
-                <input id="file-upload" type="file" className="hidden" />
+                <input
+                  type="file"
+                  className="hidden"
+                  ref={fileInputRef}
+                  onChange={handleInputChange}
+                />
               </label>
 
               {/* <h1 className="px-2 py-1 hover:bg-blue-500 flex cursor-pointer text-sm items-center gap-1 rounded   ">
