@@ -18,8 +18,8 @@ import {
   Github,
   Twitter,
 } from "lucide-react";
-import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { useSelector } from "react-redux";
 
 // Animation variants
 const sectionVariants = {
@@ -111,76 +111,50 @@ function VisionMissionCard({ title, description, icon: Icon }) {
   );
 }
 
-// Team Member Card Component
-function TeamMemberCard({ name, role, bio, image, socialLinks }) {
-  const [showBio, setShowBio] = useState(false);
 
+
+
+function TeamMemberCard({ name, role, image, socialLinks }) {
   return (
     <motion.div
-      className="bg-gray-900/60 rounded-xl border max-w-92 min-w-72 border-blue-800/50 overflow-hidden shadow-lg shadow-blue-900/20"
+      className="bg-gray-900/60 rounded-2xl border border-white/10 overflow-hidden shadow-md hover:shadow-xl shadow-blue-900/30 transition-shadow duration-300"
       initial="rest"
       whileHover="hover"
       variants={cardHover}
     >
-      <div className="relative">
+      {/* Image Section */}
+      <div className="relative h-72 w-full">
         <img
           src={image}
           alt={name}
-          className="w-full h-64 object-cover object-center"
+          className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
       </div>
 
-      <div className="p-6">
-        <h3 className="text-xl font-bold text-white">{name}</h3>
-        <p className="text-blue-400 text-sm mb-3">{role}</p>
+      {/* Content Section */}
+      <div className="p-6 text-center flex flex-col items-center">
+        <h3 className="text-2xl font-semibold text-white">{name}</h3>
+        <p className="text-gray-400 text-sm mb-4">{role}</p>
 
-        <div className="flex space-x-3 mb-4">
+        {/* Social Links */}
+        <div className="flex flex-wrap justify-center gap-3">
           {socialLinks.map((link, index) => (
             <a
               key={index}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-300 hover:text-blue-500 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-all"
             >
-              {link.icon === "linkedin" && <Linkedin className="w-5 h-5" />}
-              {link.icon === "github" && <Github className="w-5 h-5" />}
-              {link.icon === "twitter" && <Twitter className="w-5 h-5" />}
+              {link.icon === "linkedin" && <Linkedin size={18} />}
+              <span>Connect</span>
             </a>
           ))}
-        </div>
-
-        <div>
-          <button
-            className="text-sm text-blue-300 hover:text-blue-500"
-            onClick={() => setShowBio(!showBio)}
-          >
-            {showBio ? "Show less" : "Read bio"}
-          </button>
-
-          <AnimatePresence>
-            {showBio && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="overflow-hidden"
-              >
-                <p className="text-blue-200 text-sm mt-2 leading-relaxed">
-                  {bio}
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </div>
     </motion.div>
   );
 }
-
-// Fixed ParallaxText component that doesn't use useTransform with useState
 function ParallaxText({ text }) {
   const [position, setPosition] = useState(0);
   const containerRef = useRef(null);
@@ -199,7 +173,7 @@ function ParallaxText({ text }) {
   return (
     <div className="overflow-hidden whitespace-nowrap py-4" ref={containerRef}>
       <motion.div
-        className="flex whitespace-nowrap text-7xl font-bold text-white"
+        className="flex whitespace-nowrap text-7xl font-bold text-gray-600"
         style={{ x: position }}
       >
         <span className="mr-12">{text}</span>
@@ -214,6 +188,7 @@ function ParallaxText({ text }) {
 
 // Main content
 function AboutUs() {
+    const { user, token } = useSelector((state) => state.auth);
   const philosophySteps = [
     {
       title: "Vision",
@@ -348,7 +323,7 @@ function AboutUs() {
     },
     {
       name: "Yash Tupkar",
-      role: "Software Engineer",
+      role: "Software Engineer (Full Stack)",
       // bio: "James oversees Devplex AI's infrastructure and ensures seamless scaling for enterprise clients. His background in cloud architecture and DevOps automation helps Devplex maintain 99.99% uptime while rapidly iterating on new features.",
       image: "/assets/yash_pf.jpg",
       socialLinks: [
@@ -374,29 +349,6 @@ function AboutUs() {
       <div className="fixed inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-tr from-black via-transparent to-blue-950/30 opacity-80" />
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
-        {/* Animated stars/particles */}
-        {[...Array(25)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 bg-white rounded-full"
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              scale: Math.random() * 0.5 + 0.5,
-            }}
-            animate={{
-              y: [0, -20, 0],
-              opacity: [0.1, 0.6, 0.1],
-              scale: [1, 1.5, 1],
-            }}
-            transition={{
-              duration: 2 + Math.random() * 6,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
       </div>
 
       {/* Hero Section */}
@@ -517,7 +469,7 @@ function AboutUs() {
       </motion.section>
 
       {/* Parallax Text - Fixed version */}
-      <div className="py-8 text-white overflow-hidden">
+      <div className="py-8 text-gray-600 overflow-hidden">
         <ParallaxText text="INNOVATION · EXCELLENCE · ACCESSIBILITY · INTELLIGENCE · " />
       </div>
 
@@ -580,7 +532,7 @@ function AboutUs() {
 
                   {/* Image */}
                   <motion.div
-                    className="md:w-1/2 bg-gray-800"
+                    className="md:w-1/2 bg-white rounded-2xl"
                     initial={{ opacity: 0, x: index % 2 === 0 ? 40 : -40 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.6, delay: 0.3 }}
@@ -595,50 +547,6 @@ function AboutUs() {
                     </div>
                   </motion.div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Metrics */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        viewport={{ once: true }}
-        className="py-20 bg-gray-900/30 px-4 relative overflow-hidden"
-      >
-        {/* Background element */}
-        <div className="absolute inset-0 -z-10">
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-blue-600/30 to-transparent" />
-            <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-blue-800/30 to-transparent" />
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-16">
-            <span className="bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-              Industry Leadership
-            </span>
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-            {metrics.map((item, index) => (
-              <motion.div
-                key={index}
-                className="p-6 bg-gray-900/60 rounded-xl border border-blue-800/50 backdrop-blur-lg shadow-lg shadow-blue-900/20"
-                whileHover={{ y: -8, scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <item.icon className="w-10 h-10 text-blue-400 mx-auto mb-4" />
-                <div className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-blue-400 to-blue-500 bg-clip-text text-transparent">
-                  {item.value}
-                </div>
-                <div className="text-white text-sm font-medium mb-2">
-                  {item.label}
-                </div>
-                <div className="text-blue-200 text-xs">{item.description}</div>
               </motion.div>
             ))}
           </div>
@@ -666,18 +574,19 @@ function AboutUs() {
             in AI research, engineering, and product design to revolutionize
             software development.
           </p>
-
-          <div className="flex justify-center gap-8 mb-24">
-            {founders.map((founder, index) => (
-              <TeamMemberCard
-                key={index}
-                name={founder.name}
-                role={founder.role}
-                bio={founder.bio}
-                image={founder.image}
-                socialLinks={founder.socialLinks}
-              />
-            ))}
+          <div className="w-full flex justify-center px-4 sm:px-6 lg:px-8">
+            <div className="w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 gap-y-12 gap-x-8 mb-24">
+              {founders.map((founder, index) => (
+                <TeamMemberCard
+                  key={index}
+                  name={founder.name}
+                  role={founder.role}
+                  bio={founder.bio}
+                  image={founder.image}
+                  socialLinks={founder.socialLinks}
+                />
+              ))}
+            </div>
           </div>
 
           <h2 className="text-3xl font-bold text-white text-center mb-6">
@@ -692,17 +601,19 @@ function AboutUs() {
             democratizing software development.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {teamMembers.map((member, index) => (
-              <TeamMemberCard
-                key={index}
-                name={member.name}
-                role={member.role}
-                bio={member.bio}
-                image={member.image}
-                socialLinks={member.socialLinks}
-              />
-            ))}
+          <div className="w-full flex justify-center">
+            <div className="w-full max-w-7xl px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-24">
+              {teamMembers.map((member, index) => (
+                <TeamMemberCard
+                  key={index}
+                  name={member.name}
+                  role={member.role}
+                  bio={member.bio}
+                  image={member.image}
+                  socialLinks={member.socialLinks}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="mt-16 text-center">
@@ -725,6 +636,42 @@ function AboutUs() {
                 ></path>
               </svg>
             </a>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Metrics */}
+      <motion.section
+        initial="hidden"
+        whileInView="visible"
+        variants={sectionVariants}
+        viewport={{ once: true }}
+        className="py-20  px-4 relative overflow-hidden"
+      >
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl font-bold text-white text-center mb-16">
+            <span className="bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+              Industry Leadership
+            </span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+            {metrics.map((item, index) => (
+              <motion.div
+                key={index}
+                className="p-6 bg-gray-900/60 rounded-xl border border-white/20 backdrop-blur-lg shadow-lg shadow-gray/20"
+                whileHover={{ y: -8, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <item.icon className="w-10 h-10 text-blue-400 mx-auto mb-4" />
+                <div className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-blue-400 to-blue-500 bg-clip-text ">
+                  {item.value}
+                </div>
+                <div className="text-white text-sm font-medium mb-2">
+                  {item.label}
+                </div>
+                <div className="text-blue-200 text-xs">{item.description}</div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </motion.section>
@@ -765,8 +712,8 @@ function AboutUs() {
         className="py-20 px-4"
       >
         <div className="max-w-3xl mx-auto text-center">
-          <div className="bg-gradient-to-br from-fuchsia-600/20 via-purple-600/20 to-indigo-600/20 p-1 rounded-xl backdrop-blur-lg shadow-lg shadow-fuchsia-900/20">
-            <div className="bg-indigo-950/80 rounded-xl p-8">
+          <div className="bg-gradient-to-br from-blue via-white to-black p-1 rounded-xl backdrop-blur-lg shadow-lg ">
+            <div className="bg-black rounded-xl p-8">
               <h3 className="text-2xl font-bold text-white mb-6">
                 Start Your AI-Powered Journey
               </h3>
@@ -774,24 +721,26 @@ function AboutUs() {
                 <motion.a
                   href="/signup"
                   whileHover={{ scale: 1.03 }}
-                  className="bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white px-6 py-3 rounded-lg font-medium w-full sm:w-auto text-center shadow-lg shadow-fuchsia-900/20"
+                  className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-lg font-medium w-full sm:w-auto text-center shadow-lg shadow-fuchsia-900/20"
                 >
                   Start Free Trial
                 </motion.a>
                 <div className="flex items-center justify-center gap-2 text-indigo-200">
                   <span className="hidden sm:inline">or</span>
-                  <motion.a
-                    href="/login"
-                    whileHover={{ scale: 1.03 }}
-                    className="border border-indigo-700 hover:border-fuchsia-400/50 px-6 py-3 rounded-lg font-medium transition-colors w-full sm:w-auto text-center"
-                  >
-                    Existing Account? Sign In
-                  </motion.a>
+                  {!user && (
+                    <motion.a
+                      href="/login"
+                      whileHover={{ scale: 1.03 }}
+                      className="border border-indigo-700 hover:border-fuchsia-400/50 px-6 py-3 rounded-lg font-medium transition-colors w-full sm:w-auto text-center"
+                    >
+                      Existing Account? Sign In
+                    </motion.a>
+                  )}
                 </div>
               </div>
 
               <p className="text-indigo-200 mt-6 text-sm">
-                Join over 1,000 teams already transforming their development
+                Join over 100 teams already transforming their development
                 workflow
               </p>
             </div>
