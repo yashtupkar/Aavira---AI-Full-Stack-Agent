@@ -305,21 +305,21 @@ function AboutUs() {
     {
       name: "DeepJoy Roy",
       role: "Founder",
-      bio: "Alex is a former AI researcher at MIT with a passion for making complex technology accessible. After completing her PhD in Computer Science, she led several successful AI startups before founding Devplex AI to democratize software development.",
-      image: "/assets/team/alex-chen.jpg",
+      // bio: "Alex is a former AI researcher at MIT with a passion for making complex technology accessible. After completing her PhD in Computer Science, she led several successful AI startups before founding Devplex AI to democratize software development.",
+      image: "/assets/Deepjoy_pf.jpg",
       socialLinks: [
-        { icon: "linkedin", url: "https://linkedin.com" },
-        { icon: "twitter", url: "https://twitter.com" },
+        { icon: "linkedin", url: "https://www.linkedin.com/in/deepjoy-roy-ab81041bb" }
+        // { icon: "twitter", url: "https://twitter.com" },
       ],
     },
     {
       name: "Himanshu Raj",
       role: "Co-Founder",
-      bio: "With over 15 years of experience building scalable systems at tech giants like Google and Amazon, Marcus brings deep technical expertise to Devplex AI. He holds patents in distributed systems and has been recognized as a thought leader in AI-powered development.",
-      image: "/assets/team/marcus-johnson.jpg",
+      // bio: "With over 15 years of experience building scalable systems at tech giants like Google and Amazon, Marcus brings deep technical expertise to Devplex AI. He holds patents in distributed systems and has been recognized as a thought leader in AI-powered development.",
+      image: "/assets/Himanshu_pf.jpg",
       socialLinks: [
-        { icon: "linkedin", url: "https://linkedin.com" },
-        { icon: "github", url: "https://github.com" },
+        { icon: "linkedin", url: "https://www.linkedin.com/in/raj04h/"}
+        // { icon: "github", url: "https://github.com" },
       ],
     },
 
@@ -327,43 +327,43 @@ function AboutUs() {
 
   const teamMembers = [
     {
-      name: "David Park",
-      role: "Lead AI Engineer",
-      bio: "David specializes in machine learning systems that understand code context and developer intent. His research on neural code synthesis has been published in top AI conferences and implemented into Devplex's core technology.",
-      image: "/assets/team/david-park.jpg",
+      name: "Divya Agarwal",
+      role: "Data Engineer",
+      // bio: "David specializes in machine learning systems that understand code context and developer intent. His research on neural code synthesis has been published in top AI conferences and implemented into Devplex's core technology.",
+      image: "/assets/Divya_pf.jpg",
       socialLinks: [
-        { icon: "linkedin", url: "https://linkedin.com" },
-        { icon: "github", url: "https://github.com" },
+        { icon: "linkedin", url: "https://www.linkedin.com/in/divyaagarwal9082/"}
+        // { icon: "github", url: "https://github.com" },
       ],
     },
     {
-      name: "Emma Rodríguez",
-      role: "Head of User Experience",
-      bio: "Emma brings her expertise in cognitive psychology and interface design to ensure Devplex AI's powerful capabilities are accessible through intuitive interfaces. She previously led UX transformations at Fortune 500 companies.",
-      image: "/assets/team/emma-rodriguez.jpg",
+      name: "Shreya Yadav",
+      role: "Frontend Developer",
+      // bio: "Emma brings her expertise in cognitive psychology and interface design to ensure Devplex AI's powerful capabilities are accessible through intuitive interfaces. She previously led UX transformations at Fortune 500 companies.",
+      image: "/assets/shreya_pf.jpg",
       socialLinks: [
-        { icon: "linkedin", url: "https://linkedin.com" },
-        { icon: "twitter", url: "https://twitter.com" },
+        { icon: "linkedin", url: "https://www.linkedin.com/in/shreya-yadav-256a94200/" }
+        // { icon: "twitter", url: "https://twitter.com" },
       ],
     },
     {
-      name: "James Wilson",
-      role: "VP of Engineering",
-      bio: "James oversees Devplex AI's infrastructure and ensures seamless scaling for enterprise clients. His background in cloud architecture and DevOps automation helps Devplex maintain 99.99% uptime while rapidly iterating on new features.",
-      image: "/assets/team/james-wilson.jpg",
+      name: "Yash Tupkar",
+      role: "Software Engineer",
+      // bio: "James oversees Devplex AI's infrastructure and ensures seamless scaling for enterprise clients. His background in cloud architecture and DevOps automation helps Devplex maintain 99.99% uptime while rapidly iterating on new features.",
+      image: "/assets/yash_pf.jpg",
       socialLinks: [
-        { icon: "linkedin", url: "https://linkedin.com" },
-        { icon: "github", url: "https://github.com" },
+        { icon: "linkedin", url: "https://www.linkedin.com/in/yash-tupkar-4696a5290/" }
+        // { icon: "github", url: "https://github.com" },
       ],
     },
     {
-      name: "Aisha Patel",
-      role: "Head of Growth",
-      bio: "Aisha leverages her background in data science and digital marketing to drive Devplex AI's global expansion. She's passionate about helping developers and businesses discover how AI can transform their workflow and capabilities.",
-      image: "/assets/team/aisha-patel.jpg",
+      name: "Nitin Kumar Singh",
+      role: "AI/ML Engineer",
+      // bio: "Aisha leverages her background in data science and digital marketing to drive Devplex AI's global expansion. She's passionate about helping developers and businesses discover how AI can transform their workflow and capabilities.",
+      image: "/assets/Nitin_pf.jpg",
       socialLinks: [
-        { icon: "linkedin", url: "https://linkedin.com" },
-        { icon: "twitter", url: "https://twitter.com" },
+        { icon: "linkedin", url: "https://www.linkedin.com/in/nitin-kumar-sing/" }
+        // { icon: "twitter", url: "https://twitter.com" },
       ],
     },
   ];
