@@ -137,6 +137,9 @@ const websiteContext = `
        Responsibilities: API development, database management, server infrastructure
      • AI Engineer - Nitin Kumar Singh
        Responsibilities: AI Operations etc.
+     • Data Anlytics Engineer - Divya Agarwal
+       Responsibilities: Data Analytics etc.
+
    
    KEY FEATURES:
    - AI-Powered Website Builder: Instantly generate fully responsive and SEO-optimized websites using just a simple text prompt — no coding required.

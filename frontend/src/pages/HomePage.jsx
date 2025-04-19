@@ -51,46 +51,60 @@ const handleGenerate = async () => {
     return;
   }
 
-    const devKeywords = [
-      "website",
-      "web app",
-      "web",
-      "ui",
-      "make",
-      "react",
-      "node",
-      "code",
-      "api",
-      "html",
-      "css",
-      "javascript",
-      "frontend",
-      "backend",
-      "database",
-      "project",
-      "developer",
-      "app",
-      "develop",
-      "create"
-    ];
-    const isDevPrompt = devKeywords.some((keyword) =>
-      prompt.toLowerCase().includes(keyword)
-    );
+  // Developer mode OFF → always redirect to chatbot
+  if (!isDeveloperMode) {
+    setShowChatModal(true);
+    setTimeout(() => {
+      setShowChatModal(false);
+      navigate("/chatbot", { state: { prompt } });
+    }, 2000);
+    return;
+  }
 
-   if (!isDevPrompt) {
-     setShowChatModal(true); 
-     setTimeout(() => {
-       setShowChatModal(false);
-       navigate("/chatbot", { state: { prompt } });
-     }, 2000);
-     return;
-   }
+  // Developer mode ON → check for keywords
+  const devKeywords = [
+    "website",
+    "web app",
+    "web",
+    "ui",
+    "make",
+    "react",
+    "node",
+    "code",
+    "api",
+    "html",
+    "css",
+    "javascript",
+    "frontend",
+    "backend",
+    "database",
+    "project",
+    "developer",
+    "app",
+    "develop",
+    "create",
+  ];
 
+  const isDevPrompt = devKeywords.some((keyword) =>
+    prompt.toLowerCase().includes(keyword)
+  );
+
+  // If NOT a dev prompt → redirect to chatbot
+  if (!isDevPrompt) {
+    setShowChatModal(true);
+    setTimeout(() => {
+      setShowChatModal(false);
+      navigate("/chatbot", { state: { prompt } });
+    }, 2000);
+    return;
+  }
+
+  // Dev mode + matched keywords → generate code
   setError("");
   setLoading(true);
-  setProgress(0); 
+  setProgress(0);
   setStatus("loading");
-  setIsModalOpen(true); 
+  setIsModalOpen(true);
 
   try {
     const response = await axios.post(
@@ -112,7 +126,7 @@ const handleGenerate = async () => {
       setPrompt("");
 
       setTimeout(() => {
-        setIsModalOpen(false); 
+        setIsModalOpen(false);
         navigate(`/workspace/${response.data.sessionId}`);
       }, 1000);
     } else {
@@ -125,8 +139,20 @@ const handleGenerate = async () => {
   } finally {
     setLoading(false);
   }
-  };
+};
+
   
+  useEffect(() => {
+    let timer;
+    if (error || success) {
+      timer = setTimeout(() => {
+        if (error) setError(null);
+        if (success) setSuccess(null);
+      }, 2000); 
+    }
+
+    return () => clearTimeout(timer); 
+  }, [error, success]);
 
 const handleFileUpload = async (file) => {
   try {
@@ -241,31 +267,30 @@ const handleInputChange = (e) => {
             Developer Mode
           </span>
         </motion.div>
-
+        {error && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-red-500 text-xs sm:text-sm mt-2"
+          >
+            {error}
+          </motion.p>
+        )}
+        {success && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-green-500 text-xs sm:text-sm mt-2"
+          >
+            {success}
+          </motion.p>
+        )}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.6, duration: 0.8 }}
           className="mt-4 flex flex-col items-center w-full bg-[#27272a6a] max-w-2xl border border-gray-500 rounded-xl shadow-lg mx-2"
         >
-          {/* {previewUrl && (
-            <div className="bg-black w-full rounded-xl p-4 h-fit">
-              <div className="relative w-28 h-28  bg-gray-800  rounded-xl mr-auto">
-                <img
-                  src={uploadedFileUrl || previewUrl}
-                  alt="Selected preview"
-                  className="w-full h-full  rounded-lg  object-cover "
-                />
-                <button
-                  onClick={handleRemoveImage}
-                  className="absolute -top-2 -right-2 cursor-pointer bg-gray-500 text-white rounded-full p-1"
-                  aria-label="Remove image"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            </div>
-          )} */}
           {(isLoading || previewUrl) && (
             <div className="bg-black w-full rounded-xl p-4 h-fit">
               {isLoading ? (
@@ -292,6 +317,7 @@ const handleInputChange = (e) => {
               )}
             </div>
           )}
+
           <textarea
             type="text"
             placeholder="How can Devplex help you today?"
@@ -307,25 +333,6 @@ const handleInputChange = (e) => {
             className="w-full px-4 py-3 rounded-xl   focus:outline-none placeholder-gray-300 text-white  resize-none text-sm sm:text-base"
             autoFocus
           />
-
-          {error && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-red-500 text-xs sm:text-sm mt-2"
-            >
-              {error}
-            </motion.p>
-          )}
-          {success && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-green-500 text-xs sm:text-sm mt-2"
-            >
-              {success}
-            </motion.p>
-          )}
 
           <div className="flex justify-between p-2 items-center mt-2 w-full">
             <div className="flex gap-1">

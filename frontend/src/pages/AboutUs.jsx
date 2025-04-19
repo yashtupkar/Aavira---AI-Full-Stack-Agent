@@ -719,7 +719,9 @@ function AboutUs() {
               </h3>
               <div className="flex flex-col sm:flex-row justify-center items-stretch gap-4">
                 <motion.a
-                  href="/signup"
+                  
+                  
+                  href={user ? '/' : '/signup' }
                   whileHover={{ scale: 1.03 }}
                   className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-lg font-medium w-full sm:w-auto text-center shadow-lg shadow-fuchsia-900/20"
                 >
