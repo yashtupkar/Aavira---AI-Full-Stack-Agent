@@ -49,6 +49,7 @@ IMPORTANT FILE STRUCTURE REQUIREMENTS:
     - YourComponent.jsx
   - App.js (IMPORTANT: use .js extension, NOT .jsx)
   - index.js (at root level)
+  - index.css (if it generated then import in index.js otherwise dont import)
 
 USER REQUIREMENTS:
 ${userPrompt || "No additional requirements provided"}
