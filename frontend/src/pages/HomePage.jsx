@@ -14,6 +14,7 @@ import Testimonials from "../components/Testimonials";
 import HeroBottom from "../components/heroBottom";
 import Feature from "../components/Features";
 import DragDropFileUpload from "../components/Drag&DropFIle";
+import WaitingScreen from "../components/WaitingScreen";
 const Home = () => {
 
  const apiURL = import.meta.env.VITE_BASE_URL;
@@ -406,7 +407,7 @@ const handleInputChange = (e) => {
       <Footer />
 
       {isModalOpen && (
-        <VideoModal
+        <WaitingScreen
           isOpen={isModalOpen}
           progress={progress}
           status={status}
@@ -523,107 +524,107 @@ const handleInputChange = (e) => {
   );
 };
 
-const messages = [
-  "Adding files...",
-  "Creating files...",
-  "Setting up the environment...",
-  "Installing dependencies...",
-  "Starting the server...",
-  "Generating components...",
-  "Optimizing performance...",
-  "Finalizing setup...",
-  "Configuring database...",
-  "Deploying assets...",
-  "Compiling source code...",
-  "Testing API endpoints...",
-  "Building UI elements...",
-  "Deploying application...",
-  "Cleaning up temporary files...",
-  "Initializing final checks...",
-  "Launching project...",
-];
+// const messages = [
+//   "Adding files...",
+//   "Creating files...",
+//   "Setting up the environment...",
+//   "Installing dependencies...",
+//   "Starting the server...",
+//   "Generating components...",
+//   "Optimizing performance...",
+//   "Finalizing setup...",
+//   "Configuring database...",
+//   "Deploying assets...",
+//   "Compiling source code...",
+//   "Testing API endpoints...",
+//   "Building UI elements...",
+//   "Deploying application...",
+//   "Cleaning up temporary files...",
+//   "Initializing final checks...",
+//   "Launching project...",
+// ];
 
-const VideoModal = ({ isOpen,progress, status, onClose }) => {
+// const VideoModal = ({ isOpen,progress, status, onClose }) => {
 
-  const [currentMessage, setCurrentMessage] = useState(messages[0]);
-  const [index, setIndex] = useState(0);
+//   const [currentMessage, setCurrentMessage] = useState(messages[0]);
+//   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prevIndex) => {
-        const newIndex = (prevIndex + 1) % messages.length;
-        setCurrentMessage(messages[newIndex]);
-        return newIndex;
-      });
-    }, 2000);
+//   useEffect(() => {
+//     const interval = setInterval(() => {
+//       setIndex((prevIndex) => {
+//         const newIndex = (prevIndex + 1) % messages.length;
+//         setCurrentMessage(messages[newIndex]);
+//         return newIndex;
+//       });
+//     }, 2000);
 
-    return () => clearInterval(interval);
-  }, []);
-  if (!isOpen) return null; // Don't render if modal is closed
+//     return () => clearInterval(interval);
+//   }, []);
+//   if (!isOpen) return null; // Don't render if modal is closed
 
-  return (
-    <>
+//   return (
+//     <>
  
-      <div className="fixed inset-0 z-40 bg-gray-900 opacity-50"></div>
+//       <div className="fixed inset-0 z-40 bg-gray-900 opacity-50"></div>
 
-      <div className="fixed inset-0 z-50 flex justify-center items-center">
-        <div className="relative flex flex-col items-center gap-3 bg-black border border-white/20 p-6 rounded-lg shadow-lg w-full max-w-lg text-center">
+//       <div className="fixed inset-0 z-50 flex justify-center items-center">
+//         <div className="relative flex flex-col items-center gap-3 bg-black border border-white/20 p-6 rounded-lg shadow-lg w-full max-w-lg text-center">
    
-          {status !== "loading" && (
-            <button
-              onClick={onClose}
-              className="absolute top-2 right-3 text-white hover:text-gray-400"
-            >
-              <X size={24} />
-            </button>
-          )}
+//           {status !== "loading" && (
+//             <button
+//               onClick={onClose}
+//               className="absolute top-2 right-3 text-white hover:text-gray-400"
+//             >
+//               <X size={24} />
+//             </button>
+//           )}
 
-          {/* Dynamic Message */}
-          <h2 className="text-xl font-semibold mb-3 text-white animate-pulse">
-            {status === "loading"
-              ? "Processing your request..."
-              : status === "success"
-              ? "Success!"
-              : "Error! Please try again..."}
-          </h2>
+//           {/* Dynamic Message */}
+//           <h2 className="text-xl font-semibold mb-3 text-white animate-pulse">
+//             {status === "loading"
+//               ? "Processing your request..."
+//               : status === "success"
+//               ? "Success!"
+//               : "Error! Please try again..."}
+//           </h2>
 
-          {/* Loading Video / Success Animation */}
-          {status === "loading" ? (
-            <video
-              autoPlay
-              loop
-              muted
-              className="w-40 rounded-full border-4 border-white/20"
-            >
-              <source src="/assets/codevideo.mp4" type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-          ) : status === "success" ? (
-            <CheckCircle size={72} className="text-green-400 animate-bounce" />
-          ) : (
-            <AlertCircle size={64} className="text-red-400 animate-shake" />
+//           {/* Loading Video / Success Animation */}
+//           {status === "loading" ? (
+//             <video
+//               autoPlay
+//               loop
+//               muted
+//               className="w-40 rounded-full border-4 border-white/20"
+//             >
+//               <source src="/assets/codevideo.mp4" type="video/mp4" />
+//               Your browser does not support the video tag.
+//             </video>
+//           ) : status === "success" ? (
+//             <CheckCircle size={72} className="text-green-400 animate-bounce" />
+//           ) : (
+//             <AlertCircle size={64} className="text-red-400 animate-shake" />
                
-          )}
+//           )}
            
-          {status === "loading" && (
-            <h2 className="text-lg font-semibold mb-3 text-gray-400 ">
-            {currentMessage}
-          </h2>
-          )}
+//           {status === "loading" && (
+//             <h2 className="text-lg font-semibold mb-3 text-gray-400 ">
+//             {currentMessage}
+//           </h2>
+//           )}
           
 
        
-          <p className="text-white text-sm">
-            {status === "loading"
-              ? `Developing...`
-              : status === "success"
-              ? "Your project is ready!"
-              : "Something went wrong. Try again."}
-          </p>
-        </div>
-      </div>
-    </>
-  );
-};
+//           <p className="text-white text-sm">
+//             {status === "loading"
+//               ? `Developing...`
+//               : status === "success"
+//               ? "Your project is ready!"
+//               : "Something went wrong. Try again."}
+//           </p>
+//         </div>
+//       </div>
+//     </>
+//   );
+// };
 
 export default Home;

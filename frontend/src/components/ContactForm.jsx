@@ -63,18 +63,14 @@ const handleSubmit = async (e) => {
 
   return (
     <div className="bg-gradient-to-br from-gray-900 to-black py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
         <div className="rounded-2xl overflow-hidden shadow-2xl bg-gray-900 bg-opacity-60 backdrop-blur-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
             {/* Left Column - Info and Image */}
             <div className="relative">
-              {/* Overlay Image */}
+            
               <div className="absolute inset-0 z-0">
-                <img
-                  src="/api/placeholder/600/800"
-                  alt="Contact support team"
-                  className="w-full h-full object-cover opacity-40"
-                />
+                
                 <div className="absolute inset-0 bg-gradient-to-r from-indigo-900/80 to-gray-900/90"></div>
               </div>
 
