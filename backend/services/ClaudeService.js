@@ -45,6 +45,8 @@ Generate a programming code structure for a React project using Vite. Create mul
 
 IMPORTANT FILE STRUCTURE REQUIREMENTS:
 - Root folder
+  - pages/
+    - YourPage.jsx
   - components/
     - YourComponent.jsx
   - App.js (IMPORTANT: use .js extension, NOT .jsx)
@@ -88,7 +90,9 @@ MOST CRITICAL FILE EXTENSION REQUIREMENTS:
 1. ALWAYS use "App.js" (with .js extension) for the main App file in the root folder
 2. Use .jsx extension for component files in the components folder
 3. All examples and references must use "App.js", NOT "App.jsx"
-4. DO NOT use src/ folder structure - all files are at root level or in root/components/
+4. DO NOT use src/ folder structure - all files are at root level or in root/components/ & root/pages
+5. Use react-router for navigate to the another pages.
+6. Add Funtionalty to the websites (like form submission, popup, login, signup, etc.)
 
 Common Tailwind classes to use:
    - Layout: container, flex, grid, block, hidden
