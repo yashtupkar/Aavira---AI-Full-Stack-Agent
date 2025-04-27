@@ -77,7 +77,7 @@ export default function ServiceDown() {
             </div>
 
             <div className="pt-2 text-center text-sm text-zinc-500">
-              <p>Estimated completion: May 2, 2024</p>
+              <p>Estimated completion: 30 April 2025</p>
             </div>
           </div>
         </div>
