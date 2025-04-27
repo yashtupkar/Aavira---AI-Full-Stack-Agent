@@ -59,8 +59,8 @@ const isWorkspacePage =
       <AppSideBar />
       <ScrollToTop />
       <Routes>
-        {/* <Route path="/" element={<HomePage />} /> */}
-        <Route path="/" element={<ServiceDown />} />
+        <Route path="/" element={<HomePage />} />
+{/*         <Route path="/" element={<ServiceDown />} /> */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
