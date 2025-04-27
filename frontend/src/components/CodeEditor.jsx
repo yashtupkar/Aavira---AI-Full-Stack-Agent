@@ -7,8 +7,10 @@ import {
   SandpackFileExplorer,
 } from "@codesandbox/sandpack-react";
 import axios from "axios";
+
 import {
   Code,
+  FolderClock,
   GalleryThumbnails,
   Maximize,
   Minimize,
@@ -113,7 +115,16 @@ const CodeEditor = ({ sessionId, refetch}) => {
     }, []);
 
 
-  if (loading) return <p className="text-gray-300 p-4">Loading...</p>;
+  if (loading) return (
+    <div className="flex items-center justify-center bg-black min-h-screen">
+      <div className="text-center flex flex-col items-center">
+
+          <FolderClock size={50} className="text-gray-300" />
+    
+        <p className="text-gray-300 mt-2">Loading...</p>
+      </div>
+    </div>
+  );
 
   return (
     <div>

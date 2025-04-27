@@ -86,7 +86,7 @@ const Navbar = () => {
   return (
     <>
       <nav
-        className={`w-full  text-white py-4 px-4 sm:px-6 md:px-10 flex items-center justify-between  sticky top-0 z-50 transition-all duration-300 ${
+        className={`w-full  text-white py-4 pl-10 pr-4 sm:px-6 md:px-10 flex items-center justify-between  sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
             ? "py-3 bg-[#18181B] border-b border-white/10 backdrop-blur-sm"
             : "bg-black"

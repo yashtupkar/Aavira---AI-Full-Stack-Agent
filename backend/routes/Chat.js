@@ -3,6 +3,7 @@ const Chat = require("../models/ChatSchema");
 const Project = require("../models/ProjectSchema");
 const { v4: uuidv4 } = require("uuid");
 const generateCodeFromAI = require("../services/ClaudeService");
+const generateCodeFromGemini = require("../services/geminiService");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
@@ -35,23 +36,87 @@ router.post("/start-chat", async (req, res) => {
     let aiResponse,
       aiError = null;
 
-    try {
-      aiResponse = await generateCodeFromAI(prompt);
+    // try {
+    //   aiResponse = await generateCodeFromAI(prompt);
 
-      if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
-        aiError = new Error("Incomplete AI response");
-        aiError.code = "AI_INCOMPLETE_RESPONSE";
-        throw aiError;
+    //   if (!aiResponse) {
+    //     console.log("gemini service activated");
+    //      aiResponse = await generateCodeFromGemini(prompt);
+    //   }
+
+    //   if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
+    //     aiError = new Error("Incomplete AI response");
+    //     aiError.code = "AI_INCOMPLETE_RESPONSE";
+    //     throw aiError;
+    //   }
+    // } catch (error) {
+    //   console.error("AI Service Error:", {
+    //     message: error.message,
+    //     stack: error.stack,
+    //     code: error.code || "UNKNOWN_AI_ERROR",
+    //   });
+    //   aiError = error;
+    // }
+
+try {
+  try {
+    aiResponse = await generateCodeFromAI(prompt); // Attempts to use Claude
+
+    // Check if the response contains an error object from our function
+    if (aiResponse && aiResponse.error) {
+      // This means the generateCodeFromAI function returned an error object
+      if (
+        aiResponse.code === "HTTP_401" ||
+        (aiResponse.details && aiResponse.details.includes("401")) ||
+        aiResponse.apiErrorDetails?.error?.code === 401
+      ) {
+        console.log(
+          "Claude API authentication failed, falling back to Gemini:",
+          aiResponse.details
+        );
+        aiResponse = await generateCodeFromGemini(prompt);
+      } else {
+        // For other errors returned by the function, create a proper error object
+        const funcError = new Error(aiResponse.details || aiResponse.error);
+        funcError.code = aiResponse.code;
+        funcError.details = aiResponse;
+        throw funcError;
       }
-    } catch (error) {
-      console.error("AI Service Error:", {
-        message: error.message,
-        stack: error.stack,
-        code: error.code || "UNKNOWN_AI_ERROR",
-      });
-      aiError = error;
     }
+  } catch (claudeError) {
+    // This handles errors thrown during the API call or those we threw above
+    if (
+      claudeError.response?.error?.code === 401 ||
+      claudeError.response?.status === 401 ||
+      claudeError.message?.includes("401") ||
+      claudeError.code === "HTTP_401"
+    ) {
+      console.log(
+        "Claude API authentication failed, falling back to Gemini:",
+        claudeError.response?.error?.message || claudeError.message
+      );
+      aiResponse = await generateCodeFromGemini(prompt);
+    } else {
+      // If it's a different type of error with Claude, re-throw it
+      throw claudeError;
+    }
+  }
 
+  // Validate the response regardless of which service provided it
+  if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
+    aiError = new Error("Incomplete AI response");
+    aiError.code = "AI_INCOMPLETE_RESPONSE";
+    throw aiError;
+  }
+} catch (error) {
+  console.error("AI Service Error:", {
+    message: error.message,
+    stack: error.stack,
+    code: error.code || "UNKNOWN_AI_ERROR",
+    response: error.response?.error || error.response || error.details,
+  });
+  aiError = error;
+}
     const messages = [
       { role: "user", content: prompt },
       {

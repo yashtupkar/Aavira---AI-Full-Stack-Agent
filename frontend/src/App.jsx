@@ -23,6 +23,7 @@ import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import ProfileSettings from "./pages/Profile";
 import ChatAssistant from "./components/ChatAssistant";
+import AppSideBar from "./components/AppSideBar";
 
 const App = () => {
   return (
@@ -54,6 +55,7 @@ const isWorkspacePage =
     <>
       <ToastContainer />
       {!isWorkspacePage && <Navbar />}
+      <AppSideBar/>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />

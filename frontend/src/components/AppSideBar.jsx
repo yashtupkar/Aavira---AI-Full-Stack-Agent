@@ -115,7 +115,7 @@ const AppSideBar = () => {
     <>
       <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       {user && (
-        <div className="fixed  top-0 left-0 h-screen w-16 group z-30">
+        <div className="fixed  top-0 left-0 h-screen w-16 group z-[100] md:z-30">
           <div className="w-16 h-full flex flex-col items-center justify-between bg-transparent md:bg-black bg-opacity-25 md:border md:border-gray-800 overflow-hidden">
             <img
               src="/assets/logo.png"
@@ -124,7 +124,7 @@ const AppSideBar = () => {
             />
             <div
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="flex fixed top-16 left-0 md:static md:top-auto md:left-auto  mobile-toggle-button bg-gray-800 flex-col mt-0 gap-2 md:gap-4 items-center md:bg-transparent rounded p-2 md:p-0 text-gray-400 mb-6"
+              className="flex fixed top-3.5  left-0 md:static md:top-auto md:left-auto  mobile-toggle-button  flex-col mt-0 gap-2 md:gap-4 items-center bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-300 mb-6"
             >
               <span className="hidden md:block">
                 <Avatar
@@ -169,7 +169,6 @@ const AppSideBar = () => {
                 </button>
               </div>
 
-        
               <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent pr-2 px-4">
                 {todayChats.length === 0 && olderChats.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-gray-500">

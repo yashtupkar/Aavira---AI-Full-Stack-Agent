@@ -206,7 +206,7 @@ const handleInputChange = (e) => {
 
   return (
     <div className={`bg-black h-full min-h-screen ${user && "ml-0 md:ml-12"}`}>
-      <AppSideBar />
+  
 
       <div className="relative overflow-hidden  min-h-screen h-full pt-20  flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-bl from-black via-gray-900 to-black text-white">
         <motion.h1

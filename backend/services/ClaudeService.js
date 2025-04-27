@@ -1,4 +1,3 @@
-
 const axios = require("axios");
 
 const generateCodeFromAI = async (userPrompt) => {
@@ -92,10 +91,8 @@ MOST CRITICAL FILE EXTENSION REQUIREMENTS:
 
 Common Tailwind classes to use:
    - Layout: container, flex, grid, block, hidden
-   - Spacing: p-4, m-2, py-4, mx-auto
    - Sizing: w-full, h-screen, max-w-md
    - Typography: text-lg, font-bold, text-center
-   - Colors: text-blue-500, bg-gray-100, border-red-200
    - Effects: shadow-md, rounded-lg, opacity-80
    - States: hover:text-blue-600, focus:ring-2
 
@@ -110,6 +107,9 @@ STYLING Guidelines:
 - Use rounded corners for elements
 - Implement card-based layouts where necessary
 - Create modern input fields for forms
+
+For Images: 
+Only use Pexels free stock images , only add working images.
 
 Your response must be valid JSON ONLY, beginning with { and ending with }.
 Do not wrap the response in markdown or add any extraneous text.

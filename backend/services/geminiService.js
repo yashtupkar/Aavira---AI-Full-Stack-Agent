@@ -3,7 +3,7 @@ const dedent = require("dedent");
 
 const MAX_RETRIES = 2;
 
-const generateCodeFromAI = async (userPrompt, retryCount = 0) => {
+const generateCodeFromGemini = async (userPrompt, retryCount = 0) => {
   const API_KEY = process.env.GEMINI_API;
 
   if (!API_KEY) {
@@ -345,4 +345,4 @@ RESPONSE FORMAT:
   }
 };
 
-module.exports = generateCodeFromAI;
+module.exports = generateCodeFromGemini;

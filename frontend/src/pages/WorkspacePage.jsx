@@ -110,8 +110,8 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
 
   return (
     <div className="w-full overflow-y-hidden bg-black h-screen flex flex-col gap-2 overflow-hidden">
-      {/* Navbar */}
-      <div className="w-full flex items-center justify-between px-4 h-14 border-b border-white/20">
+  
+      <div className="w-full flex items-center justify-between pl-10 pr-4 h-18 border-b border-white/20">
         <div className="ml-0 md:ml-18 px-2 flex gap-4 py-2 rounded bg-white/20">
           <h1 className="text-white flex items-center gap-2 text-sm">
             <FolderGit2 size={20} className="text-gray-300" />
@@ -135,7 +135,7 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
         </div>
       </div>
 
-      <AppSideBar />
+   
 
       <div className="flex gap-4 px-0 md:px-8">
         <div className=" w-full md:w-1/2 h-[90vh] flex flex-col justify-between gap-4 ml-0 md:ml-12 md:border border-white/20 p-2 md:p-4 rounded-lg bg-gray-900/50 backdrop-blur-sm">
