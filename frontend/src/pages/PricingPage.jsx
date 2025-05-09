@@ -6,12 +6,11 @@ import AppSideBar from '../components/AppSideBar'
 
 const PricingPage = () => {
   return (
-    <div>
-      
+    <div className="mt-16">
       <Pricing />
-      <Footer/>
+      <Footer />
     </div>
-  )
+  );
 }
 
 export default PricingPage

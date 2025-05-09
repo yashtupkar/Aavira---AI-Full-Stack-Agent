@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Avatar from 'react-avatar';
 import CodeEditor from "../components/CodeEditor";
 import AppSideBar from "../components/AppSideBar";
-import { Bot, CheckCircle, ChevronsDown, ChevronsUp, CircleStop, ExternalLink, FolderGit2, FolderInput, Link, Rocket, SendHorizontal } from "lucide-react";
+import { Bot, CheckCircle, ChevronsDown, ChevronsUp, CircleStop, ExternalLink, FolderGit2, FolderInput, LaptopMinimalCheck, Link, Rocket, SendHorizontal } from "lucide-react";
 import { Check } from "lucide-react";
 import axios from "axios";
 import { FaFigma } from "react-icons/fa";
@@ -110,7 +110,6 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
 
   return (
     <div className="w-full overflow-y-hidden bg-black h-screen flex flex-col gap-2 overflow-hidden">
-  
       <div className="w-full flex items-center justify-between pl-10 pr-4 h-18 border-b border-white/20">
         <div className="ml-0 md:ml-18 px-2 flex gap-4 py-2 rounded bg-white/20">
           <h1 className="text-white flex items-center gap-2 text-sm">
@@ -121,8 +120,13 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
           </h1>
         </div>
         <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
+          <h2 className="text-sm flex gap-1 items-center  cursor-pointer bg-gradient-to-r from-green-500 to-blue-500 text-white py-1 px-2 rounded">
+            <span className="hidden md:block">Testing</span>{" "}
+            <LaptopMinimalCheck size={20} />
+          </h2>
           <h2 className="text-sm flex gap-1 items-center text-gray-300 cursor-pointer bg-gray-900 hover:bg-gray-800 py-1 px-2 rounded">
-            Export <FolderInput size={20} />
+            <span className="hidden md:block">Export</span> {" "}
+            <FolderInput size={20} />
           </h2>
           <h2
             onClick={() => {
@@ -134,8 +138,6 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
           </h2>
         </div>
       </div>
-
-   
 
       <div className="flex gap-4 px-0 md:px-8">
         <div className=" w-full md:w-1/2 h-[90vh] flex flex-col justify-between gap-4 ml-0 md:ml-12 md:border border-white/20 p-2 md:p-4 rounded-lg bg-gray-900/50 backdrop-blur-sm">
@@ -276,12 +278,11 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
                 onClick={() => {
                   enhanceProject(newPrompt, sessionId);
                 }}
-                
                 className="px-3 cursor-pointer py-2 text-md font-semibold bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg shadow-lg hover:from-blue-500 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <div className="flex items-center gap-1">
-                    <CircleStop/>
+                    <CircleStop />
                   </div>
                 ) : (
                   <div className="flex items-center gap-1">
@@ -325,7 +326,7 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
             isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
           }`}
         >
-       <div
+          <div
             onClick={() =>
               setIsCodeEditorOpen((prev) =>
                 prev === "true" ? "false" : "true"

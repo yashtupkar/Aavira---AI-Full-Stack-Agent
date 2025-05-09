@@ -10,7 +10,8 @@ import {
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
-import { ToastContainer } from "react-toastify";
+// import { ToastContainer } from "react-toastify";
+import { Toaster } from "react-hot-toast";
 import AuthSuccess from "./components/AuthSuccess";
 import WorkspacePage from "./pages/WorkspacePage";
 import PricingPage from "./pages/PricingPage";
@@ -25,6 +26,7 @@ import ProfileSettings from "./pages/Profile";
 import ChatAssistant from "./components/ChatAssistant";
 import AppSideBar from "./components/AppSideBar";
 import ServiceDown from "./components/SeviceDown";
+import InitialProfileSetup from "./pages/InitialProfileSetup";
 
 const App = () => {
   return (
@@ -50,17 +52,20 @@ const AppContent = () => {
 const isWorkspacePage =
   location.pathname.startsWith("/workspace/") ||
   location.pathname.startsWith("/login") ||
+  location.pathname.startsWith("/profile-setup") ||
   location.pathname.startsWith("/signup");
 
+  const isInitialProfileSetup = location.pathname.startsWith("/profile-setup");
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
+      <Toaster />
       {!isWorkspacePage && <Navbar />}
-      <AppSideBar />
+      {!isInitialProfileSetup && <AppSideBar />}
       <ScrollToTop />
       <Routes>
-        {/* <Route path="/" element={<HomePage />} /> */}
-        <Route path="/" element={<ServiceDown />} />
+        <Route path="/" element={<HomePage />} />
+        {/* <Route path="/" element={<ServiceDown />} /> */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
@@ -72,6 +77,7 @@ const isWorkspacePage =
         <Route path="/security" element={<Security />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/profile" element={<ProfileSettings />} />
+        <Route path="/profile-setup" element={<InitialProfileSetup />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
       </Routes>
     </>

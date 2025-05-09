@@ -13,6 +13,9 @@ const UserSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
   projects: [{ type: mongoose.Schema.Types.ObjectId, ref: "Project" }],
   chats: [{ type: mongoose.Schema.Types.ObjectId, ref: "Chat" }],
+  firstLogin: {
+    type:Boolean, default: true
+  }
 });
 
 const User = mongoose.model("User", UserSchema);

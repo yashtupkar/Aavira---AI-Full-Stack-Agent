@@ -107,6 +107,10 @@ router.get("/github/callback", async (req, res, next) => {
 router.post("/sign-up", async (req, res) => {
   try {
     const { email, password } = req.body;
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+          return res.status(400).json({ error: "Email already exists!" });
+        }
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new User({ email, password: hashedPassword });
     await newUser.save();
@@ -135,10 +139,14 @@ router.post("/sign-in", async (req, res) => {
       secure: true,
       sameSite: "strict",
     });
+
+   
+
       res.json({
         message: "Login successful",
         token,
         userId: user.id,
+        firstLogin: user.firstLogin,
         user: {
           _id: user.id,
           email: user.email,
@@ -146,7 +154,7 @@ router.post("/sign-in", async (req, res) => {
       });
   } catch (error) {
     console.error("Error during sign-in:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Error! Please try again." });
   }
 });
 
@@ -198,10 +206,17 @@ router.put("/update-user/:id", async (req, res) => {
     const { id } = req.params;
     const updatedData = req.body;
 
-    const updatedUser = await User.findByIdAndUpdate(id, updatedData, {
-      new: true, // return the updated document
-      runValidators: true, // ensure schema validations are applied
-    });
+    const updatedUser = await User.findByIdAndUpdate(
+      id,
+      { ...updatedData, firstLogin: false },
+      {
+        new: true, // return the updated document
+        runValidators: true, // ensure schema validations are applied
+      }
+    );
+    
+
+    
 
     if (!updatedUser) {
       return res.status(404).json({ message: "User not found" });
