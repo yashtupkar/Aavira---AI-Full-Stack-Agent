@@ -135,7 +135,7 @@ const AppSideBar = () => {
             </div>
 
             <div>
-              <div className="w-full hidden md:block h-fit gap-2 mb-6 flex flex-col items-center">
+              <div className="w-full hidden md:flex h-fit gap-2 mb-6 md:flex-col items-center">
                 <div className="bg-gray-800 px-3 py-2 text-white rounded-md">
                   <Settings size={20} />
                 </div>
