@@ -558,6 +558,7 @@ import HeroBottom from "../components/heroBottom";
 import Feature from "../components/Features";
 import DragDropFileUpload from "../components/Drag&DropFIle";
 import WaitingScreen from "../components/WaitingScreen";
+import UpgradePopup from "../components/UpgradePopup";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [prompt, setPrompt] = useState("");
@@ -745,6 +746,7 @@ const Home = () => {
 
   return (
     <div className={`bg-black h-full min-h-screen mt-16`}>
+      <UpgradePopup/>
       <div className="relative overflow-hidden min-h-screen h-full pt-20 flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden z-0">

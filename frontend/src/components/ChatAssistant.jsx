@@ -1352,7 +1352,7 @@ export default function ChatAssistant() {
       }
 
       return (
-        <div className="relative rounded-lg overflow-hidden my-4 border border-gray-800 group">
+        <div className="relative mt-16 rounded-lg overflow-hidden my-4 border border-gray-800 group">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3 py-2 bg-black border-b border-gray-800">
             <span className="text-xs font-mono text-gray-400 break-words">
               {language || "code"}

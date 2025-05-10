@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setUser } from "../../redux/authSlice";
 import { toast } from "react-hot-toast";
@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import Loader from "../components/Loader";
 import axios from "axios";
+import { User } from "lucide-react";
 
 const InitialProfileSetup = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -14,18 +15,51 @@ const InitialProfileSetup = () => {
   const { user, token } = useSelector((state) => state.auth);
   const [isLoading, setIsLoading] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
+  const [isAvatarSet, setIsAvatarSet] = useState(false);
   const [step, setStep] = useState(1);
   const totalSteps = 3;
   const [[currentStep, direction], setCurrentStep] = useState([step, 0]);
+  const fileInputRef = useRef(null);
 
   // Profile data state
   const [profileData, setProfileData] = useState({
+    avatar:"",
     username: "",
     name: "",
     bio: "",
     email: user?.email || "",
     phone: "",
   });
+
+  const fetchUserData = async () => {
+    try {
+      setIsLoading(true);
+      const response = await axios.get(`${apiURL}/auth/user/${user._id}`);
+      const userData = response.data;
+
+      // Update state with fetched data
+      setProfileData({
+        avatar: userData?.avatar || "",
+        username: userData?.username || "",
+        name: userData?.name || "",
+        bio: userData?.bio || "",
+        email: userData?.email || "",
+        phone: userData?.phone || "",
+      });
+
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+      toast.error("Failed to load profile data");
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user?._id) {
+      fetchUserData();
+    }
+  }, [user?._id]);
 
   // Sync step changes
   useEffect(() => {
@@ -54,50 +88,77 @@ const InitialProfileSetup = () => {
     }
   };
 
-  // const handleComplete = async (e) => {
-  //   e.preventDefault();
-  //   try {
-  //     setIsLoading(true);
 
-  //     const response = await fetch(`${apiURL}/auth/update-user/${user._id}`, {
-  //       method: "PUT",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //       body: JSON.stringify(profileData),
-  //     });
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  //     const data = await response.json();
+    setIsAvatarSet(false);
 
-  //     if (!response.ok) {
-  //       throw new Error(data.message || "Failed to update profile");
-  //     }
+    // 1. Create and set temporary preview URL
+    let previewUrl;
+    try {
+      previewUrl = URL.createObjectURL(file);
+      setProfileData((prev) => ({
+        ...prev,
+        avatar: previewUrl,
+      }));
 
-  //     const updatedUser = data.updatedUser || data.user || {};
-  //     dispatch(
-  //       setUser({
-  //         user: { ...user, ...updatedUser, onboarded: true },
-  //         token: token,
-  //       })
-  //     );
+      // 2. Prepare and validate file before upload
+      const validTypes = ["image/jpeg", "image/png", "image/webp"];
+      const maxSizeMB = 5;
 
-  //     toast.success("Profile setup complete!");
-  //     setIsCompleting(true);
+      if (!validTypes.includes(file.type)) {
+        throw new Error("Only JPG, PNG, or WEBP images are allowed");
+      }
 
-  //     setTimeout(() => {
-  //       navigate("/");
-  //     }, 2000);
-  //   } catch (error) {
-  //     console.error("Error saving profile:", error);
-  //     toast.error(error.message || "Failed to complete profile setup.");
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
+      if (file.size > maxSizeMB * 1024 * 1024) {
+        throw new Error(`Image must be smaller than ${maxSizeMB}MB`);
+      }
 
-  // Animation variants
- 
+      // 3. Upload to Cloudinary
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", "your_upload_preset"); // If using unsigned uploads
+
+      const response = await axios.post(`${apiURL}/upload`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        withCredentials: true, // For session cookies if needed
+        onUploadProgress: (progressEvent) => {
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          console.log(`Upload progress: ${percent}%`);
+        },
+      });
+
+      const { url, public_id } = response.data;
+
+      // 4. Update with Cloudinary URL
+      setProfileData((prev) => ({
+        ...prev,
+        avatar: url,
+        avatarPublicId: public_id, // Store for future updates/deletion
+      }));
+
+      setIsAvatarSet(true);
+      toast.success("Avatar uploaded successfully!");
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast.error(error.message || "Error uploading avatar");
+
+      // Reset to previous avatar if available
+      setProfileData((prev) => ({
+        ...prev,
+        avatar: prev.originalAvatar || DEFAULT_AVATAR_URL,
+      }));
+    } finally {
+      // Always clean up the preview URL
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }
+  };
   const handleComplete = async (e) => {
     e.preventDefault();
 
@@ -140,6 +201,7 @@ const InitialProfileSetup = () => {
       setIsLoading(false);
     }
   };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -276,7 +338,7 @@ const InitialProfileSetup = () => {
               initial="enter"
               animate="center"
               exit="exit"
-              className="space-y-6"
+              className="space-y-3"
             >
               <motion.h2
                 variants={itemVariants}
@@ -288,6 +350,37 @@ const InitialProfileSetup = () => {
                 Let's start with the basics about you
               </motion.p>
               <div className="space-y-5">
+                <div className="flex gap-2 items-center mb-2">
+                  <div className="w-16 h-16  rounded-full overflow-hidden  border border-gray-400 shadow-lg">
+                    {isAvatarSet ? (
+                      <img
+                        src={profileData?.avatar || user?.avatar}
+                        className="w-full h-full object-cover rounded-full"
+                        alt="User Avatar"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 flex items-center justify-center rounded-full ">
+                        <User size={22} />
+                      </div>
+                    )}
+                  </div>
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    ref={fileInputRef}
+                  />
+
+                  <button
+                    onClick={() => fileInputRef.current.click()}
+                    className="bg-gradient-to-r w-fit from-green-500 to-blue-500 hover:bg-indigo-700 text-white text-xs sm:text-sm px-4 py-2 rounded-md transition-colors "
+                  >
+                    Add avatar
+                  </button>
+                </div>
+
                 <motion.div variants={itemVariants}>
                   <label
                     htmlFor="username"

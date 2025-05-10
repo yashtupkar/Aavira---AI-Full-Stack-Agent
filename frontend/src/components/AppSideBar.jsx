@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { logout } from "../../redux/authSlice";
+import { BiMessageSquareAdd, BiMessageSquareDetail } from "react-icons/bi";
 import axios from "axios";
 import {
   PanelLeftOpen,
@@ -15,8 +16,11 @@ import {
   Gift,
   MessageSquare,
   MessageSquareWarning,
+  Trash2,
+  LaptopMinimalCheck,
 } from "lucide-react";
 import SettingPanel from "./SettingPanel";
+import { FaCrown } from "react-icons/fa6";
 
 const AppSideBar = () => {
   const dispatch = useDispatch();
@@ -125,17 +129,24 @@ const AppSideBar = () => {
               />
 
               <div className="w-full h-fit gap-2 mt-10 flex flex-col items-center">
-                <div className="bg-blue-500 px-3 py-2 text-white rounded-md">
-                  <MessageSquarePlus size={20} />
+                <div className="bg-gradient-to-r from-green-500 to-blue-500 px-3 py-2 text-white rounded-md">
+                  <BiMessageSquareAdd size={20} />
                 </div>
                 <div className="bg-gray-800 text-white px-3 py-2 rounded-md">
-                  <MessageSquare size={20} />
+                  <BiMessageSquareDetail size={20} />
+                </div>
+                <div className="relative text-sm flex gap-1 items-center  cursor-pointer bg-gray-800 text-white px-3 py-2 rounded-md">
+                  <span className="absolute -top-1 -left-1  text-yellow-500 -rotate-25">
+                    <FaCrown size={16} />
+                  </span>
+
+                  <LaptopMinimalCheck size={20} />
                 </div>
               </div>
             </div>
 
             <div>
-              <div className="w-full hidden md:block h-fit gap-2 mb-6 flex flex-col items-center">
+              <div className="w-full hidden md:flex h-fit gap-2 mb-6  md:flex-col items-center">
                 <div className="bg-gray-800 px-3 py-2 text-white rounded-md">
                   <Settings size={20} />
                 </div>
@@ -147,6 +158,9 @@ const AppSideBar = () => {
                 </div>
                 <div className="bg-gray-800 text-white px-3 py-2 rounded-md">
                   <LogOut size={20} />
+                </div>
+                <div className="bg-gray-800 text-yellow-400 px-3 py-2 rounded-md">
+                  <FaCrown size={20} />
                 </div>
               </div>
               <div
@@ -190,9 +204,9 @@ const AppSideBar = () => {
               <div className="p-4">
                 <button
                   onClick={() => navigate("/")}
-                  className="w-fit flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-xl hover:bg-blue-600 cursor-pointer transition-colors"
+                  className="w-fit flex items-center gap-2 bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 cursor-pointer transition-colors"
                 >
-                  <MessageSquarePlus size={20} />
+                  <BiMessageSquareAdd size={20} />
                   <span>New chat</span>
                 </button>
               </div>
@@ -217,7 +231,7 @@ const AppSideBar = () => {
                             }}
                             className="w-full cursor-pointer flex items-center gap-2 rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
                           >
-                            <MessageSquare size={18} />
+                            <BiMessageSquareDetail size={18} />
                             <span className="truncate max-w-[180px]">
                               {chat.messages.find((msg) => msg.role === "user")
                                 ?.content || "New Chat"}
@@ -233,16 +247,24 @@ const AppSideBar = () => {
                         {olderChats.reverse().map((chat) => (
                           <button
                             key={chat._id}
-                            onClick={() => {
-                              navigate(`/workspace/${chat.sessionId}`);
-                              setIsSidebarOpen(false);
-                            }}
-                            className="w-full cursor-pointer flex items-center gap-2 rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
+                            className="w-full cursor-pointer flex items-center justify-between  rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
                           >
-                            <MessageSquare size={18} />
-                            <span className="truncate max-w-[180px]">
-                              {chat.messages.find((msg) => msg.role === "user")
-                                ?.content || "New Chat"}
+                            <div
+                              onClick={() => {
+                                navigate(`/workspace/${chat.sessionId}`);
+                                setIsSidebarOpen(false);
+                              }}
+                              className="flex gap-2 items-center"
+                            >
+                              <BiMessageSquareDetail size={18} />
+                              <span className="truncate max-w-[180px]">
+                                {chat.messages.find(
+                                  (msg) => msg.role === "user"
+                                )?.content || "New Chat"}
+                              </span>
+                            </div>
+                            <span className="text-gray-500 hover:bg-gray-600 hover:text-white p-1 rounded-full">
+                              <Trash2 size={18} />
                             </span>
                           </button>
                         ))}
@@ -253,7 +275,7 @@ const AppSideBar = () => {
               </div>
 
               {/* Bottom Actions */}
-              <div className="border-t border-gray-800 pt-4 pb-4">
+              <div className="border-t border-gray-800 pt-4 ">
                 {bottomActions.map((item, index) => (
                   <button
                     key={index}
@@ -269,6 +291,16 @@ const AppSideBar = () => {
                     <span>{item.label}</span>
                   </button>
                 ))}
+              </div>
+              <div className="w-full p-3">
+                <button
+                  onClick={() => {
+                    navigate("/pricing");
+                  }}
+                  className="flex items-center transition-all ease-in-out duration-300 hover:scale-103 gap-2 justify-center w-full p-3 cursor-pointer rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white"
+                >
+                  <FaCrown size={18} /> Upgrade Plan
+                </button>
               </div>
 
               {/* User Profile Section */}

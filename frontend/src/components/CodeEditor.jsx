@@ -223,7 +223,7 @@ const CodeEditor = ({ sessionId, refetch}) => {
             >
               <button
                 onClick={() => setIsMaximized(!isMaximized)}
-                className="absolute top-0 right-0 z-[10000] px-4 py-2 bg-black text-white rounded-md shadow-md hover:bg-gray-800 transition"
+                className="absolute top-0 right-0 z-40 px-4 py-2 bg-black text-white rounded-md shadow-md hover:bg-gray-800 transition"
               >
                 {isMaximized ? <Minimize size={20} /> : <Maximize size={20} />}
               </button>

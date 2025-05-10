@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Footer from "../components/Footer";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
@@ -12,6 +12,7 @@ const ProfileSettings = () => {
   const dispatch = useDispatch();
   const { user, token } = useSelector((state) => state.auth);
   const [activeTab, setActiveTab] = useState("profile");
+  const fileInputRef = useRef(null);
 
   const handleTabChange = (tabName) => {
     setActiveTab(tabName);
@@ -19,6 +20,7 @@ const ProfileSettings = () => {
 
   // Single state object for profile data
   const [profileData, setProfileData] = useState({
+    avatar:"",
     username: "",
     name: "",
     bio: "",
@@ -37,6 +39,7 @@ const ProfileSettings = () => {
 
       // Update state with fetched data
       setProfileData({
+        avatar:userData?.avatar || "",
         username: userData?.username || "",
         name: userData?.name || "",
         bio: userData?.bio || "",
@@ -86,6 +89,7 @@ const handleSave = async (e) => {
 
     // Update local state
     setProfileData((prevData) => ({
+      avatar: updatedUser?.avatar || prevData.avatar,
       username: updatedUser?.username || prevData.username,
       name: updatedUser?.name || prevData.name,
       bio: updatedUser?.bio || prevData.bio,
@@ -110,7 +114,106 @@ const handleSave = async (e) => {
     toast.error("Failed to update profile.");
     setIsLoading(false);
   }
-};
+  };
+
+
+
+  // const handleFileChange = async (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
+
+  //   // 1. Show instant preview using local URL
+  //   const previewUrl = URL.createObjectURL(file);
+  //   setProfileData((prev) => ({
+  //     ...prev,
+  //     avatar: previewUrl,
+  //   }));
+    
+
+  //   // 2. Prepare form data
+  //   const formData = new FormData();
+  //   formData.append("file", file);
+
+  //   try {
+  //     // 3. Upload using axios
+  //     const response = await axios.post(`${apiURL}/upload`, formData, {
+  //       headers: {
+  //         "Content-Type": "multipart/form-data",
+  //       },
+  //     });
+
+  //     const data = response.data;
+
+  //     // 4. If server responds with final image URL, update again
+  //     if (data.avatarUrl) {
+  //       setProfileData((prev) => ({
+  //         ...prev,
+  //         avatar: data.avatarUrl,
+  //       }));
+        
+  //     } 
+  //     toast.success("Avatar uploaded successfully!");
+  //   } catch (error) {
+  //     console.error("Error uploading file:", error);
+  //     toast.error("Error uploading avatar.");
+  //   }
+  // };
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // 1. Show instant preview using local URL (unchanged)
+    const previewUrl = URL.createObjectURL(file);
+    setProfileData((prev) => ({
+      ...prev,
+      avatar: previewUrl,
+    }));
+
+    // 2. Prepare form data (unchanged)
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      // 3. Upload using axios (updated to handle Cloudinary response)
+      const response = await axios.post(`${apiURL}/upload`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        withCredentials: true, // Include cookies if using auth
+      });
+
+      const data = response.data;
+
+      // 4. Update with Cloudinary URL (changed from data.avatarUrl to data.url)
+      if (data.url) {
+        setProfileData((prev) => ({
+          ...prev,
+          avatar: data.url, // Use Cloudinary URL
+          avatarPublicId: data.public_id, // Store public_id if needed for deletion
+        }));
+
+        // Revoke the local preview URL to free memory
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      toast.success("Avatar uploaded successfully!");
+    } catch (error) {
+      console.error("Error uploading file:", error);
+
+      // Revoke the preview URL on error too
+      URL.revokeObjectURL(previewUrl);
+
+      // Reset avatar if upload fails
+      setProfileData((prev) => ({
+        ...prev,
+        avatar: prev.originalAvatar, // Or null/fallback image
+      }));
+
+      toast.error(error.response?.data?.message || "Error uploading avatar.");
+    }
+  };
+
+  
 
   return (
     <>
@@ -227,9 +330,9 @@ const handleSave = async (e) => {
                   <div className="md:col-span-1">
                     <div className="bg-gray-900 border border-gray-600 rounded-xl p-4 sm:p-6 shadow-lg">
                       <div className="flex flex-col items-center">
-                        <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-700 mb-4 border-4 border-indigo-500 shadow-lg">
+                        <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-700 mb-4 border-2 border-gray-400 shadow-lg">
                           <img
-                            src={user?.avatar}
+                            src={profileData?.avatar }
                             alt="Profile"
                             className="w-full h-full object-cover"
                           />
@@ -237,8 +340,19 @@ const handleSave = async (e) => {
                         <p className="text-base sm:text-lg font-medium mb-2">
                           {profileData.username || "Username"}
                         </p>
-                        <button className="bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white text-xs sm:text-sm px-4 py-2 rounded-md transition-colors w-full">
-                          Change Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className="hidden"
+                          ref={fileInputRef}
+                        />
+
+                        <button
+                          onClick={() => fileInputRef.current.click()}
+                          className="bg-gradient-to-r cursor-pointer from-green-500 to-blue-500 hover:bg-indigo-700 text-white text-xs sm:text-sm px-4 py-2 rounded-md transition-colors w-full"
+                        >
+                          Edit Avatar
                         </button>
                       </div>
                     </div>
@@ -441,11 +555,11 @@ const handleSave = async (e) => {
                         <button
                           type="submit"
                           disabled={isLoading}
-                          className={`bg-gradient-to-r from-green-500 to-blue-500 hover:bg-indigo-700 text-white px-6 sm:px-8 py-2 sm:py-3 rounded-lg font-medium transition-colors shadow-lg text-sm sm:text-base ${
-                            isLoading ? "opacity-70 cursor-not-allowed" : ""
+                          className={`bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-2 rounded-lg transition-colors ${
+                            isLoading ? "opacity-50 cursor-not-allowed" : ""
                           }`}
                         >
-                          {isLoading ? "Saving..." : "Save Changes"}
+                          {isLoading ? "Saving..." : "Save"}
                         </button>
                       </div>
                     </form>

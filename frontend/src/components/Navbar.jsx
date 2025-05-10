@@ -299,6 +299,7 @@ import { toast } from "react-hot-toast";
 import { fetchUserData } from "../../redux/authActions";
 import { Link } from "react-router-dom";
 import { DropdownMenu } from "./Dropdown";
+import UpgradePremiumbtn from "./UpgradePremiumbtn";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -311,6 +312,7 @@ const Navbar = () => {
 
   const { user, token } = useSelector((state) => state.auth);
   const [userAvatar, setUserAvatar] = useState(user?.avatar || "");
+  console.log({ user });
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -392,39 +394,42 @@ const Navbar = () => {
       }`}
     >
       {/* Logo + Name */}
-      <div
-        onClick={() => navigate("/")}
-        className="flex items-center cursor-pointer group"
-      >
-        <img
-          src="/assets/logo.png"
-          alt="Devplex AI Logo"
-          className="h-10 w-auto group-hover:scale-110 transition-transform duration-300"
-        />
+      <div className="flex items-center gap-4">
+        <div
+          onClick={() => navigate("/")}
+          className="flex items-center cursor-pointer group"
+        >
+          <img
+            src="/assets/logo.png"
+            alt="Devplex AI Logo"
+            className="h-10 w-auto group-hover:scale-110 transition-transform duration-300"
+          />
 
-        <div className="flex flex-col">
-          <span className="text-xl text-white">DEVPLEX</span>
+          <div className="flex flex-col">
+            <span className="text-xl text-white">DEVPLEX</span>
+          </div>
         </div>
-      </div>
 
-      {/* Desktop Navigation */}
-      <ul className="hidden md:flex items-center space-x-1 text-gray-300 text-sm">
-        {menuItems.map((item, index) => (
-          <li key={index} className="relative group">
-            <Link
-              to={item.link}
-              className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-gray-800 transition-all duration-200"
-            >
-              {item.icon}
-              <span>{item.name}</span>
-            </Link>
-            <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-500 group-hover:w-full transition-all duration-300 opacity-0 group-hover:opacity-100" />
-          </li>
-        ))}
-      </ul>
+        {/* Desktop Navigation */}
+        <ul className="hidden md:flex items-center space-x-1 text-gray-300 text-sm">
+          {menuItems.map((item, index) => (
+            <li key={index} className="relative group">
+              <Link
+                to={item.link}
+                className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-gray-800 transition-all duration-200"
+              >
+                {item.icon}
+                <span>{item.name}</span>
+              </Link>
+              <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-500 group-hover:w-full transition-all duration-300 opacity-0 group-hover:opacity-100" />
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* Right Section */}
       <div className="flex items-center gap-3">
+        <UpgradePremiumbtn />
         {user ? (
           <div className="hidden md:flex items-center gap-2">
             <a

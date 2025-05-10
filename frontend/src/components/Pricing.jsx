@@ -128,9 +128,13 @@ function Pricing() {
                 <button
                   className={`w-full py-3 rounded-lg mb-4 md:mb-8 ${
                     plan.primary
-                      ? "bg-blue-600 hover:bg-blue-700"
+                      ? "bg-gradient-to-r from-green-500 to-blue-500 text-white"
                       : "border border-gray-600 hover:border-gray-500"
-                  } ${plan.buttonText === "Active" ? "cursor-not-allowed":"cursor-pointer"}`}
+                  } ${
+                    plan.buttonText === "Active"
+                      ? "cursor-not-allowed"
+                      : "cursor-pointer"
+                  }`}
                 >
                   {plan.buttonText}
                 </button>
