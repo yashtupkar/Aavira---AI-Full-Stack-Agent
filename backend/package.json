@@ -15,7 +15,7 @@
     "@google/generative-ai": "^0.24.0",
     "axios": "^1.8.4",
     "bcryptjs": "^3.0.2",
-    "cloudinary": "^2.6.1",
+    "cloudinary": "^1.41.3",
     "cors": "^2.8.5",
     "dedent": "^1.5.3",
     "dotenv": "^16.4.7",
