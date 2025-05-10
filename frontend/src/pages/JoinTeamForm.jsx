@@ -217,7 +217,7 @@ export default function Joinus() {
           
           <div className="mb-6">
             <label className="block mb-1">
-              Undergraduation Year <span className="text-red-500">*</span>
+              Under Graduation Year <span className="text-red-500">*</span>
             </label>
             <select
               name="graduationYear"
@@ -244,7 +244,7 @@ export default function Joinus() {
                 className="mr-2"
               />
               <span className="text-sm">
-                Allow Juspipy to use this data for managing your application.
+                Allow to use this data for managing your application.
               </span>
             </label>
           </div>
