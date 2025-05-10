@@ -73,6 +73,8 @@ const isWorkspacePage =
         <Route path="/about" element={<AboutUs />} />
         <Route path="/profile" element={<ProfileSettings />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
+        <Route path="/join-us" element={<Join />} />
+
       </Routes>
     </>
   );
