@@ -138,7 +138,7 @@ const CHAT_PROMPT = `
   }
 };
 
-// Add a method to clear conversation history if needed
+
 ChatResponse.clearHistory = () => {
   conversationHistory = [];
   return { success: true, message: "Conversation history cleared" };

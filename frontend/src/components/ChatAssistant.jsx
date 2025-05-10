@@ -1352,7 +1352,7 @@ export default function ChatAssistant() {
       }
 
       return (
-        <div className="relative mt-16 rounded-lg overflow-hidden my-4 border border-gray-800 group">
+        <div className="relative  rounded-lg overflow-hidden my-4 border border-gray-800 group">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3 py-2 bg-black border-b border-gray-800">
             <span className="text-xs font-mono text-gray-400 break-words">
               {language || "code"}
@@ -1394,7 +1394,7 @@ export default function ChatAssistant() {
   };
 
   return (
-    <div className="fixed w-full h-[92vh] md:pl-20 lg:pl-0 bg-black text-gray-200 overflow-hidden">
+    <div className="fixed w-full mt-16 h-[92vh] md:pl-20 lg:pl-0 bg-black text-gray-200 overflow-hidden">
       <div className="flex flex-col  flex-1 max-w-6xl mx-auto h-full overflow-hidden">
         {/* Header */}
         <header className="flex items-center justify-between p-3 md:p-4 border-b border-gray-900 bg-gray-950 backdrop-blur-sm">

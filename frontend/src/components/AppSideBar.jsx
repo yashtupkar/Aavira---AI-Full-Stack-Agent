@@ -221,7 +221,7 @@ const AppSideBar = () => {
                   <div className="space-y-4">
                     {todayChats.length > 0 && (
                       <div className="space-y-2">
-                        <h3 className="text-gray-400 px-2">Today</h3>
+                        <h3 className="text-gray-400 px-2 text-sm">Today</h3>
                         {todayChats.reverse().map((chat) => (
                           <button
                             key={chat._id}
@@ -243,7 +243,7 @@ const AppSideBar = () => {
 
                     {olderChats.length > 0 && (
                       <div className="space-y-2">
-                        <h3 className="text-gray-400 px-2">Last 30 days</h3>
+                        <h3 className="text-gray-400 text-sm px-2">Last 30 days</h3>
                         {olderChats.reverse().map((chat) => (
                           <button
                             key={chat._id}
@@ -275,6 +275,18 @@ const AppSideBar = () => {
               </div>
 
               {/* Bottom Actions */}
+              <div className="w-full  py-2 px-4">
+                <p className="text-gray-400 text-sm mb-2 px-2">
+                  Premium features
+                </p>
+                <h2 className="relative  flex gap-2 items-center hover:bg-gradient-to-r from-green-500 to-blue-500 from  cursor-pointer bg-gray-900 text-white p-2 rounded-lg">
+                  <span className="absolute -top-2 -left-2  text-yellow-500 -rotate-20">
+                    <FaCrown size={16} />
+                  </span>
+                  <LaptopMinimalCheck size={20} />
+                  <span className="hidden md:block">Testing</span>{" "}
+                </h2>
+              </div>
               <div className="border-t border-gray-800 pt-4 ">
                 {bottomActions.map((item, index) => (
                   <button
