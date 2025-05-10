@@ -27,6 +27,7 @@ import ChatAssistant from "./components/ChatAssistant";
 import AppSideBar from "./components/AppSideBar";
 import ServiceDown from "./components/SeviceDown";
 import InitialProfileSetup from "./pages/InitialProfileSetup";
+import Joinus from "./pages/JoinTeamForm";
 
 const App = () => {
   return (
@@ -53,9 +54,12 @@ const isWorkspacePage =
   location.pathname.startsWith("/workspace/") ||
   location.pathname.startsWith("/login") ||
   location.pathname.startsWith("/profile-setup") ||
+ 
   location.pathname.startsWith("/signup");
 
-  const isInitialProfileSetup = location.pathname.startsWith("/profile-setup");
+  const isInitialProfileSetup =
+    location.pathname.startsWith("/join-us") ||
+    location.pathname.startsWith("/profile-setup");
   return (
     <>
       {/* <ToastContainer /> */}
@@ -79,7 +83,7 @@ const isWorkspacePage =
         <Route path="/profile" element={<ProfileSettings />} />
         <Route path="/profile-setup" element={<InitialProfileSetup />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
-        <Route path="/join-us" element={<Join />} />
+        <Route path="/join-us" element={<Joinus />} />
 
       </Routes>
     </>

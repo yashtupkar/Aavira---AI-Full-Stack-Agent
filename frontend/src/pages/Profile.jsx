@@ -328,7 +328,7 @@ const handleSave = async (e) => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
                   {/* Left Column - Profile Picture */}
                   <div className="md:col-span-1">
-                    <div className="bg-gray-900 border border-gray-600 rounded-xl p-4 sm:p-6 shadow-lg">
+                    <div className="bg-gray-950 border border-gray-600 rounded-xl p-4 sm:p-6 shadow-lg">
                       <div className="flex flex-col items-center">
                         <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-700 mb-4 border-2 border-gray-400 shadow-lg">
                           <img
@@ -365,7 +365,7 @@ const handleSave = async (e) => {
                       className="space-y-4 sm:space-y-6"
                     >
                       {/* Username Block */}
-                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                      <div className="bg-gray-950 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
                         <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
                           <svg
                             className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
@@ -394,7 +394,7 @@ const handleSave = async (e) => {
                               name="username"
                               value={profileData.username}
                               onChange={handleChange}
-                              className="flex-grow bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                              className="flex-grow bg-gray-900 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
                               placeholder="Username"
                             />
                             <button
@@ -413,7 +413,7 @@ const handleSave = async (e) => {
                       </div>
 
                       {/* Name Block */}
-                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                      <div className="bg-gray-950 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
                         <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
                           <svg
                             className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
@@ -444,14 +444,14 @@ const handleSave = async (e) => {
                             name="name"
                             value={profileData.name}
                             onChange={handleChange}
-                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            className="w-full bg-gray-900 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
                             placeholder="Your name"
                           />
                         </div>
                       </div>
 
                       {/* Description Block */}
-                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                      <div className="bg-gray-950 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
                         <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
                           <svg
                             className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
@@ -482,7 +482,7 @@ const handleSave = async (e) => {
                             value={profileData.bio}
                             onChange={handleChange}
                             rows="3"
-                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            className="w-full bg-gray-900 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
                             placeholder="A short bio"
                           />
                           <p className="text-gray-400 text-xs sm:text-sm mt-2">
@@ -492,7 +492,7 @@ const handleSave = async (e) => {
                       </div>
 
                       {/* Contact Information Block */}
-                      <div className="bg-gray-900 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
+                      <div className="bg-gray-950 p-4 sm:p-6 rounded-xl shadow-lg border border-gray-700 hover:border-indigo-500 transition-colors">
                         <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex items-center">
                           <svg
                             className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 text-indigo-400"
@@ -525,7 +525,7 @@ const handleSave = async (e) => {
                             name="email"
                             value={profileData.email}
                             onChange={handleChange}
-                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            className="w-full bg-gray-900 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
                             placeholder="your@email.com"
                           />
                         </div>
@@ -544,7 +544,7 @@ const handleSave = async (e) => {
                             name="phone"
                             value={profileData.phone}
                             onChange={handleChange}
-                            className="w-full bg-gray-950 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
+                            className="w-full bg-gray-900 border border-gray-600 rounded-lg p-2 sm:p-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm sm:text-base"
                             placeholder="Your phone number"
                           />
                         </div>

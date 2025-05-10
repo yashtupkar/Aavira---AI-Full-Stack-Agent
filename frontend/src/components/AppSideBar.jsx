@@ -120,7 +120,7 @@ const AppSideBar = () => {
       <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       {user && (
         <div className="fixed  top-0 left-0 h-screen w-16 group z-[100] md:z-30">
-          <div className="w-16 h-full flex flex-col items-center justify-between  bg-transparent md:backdrop-blur-xs md:border md:border-gray-800 overflow-hidden">
+          <div className="w-16 h-full flex flex-col items-center justify-between  bg-transparent md:bg-black/40 md:backdrop-blur-xs md:border md:border-gray-800 overflow-hidden">
             <div className="hidden md:block">
               <img
                 src="/assets/logo.png"

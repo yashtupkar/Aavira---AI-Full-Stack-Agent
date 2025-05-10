@@ -559,6 +559,7 @@ import Feature from "../components/Features";
 import DragDropFileUpload from "../components/Drag&DropFIle";
 import WaitingScreen from "../components/WaitingScreen";
 import UpgradePopup from "../components/UpgradePopup";
+import toast from "react-hot-toast";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [prompt, setPrompt] = useState("");
@@ -577,6 +578,14 @@ const Home = () => {
 
   const toggleMode = () => {
     setIsDeveloperMode(!isDeveloperMode);
+
+    if (isDeveloperMode) {
+
+      toast.success("Chat Mode ON");
+    } else {
+      toast.success("Devloper Mode ON");
+    }
+   
   };
 
   const navigate = useNavigate();
@@ -746,13 +755,14 @@ const Home = () => {
 
   return (
     <div className={`bg-black h-full min-h-screen mt-16`}>
-      <UpgradePopup/>
+      <UpgradePopup />
       <div className="relative overflow-hidden min-h-screen h-full pt-20 flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden z-0">
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500 rounded-full mix-blend-screen opacity-10 animate-blob animate-delay-2000"></div>
-          <div className="absolute top-1/3 right-1/4 w-72 h-72 bg-purple-500 rounded-full mix-blend-screen opacity-10 animate-blob"></div>
-          <div className="absolute bottom-1/4 left-1/2 w-60 h-60 bg-teal-500 rounded-full mix-blend-screen opacity-10 animate-blob animate-delay-4000"></div>
+          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500 rounded-full mix-blend-screen opacity-20 animate-blob animate-delay-2000"></div>
+          <div className="absolute top-1/3 right-1/4 w-72 h-72 bg-purple-500 rounded-full mix-blend-screen opacity-20 animate-blob"></div>
+          <div className="absolute bottom-1/4 left-1/2 w-60 h-60 bg-teal-500 rounded-full mix-blend-screen opacity-20 animate-blob animate-delay-4000"></div>
+          <div className="absolute top-1/6 left-1/2 w-30 h-30 bg-yellow-500 rounded-full mix-blend-screen opacity-30 animate-blob animate-delay-3000"></div>
 
           {/* Grid pattern */}
           <div className="absolute inset-0 bg-grid-white/[0.04]"></div>

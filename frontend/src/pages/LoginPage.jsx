@@ -123,8 +123,7 @@ const LoginPage = ({ onClose = () => {} }) => {
       }
 
       dispatch(setUser({ user, token }));
-      console.log(response.data.firstLogin);
-        setIsCompleting(true);
+     setIsCompleting(true);
 
   // Simulate setup delay or fetch additional user data if needed
       setTimeout(() => {

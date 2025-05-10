@@ -78,7 +78,7 @@ export default function MyProjects() {
                                       <h3 className="text-gray-400 px-2">Recent Projects</h3>
                                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                           {todayChats.reverse().map((chat) => (
-                                              <div className="w-full rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors border border-gray-700 shadow-md">
+                                              <div className="w-full rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors border border-gray-700 shadow-md">
                                                   <button
                                                       key={chat._id}
                                                       onClick={() => {
@@ -147,7 +147,7 @@ export default function MyProjects() {
                                       <h3 className="text-gray-400 px-2">Last 30 days</h3>
                                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                           {olderChats.reverse().map((chat) => (
-                                              <div className="w-full rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors border border-gray-700 shadow-md">
+                                              <div className="w-full rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors border border-gray-700 shadow-md">
                                                   <button
                                                       key={chat._id}
                                                       onClick={() => {

@@ -1,262 +1,398 @@
-import { useState } from 'react';
+import { useState } from "react";
+import { motion } from "framer-motion";
 
-export default function Joinus() {
+export default function ProfileForm() {
+  const [progress, setProgress] = useState(70);
   const [formData, setFormData] = useState({
+    name: "Karen Doe",
+    dob: "8/7/2022",
+    nationality: "",
+    idType: "",
+    mobile: "+0123 456 789",
+    email: "karen_doe@j",
+    address: "Your Address",
+    location: "Your Location",
     resume: null,
-    source: '',
-    dateOfBirth: '18/04/2007',
-    fullName: '',
-    gender: '',
-    country: '',
-    contactNumber: '',
-    email: '',
-    college: '',
-    degree: '',
-    graduationYear: '',
-    allowDataUsage: false
+    photo: null,
   });
 
+  const [activeSection, setActiveSection] = useState("personal");
+
   const handleChange = (e) => {
-    const { name, value, type, checked, files } = e.target;
-    
-    if (type === 'file') {
-      setFormData({ ...formData, [name]: files[0] });
-    } else if (type === 'checkbox') {
-      setFormData({ ...formData, [name]: checked });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
+    const { name, value, files } = e.target;
+    setFormData({
+      ...formData,
+      [name]: files ? files[0] : value,
+    });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Form data submitted:', formData);
-    // Add API call here to submit the form data
+    console.log("Form submitted:", formData);
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-blue-600">
-      <div className="bg-white rounded-lg shadow-lg p-8 mx-4 w-full max-w-md">
-        <h1 className="text-2xl font-medium mb-6">Let's get started</h1>
-        
-        <h2 className="text-sm mb-6">
-          DEV-BE02 : Software Development Engineer Backend : 
-          Intern : Bangalore
-        </h2>
-        
-        <div>
-          <div className="mb-4">
-            <label className="block mb-1">
-              Upload Resume <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="file"
-              name="resume"
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Source <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="source"
-              value={formData.source}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            >
-              <option value="" disabled>Please select an option</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="jobPortal">Job Portal</option>
-              <option value="referral">Referral</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Date of Birth <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="dateOfBirth"
-              value={formData.dateOfBirth}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Full Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder="Enter Full Name"
-              className="w-full border border-gray-300 rounded p-2"
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Gender <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="gender"
-              value={formData.gender}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            >
-              <option value="" disabled>Please select an option</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="preferNotToSay">Prefer not to say</option>
-            </select>
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Country <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="country"
-              value={formData.country}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            >
-              <option value="" disabled>Please select an option</option>
-              <option value="india">India</option>
-              <option value="usa">USA</option>
-              <option value="uk">UK</option>
-              <option value="canada">Canada</option>
-              <option value="australia">Australia</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Contact Number <span className="text-red-500">*</span>
-            </label>
-            <div className="flex">
-              <div className="w-16 mr-2">
-                <input
-                  type="text"
-                  value="+91"
-                  className="w-full border border-gray-300 rounded p-2 bg-gray-100"
-                  readOnly
-                />
-              </div>
-              <input
-                type="tel"
-                name="contactNumber"
-                value={formData.contactNumber}
-                onChange={handleChange}
-                placeholder="Phone number"
-                className="w-full border border-gray-300 rounded p-2"
-              />
+    <div className="min-h-screen mt-16 bg-gray-900 text-gray-100 p-4 md:p-8">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="max-w-4xl mx-auto bg-gray-800 rounded-xl shadow-2xl overflow-hidden"
+      >
+        {/* Header */}
+        <div className="p-6 border-b border-gray-700">
+          <h1 className="text-2xl font-bold">Profile</h1>
+          <div className="flex justify-between items-center mt-2">
+            <div className="text-blue-400">Progress: {progress}% Complete</div>
+            <div className="text-gray-400 text-sm">
+              Last Updated: August 8, 2022
             </div>
           </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Email ID <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Email ID"
-              className="w-full border border-gray-300 rounded p-2"
-            />
+
+          {/* Progress bar */}
+          <div className="w-full bg-gray-700 rounded-full h-2.5 mt-4">
+            <div
+              className="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            ></div>
           </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              College Name <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="college"
-              value={formData.college}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            >
-              <option value="" disabled>Please select an option</option>
-              <option value="iit">IIT</option>
-              <option value="nit">NIT</option>
-              <option value="bit">BIT</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          
-          <div className="mb-4">
-            <label className="block mb-1">
-              Undergraduate Degree <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="degree"
-              value={formData.degree}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            >
-              <option value="" disabled>Please select an option</option>
-              <option value="btech">B.Tech</option>
-              <option value="be">B.E.</option>
-              <option value="bsc">B.Sc.</option>
-              <option value="bca">BCA</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          
-          <div className="mb-6">
-            <label className="block mb-1">
-              Under Graduation Year <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="graduationYear"
-              value={formData.graduationYear}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded p-2"
-            >
-              <option value="" disabled>Please select an option</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
-              <option value="2022">2022</option>
-              <option value="2021">2021</option>
-            </select>
-          </div>
-          
-          <div className="mb-6">
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                name="allowDataUsage"
-                checked={formData.allowDataUsage}
-                onChange={handleChange}
-                className="mr-2"
-              />
-              <span className="text-sm">
-                Allow to use this data for managing your application.
-              </span>
-            </label>
-          </div>
-          
-          <button
-            onClick={handleSubmit}
-            className="bg-gray-200 text-gray-700 py-2 px-6 rounded hover:bg-gray-300 transition duration-200"
-          >
-            Submit
-          </button>
         </div>
-      </div>
+
+        {/* Sections */}
+        <div className="flex flex-col md:flex-row">
+          {/* Sidebar */}
+          <div className="w-full md:w-48 bg-gray-800 border-r border-gray-700">
+            <motion.button
+              whileHover={{ backgroundColor: "rgba(17, 24, 39, 0.8)" }}
+              onClick={() => setActiveSection("personal")}
+              className={`w-full text-left px-6 py-3 ${
+                activeSection === "personal"
+                  ? "bg-gray-700 text-blue-400"
+                  : "text-gray-300"
+              }`}
+            >
+              Personal <span className="float-right">9%</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ backgroundColor: "rgba(17, 24, 39, 0.8)" }}
+              onClick={() => setActiveSection("experience")}
+              className={`w-full text-left px-6 py-3 ${
+                activeSection === "experience"
+                  ? "bg-gray-700 text-blue-400"
+                  : "text-gray-300"
+              }`}
+            >
+              Experience <span className="float-right">19%</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ backgroundColor: "rgba(17, 24, 39, 0.8)" }}
+              onClick={() => setActiveSection("education")}
+              className={`w-full text-left px-6 py-3 ${
+                activeSection === "education"
+                  ? "bg-gray-700 text-blue-400"
+                  : "text-green-400"
+              }`}
+            >
+              Education <span className="float-right">100%</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ backgroundColor: "rgba(17, 24, 39, 0.8)" }}
+              onClick={() => setActiveSection("skills")}
+              className={`w-full text-left px-6 py-3 ${
+                activeSection === "skills"
+                  ? "bg-gray-700 text-blue-400"
+                  : "text-yellow-400"
+              }`}
+            >
+              Skills <span className="float-right">80%</span>
+            </motion.button>
+          </div>
+
+          {/* Main Form */}
+          <div className="flex-1 p-6">
+            {activeSection === "personal" && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
+              >
+                <h2 className="text-xl font-semibold mb-6">
+                  Personal Information
+                </h2>
+
+                <form onSubmit={handleSubmit}>
+                  <div className="space-y-6">
+                    {/* Name */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Name*
+                        </label>
+                        <input
+                          type="text"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Date of Birth*
+                        </label>
+                        <input
+                          type="text"
+                          name="dob"
+                          value={formData.dob}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Nationality */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Nationality*
+                        </label>
+                        <select
+                          name="nationality"
+                          value={formData.nationality}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                        >
+                          <option value="">Select Nationality</option>
+                          <option value="us">United States</option>
+                          <option value="uk">United Kingdom</option>
+                          <option value="ca">Canada</option>
+                          <option value="au">Australia</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Identification Type*
+                        </label>
+                        <select
+                          name="idType"
+                          value={formData.idType}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                        >
+                          <option value="">Type</option>
+                          <option value="passport">Passport</option>
+                          <option value="id">National ID</option>
+                          <option value="license">Driver's License</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Contact */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Mobile*
+                        </label>
+                        <input
+                          type="text"
+                          name="mobile"
+                          value={formData.mobile}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Email*
+                        </label>
+                        <input
+                          type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Address */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-1">
+                        Address
+                      </label>
+                      <input
+                        type="text"
+                        name="address"
+                        value={formData.address}
+                        onChange={handleChange}
+                        className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                      />
+                    </div>
+
+                    {/* Location */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-1">
+                        Location
+                      </label>
+                      <input
+                        type="text"
+                        name="location"
+                        value={formData.location}
+                        onChange={handleChange}
+                        className="w-full px-4 py-2.5 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition duration-200"
+                      />
+                    </div>
+
+                    {/* File Uploads */}
+                    <div className="space-y-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-3">
+                          Upload Resume*
+                        </label>
+                        <motion.div
+                          whileHover={{ scale: 1.01 }}
+                          className="border-2 border-dashed border-gray-600 rounded-lg p-6 text-center cursor-pointer hover:border-blue-500 transition duration-200"
+                        >
+                          <div className="flex flex-col items-center justify-center">
+                            <svg
+                              className="w-10 h-10 text-gray-400 mb-2"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                              ></path>
+                            </svg>
+                            <p className="text-gray-400">
+                              <span className="text-blue-400 font-medium">
+                                Drop files here
+                              </span>{" "}
+                              or{" "}
+                              <span className="text-blue-400 font-medium">
+                                browse
+                              </span>
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                              Max file size 4 mb (pdf, docs)
+                            </p>
+                          </div>
+                          <input
+                            type="file"
+                            name="resume"
+                            onChange={handleChange}
+                            className="hidden"
+                          />
+                        </motion.div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-3">
+                          Upload Photo
+                        </label>
+                        <motion.div
+                          whileHover={{ scale: 1.01 }}
+                          className="border-2 border-dashed border-gray-600 rounded-lg p-6 text-center cursor-pointer hover:border-blue-500 transition duration-200"
+                        >
+                          <div className="flex flex-col items-center justify-center">
+                            <svg
+                              className="w-10 h-10 text-gray-400 mb-2"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                              ></path>
+                            </svg>
+                            <p className="text-gray-400">
+                              <span className="text-blue-400 font-medium">
+                                Drop files here
+                              </span>{" "}
+                              or{" "}
+                              <span className="text-blue-400 font-medium">
+                                browse
+                              </span>
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                              Max file size 4 mb (jpg, png)
+                            </p>
+                          </div>
+                          <input
+                            type="file"
+                            name="photo"
+                            onChange={handleChange}
+                            className="hidden"
+                          />
+                        </motion.div>
+                      </div>
+                    </div>
+
+                    {/* Recently Uploaded */}
+                    <div>
+                      <h3 className="text-sm font-medium text-gray-400 mb-3">
+                        Recently Uploaded
+                      </h3>
+                      <div className="space-y-2">
+                        {[
+                          "john_resume.pdf",
+                          "my_resume.pdf",
+                          "john_cv.pdf",
+                        ].map((file, index) => (
+                          <motion.div
+                            key={index}
+                            whileHover={{ x: 5 }}
+                            className="flex justify-between items-center bg-gray-700 p-3 rounded-lg"
+                          >
+                            <span className="text-gray-300">{file}</span>
+                            <span className="text-xs text-gray-500">
+                              {index === 0
+                                ? "20 mb"
+                                : index === 1
+                                ? "1.4 mb"
+                                : "1.7 mb"}
+                            </span>
+                          </motion.div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="text-blue-400 text-sm mt-2 hover:underline"
+                      >
+                        View All
+                      </button>
+                    </div>
+
+                    {/* Submit Button */}
+                    <div className="pt-4">
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        type="submit"
+                        className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800"
+                      >
+                        Save Changes
+                      </motion.button>
+                    </div>
+                  </div>
+                </form>
+              </motion.div>
+            )}
+
+            {activeSection !== "personal" && (
+              <div className="flex items-center justify-center h-64">
+                <p className="text-gray-400">Section coming soon</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 }

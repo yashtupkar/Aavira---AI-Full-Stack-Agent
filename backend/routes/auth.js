@@ -150,6 +150,13 @@ router.post("/sign-in", async (req, res) => {
         user: {
           _id: user.id,
           email: user.email,
+          name: user.name,
+          avatar: user.avatar,
+          phone: user.phone,
+          projects: user.projects,
+          chats: user.chats,
+          bio: user.bio,
+          username:user.username,
         },
       });
   } catch (error) {

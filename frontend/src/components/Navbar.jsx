@@ -389,7 +389,7 @@ const Navbar = () => {
         user ? "pl-10 py-4" : "p-4"
       } pr-4 sm:px-6 md:px-10 flex items-center justify-between  z-50 transition-all duration-300 ${
         isScrolled
-          ? "py-3 bg-gray-900/90 backdrop-blur-lg border-b border-gray-900"
+          ? "py-3 bg-black/40 backdrop-blur-lg "
           : "bg-black"
       }`}
     >
