@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Avatar from "react-avatar";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "react-hot-toast";
 import { logout } from "../../redux/authSlice";
 import axios from "axios";
 import {
@@ -116,35 +116,63 @@ const AppSideBar = () => {
       <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       {user && (
         <div className="fixed  top-0 left-0 h-screen w-16 group z-[100] md:z-30">
-          <div className="w-16 h-full flex flex-col items-center justify-between bg-transparent md:bg-black bg-opacity-25 md:border md:border-gray-800 overflow-hidden">
-            <img
-              src="/assets/logo.png"
-              alt="Devplex AI Logo"
-              className="h-10 w-auto mt-2 hidden md:block"
-            />
-            <div
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="flex fixed top-3.5  left-0 md:static md:top-auto md:left-auto  mobile-toggle-button  flex-col mt-0 gap-2 md:gap-4 items-center bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-300 mb-6"
-            >
-              <span className="hidden md:block">
-                <Avatar
-                  src={user?.avatar}
-                  alt="User Avatar"
-                  name={!user?.name ? user?.email : user?.name}
-                  size={35}
-                  className="rounded-full"
-                />
-              </span>
-              <PanelLeftOpen />
+          <div className="w-16 h-full flex flex-col items-center justify-between  bg-transparent md:backdrop-blur-xs md:border md:border-gray-800 overflow-hidden">
+            <div className="hidden md:block">
+              <img
+                src="/assets/logo.png"
+                alt="Devplex AI Logo"
+                className="h-10 w-auto mt-2 hidden md:block"
+              />
+
+              <div className="w-full h-fit gap-2 mt-10 flex flex-col items-center">
+                <div className="bg-blue-500 px-3 py-2 text-white rounded-md">
+                  <MessageSquarePlus size={20} />
+                </div>
+                <div className="bg-gray-800 text-white px-3 py-2 rounded-md">
+                  <MessageSquare size={20} />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="w-full hidden md:flex h-fit gap-2 mb-6 md:flex-col items-center">
+                <div className="bg-gray-800 px-3 py-2 text-white rounded-md">
+                  <Settings size={20} />
+                </div>
+                <div className="bg-gray-800 text-white px-3 py-2 rounded-md">
+                  <HelpCircle size={20} />
+                </div>
+                <div className="bg-gray-800 text-white px-3 py-2 rounded-md">
+                  <CreditCard size={20} />
+                </div>
+                <div className="bg-gray-800 text-white px-3 py-2 rounded-md">
+                  <LogOut size={20} />
+                </div>
+              </div>
+              <div
+                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                className="flex fixed top-3.5  left-0 md:static md:top-auto md:left-auto  mobile-toggle-button  flex-col mt-0 gap-2 md:gap-4 items-center bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-300 mb-6"
+              >
+                <span className="hidden md:block">
+                  <Avatar
+                    src={user?.avatar}
+                    alt="User Avatar"
+                    name={!user?.name ? user?.email : user?.name}
+                    size={35}
+                    className="rounded-full"
+                  />
+                </span>
+                <PanelLeftOpen />
+              </div>
             </div>
           </div>
 
           <div
             className={`fixed sidebar-content ${
               isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-            } top-0 left-0 h-screen w-82 md:w-72 bg-gray-800 rounded-tr-3xl rounded-br-3xl transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out z-40`}
+            } top-0 left-0 h-screen w-72 bg-gray-800 rounded-tr-3xl rounded-br-3xl transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out z-40`}
           >
-            <div className="w-full h-screen bg-black border-r-2 border-gray-400 rounded-tr-3xl rounded-br-3xl flex flex-col">
+            <div className="w-full h-screen bg-black border-r-2 border-gray-700 rounded-tr-3xl rounded-br-3xl flex flex-col">
               <div
                 onClick={() => navigate("/")}
                 className="flex p-4 cursor-pointer items-center gap-2"
@@ -259,7 +287,7 @@ const AppSideBar = () => {
                         ? user?.name
                         : user?.email}
                     </div>
-                    <div className="text-gray-400 text-sm">Personal Plan</div>
+                    <div className="text-gray-400 text-sm">Free Plan</div>
                   </div>
                 </div>
               </div>

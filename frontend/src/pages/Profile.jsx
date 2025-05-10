@@ -3,7 +3,7 @@ import Footer from "../components/Footer";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
 import { setUser } from "../../redux/authSlice";
-import { toast } from "react-toastify";
+import { toast } from "react-hot-toast";
 import MyProjects from "../components/MyProjects";
 import MySubscription from "../components/MySubscription";
 
@@ -82,7 +82,7 @@ const handleSave = async (e) => {
     );
 
     // Get the updated user data from the response
-    const updatedUser = response.data.updatedUser || response.data.user || {};
+    const updatedUser = response.data || {};
 
     // Update local state
     setProfileData((prevData) => ({
@@ -114,7 +114,7 @@ const handleSave = async (e) => {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white">
+      <div className="min-h-screen mt-16 bg-gradient-to-b from-gray-900 to-black text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
           {/* Header */}
           <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -452,12 +452,16 @@ const handleSave = async (e) => {
                   </div>
                 </div>
               )}
-                {activeTab === "projects" && <>
-                <MyProjects/>
-                </>}
-                {activeTab === "subscription" && <>
+              {activeTab === "projects" && (
+                <>
+                  <MyProjects />
+                </>
+              )}
+              {activeTab === "subscription" && (
+                <>
                   <MySubscription />
-                </>}
+                </>
+              )}
             </>
           )}
         </div>

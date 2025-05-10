@@ -23,7 +23,7 @@ function Pricing() {
     {
       name: "Starter",
       description: "For small startups & indie developers.",
-      price:  2470,
+      price: 2470,
       perPerson: "Recommended",
       features: [
         "AI Code Generation",
@@ -38,7 +38,7 @@ function Pricing() {
     {
       name: "Business",
       description: "For growing startups & small businesses.",
-      price:  8462,
+      price: 8462,
       perPerson: "Best Pack",
       features: [
         "Full-Stack Development",
@@ -49,7 +49,7 @@ function Pricing() {
         "AI Security & Compliance",
         "24/7 Support",
       ],
-      buttonText: "Upgrade to Business",
+      buttonText: "Contact Sales",
       primary: false,
     },
     {
@@ -65,7 +65,7 @@ function Pricing() {
         "Advanced Team Management",
         "Dedicated Support",
       ],
-      buttonText: "Upgrade to Enterprise",
+      buttonText: "Contact Sales",
       primary: false,
     },
   ];

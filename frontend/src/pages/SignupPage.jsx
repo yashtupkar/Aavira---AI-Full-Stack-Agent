@@ -2,9 +2,9 @@ import React, { useContext, useState, useEffect } from "react";
 import axios from "axios";
 import { IoLogoGithub } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "react-hot-toast";
 import Navbar from "../components/Navbar";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useGoogleLogin } from "@react-oauth/google";
 import { UserDetailContext } from "../context/UserDetailContext";
 import { useDispatch } from "react-redux";
@@ -42,33 +42,43 @@ const SignupPage = ({ onClose = () => {} }) => {
     return regex.test(email);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateEmail(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-    setIsLoading(true);
-    setError("");
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      const response = await axios.post(`${apiURL}/auth/sign-up`, {
-        email,
-        password,
-      });
-      toast.success("Registration successful! Please Login");
-      localStorage.setItem("token", response.data.token);
-      onClose();
-      navigate("/login");
-    } catch (error) {
-      setError(
-        error.response?.data?.message || "An error occurred. Please try again."
-      );
-      setPassword("");
-    } finally {
-      setIsLoading(false);
-    }
+  if (!validateEmail(email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
+
+  setIsLoading(true);
+  setError("");
+
+  try {
+    const response = await axios.post(`${apiURL}/auth/sign-up`, {
+      email,
+      password,
+    });
+    toast.success("Registration successful! Please Login");
+    localStorage.setItem("token", response.data.token);
+    onClose();
+    navigate("/login");
+  } catch (error) {
+    console.error(error.response); // Log to inspect the error response
+    setError(
+      error.response?.data?.error || "An error occurred. Please try again."
+    );
+   toast.error(
+     error.response?.data?.error || "An error occurred. Please try again."
+   );
+
+    setPassword("");
+  } finally {
+    setIsLoading(false);
+  }
   };
+  
+ 
+
 
 
     const googleLogin = useGoogleLogin({
@@ -154,7 +164,6 @@ const SignupPage = ({ onClose = () => {} }) => {
 
   return (
     <div className="flex min-h-screen bg-black">
-      {/* Right side - Branding/Marketing with interactive elements */}
       <div className="hidden md:flex md:w-1/2 md:flex-col md:justify-center bg-gradient-to-br from-gray-900 via-black to-blue-900 relative overflow-hidden">
         {/* Abstract background elements */}
         <div className="absolute inset-0 opacity-20">
@@ -163,12 +172,8 @@ const SignupPage = ({ onClose = () => {} }) => {
           <div className="absolute top-1/2 left-1/3 w-24 h-24 rounded-full bg-purple-500 filter blur-3xl"></div>
         </div>
 
-   
-
         {/* Content container */}
         <div className="relative z-10 flex flex-col items-center justify-center w-full p-12">
-        
-
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -206,11 +211,9 @@ const SignupPage = ({ onClose = () => {} }) => {
 
             {renderIndicators()}
           </div>
-
-   
         </div>
       </div>
-      {/* Left side - Login form */}
+
       <div className="w-full md:w-1/2 p-6 md:p-12 lg:p-16 flex flex-col">
         <div className="max-w-md mx-auto w-full">
           <motion.div
@@ -249,15 +252,20 @@ const SignupPage = ({ onClose = () => {} }) => {
             </span>
           </motion.p>
 
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="mb-4 p-3 text-sm text-red-400 bg-red-400/10 rounded-lg border border-red-400/20"
-            >
-              {error}
-            </motion.div>
-          )}
+          {/* <AnimatePresence>
+            {error && (
+              <motion.div
+                key="error-message"
+                initial={{ opacity: 0, y: -10, height: 0 }}
+                animate={{ opacity: 1, y: 0, height: "auto" }}
+                exit={{ opacity: 0, y: -10, height: 0 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="mb-4 p-3 text-sm text-red-400 text-center bg-red-400/10 rounded-lg border border-red-400/20"
+              >
+                {error}
+              </motion.div>
+            )}
+          </AnimatePresence> */}
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -301,7 +309,7 @@ const SignupPage = ({ onClose = () => {} }) => {
             transition={{ delay: 0.6 }}
             className="text-gray-400 text-sm mb-4"
           >
-            Enter your email and password below to login
+            Enter your email and password below to Signup.
           </motion.p>
 
           <motion.form
