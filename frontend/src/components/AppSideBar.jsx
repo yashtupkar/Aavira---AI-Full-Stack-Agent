@@ -189,14 +189,14 @@ const AppSideBar = () => {
             <div className="w-full h-screen bg-black border-r-2 border-gray-700 rounded-tr-3xl rounded-br-3xl flex flex-col">
               <div
                 onClick={() => navigate("/")}
-                className="flex p-4 cursor-pointer items-center gap-2"
+                className="flex p-4 cursor-pointer items-center gap-1"
               >
                 <img
                   src="/assets/logo.png"
                   alt="Devplex Logo"
                   className="h-10 w-auto"
                 />
-                <span className="text-xl font-semibold text-white">
+                <span className="text-lg text-white">
                   Devplex
                 </span>
               </div>
@@ -275,7 +275,7 @@ const AppSideBar = () => {
               </div>
 
               {/* Bottom Actions */}
-              <div className="w-full  py-2 px-4">
+              {/* <div className="w-full  py-2 px-4">
                 <p className="text-gray-400 text-sm mb-2 px-2">
                   Premium features
                 </p>
@@ -284,9 +284,9 @@ const AppSideBar = () => {
                     <FaCrown size={16} />
                   </span>
                   <LaptopMinimalCheck size={20} />
-                  <span className="hidden md:block">Testing</span>{" "}
+                  <span >Testing</span>{" "}
                 </h2>
-              </div>
+              </div> */}
               <div className="border-t border-gray-800 pt-4 ">
                 {bottomActions.map((item, index) => (
                   <button
@@ -308,6 +308,7 @@ const AppSideBar = () => {
                 <button
                   onClick={() => {
                     navigate("/pricing");
+                    setIsSidebarOpen(false);
                   }}
                   className="flex items-center transition-all ease-in-out duration-300 hover:scale-103 gap-2 justify-center w-full p-3 cursor-pointer rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white"
                 >
@@ -317,7 +318,11 @@ const AppSideBar = () => {
 
               {/* User Profile Section */}
               <div className="border-t border-gray-800 p-4">
-                <div className="flex items-center gap-3">
+                <div
+                  onClick={() => {
+                    navigate('/profile');
+                    setIsSidebarOpen(false);
+                }}  className="flex items-center gap-3 bg-gray-900 px-3 py-2 rounded-lg cursor-pointer">
                   <Avatar
                     src={user?.avatar}
                     name={!user?.name ? user?.email : user?.name}

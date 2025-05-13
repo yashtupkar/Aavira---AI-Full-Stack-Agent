@@ -290,6 +290,7 @@ import {
   Home,
   Info,
   CreditCard,
+  LogIn,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -387,10 +388,8 @@ const Navbar = () => {
     <nav
       className={`w-full fixed top-0  text-white  ${
         user ? "pl-10 py-4" : "p-4"
-      } pr-4 sm:px-6 md:px-10 flex items-center justify-between  z-50 transition-all duration-300 ${
-        isScrolled
-          ? "py-3 bg-black/40 backdrop-blur-lg "
-          : "bg-black"
+      } pr-4 sm:px-6 md:px-4 flex items-center justify-between  z-50 transition-all duration-300 ${
+        isScrolled ? "py-3 bg-black/40 backdrop-blur-lg " : "bg-black"
       }`}
     >
       {/* Logo + Name */}
@@ -406,7 +405,7 @@ const Navbar = () => {
           />
 
           <div className="flex flex-col">
-            <span className="text-xl text-white">DEVPLEX</span>
+            <span className="text-lg text-white">Devplex</span>
           </div>
         </div>
 
@@ -466,8 +465,9 @@ const Navbar = () => {
             </a>
             <button
               onClick={() => navigate("/login")}
-              className="text-gray-300 hover:text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-gray-800 transition-all duration-200"
+              className="text-gray-300 cursor-pointer flex items-center gap-2 bg-gray-800 hover:text-white px-2 py-1.5 rounded-md text-sm font-medium hover:bg-gray-700 transition-all duration-200"
             >
+              <LogIn size={16} />
               Sign in
             </button>
             <button
@@ -490,30 +490,31 @@ const Navbar = () => {
           >
             <Linkedin size={18} className="text-white" />
           </a>
+          <div className="flex gap-1 items-center">
+            {user && (
+              <div
+                onClick={() => navigate("/profile")}
+                className="cursor-pointer"
+              >
+                <Avatar
+                  src={userAvatar}
+                  name={!user?.name ? user?.email : user?.name}
+                  alt="User Avatar"
+                  size={32}
+                  className="rounded-full "
+                  textSizeRatio={2}
+                />
+              </div>
+            )}
 
-          {user && (
-            <div
-              onClick={() => navigate("/profile")}
-              className="cursor-pointer"
+            <button
+              className="menu-button p-2 hover:bg-gray-800 rounded-md transition-colors focus:outline-none"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle menu"
             >
-              <Avatar
-                src={userAvatar}
-                name={!user?.name ? user?.email : user?.name}
-                alt="User Avatar"
-                size={32}
-                className="rounded-full "
-                textSizeRatio={2}
-              />
-            </div>
-          )}
-
-          <button
-            className="menu-button p-2 hover:bg-gray-800 rounded-md transition-colors focus:outline-none"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+              {isOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
       </div>
 

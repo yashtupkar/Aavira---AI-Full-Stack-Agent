@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 function Feature() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-gradient-to-bl from-black via-gray-900 to-black px-4 py-12 md:py-20 text-white">
+    <div className="min-h-screen bg-black px-4 py-12 md:py-20 text-white">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -22,20 +22,30 @@ function Feature() {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <h1 className="text-3xl bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent md:text-5xl font-bold mb-6">
-            Supercharge Your Workflow with{" "}
-            <span className="text-indigo-500">Devplex AI</span>
+          {" "}
+          <motion.div
+            initial={{ scale: 0.9 }}
+            whileInView={{ scale: 1 }}
+            transition={{ duration: 0.5 }}
+            viewport={{ once: true }}
+            className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 backdrop-blur-sm"
+          >
+            <span className="text-sm font-medium bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+              Our Features
+            </span>
+          </motion.div>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-white via-cyan-200 to-white bg-clip-text text-transparent tracking-tight">
+            Supercharge Your Workflow
           </h1>
-          <p className="text-gray-400 text-sm sm:text-lg md:text-xl max-w-3xl mx-auto mb-6">
+          <p className="text-gray-400 text-sm sm:text-lg  max-w-3xl mx-auto mb-6">
             Devplex AI helps you design, develop, and deploy web apps at
             lightning speed using powerful AI-driven tools and automation.
           </p>
-          <p className="text-gray-400 text-sm sm:text-lg md:text-xl max-w-3xl mx-auto mb-12">
+          <p className="text-gray-400 text-sm sm:text-lg  max-w-3xl mx-auto mb-12">
             Reduce time-to-market by 90% with our expert workflows, smart
             templates, and 24/7 AI co-pilot built for modern developers and
             teams.
           </p>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {[
               {
@@ -55,14 +65,14 @@ function Feature() {
                 icon: <Clock className="w-6 h-6 text-yellow-400" />,
                 title: "Instant Start",
                 subtitle: "Go from idea to build in minutes.",
-                bgColor: "bg-yellow-900/40",
+                bgColor: "bg-yellow-900/40 from-purple-500/30 to-gray-900/60",
               },
             ].map((feature, index) => (
               <motion.div
                 key={index}
                 whileHover={{ scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300 }}
-                className="bg-gray-900 border hover:bg-gray-800 border-gray-800 rounded-2xl  flex flex-col items-center p-6 shadow-lg"
+                className="bg-gradient-to-br  backdrop-blur-md border-gray-800 rounded-2xl  flex flex-col items-center p-6 shadow-lg"
               >
                 <div
                   className={`${feature.bgColor} w-12 h-12 rounded-xl flex items-center justify-center mb-4`}
@@ -78,7 +88,6 @@ function Feature() {
               </motion.div>
             ))}
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {[
               {
@@ -126,12 +135,11 @@ function Feature() {
               </motion.div>
             ))}
           </div>
-
           <div className="flex flex-col md:flex-row items-center justify-center gap-4">
             <motion.a
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-             href="#"
+              href="#"
               className="bg-indigo-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors"
             >
               Start Now
@@ -147,7 +155,6 @@ function Feature() {
               Upgrade
             </motion.button>
           </div>
-
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

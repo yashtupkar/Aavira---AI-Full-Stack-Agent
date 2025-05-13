@@ -10,15 +10,13 @@ const Footer = () => {
           {/* Logo and Social Links */}
           <div className="col-span-2 flex flex-col items-center md:items-start justify-between">
             <div>
-              <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2 mb-4 md:mb-6">
+              <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 mb-4 md:mb-6">
                 <img
                   src="/assets/logo.png"
                   alt="Devplex AI Logo"
-                  className="h-12 w-auto drop-shadow-lg"
+                  className="h-10 w-auto drop-shadow-lg"
                 />
-                <span className="text-2xl font-bold text-white">
-                  Devplex
-                </span>
+                <span className="text-lg text-white">Devplex</span>
               </div>
               <p className="text-md text-center md:text-start text-gray-300 mb-6 max-w-md">
                 Build AI-powered websites effortlessly with cutting-edge
@@ -45,7 +43,7 @@ const Footer = () => {
 
           {/* Company Links */}
           <div className="md:ml-8">
-            <h3 className="text-lg font-semibold mb-6 relative after:content-[''] after:absolute after:w-12 after:h-1 after:bg-indigo-500 after:-bottom-2 after:left-0">
+            <h3 className="text-lg font-semibold mb-6 relative after:content-[''] after:absolute after:w-20 after:rounded-full after:h-1 after:bg-indigo-500 after:-bottom-2 after:left-0">
               Company
             </h3>
             <ul className="space-y-3">
@@ -72,7 +70,7 @@ const Footer = () => {
 
           {/* Legal Links */}
           <div>
-            <h3 className="text-lg font-semibold mb-6 relative after:content-[''] after:absolute after:w-12 after:h-1 after:bg-indigo-500 after:-bottom-2 after:left-0">
+            <h3 className="text-lg font-semibold mb-6 relative after:content-[''] after:absolute after:w-12 after:h-1 after:rounded-full after:bg-indigo-500 after:-bottom-2 after:left-0">
               Legal
             </h3>
             <ul className="space-y-3">

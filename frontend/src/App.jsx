@@ -59,6 +59,8 @@ const isWorkspacePage =
 
   const isInitialProfileSetup =
     location.pathname.startsWith("/join-us") ||
+    location.pathname.startsWith("/signup") ||
+    location.pathname.startsWith("/login") ||
     location.pathname.startsWith("/profile-setup");
   return (
     <>
