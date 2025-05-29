@@ -15,7 +15,27 @@ const UserSchema = new mongoose.Schema({
   chats: [{ type: mongoose.Schema.Types.ObjectId, ref: "Chat" }],
   firstLogin: {
     type:Boolean, default: true
-  }
+  },
+  verifyOtp: {
+    type: String,
+    default: "",
+  },
+ verifyOtpExpireAt: {
+    type: Number,
+    default: 0,
+  },
+  isAccountVerified: {
+    type: Boolean,
+    default: false,
+  },
+  resetPassOtp: {
+    type: String,
+    default: "",
+  },
+  resetPassOtpExpireAt: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const User = mongoose.model("User", UserSchema);

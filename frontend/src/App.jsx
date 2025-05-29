@@ -29,6 +29,10 @@ import ServiceDown from "./components/SeviceDown";
 import InitialProfileSetup from "./pages/InitialProfileSetup";
 import Joinus from "./pages/JoinTeamForm";
 
+import CodingQuestion from "./components/Code";
+import VerifyEmail from "./pages/VerifyEmail";
+import ResetPassword from "./pages/ResetPassword";
+
 const App = () => {
   return (
     <Router>
@@ -54,13 +58,16 @@ const isWorkspacePage =
   location.pathname.startsWith("/workspace/") ||
   location.pathname.startsWith("/login") ||
   location.pathname.startsWith("/profile-setup") ||
- 
+  location.pathname.startsWith("/verify-account") ||
+  location.pathname.startsWith("/reset-password") ||
   location.pathname.startsWith("/signup");
 
   const isInitialProfileSetup =
     location.pathname.startsWith("/join-us") ||
     location.pathname.startsWith("/signup") ||
     location.pathname.startsWith("/login") ||
+    location.pathname.startsWith("/verify-account") ||
+   location.pathname.startsWith("/reset-password") || location.pathname.startsWith("/reset-password") ||
     location.pathname.startsWith("/profile-setup");
   return (
     <>
@@ -86,7 +93,8 @@ const isWorkspacePage =
         <Route path="/profile-setup" element={<InitialProfileSetup />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
         <Route path="/join-us" element={<Joinus />} />
-
+        <Route path="/verify-account" element={<VerifyEmail />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
     </>
   );

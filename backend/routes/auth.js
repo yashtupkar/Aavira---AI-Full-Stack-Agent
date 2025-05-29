@@ -6,6 +6,8 @@ const User = require("../models/User.js");
 const Chat = require("../models/ChatSchema.js");
 const Project = require("../models/ProjectSchema.js");
 const authMiddleware = require("../middleWares/authMiddleware.js");
+const transporter  = require("../config/nodemailer.js");
+const { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE } = require("../config/emailTampletes.js");
 require("../services/pasport.js")
 
 const router = express.Router();
@@ -103,21 +105,222 @@ router.get("/github/callback", async (req, res, next) => {
   )(req, res, next);
 });
 
-// Local sign-up
+
+//Sign Up
 router.post("/sign-up", async (req, res) => {
   try {
     const { email, password } = req.body;
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {
-          return res.status(400).json({ error: "Email already exists!" });
-        }
+
+    // Basic validation
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ error: "Email and password are required." });
+    }
+
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      if (!existingUser.password && existingUser.googleId) {
+        return res.status(403).json({
+          message: "Email is registered via Google. Please use Google Sign-In.",
+        });
+      }
+      return res.status(400).json({ error: "Email already exists." });
+    }
+
+    // Create new user with hashed password
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({ email, password: hashedPassword });
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const newUser = new User({
+      email,
+      password: hashedPassword,
+      verifyOtp: otp,
+      verifyOtpExpireAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+    });
+
     await newUser.save();
-    res.json({ message: "User registered" });
+
+    const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    // Email options
+    const mailOptions = {
+      from: process.env.SENDER_EMAIL,
+      to: newUser.email,
+      subject: "Account Verification OTP",
+      html: EMAIL_VERIFY_TEMPLATE.replace("{{otp}}", otp).replace(
+        "{{email}}",
+        newUser.email
+      ),
+    };
+
+    await transporter.sendMail(mailOptions);
+
+   
+
+
+    res.status(201).json({
+      message: "User registered successfully. OTP sent to email.",
+      token,
+      user: newUser,
+      isNewUser:true
+    });
   } catch (error) {
-    console.error("Error during sign-up:", error);
-    res.status(500).json({ error: "Internal server error" });
+    console.error("Sign-up error:", error);
+    res.status(500).json({ error: "Internal server error." });
+  }
+});
+
+//Send Verification OTP
+router.post('/send-verification-otp', async (req, res) => {
+  try {
+    const { userId } = req.body;
+    const user = await User.findById(userId);
+    if (user.isAccountVerified) {
+      return res.json({
+        success: false,
+        message: "Account Already Verified",
+      });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+
+    user.verifyOtp = otp;
+    user.verifyOtpExpireAt = Date.now() + 24 * 60 * 60 * 1000;
+
+    await user.save();
+
+    const mailOptions = {
+      from: process.env.SENDER_EMAIL,
+      to: user.email,
+      subject: "Account Verification OTP",
+      // text: `Your OTP is ${otp}. Verify your account using the OTP.`,
+      html: EMAIL_VERIFY_TEMPLATE.replace("{{otp}}", otp).replace(
+        "{{email}}",
+        user.email
+      ),
+    };
+
+    await transporter.sendMail(mailOptions);
+    res.json({ success: true, message: "Verification OTP Sent on Email." });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+});
+
+//Verify Account
+router.post('/verify-account', async (req, res) => {
+  const { userId, otp } = req.body;
+
+  if (!userId || !otp) {
+    return res.json({ success: false, message: "Missing Details" });
+  }
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.json({ success: false, message: "User Not Found!" });
+    }
+    if (user.verifyOtp === "" || user.verifyOtp !== otp) {
+      return res.json({ success: false, message: "Invalid OTP" });
+    }
+    if (user.verifyOtpExpireAt < Date.now()) {
+      return res.json({ success: false, message: "OTP Expired" });
+    }
+    user.isAccountVerified = true;
+    user.verifyOtp = "";
+    user.verifyOtpExpireAt = 0;
+
+    await user.save();
+    return res.json({ success: true, message: "Email Verified succesfully" });
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
+  }
+});
+
+//Send Password Reset OTP
+router.post('/send-reset-pass-otp', async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.json({ success: false, message: "Email is required" });
+  }
+  try {
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.json({ success: false, message: "User Not Found!" });
+    }
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+
+    user.resetPassOtp = otp;
+    user.resetPassOtpExpireAt = Date.now() + 15 * 60 * 1000;
+
+    await user.save();
+
+    const mailOptions = {
+      from: process.env.SENDER_EMAIL,
+      to: user.email,
+      subject: "Password Reset OTP",
+      text: ` Your OTP for resetting you password is  ${otp}. Use this OTP to proceed with resseting your password.`,
+      html: PASSWORD_RESET_TEMPLATE.replace("{{otp}}", otp).replace(
+        "{{email}}",
+        user.email
+      ),
+    };
+
+    await transporter.sendMail(mailOptions);
+    res.json({ success: true, message: "Reset OTP Sent to your Email." });
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
+  }
+});
+
+// Reset User Password
+router.post('/reset-password',async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+  if (!email || !otp || !newPassword) {
+    return res.json({
+      success: false,
+      message: "Email, OTP and New password required",
+    });
+  }
+  try {
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found!",
+      });
+    }
+
+    if (user.resetPassOtp === "" || user.resetPassOtp !== otp) {
+      return res.json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
+
+    if (user.resetPassOtpExpireAt < Date.now()) {
+      return res.json({
+        success: false,
+        message: "OTP Expired",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    user.resetPassOtp = "";
+    user.resetPassOtpExpireAt = 0;
+
+    await user.save();
+    return res.json({
+      success: true,
+      message: "Password has been reset succesfully.",
+    });
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
   }
 });
 
@@ -188,6 +391,29 @@ router.get("/user", async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 });
+
+router.post("/user", async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    if (!userId) {
+      return res
+        .status(400)
+        .json({ message: "User ID is required in request body" });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ user }); // Wrap user in an object to match frontend
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+
 router.get("/user/:id", async (req, res) => {
   try {
     const { id } = req.params;

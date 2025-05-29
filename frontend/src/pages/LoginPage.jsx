@@ -11,6 +11,7 @@ import { setUser } from "../../redux/authSlice";
 import Loader from "../components/Loader";
 import DevplexChatUI from "../components/signUpComponent";
 import { FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi";
+import { Lock, Mail } from "lucide-react";
 
 
 const LoginPage = ({ onClose = () => {} }) => {
@@ -93,10 +94,7 @@ const LoginPage = ({ onClose = () => {} }) => {
     },
   });
 
-  const handleGitHubLogin = () => {
-    setIsSocialLoading(true);
-    window.location.href = `${apiURL}/auth/github`;
-  };
+
 
   const validateEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -131,14 +129,9 @@ const LoginPage = ({ onClose = () => {} }) => {
       dispatch(setUser({ user, token }));
      setIsCompleting(true);
 
-  // Simulate setup delay or fetch additional user data if needed
-      setTimeout(() => {
-        if (response.data.firstLogin === true) {
-          navigate("/profile-setup");
-        } else {
-          navigate("/");
-        }
-      }, 2000);
+
+     navigate("/");
+     
       toast.success("Login successful!");
     } catch (error) {
       console.error("Login error:", error);
@@ -162,22 +155,6 @@ const LoginPage = ({ onClose = () => {} }) => {
          );
        }
 
-  // Render feature indicators
-  const renderIndicators = () => {
-    return (
-      <div className="flex space-x-2 mt-6 justify-center">
-        {features.map((_, index) => (
-          <div
-            key={`indicator-${index}`}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              currentFeature === index ? "w-6 bg-blue-500" : "w-2 bg-gray-700"
-            }`}
-          />
-        ))}
-      </div>
-    );
-  };
-
   return (
     <div className="flex min-h-screen bg-black">
       {/* Right side - Branding/Marketing with interactive elements */}
@@ -185,7 +162,7 @@ const LoginPage = ({ onClose = () => {} }) => {
         <DevplexChatUI />
       </div>
       {/* Left side - Login form */}
-      <div className="w-full md:w-1/2 p-6 md:p-12 lg:p-16 flex flex-col">
+      <div className="w-full md:w-1/2 p-6 md:p-12 lg:p-16 flex flex-col justify-center">
         <div className="max-w-sm mx-auto w-full">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
@@ -197,7 +174,7 @@ const LoginPage = ({ onClose = () => {} }) => {
             <div className="flex justify-center mb-3">
               <img
                 onClick={() => {
-                  navigate('/');
+                  navigate("/");
                 }}
                 src="/assets/logo.png"
                 alt="Company Logo"
@@ -240,16 +217,6 @@ const LoginPage = ({ onClose = () => {} }) => {
               <span>Continue with Google</span>
               <FiArrowRight className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </button>
-
-            <button
-              onClick={handleGitHubLogin}
-              disabled={isSocialLoading}
-              className="flex text-sm items-center cursor-pointer justify-center w-full py-3 px-4 bg-gray-900 hover:bg-gray-800 rounded-lg text-white transition-all duration-300 group border border-gray-800"
-            >
-              <IoLogoGithub className="mr-3 text-xl" />
-              <span>Continue with GitHub</span>
-              <FiArrowRight className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </button>
           </motion.div>
 
           <motion.div
@@ -280,13 +247,16 @@ const LoginPage = ({ onClose = () => {} }) => {
                 Email address
               </label>
               <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Mail className="text-gray-500 h-5 w-5" />
+                </div>
                 <input
                   type="email"
                   id="email"
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-gray-900 border text-sm border-gray-800 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-gray-900 border text-sm border-gray-800 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 {validateEmail(email) && (
@@ -317,13 +287,16 @@ const LoginPage = ({ onClose = () => {} }) => {
                 Password
               </label>
               <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Lock className="text-gray-500 h-5 w-5" />
+                </div>
                 <input
                   type={showPassword ? "text" : "password"}
                   id="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-gray-900 border text-sm border-gray-800 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-gray-900 border text-sm border-gray-800 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 <button
@@ -345,12 +318,13 @@ const LoginPage = ({ onClose = () => {} }) => {
               transition={{ delay: 0.8 }}
               className="text-end mt-2"
             >
-              <a
-                href="#"
-                className="text-gray-400 hover:text-gray-300 text-sm transition-colors"
+              <p onClick={() => {
+                navigate('/reset-password')
+              }}
+                className="text-blue-500 cursor-pointer hover:text-blue-600 text-sm transition-colors"
               >
                 Forgot password?
-              </a>
+              </p>
             </motion.div>
 
             <motion.button
