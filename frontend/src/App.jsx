@@ -54,13 +54,9 @@ const AppContent = () => {
     }, [location]);
 
   // Check if path matches /workspace/:sessionId
-const isWorkspacePage =
-  location.pathname.startsWith("/workspace/") ||
-  location.pathname.startsWith("/login") ||
-  location.pathname.startsWith("/profile-setup") ||
-  location.pathname.startsWith("/verify-account") ||
-  location.pathname.startsWith("/reset-password") ||
-  location.pathname.startsWith("/signup");
+  const isWorkspacePage =
+    location.pathname.startsWith("/workspace/");
+ 
 
   const isInitialProfileSetup =
     location.pathname.startsWith("/join-us") ||
@@ -73,8 +69,8 @@ const isWorkspacePage =
     <>
       {/* <ToastContainer /> */}
       <Toaster />
-      {!isWorkspacePage && <Navbar />}
-      {!isInitialProfileSetup && <AppSideBar />}
+       {isWorkspacePage && <AppSideBar />}
+      {/* {!isInitialProfileSetup && <AppSideBar />}  */}
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />

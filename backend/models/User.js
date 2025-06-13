@@ -1,8 +1,7 @@
-const mongoose =require("mongoose");
+const mongoose = require("mongoose");
 
 const UserSchema = new mongoose.Schema({
   googleId: { type: String, unique: true, sparse: true },
-  githubId: { type: String, unique: true, sparse: true },
   name: { type: String },
   username: { type: String },
   phone: { type: String },
@@ -13,14 +12,19 @@ const UserSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
   projects: [{ type: mongoose.Schema.Types.ObjectId, ref: "Project" }],
   chats: [{ type: mongoose.Schema.Types.ObjectId, ref: "Chat" }],
+  subscription: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Subscription",
+  },
   firstLogin: {
-    type:Boolean, default: true
+    type: Boolean,
+    default: true,
   },
   verifyOtp: {
     type: String,
     default: "",
   },
- verifyOtpExpireAt: {
+  verifyOtpExpireAt: {
     type: Number,
     default: 0,
   },
@@ -40,4 +44,3 @@ const UserSchema = new mongoose.Schema({
 
 const User = mongoose.model("User", UserSchema);
 module.exports = User;
-

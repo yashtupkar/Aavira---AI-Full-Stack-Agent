@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Footer from "../components/Footer";
 import { useSelector } from "react-redux";
+import Layout from "../layout/layout";
 
 // Animation variants
 const sectionVariants = {
@@ -344,6 +345,7 @@ function AboutUs() {
   ];
 
   return (
+    <Layout>
     <div className="min-h-screen mt-16 bg-gradient-to-b from-black via-gray-900 to-black">
       {/* Background effects */}
       <div className="fixed inset-0 -z-10">
@@ -753,7 +755,8 @@ function AboutUs() {
       </motion.section>
 
       <Footer />
-    </div>
+      </div>
+    </Layout>
   );
 }
 

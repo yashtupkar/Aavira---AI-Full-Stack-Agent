@@ -184,6 +184,7 @@ function Pricing() {
       name: "Free",
       icon: <Star className="w-5 h-5 text-yellow-400" />,
       description: "For individual developers and non-tech founders.",
+      tokens: "1M",
       price: 0,
       perPerson: "Basic",
       features: [
@@ -198,8 +199,9 @@ function Pricing() {
     {
       name: "Starter",
       icon: <Zap className="w-5 h-5 text-blue-400" />,
-      description: "For small startups & indie developers.",
+      description: "For Initial stage startups & indie developers.",
       price: 2470,
+      tokens: "10M",
       perPerson: "Recommended",
       features: [
         "AI Code Generation",
@@ -217,6 +219,7 @@ function Pricing() {
       icon: <Gem className="w-5 h-5 text-purple-400" />,
       description: "For growing startups & small businesses.",
       price: 8462,
+      tokens: "25M",
       perPerson: "Best Value",
       features: [
         "Full-Stack Development",
@@ -349,11 +352,23 @@ function Pricing() {
                           : plan.price}
                       </span>
                       <span className="text-gray-400 ml-1">
-                        {isAnnual ? "/year" : "/mo"}
+                        {isAnnual ? "/year" : "/month"}
                       </span>
                     </>
                   )}
                 </div>
+                {plan.tokens ? (
+                  <div className=" text-sm mt- text-gray-400">
+                    <span className="font-extrabold text-xl text-green-500 ">
+                      {plan.tokens}
+                    </span>{" "}
+                    tokens /month
+                  </div>
+                ) : (
+                  <div className="font-bold text-green-500 text-lg ">
+                  Based on Requirements
+                  </div>
+                )}
                 <div
                   className={`text-xs mt-1 ${
                     plan.primary ? "text-blue-300" : "text-gray-500"

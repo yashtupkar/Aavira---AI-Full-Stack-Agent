@@ -1,11 +1,12 @@
 import React from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Layout from "../layout/layout";
 
 function ReportAbuse() {
     return (
-      <>
-        <div className="min-h-screen mt-16 bg-gradient-to-b from-gray-900 to-black text-white flex flex-col items-center justify-center px-4 py-6 md:py-16">
+      <Layout>
+        <div className="min-h-screen  bg-gradient-to-b from-gray-900 to-black text-white flex flex-col items-center justify-center px-4 py-6 md:py-16">
           <h1 className="text-4xl md:text-5xl  font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
             Report Abuse
           </h1>
@@ -51,7 +52,7 @@ function ReportAbuse() {
           </div>
         </div>
         <Footer />
-      </>
+      </Layout>
     );
 }
 

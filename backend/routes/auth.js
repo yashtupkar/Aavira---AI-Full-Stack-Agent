@@ -8,102 +8,169 @@ const Project = require("../models/ProjectSchema.js");
 const authMiddleware = require("../middleWares/authMiddleware.js");
 const transporter  = require("../config/nodemailer.js");
 const { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE } = require("../config/emailTampletes.js");
+const Subscription = require("../models/Subscription.js");
 require("../services/pasport.js")
 
 const router = express.Router();
 
 // React OAuth/Google
+// router.post("/google-login", async (req, res) => {
+//   const { sub, name, email, picture } = req.body;
+
+//   try {
+  
+//     let user = await User.findOne({ email });
+
+//     if (!user) {
+  
+//       user = new User({
+//         googleId: sub,
+//         name,
+//         email,
+//         avatar: picture,
+//       });
+//       await user.save();
+//     } else if (!user.googleId) {
+  
+//       user.googleId = sub;
+//       await user.save();
+//     }
+
+
+//     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+//       expiresIn: "1h",
+//     });
+
+ 
+//  res.status(200).json({
+//    message: "Login successful",
+//    user,
+//    token,
+//  });
+
+
+//   } catch (error) {
+//     console.error("Google login error:", error);
+//     res.status(500).json({ message: "Server error" });
+//   }
+// });
+// router.post("/google-login", async (req, res) => {
+//   const { sub, name, email, picture } = req.body;
+
+//   try {
+//     let user = await User.findOne({ email });
+
+//     if (!user) {
+//       // If user doesn't exist, create a new one
+//       user = new User({
+//         googleId: sub,
+//         name,
+//         email,
+//         avatar: picture,
+//       });
+//       await user.save();
+//     } else {
+//       // If user exists but has no googleId, attach it
+//       if (!user.googleId) {
+//         user.googleId = sub;
+//         user.avatar = user.avatar || picture;
+//         user.name = user.name || name;
+//         await user.save();
+//       }
+//     }
+
+//     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+//       expiresIn: "1h",
+//     });
+
+//     res.status(200).json({
+//       message: "Login successful",
+//       user,
+//       token,
+//     });
+//   } catch (error) {
+//     console.error("Google login error:", error);
+//     res.status(500).json({ message: "Server error" });
+//   }
+// });
+
+
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
 
   try {
-  
     let user = await User.findOne({ email });
 
     if (!user) {
-  
+      // Create new user
       user = new User({
         googleId: sub,
         name,
         email,
         avatar: picture,
+     
       });
+
       await user.save();
-    } else if (!user.googleId) {
-  
-      user.googleId = sub;
+
+      // Create subscription for new user
+      const subscription = new Subscription({
+        userId: user._id,
+        plan: "free",
+        tokensAllocated: 1000,
+        tokensUsed: 0,
+        subscribedAt: new Date(),
+        status: "active",
+      });
+
+      await subscription.save();
+
+      // Link subscription to user
+      user.subscription = subscription._id;
       await user.save();
+    } else {
+      // Existing user — update Google info if not present
+      if (!user.googleId) {
+        user.googleId = sub;
+        user.avatar = user.avatar || picture;
+        user.name = user.name || name;
+        await user.save();
+      }
+
+      // If no subscription exists, create free one
+      if (!user.subscription) {
+        const subscription = new Subscription({
+          userId: user._id,
+          plan: "free",
+          tokensAllocated: 1000,
+          tokensUsed: 0,
+          subscribedAt: new Date(),
+          status: "active",
+        });
+
+        await subscription.save();
+
+        user.subscription = subscription._id;
+        await user.save();
+      }
     }
 
-
+    // Create JWT
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
- 
- res.status(200).json({
-   message: "Login successful",
-   user,
-   token,
- });
-
-
+    res.status(200).json({
+      message: "Login successful",
+      user,
+      token,
+    });
   } catch (error) {
     console.error("Google login error:", error);
     res.status(500).json({ message: "Server error" });
   }
 });
 
-
-// GitHub OAuth
-
-
-router.get(
-  "/github",
-  passport.authenticate("github", { scope: ["user:email"] })
-);
-
-// GitHub OAuth callback route
-router.get("/github/callback", async (req, res, next) => {
-  passport.authenticate(
-    "github",
-    { failureRedirect: `${process.env.CLIENT_URL}/login` },
-    async (err, user) => {
-      if (err || !user) {
-        console.error("GitHub login failed:", err);
-        return res.redirect(`${process.env.CLIENT_URL}/login`);
-      }
-
-      try {
-        // Generate JWT Token
-        const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-          expiresIn: "1h",
-        });
-
-        // Set token in HTTP-only cookie
-        res.cookie("token", token, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production", // Secure only in production
-          sameSite: "strict",
-        });
-
-        // Redirect user to frontend with encoded user data
-        const redirectUrl = `${
-          process.env.CLIENT_URL
-        }/auth-success?token=${token}&userId=${encodeURIComponent(
-          user.id
-        )}&name=${encodeURIComponent(user.name)}&email=${encodeURIComponent(
-          user.email
-        )}&avatar=${encodeURIComponent(user.avatar)}`;
-
-        res.redirect(redirectUrl);
-      } catch (error) {
-        console.error("GitHub login error:", error);
-        res.redirect(`${process.env.CLIENT_URL}/login`);
-      }
-    }
-  )(req, res, next);
-});
 
 
 //Sign Up
@@ -343,6 +410,22 @@ router.post("/sign-in", async (req, res) => {
       sameSite: "strict",
     });
 
+     if (!user.subscription) {
+       const subscription = new Subscription({
+         userId: user._id,
+         plan: "free",
+         tokensAllocated: 1000,
+         tokensUsed: 0,
+         subscribedAt: new Date(),
+         status: "active",
+       });
+
+       await subscription.save();
+
+       user.subscription = subscription._id;
+       await user.save();
+     }
+
    
 
       res.json({
@@ -381,7 +464,7 @@ router.get("/user", async (req, res) => {
         .json({ message: "User ID is required in headers" });
     }
 
-    const user = await User.findById(id);
+    const user = await User.findById(id).populate('subscription');
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -422,7 +505,7 @@ router.get("/user/:id", async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
-    const user = await User.findById(id);
+    const user = await User.findById(id).populate('subscription');
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }

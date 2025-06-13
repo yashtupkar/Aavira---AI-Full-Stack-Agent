@@ -39,14 +39,6 @@ app.use(
   })
 );
 
-// app.use(
-//   session({
-//     secret: process.env.JWT_SECRET,
-//     resave: false,
-//     saveUninitialized: true,
-//   })
-// );
-
 
 app.use(
   session({

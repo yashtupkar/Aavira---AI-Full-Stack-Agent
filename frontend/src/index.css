@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap');
+
 @import "tailwindcss";
 @plugin 'tailwind-scrollbar';
 @layer base {
@@ -59,4 +60,33 @@
 }
 .animate-float {
   animation: float 8s ease-in-out infinite;
+}
+
+.scrollbar-custom::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-custom::-webkit-scrollbar-track {
+  background: var(--scrollbar-track-bg);
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border-radius: 10px;
+}
+
+/* Light mode (default) */
+:root {
+ --scrollbar-track-bg: #1f1f1f;
+  --scrollbar-thumb-bg: #1d8aff;
+}
+
+/* Dark mode */
+.dark {
+  --scrollbar-track-bg: #1f1f1f;
+  --scrollbar-thumb-bg: #5a5a5a;
+}
+
+.scrollbar-none::-webkit-scrollbar{
+  display: none;
 }

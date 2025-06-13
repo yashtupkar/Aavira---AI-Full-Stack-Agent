@@ -99,48 +99,45 @@ const Navbar = () => {
   };
 
   const menuItems = [
-    { name: "Home", link: "/", icon: <Home size={16} /> },
-    { name: "About", link: "/about", icon: <Info size={16} /> },
-    { name: "Pricing", link: "/pricing", icon: <CreditCard size={16} /> },
+    { name: "Home", link: "/" },
+    { name: "About", link: "/about" },
+    { name: "Pricing", link: "/pricing" },
+    { name: "Terms", link: "/terms-conditions" },
   ];
 
   return (
     <nav
-      className={`w-full fixed top-0  text-white  ${
-        user ? "pl-10 py-4" : "p-4"
-      } pr-4 sm:px-6 md:px-4 flex items-center justify-between  z-50 transition-all duration-300 ${
+      className={`w-full  text-white border-b border-gray-800 ${
+        user ? "pl-10 py-2" : "p-2"
+      }  sm:px-6 md:px-4 flex items-center justify-between  z-40 transition-all duration-300 ${
         isScrolled ? "py-3 bg-black/40 backdrop-blur-lg " : "bg-black"
       }`}
     >
       {/* Logo + Name */}
       <div className="flex items-center gap-4">
-        <div
-          onClick={() => navigate("/")}
-          className="flex items-center cursor-pointer group"
-        >
+        <div onClick={() => {
+          navigate('/')
+        }}>
+          {" "}
           <img
             src="/assets/logo.png"
             alt="Devplex AI Logo"
-            className="h-10 w-auto group-hover:scale-110 transition-transform duration-300"
+            className="h-10 w-auto  hidden md:block"
           />
-
-          <div className="flex flex-col">
-            <span className="text-lg text-white">Devplex</span>
-          </div>
         </div>
 
         {/* Desktop Navigation */}
-        <ul className="hidden md:flex items-center space-x-1 text-gray-300 text-sm">
+        <ul className="hidden md:flex items-center  space-x-1 text-gray-400 cursor-pointer text-sm">
           {menuItems.map((item, index) => (
             <li key={index} className="relative group">
               <Link
                 to={item.link}
-                className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-gray-800 transition-all duration-200"
+                className="flex items-center gap-2 px-4 py-2 rounded-md  hover:text-white transition-all duration-200"
               >
-                {item.icon}
+               
                 <span>{item.name}</span>
               </Link>
-              <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-500 group-hover:w-full transition-all duration-300 opacity-0 group-hover:opacity-100" />
+
             </li>
           ))}
         </ul>
@@ -161,16 +158,9 @@ const Navbar = () => {
               <Linkedin size={18} className="text-white" />
             </a>
 
-            <div className="flex items-center bg-gray-900 gap-1 p-1 rounded-full w-full border border-gray-700">
-              <Avatar
-                src={`${userAvatar}`}
-                name={!user?.name ? user?.email : user?.name}
-                alt="User Avatar"
-                size={35}
-                className="h-10 w-10 rounded-full"
-              />
-              <DropdownMenu username={user?.name} />
-            </div>
+           
+              <DropdownMenu username={user?.name} avatar={userAvatar} />
+            
           </div>
         ) : (
           <div className="hidden md:flex items-center gap-3">

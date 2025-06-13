@@ -13,14 +13,14 @@ const UsageLimitAlert = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 20, opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="fixed inset-x-0 bottom-6 right-0 flex justify-end px-4 z-50"
+          className="fixed inset-x-0 top-20 flex justify-end px-4 z-30"
         >
           <div className="relative max-w-md w-full">
             {/* Glass background */}
             <div className="absolute inset-0 bg-white/5 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-2xl"></div>
 
             {/* Content */}
-            <div className="relative p-5 flex items-start">
+            <div className="relative p-3 flex items-start">
               {/* Icon */}
               <div className="flex-shrink-0 p-2 rounded-lg bg-gradient-to-br from-yellow-500/20 to-indigo-500/20">
                 <svg
@@ -49,7 +49,7 @@ const UsageLimitAlert = () => {
               </div>
 
               {/* Actions */}
-              <div className="flex space-x-2 ml-4">
+              <div className="flex flex-col-reverse gap-2">
                 <button
                   onClick={() => setVisible(false)}
                   className="text-xs px-3 py-1.5 rounded-lg text-white/70 cursor-pointer hover:text-white transition-colors"

@@ -119,13 +119,13 @@ const AppSideBar = () => {
     <>
       <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       {user && (
-        <div className="fixed  top-0 left-0 h-screen w-16 group z-[100] md:z-30">
+        <div className="fixed  top-0 left-0 h-screen w-16 group z-[100] md:z-50">
           <div className="w-16 h-full flex flex-col items-center justify-between  bg-transparent md:bg-black/40 md:backdrop-blur-xs md:border md:border-gray-800 overflow-hidden">
             <div className="hidden md:block">
               <img
                 src="/assets/logo.png"
                 alt="Devplex AI Logo"
-                className="h-10 w-auto mt-2 hidden md:block"
+                className="h-10 w-auto mt-3 hidden md:block"
               />
 
               <div className="w-full h-fit gap-2 mt-10 flex flex-col items-center">
@@ -196,9 +196,7 @@ const AppSideBar = () => {
                   alt="Devplex Logo"
                   className="h-10 w-auto"
                 />
-                <span className="text-lg text-white">
-                  Devplex
-                </span>
+                <span className="text-lg text-white">Devplex</span>
               </div>
 
               <div className="p-4">
@@ -232,7 +230,7 @@ const AppSideBar = () => {
                             className="w-full cursor-pointer flex items-center gap-2 rounded-lg bg-gray-900 px-2 py-2 text-gray-300 hover:bg-gray-800 transition-colors"
                           >
                             <BiMessageSquareDetail size={18} />
-                            <span className="truncate max-w-[180px]">
+                            <span className="truncate text-sm max-w-[180px]">
                               {chat.messages.find((msg) => msg.role === "user")
                                 ?.content || "New Chat"}
                             </span>
@@ -243,7 +241,9 @@ const AppSideBar = () => {
 
                     {olderChats.length > 0 && (
                       <div className="space-y-2">
-                        <h3 className="text-gray-400 text-sm px-2">Last 30 days</h3>
+                        <h3 className="text-gray-400 text-sm px-2">
+                          Last 30 days
+                        </h3>
                         {olderChats.reverse().map((chat) => (
                           <button
                             key={chat._id}
@@ -257,7 +257,7 @@ const AppSideBar = () => {
                               className="flex gap-2 items-center"
                             >
                               <BiMessageSquareDetail size={18} />
-                              <span className="truncate max-w-[180px]">
+                              <span className="truncate text-sm max-w-[180px]">
                                 {chat.messages.find(
                                   (msg) => msg.role === "user"
                                 )?.content || "New Chat"}
@@ -274,19 +274,6 @@ const AppSideBar = () => {
                 )}
               </div>
 
-              {/* Bottom Actions */}
-              {/* <div className="w-full  py-2 px-4">
-                <p className="text-gray-400 text-sm mb-2 px-2">
-                  Premium features
-                </p>
-                <h2 className="relative  flex gap-2 items-center hover:bg-gradient-to-r from-green-500 to-blue-500 from  cursor-pointer bg-gray-900 text-white p-2 rounded-lg">
-                  <span className="absolute -top-2 -left-2  text-yellow-500 -rotate-20">
-                    <FaCrown size={16} />
-                  </span>
-                  <LaptopMinimalCheck size={20} />
-                  <span >Testing</span>{" "}
-                </h2>
-              </div> */}
               <div className="border-t border-gray-800 pt-4 ">
                 {bottomActions.map((item, index) => (
                   <button
@@ -295,7 +282,7 @@ const AppSideBar = () => {
                       item.action ? item.action() : navigate(item.link || "#");
                       setIsSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center cursor-pointer gap-3 px-4 py-2 text-gray-300 hover:bg-gray-800 transition-colors ${
+                    className={`w-full text-sm flex items-center cursor-pointer gap-3 px-4 py-2 text-gray-300 hover:bg-gray-800 transition-colors ${
                       item.className || ""
                     }`}
                   >
@@ -310,7 +297,7 @@ const AppSideBar = () => {
                     navigate("/pricing");
                     setIsSidebarOpen(false);
                   }}
-                  className="flex items-center transition-all ease-in-out duration-300 hover:scale-103 gap-2 justify-center w-full p-3 cursor-pointer rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white"
+                  className="flex items-center text-sm transition-all ease-in-out duration-300 hover:scale-103 gap-2 justify-center w-full p-3 cursor-pointer rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white"
                 >
                   <FaCrown size={18} /> Upgrade Plan
                 </button>
@@ -320,9 +307,11 @@ const AppSideBar = () => {
               <div className="border-t border-gray-800 p-4">
                 <div
                   onClick={() => {
-                    navigate('/profile');
+                    navigate("/profile");
                     setIsSidebarOpen(false);
-                }}  className="flex items-center gap-3 bg-gray-900 px-3 py-2 rounded-lg cursor-pointer">
+                  }}
+                  className="flex items-center gap-3 bg-gray-900 px-3 py-2 rounded-lg cursor-pointer"
+                >
                   <Avatar
                     src={user?.avatar}
                     name={!user?.name ? user?.email : user?.name}
@@ -331,12 +320,10 @@ const AppSideBar = () => {
                     className="h-10 w-10 rounded-full"
                   />
                   <div>
-                    <div className="text-gray-200">
-                      {user?.email === "no-email-144694650@example.com"
-                        ? user?.name
-                        : user?.email}
+                    <div className="text-gray-200 truncate text-sm max-w-[180px]">
+                      {user?.email}
                     </div>
-                    <div className="text-gray-400 text-sm">Free Plan</div>
+                    <div className="text-gray-400 text-xs">Free Plan</div>
                   </div>
                 </div>
               </div>

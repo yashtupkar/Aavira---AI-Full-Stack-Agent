@@ -6,6 +6,7 @@ import { setUser } from "../../redux/authSlice";
 import { toast } from "react-hot-toast";
 import MyProjects from "../components/MyProjects";
 import MySubscription from "../components/MySubscription";
+import Layout from "../layout/layout";
 
 const ProfileSettings = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -118,46 +119,8 @@ const handleSave = async (e) => {
 
 
 
-  // const handleFileChange = async (e) => {
-  //   const file = e.target.files[0];
-  //   if (!file) return;
 
-  //   // 1. Show instant preview using local URL
-  //   const previewUrl = URL.createObjectURL(file);
-  //   setProfileData((prev) => ({
-  //     ...prev,
-  //     avatar: previewUrl,
-  //   }));
-    
-
-  //   // 2. Prepare form data
-  //   const formData = new FormData();
-  //   formData.append("file", file);
-
-  //   try {
-  //     // 3. Upload using axios
-  //     const response = await axios.post(`${apiURL}/upload`, formData, {
-  //       headers: {
-  //         "Content-Type": "multipart/form-data",
-  //       },
-  //     });
-
-  //     const data = response.data;
-
-  //     // 4. If server responds with final image URL, update again
-  //     if (data.avatarUrl) {
-  //       setProfileData((prev) => ({
-  //         ...prev,
-  //         avatar: data.avatarUrl,
-  //       }));
-        
-  //     } 
-  //     toast.success("Avatar uploaded successfully!");
-  //   } catch (error) {
-  //     console.error("Error uploading file:", error);
-  //     toast.error("Error uploading avatar.");
-  //   }
-  // };
+ 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -216,8 +179,8 @@ const handleSave = async (e) => {
   
 
   return (
-    <>
-      <div className="min-h-screen mt-16 bg-gradient-to-b from-gray-900 to-black text-white">
+    <Layout>
+      <div className="min-h-screen  bg-gradient-to-b from-gray-900 to-black text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
           {/* Header */}
           <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -581,7 +544,7 @@ const handleSave = async (e) => {
         </div>
       </div>
       <Footer />
-    </>
+    </Layout>
   );
 };
 
