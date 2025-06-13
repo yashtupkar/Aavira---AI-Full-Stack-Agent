@@ -2,113 +2,133 @@ import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
-import Avatar from 'react-avatar';
+import Avatar from "react-avatar";
 import CodeEditor from "../components/CodeEditor";
-import AppSideBar from "../components/AppSideBar";
-import { Bot, CheckCircle, ChevronsDown, ChevronsUp, CircleStop, ExternalLink, FolderGit2, FolderInput, LaptopMinimalCheck, Link, Rocket, SendHorizontal } from "lucide-react";
+import AppSideBar from "../components/globalComponents/AppSideBar";
+import {
+  Bot,
+  CheckCircle,
+  ChevronsDown,
+  ChevronsUp,
+  CircleStop,
+  ExternalLink,
+  FolderGit2,
+  FolderInput,
+  LaptopMinimalCheck,
+  Link,
+  Rocket,
+  SendHorizontal,
+} from "lucide-react";
 import { Check } from "lucide-react";
 import axios from "axios";
 import { FaFigma } from "react-icons/fa";
-import UpgradePopup from "../components/UpgradePopup";
+import UpgradePopup from "../components/modals/UpgradePopup";
 import { FaCrown } from "react-icons/fa6";
-import UpgradePremiumbtn from "../components/UpgradePremiumbtn";
+import UpgradePremiumbtn from "../components/buttons/UpgradePremiumbtn";
+import ExportProjectModal from "../components/modals/ExportProjectModal";
+import DeployProjectModal from "../components/modals/DeployProjectModal";
 
 const WorkspacePage = () => {
   const { sessionId } = useParams();
   const { user } = useSelector((state) => state.auth);
   const [newPrompt, setNewPrompt] = useState("");
   const [refetch, setRefetch] = useState(false);
-  
+
   const [chatHistory, setChatHistory] = useState([]);
   const [userPromt, setUserPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(user?.avatar);
   const apiURL = import.meta.env.VITE_BASE_URL;
-  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState('false');
-   const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
+  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState("false");
+  const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
+  const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
+  const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
 
+  const handleOpenPopup = () => {
+    setIsUpgradePopupOpen(true);
+  };
 
-   const handleOpenPopup = () => {
-     setIsUpgradePopupOpen(true);
-   };
-
-   const handleClosePopup = () => {
+  const handleClosePopup = () => {
     setIsUpgradePopupOpen(false);
   };
-  
-const fetchChatHistory = async () => {
-  try {
-    const response = await axios.get(`${apiURL}/api/chats/${sessionId}`);
-    const data = response.data; // 
+  const handleExportClosePopup = () => {
+    setIsExportPopupOpen(false);
+  };
+  const handleDeployClosePopup = () => {
+    setIsDeployPopupOpen(false);
+  };
 
-    console.log(data);
-    if (!data || !data.messages) {
-      console.error("Error fetching chat: No data or messages found");
-      return;
+  const fetchChatHistory = async () => {
+    try {
+      const response = await axios.get(`${apiURL}/api/chats/${sessionId}`);
+      const data = response.data; //
+
+      console.log(data);
+      if (!data || !data.messages) {
+        console.error("Error fetching chat: No data or messages found");
+        return;
+      }
+
+      const firstUserMessage = data.messages.find((msg) => msg.role === "user");
+      if (firstUserMessage) {
+        setUserPrompt(firstUserMessage.content);
+      }
+
+      setChatHistory(data.messages);
+      setIsCodeEditorOpen(true);
+    } catch (error) {
+      console.error(
+        "Error fetching chat history:",
+        error.response?.data || error
+      );
     }
-
-    const firstUserMessage = data.messages.find((msg) => msg.role === "user");
-    if (firstUserMessage) {
-      setUserPrompt(firstUserMessage.content);
-    }
-
-    setChatHistory(data.messages);
-    setIsCodeEditorOpen(true);
-  } catch (error) {
-    console.error(
-      "Error fetching chat history:",
-      error.response?.data || error
-    );
-  }
-};
-
+  };
 
   useEffect(() => {
     fetchChatHistory();
   }, [sessionId]);
 
-const enhanceProject = async (newPrompt = "", sessionId) => {
-  // Prevent proceeding with empty or whitespace-only prompt
-  if (!newPrompt.trim()) return;
+  const enhanceProject = async (newPrompt = "", sessionId) => {
+    // Prevent proceeding with empty or whitespace-only prompt
+    if (!newPrompt.trim()) return;
 
-  // Reset refetch if previously set to true
-  if (refetch === true) {
-    setRefetch(false);
-  }
-
-  const userMessage = { role: "user", content: newPrompt };
-
-  // Append user message to chat history and reset input
-  setChatHistory((prev) => [...prev, userMessage]);
-  setNewPrompt("");
-  setLoading(true);
-
-  try {
-    const res = await axios.post(`${apiURL}/api/enhance-chat`, {
-      sessionId,
-      prompt: newPrompt,
-    });
-
-    if (res.data.success) {
-      const { updatedFiles, chat, project } = res.data;
-
-      setChatHistory(chat.messages);
-      setRefetch(true);
-      console.log("API response:", res.data);
-    } else {
-      console.error("Enhance failed:", res.data.error);
+    // Reset refetch if previously set to true
+    if (refetch === true) {
+      setRefetch(false);
     }
-  } catch (error) {
-    console.error(
-      "Error enhancing project:",
-      error.response?.data || error.message
-    );
-  } finally {
-    setLoading(false);
-  }
-};
 
-  
+    const userMessage = { role: "user", content: newPrompt };
+
+    // Append user message to chat history and reset input
+    setChatHistory((prev) => [...prev, userMessage]);
+    setNewPrompt("");
+    setLoading(true);
+
+    try {
+      const res = await axios.post(`${apiURL}/api/enhance-chat`, {
+        sessionId,
+        prompt: newPrompt,
+      });
+
+      if (res.data.success) {
+        const { updatedFiles, chat, project } = res.data;
+
+        setChatHistory(chat.messages);
+        setRefetch(true);
+        console.log("API response:", res.data);
+      } else {
+        console.error("Enhance failed:", res.data.error);
+      }
+    } catch (error) {
+      console.error(
+        "Error enhancing project:",
+        error.response?.data || error.message
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -122,6 +142,16 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
 
   return (
     <>
+      <ExportProjectModal
+        isOpen={isExportPopupOpen}
+        onClose={handleExportClosePopup}
+        sessionId={sessionId}
+      />
+      <DeployProjectModal
+        isOpen={isDeployPopupOpen}
+        onClose={handleDeployClosePopup}
+        sessionId={sessionId}
+      />
       <UpgradePopup isOpen={isUpgradePopupOpen} onClose={handleClosePopup} />
       <div className="w-full overflow-y-hidden bg-black h-screen flex flex-col gap-2 overflow-hidden">
         <div className="w-full flex items-center justify-between pl-10 pr-4 h-18 border-b border-white/20">
@@ -147,11 +177,21 @@ const enhanceProject = async (newPrompt = "", sessionId) => {
               <span className="hidden md:block">Testing</span>{" "}
               <LaptopMinimalCheck size={20} />
             </h2>
-            <h2 className="text-sm flex gap-1 items-center text-white cursor-pointer bg-gray-800 hover:bg-gray-800 py-1 px-2 rounded">
+            <h2
+              onClick={() => {
+                setIsExportPopupOpen(true);
+              }}
+              className="text-sm flex gap-1 items-center text-white cursor-pointer bg-gray-800 hover:bg-gray-800 py-1 px-2 rounded"
+            >
               <span className="hidden md:block">Export</span>{" "}
               <FolderInput size={20} />
             </h2>
-            <h2 className="text-sm flex gap-1 items-center text-white cursor-pointer bg-blue-600 hover:bg-blue-700 py-1 px-2 rounded">
+            <h2
+              onClick={() => {
+                setIsDeployPopupOpen(true);
+              }}
+              className="text-sm flex gap-1 items-center text-white cursor-pointer bg-blue-600 hover:bg-blue-700 py-1 px-2 rounded"
+            >
               <span className="hidden md:block">Deploy</span>{" "}
               <Rocket size={20} />
             </h2>

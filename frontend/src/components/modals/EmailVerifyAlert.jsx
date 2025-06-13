@@ -18,7 +18,7 @@ const EmailVerifyAlert = () => {
 
       if (data) {
         setUser(data.user);
-        console.log(data.user);
+      
       } else {
         console.log("Error");
       }

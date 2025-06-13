@@ -88,7 +88,6 @@
 //     }
 //   };
 
-
 //   const handleFileChange = async (e) => {
 //     const file = e.target.files[0];
 //     if (!file) return;
@@ -249,82 +248,82 @@
 //     disabled: { opacity: 0.5 },
 //   };
 
-  // const renderProgressBar = () => {
-  //   return (
-  //     <motion.div
-  //       className="w-full mb-8"
-  //       initial={{ opacity: 0, y: -20 }}
-  //       animate={{ opacity: 1, y: 0 }}
-  //       transition={{ duration: 0.5, delay: 0.2 }}
-  //     >
-  //       <div className="flex justify-between mb-2">
-  //         {Array.from({ length: totalSteps }).map((_, index) => (
-  //           <motion.div
-  //             key={index}
-  //             className="flex flex-col items-center"
-  //             initial={{ opacity: 0, y: -10 }}
-  //             animate={{ opacity: 1, y: 0 }}
-  //             transition={{ duration: 0.3, delay: 0.1 * index }}
-  //           >
-  //             <motion.div
-  //               className={`w-10 h-10 rounded-full flex items-center justify-center
-  //                 ${
-  //                   step > index + 1
-  //                     ? "bg-emerald-500 shadow-emerald-500/20"
-  //                     : step === index + 1
-  //                     ? "bg-indigo-600 shadow-indigo-500/30"
-  //                     : "bg-gray-700"
-  //                 } shadow-lg`}
-  //               initial={{ scale: 0.8 }}
-  //               animate={{
-  //                 scale: step === index + 1 ? 1.1 : 1,
-  //                 transition: {
-  //                   type: "spring",
-  //                   stiffness: 500,
-  //                   damping: 15,
-  //                 },
-  //               }}
-  //             >
-  //               {step > index + 1 ? (
-  //                 <motion.svg
-  //                   className="w-5 h-5 text-white"
-  //                   fill="none"
-  //                   stroke="currentColor"
-  //                   viewBox="0 0 24 24"
-  //                   initial={{ pathLength: 0, opacity: 0 }}
-  //                   animate={{ pathLength: 1, opacity: 1 }}
-  //                   transition={{ duration: 0.5, delay: 0.2 }}
-  //                 >
-  //                   <path
-  //                     strokeLinecap="round"
-  //                     strokeLinejoin="round"
-  //                     strokeWidth="2"
-  //                     d="M5 13l4 4L19 7"
-  //                   ></path>
-  //                 </motion.svg>
-  //               ) : (
-  //                 <span className="text-white text-sm font-medium">
-  //                   {index + 1}
-  //                 </span>
-  //               )}
-  //             </motion.div>
-  //             <span className="text-xs text-gray-400 mt-2 font-medium">
-  //               {index === 0 ? "Basic Info" : index === 1 ? "Bio" : "Contact"}
-  //             </span>
-  //           </motion.div>
-  //         ))}
-  //       </div>
-  //       <div className="overflow-hidden h-1.5 mb-4 text-xs flex rounded-full bg-gray-700">
-  //         <motion.div
-  //           initial={{ width: 0 }}
-  //           animate={{ width: `${(step / totalSteps) * 100}%` }}
-  //           transition={{ duration: 0.5, ease: "easeInOut" }}
-  //           className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-gradient-to-r from-emerald-500 to-indigo-600"
-  //         ></motion.div>
-  //       </div>
-  //     </motion.div>
-  //   );
-  // };
+// const renderProgressBar = () => {
+//   return (
+//     <motion.div
+//       className="w-full mb-8"
+//       initial={{ opacity: 0, y: -20 }}
+//       animate={{ opacity: 1, y: 0 }}
+//       transition={{ duration: 0.5, delay: 0.2 }}
+//     >
+//       <div className="flex justify-between mb-2">
+//         {Array.from({ length: totalSteps }).map((_, index) => (
+//           <motion.div
+//             key={index}
+//             className="flex flex-col items-center"
+//             initial={{ opacity: 0, y: -10 }}
+//             animate={{ opacity: 1, y: 0 }}
+//             transition={{ duration: 0.3, delay: 0.1 * index }}
+//           >
+//             <motion.div
+//               className={`w-10 h-10 rounded-full flex items-center justify-center
+//                 ${
+//                   step > index + 1
+//                     ? "bg-emerald-500 shadow-emerald-500/20"
+//                     : step === index + 1
+//                     ? "bg-indigo-600 shadow-indigo-500/30"
+//                     : "bg-gray-700"
+//                 } shadow-lg`}
+//               initial={{ scale: 0.8 }}
+//               animate={{
+//                 scale: step === index + 1 ? 1.1 : 1,
+//                 transition: {
+//                   type: "spring",
+//                   stiffness: 500,
+//                   damping: 15,
+//                 },
+//               }}
+//             >
+//               {step > index + 1 ? (
+//                 <motion.svg
+//                   className="w-5 h-5 text-white"
+//                   fill="none"
+//                   stroke="currentColor"
+//                   viewBox="0 0 24 24"
+//                   initial={{ pathLength: 0, opacity: 0 }}
+//                   animate={{ pathLength: 1, opacity: 1 }}
+//                   transition={{ duration: 0.5, delay: 0.2 }}
+//                 >
+//                   <path
+//                     strokeLinecap="round"
+//                     strokeLinejoin="round"
+//                     strokeWidth="2"
+//                     d="M5 13l4 4L19 7"
+//                   ></path>
+//                 </motion.svg>
+//               ) : (
+//                 <span className="text-white text-sm font-medium">
+//                   {index + 1}
+//                 </span>
+//               )}
+//             </motion.div>
+//             <span className="text-xs text-gray-400 mt-2 font-medium">
+//               {index === 0 ? "Basic Info" : index === 1 ? "Bio" : "Contact"}
+//             </span>
+//           </motion.div>
+//         ))}
+//       </div>
+//       <div className="overflow-hidden h-1.5 mb-4 text-xs flex rounded-full bg-gray-700">
+//         <motion.div
+//           initial={{ width: 0 }}
+//           animate={{ width: `${(step / totalSteps) * 100}%` }}
+//           transition={{ duration: 0.5, ease: "easeInOut" }}
+//           className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-gradient-to-r from-emerald-500 to-indigo-600"
+//         ></motion.div>
+//       </div>
+//     </motion.div>
+//   );
+// };
 
 //   const renderStepContent = () => {
 //     switch (step) {
@@ -346,7 +345,7 @@
 //               >
 //                 What should we call you ?
 //               </motion.h2>
-            
+
 //               <div className="space-y-5">
 //                 <div className="flex gap-2 items-center mb-2">
 //                   <div className="w-16 h-16  rounded-full overflow-hidden  border border-gray-400 shadow-lg">
@@ -559,7 +558,7 @@
 //         subtext="Taking you to your dashboard..."
 //       />
 //     );
-     
+
 //   }
 
 //   return (
@@ -703,7 +702,7 @@ import { setUser } from "../../redux/authSlice";
 import { toast } from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import Loader from "../components/Loader";
+import Loader from "../components/globalComponents/Loader";
 import axios from "axios";
 import { User, ChevronLeft, ChevronRight, Check } from "lucide-react";
 
@@ -1275,12 +1274,11 @@ const InitialProfileSetup = () => {
       transition={{ duration: 0.5 }}
     >
       <div className="absolute top-0 left-0 w-full flex items-center border-b border-gray-600 px-4 py-2">
-        
         <img
           src="/assets/logo.png"
           alt="Devplex AI Logo"
           className="h-10 w-auto group-hover:scale-110 transition-transform duration-300"
-        /> 
+        />
         <h1 className="text-xl">Devplex</h1>
       </div>
       <motion.div
@@ -1319,7 +1317,10 @@ const InitialProfileSetup = () => {
 
         {renderProgressBar()}
 
-        <motion.div className="mb-4 md:mb-8 p-2 sm:p-4 bg-gray-950 border border-gray-800 rounded-xl" variants={containerVariants}>
+        <motion.div
+          className="mb-4 md:mb-8 p-2 sm:p-4 bg-gray-950 border border-gray-800 rounded-xl"
+          variants={containerVariants}
+        >
           {renderStepContent()}
         </motion.div>
 
@@ -1408,8 +1409,6 @@ const InitialProfileSetup = () => {
             </motion.button>
           )}
         </motion.div>
-
-      
       </motion.div>
     </motion.div>
   );

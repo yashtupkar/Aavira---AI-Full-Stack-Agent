@@ -1,26 +1,25 @@
-export const fetchUserData = async (token, userId, dispatch, setUser) => {
+import axios from "axios";
+import { setUser } from "./authSlice";
 
+export const fetchUserData = async (token, userId, dispatch) => {
   const apiURL = import.meta.env.VITE_BASE_URL;
+
   try {
-    const response = await fetch(
-      `${apiURL}/auth/user`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          userid: userId,
-        },
-      }
-    );
+    const response = await axios.get(`${apiURL}/auth/user/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-    const data = await response.json();
+    console.log(response.data);
 
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to fetch user data");
-    }
-
-    dispatch(setUser({ user: data, token }));
+    dispatch(setUser({ user: response.data, token }));
   } catch (error) {
-    console.error("Error fetching user data:", error);
+    console.error(
+      "Error fetching user data:",
+      error.response?.data || error.message
+    );
+    // You might want to handle the error in your Redux store as well
+    // For example: dispatch(authError(error.response?.data || error.message));
   }
 };

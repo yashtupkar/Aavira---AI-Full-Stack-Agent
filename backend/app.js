@@ -7,6 +7,7 @@ const passport = require("passport");
 const authRoute = require("./routes/auth");
 const chatRoute = require("./routes/Chat");
 const deployRoute = require("./routes/deploy");
+const exportRoute = require("./routes/exportRoute");
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
 
@@ -36,6 +37,7 @@ app.use(
     methods: "GET, POST, PUT, DELETE, OPTIONS",
     allowedHeaders:
       "Origin, X-Requested-With, Content-Type, Accept, Authorization",
+    exposedHeaders: ["X-Project-Title"], // ✅ ADD THIS LINE
   })
 );
 
@@ -62,7 +64,8 @@ app.use(passport.session());
 
 app.use("/auth", authRoute);
 app.use("/api", chatRoute);
-app.use("/api", deployRoute);
+app.use("/api/deploy", deployRoute);
+app.use("/api/export", exportRoute);
 
 
 

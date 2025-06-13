@@ -9,6 +9,7 @@ const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
 const ChatResponse = require("../services/ChatAssistant");
 
+
 const router = express.Router();
 
 router.post("/start-chat", async (req, res) => {
@@ -430,6 +431,40 @@ router.get("/projects/:sessionId", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+
+router.get("/projectDetails/:sessionId", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+
+
+    // Select only necessary fields for security
+    const project = await Project.findOne({ sessionId });
+   
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        error: "Project not found",
+      });
+    }
+
+    // Format the response data
+    const responseData = {
+      success: true,
+      project
+    };
+
+    res.status(200).json(responseData);
+  } catch (error) {
+    console.error("Error fetching project details:", error);
+    res.status(500).json({
+      success: false,
+      error: "Internal server error",
+      message: error.message,
+    });
+  }
+});
+
 router.post("/chatResponse", async (req, res) => {
   const { prompt } = req.body;
 

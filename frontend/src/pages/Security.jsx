@@ -1,6 +1,6 @@
 import React from "react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import Navbar from "../components/globalComponents/Navbar";
+import Footer from "../components/globalComponents/Footer";
 import Layout from "../layout/layout";
 
 const Security = () => {

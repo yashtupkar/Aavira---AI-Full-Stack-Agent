@@ -3,20 +3,21 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { UserDetailContext } from "./context/UserDetailContext.jsx";
+
 import { Provider } from "react-redux";
 import { store } from "../redux/store.js";
+import { UserProvider } from "./context/UserDetailContext.jsx";
 
 const Root = () => {
-  const [userDetail, setUserDetail] = useState();
+ 
 
   return (
     <StrictMode>
       <Provider store={store}>
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-          <UserDetailContext.Provider value={{ userDetail, setUserDetail }}>
+           <UserProvider>
             <App />
-          </UserDetailContext.Provider>
+          </UserProvider>
         </GoogleOAuthProvider>
       </Provider>
     </StrictMode>

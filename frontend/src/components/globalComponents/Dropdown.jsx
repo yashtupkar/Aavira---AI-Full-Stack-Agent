@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Settings, LogOut, User, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { logout } from "../../redux/authSlice";
+import { logout } from "../../../redux/authSlice";
 import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
 import SettingPanel from "./SettingPanel";
 import { useNavigate } from "react-router-dom";
-import Loader from "../components/Loader";
+import Loader from "./Loader";
 import Avatar from "react-avatar";
 
 export function DropdownMenu({ username, avatar }) {

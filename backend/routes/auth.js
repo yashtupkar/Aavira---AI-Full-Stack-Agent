@@ -9,91 +9,10 @@ const authMiddleware = require("../middleWares/authMiddleware.js");
 const transporter  = require("../config/nodemailer.js");
 const { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE } = require("../config/emailTampletes.js");
 const Subscription = require("../models/Subscription.js");
+
 require("../services/pasport.js")
 
 const router = express.Router();
-
-// React OAuth/Google
-// router.post("/google-login", async (req, res) => {
-//   const { sub, name, email, picture } = req.body;
-
-//   try {
-  
-//     let user = await User.findOne({ email });
-
-//     if (!user) {
-  
-//       user = new User({
-//         googleId: sub,
-//         name,
-//         email,
-//         avatar: picture,
-//       });
-//       await user.save();
-//     } else if (!user.googleId) {
-  
-//       user.googleId = sub;
-//       await user.save();
-//     }
-
-
-//     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-//       expiresIn: "1h",
-//     });
-
- 
-//  res.status(200).json({
-//    message: "Login successful",
-//    user,
-//    token,
-//  });
-
-
-//   } catch (error) {
-//     console.error("Google login error:", error);
-//     res.status(500).json({ message: "Server error" });
-//   }
-// });
-// router.post("/google-login", async (req, res) => {
-//   const { sub, name, email, picture } = req.body;
-
-//   try {
-//     let user = await User.findOne({ email });
-
-//     if (!user) {
-//       // If user doesn't exist, create a new one
-//       user = new User({
-//         googleId: sub,
-//         name,
-//         email,
-//         avatar: picture,
-//       });
-//       await user.save();
-//     } else {
-//       // If user exists but has no googleId, attach it
-//       if (!user.googleId) {
-//         user.googleId = sub;
-//         user.avatar = user.avatar || picture;
-//         user.name = user.name || name;
-//         await user.save();
-//       }
-//     }
-
-//     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-//       expiresIn: "1h",
-//     });
-
-//     res.status(200).json({
-//       message: "Login successful",
-//       user,
-//       token,
-//     });
-//   } catch (error) {
-//     console.error("Google login error:", error);
-//     res.status(500).json({ message: "Server error" });
-//   }
-// });
-
 
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
@@ -505,7 +424,7 @@ router.get("/user/:id", async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
-    const user = await User.findById(id).populate('subscription');
+    const user = await User.findById(id).populate('subscription').populate("chats");
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }

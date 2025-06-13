@@ -8,21 +8,20 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../redux/authSlice";
-import Loader from "../components/Loader";
+import Loader from "../components/globalComponents/Loader";
 import DevplexChatUI from "../components/signUpComponent";
 import { FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi";
 import { Lock, Mail } from "lucide-react";
-
 
 const LoginPage = ({ onClose = () => {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSocialLoading, setIsSocialLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-    const [isHovered, setIsHovered] = useState(false);
-  
-    const [showPassword, setShowPassword] = useState(false);
-  
+  const [isHovered, setIsHovered] = useState(false);
+
+  const [showPassword, setShowPassword] = useState(false);
+
   const [error, setError] = useState("");
   const [currentFeature, setCurrentFeature] = useState(0);
   const [isCompleting, setIsCompleting] = useState(false);
@@ -94,8 +93,6 @@ const LoginPage = ({ onClose = () => {} }) => {
     },
   });
 
-
-
   const validateEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
@@ -127,11 +124,10 @@ const LoginPage = ({ onClose = () => {} }) => {
       }
 
       dispatch(setUser({ user, token }));
-     setIsCompleting(true);
+      setIsCompleting(true);
 
+      navigate("/");
 
-     navigate("/");
-     
       toast.success("Login successful!");
     } catch (error) {
       console.error("Login error:", error);
@@ -146,14 +142,9 @@ const LoginPage = ({ onClose = () => {} }) => {
     }
   };
 
-       if (isCompleting) {
-         return (
-           <Loader
-             text="Login Successful!"
-          
-           />
-         );
-       }
+  if (isCompleting) {
+    return <Loader text="Login Successful!" />;
+  }
 
   return (
     <div className="flex min-h-screen bg-black">
@@ -318,9 +309,10 @@ const LoginPage = ({ onClose = () => {} }) => {
               transition={{ delay: 0.8 }}
               className="text-end mt-2"
             >
-              <p onClick={() => {
-                navigate('/reset-password')
-              }}
+              <p
+                onClick={() => {
+                  navigate("/reset-password");
+                }}
                 className="text-blue-500 cursor-pointer hover:text-blue-600 text-sm transition-colors"
               >
                 Forgot password?

@@ -1,5 +1,4 @@
-
-import React,{useEffect} from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -20,16 +19,15 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/T&C";
 import Security from "./pages/Security";
 import AboutUs from "./pages/AboutUs";
-import Navbar from "./components/Navbar";
+import Navbar from "./components/globalComponents/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import ProfileSettings from "./pages/Profile";
 import ChatAssistant from "./components/ChatAssistant";
-import AppSideBar from "./components/AppSideBar";
-import ServiceDown from "./components/SeviceDown";
+import AppSideBar from "./components/globalComponents/AppSideBar";
+import ServiceDown from "./components/globalComponents/SeviceDown";
 import InitialProfileSetup from "./pages/InitialProfileSetup";
 import Joinus from "./pages/JoinTeamForm";
 
-import CodingQuestion from "./components/Code";
 import VerifyEmail from "./pages/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
 
@@ -42,34 +40,35 @@ const App = () => {
 };
 
 const AppContent = () => {
+  const [userDetails, setUserDetails] = useState("");
   const location = useLocation();
 
-    // Google Analytics pageview tracking
-    useEffect(() => {
-      if (window.gtag) {
-        window.gtag("config", "G-WYM5G7Q1FT", {
-          page_path: location.pathname,
-        });
-      }
-    }, [location]);
+  // Google Analytics pageview tracking
+  useEffect(() => {
+    if (window.gtag) {
+      window.gtag("config", "G-WYM5G7Q1FT", {
+        page_path: location.pathname,
+      });
+    }
+  }, [location]);
+
+
 
   // Check if path matches /workspace/:sessionId
-  const isWorkspacePage =
-    location.pathname.startsWith("/workspace/");
- 
+  const isWorkspacePage = location.pathname.startsWith("/workspace/");
 
-  const isInitialProfileSetup =
-    location.pathname.startsWith("/join-us") ||
-    location.pathname.startsWith("/signup") ||
-    location.pathname.startsWith("/login") ||
-    location.pathname.startsWith("/verify-account") ||
-   location.pathname.startsWith("/reset-password") || location.pathname.startsWith("/reset-password") ||
-    location.pathname.startsWith("/profile-setup");
+  // const isInitialProfileSetup =
+  //   location.pathname.startsWith("/join-us") ||
+  //   location.pathname.startsWith("/signup") ||
+  //   location.pathname.startsWith("/login") ||
+  //   location.pathname.startsWith("/verify-account") ||
+  //  location.pathname.startsWith("/reset-password") || location.pathname.startsWith("/reset-password") ||
+  //   location.pathname.startsWith("/profile-setup");
   return (
     <>
       {/* <ToastContainer /> */}
       <Toaster />
-       {isWorkspacePage && <AppSideBar />}
+      {isWorkspacePage && <AppSideBar />}
       {/* {!isInitialProfileSetup && <AppSideBar />}  */}
       <ScrollToTop />
       <Routes>

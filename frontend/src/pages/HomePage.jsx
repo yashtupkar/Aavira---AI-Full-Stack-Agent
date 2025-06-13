@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import FAQ from "../components/FaqSection";
-import Pricing from "../components/Pricing";
-import Contact_form from "../components/ContactForm";
+import FAQ from "../components/HomePageComponents/FaqSection";
+import Pricing from "../components/globalComponents/Pricing";
+import Contact_form from "../components/HomePageComponents/ContactForm";
 import axios from "axios";
-import AppSideBar from "../components/AppSideBar";
+import AppSideBar from "../components/globalComponents/AppSideBar";
 import {
   AlertCircle,
   CheckCircle,
@@ -24,17 +24,17 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import Process from "../components/Process";
-import Footer from "../components/Footer";
-import Testimonials from "../components/Testimonials";
-import HeroBottom from "../components/heroBottom";
-import Feature from "../components/Features";
+import Process from "../components/HomePageComponents/Process";
+import Footer from "../components/globalComponents/Footer";
+import Testimonials from "../components/HomePageComponents/Testimonials";
+import HeroBottom from "../components/HomePageComponents/heroBottom";
+import Feature from "../components/HomePageComponents/Features";
 import DragDropFileUpload from "../components/Drag&DropFIle";
 import WaitingScreen from "../components/WaitingScreen";
-import UpgradePopup from "../components/UpgradePopup";
+import UpgradePopup from "../components/modals/UpgradePopup";
 import toast from "react-hot-toast";
-import UsageLimitAlert from "../components/UsageLimitAlert";
-import EmailVerifyAlert from "../components/EmailVerifyAlert";
+import UsageLimitAlert from "../components/modals/UsageLimitAlert";
+import EmailVerifyAlert from "../components/modals/EmailVerifyAlert";
 import Layout from "../layout/layout";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -52,25 +52,23 @@ const Home = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showlimitExceedAlert, setShowLimitExceedAlert] = useState(true);
- 
-   const [placeholder, setPlaceholder] = useState("");
-  
+
+  const [placeholder, setPlaceholder] = useState("");
 
   const toggleMode = () => {
     setIsDeveloperMode(!isDeveloperMode);
 
     if (isDeveloperMode) {
-
       toast.success("Chat Mode On");
     } else {
       toast.success("Devloper Mode On");
     }
-   
   };
 
   const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.auth);
+
 
   const handleGenerate = async () => {
     if (!user) {
@@ -233,56 +231,49 @@ const Home = () => {
     setUploadedFileUrl(null);
   };
 
- const closeLimitAlert = () => {
+  const closeLimitAlert = () => {
     setShowLimitExceedAlert(false);
   };
 
-   
+  useEffect(() => {
+    const placeholderTexts = [
+      "a management app...",
+      "an Admin Dashboard for...",
+      "a customer portal to...",
+      "a task tracking system...",
+      "a user analytics page...",
+    ];
 
- useEffect(() => {
-const placeholderTexts = [
-  "a management app...",
-  "an Admin Dashboard for...",
-  "a customer portal to...",
-  "a task tracking system...",
-  "a user analytics page...",
-];
+    let currentIndex = 0;
+    let currentText = "";
+    let i = 0;
+    let isWaiting = false;
 
+    const typeWriter = () => {
+      if (isWaiting) return;
 
-   let currentIndex = 0;
-   let currentText = "";
-   let i = 0;
-   let isWaiting = false;
+      if (i < placeholderTexts[currentIndex].length) {
+        currentText += placeholderTexts[currentIndex][i];
+        setPlaceholder(currentText);
+        i++;
+      } else {
+        // Start waiting period
+        isWaiting = true;
 
-   const typeWriter = () => {
-     if (isWaiting) return;
+        setTimeout(() => {
+          // Move to next text after delay
+          currentIndex = (currentIndex + 1) % placeholderTexts.length;
+          currentText = "";
+          i = 0;
+          isWaiting = false;
+        }, 2000); // Wait 2 seconds before starting next text
+      }
+    };
 
-     if (i < placeholderTexts[currentIndex].length) {
-       currentText += placeholderTexts[currentIndex][i];
-       setPlaceholder(currentText);
-       i++;
-     } else {
-       // Start waiting period
-       isWaiting = true;
+    const interval = setInterval(typeWriter, 130); // Typing speed
 
-       setTimeout(() => {
-         // Move to next text after delay
-         currentIndex = (currentIndex + 1) % placeholderTexts.length;
-         currentText = "";
-         i = 0;
-         isWaiting = false;
-       }, 2000); // Wait 2 seconds before starting next text
-     }
-   };
-
-   const interval = setInterval(typeWriter, 130); // Typing speed
-
-   return () => clearInterval(interval);
- }, []);
-
- 
-  
-
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <Layout>
@@ -378,9 +369,9 @@ const placeholderTexts = [
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ delay: 0.4, duration: 0.8 }}
-              className="mt-4 flex text-sm justify-between p-2 items-center w-full  bg-yellow-900/40 backdrop-blur-sm max-w-xl border border-yellow-600 text-yellow-600 rounded-md relative z-10 hover:border-gray-600 transition-all"
+              className="mt-4 flex text-xs md:text-sm justify-between p-2 items-center w-full  bg-yellow-900/40 backdrop-blur-sm max-w-xl border border-yellow-600 text-yellow-600 rounded-md relative z-10 hover:border-gray-600 transition-all"
             >
-              Your Limit Exceeds! Please upgrade your plan.{" "}
+              You’ve reached your limit! Please upgrade.
               <div className="flex gap-2 items-center text-white">
                 <p
                   onClick={() => {
@@ -441,7 +432,7 @@ const placeholderTexts = [
                   if (!loading) handleGenerate();
                 }
               }}
-              className="w-full px-5 py-4  bg-transparent focus:outline-none placeholder-gray-400 text-white resize-none text-sm  border-t border-gray-800 focus:border-gray-700 transition-all"
+              className="w-full px-5 py-4  bg-transparent focus:outline-none placeholder-gray-400 text-white resize-none text-xs md:text-sm  border-t border-gray-800 focus:border-gray-700 transition-all"
               autoFocus
             />
 
@@ -453,7 +444,7 @@ const placeholderTexts = [
                   className="px-3 py-1.5 text-sm cursor-pointer rounded-lg flex items-center gap-2 bg-gray-800 hover:bg-gray-700 transition-all border border-gray-700"
                 >
                   <Paperclip size={16} className="text-gray-300" />
-                  <span className="text-gray-300">Attach</span>
+                  <span className="text-gray-300 hidden md:block">Attach</span>
                   <input
                     type="file"
                     className="hidden"
@@ -474,7 +465,7 @@ const placeholderTexts = [
                   } border-gray-700`}
                 >
                   <MessageCircle size={16} className="text-gray-300" />
-                  <span>Chat mode</span>
+                  Chat<span className="hidden md:block"> mode</span>
                 </motion.label>
               </div>
 
@@ -493,7 +484,7 @@ const placeholderTexts = [
                 ) : (
                   <>
                     <SendHorizontal size={16} />
-                    <span>Generate</span>
+                    <span className="hidden md:block">Generate</span>
                   </>
                 )}
               </motion.button>
@@ -516,7 +507,7 @@ const placeholderTexts = [
               <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
             </div>
             <div className="text-left">
-              <p className="text-white font-medium">
+              <p className="text-white text-sm md:text-base font-medium">
                 Claude 3.7 Sonnet is now available!
               </p>
               <p className="text-xs text-gray-400">

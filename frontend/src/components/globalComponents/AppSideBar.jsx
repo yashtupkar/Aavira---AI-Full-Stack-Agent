@@ -3,7 +3,7 @@ import Avatar from "react-avatar";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { logout } from "../../redux/authSlice";
+import { logout } from "../../../redux/authSlice";
 import { BiMessageSquareAdd, BiMessageSquareDetail } from "react-icons/bi";
 import axios from "axios";
 import {
@@ -29,16 +29,15 @@ const AppSideBar = () => {
   const [chatHistory, setChatHistory] = useState([]);
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [isSettingOpen, setIsSettingOpen] = useState(false);
+  const [isSettingOpen, setIsSettingOpen] = useState(false);
 
-    const handleOpenPopup = () => {
-      setIsSettingOpen(true);
-    };
+  const handleOpenPopup = () => {
+    setIsSettingOpen(true);
+  };
 
-    const handleClosePopup = () => {
-      setIsSettingOpen(false);
-    };
-
+  const handleClosePopup = () => {
+    setIsSettingOpen(false);
+  };
 
   useEffect(() => {
     if (user?._id) {
@@ -90,7 +89,6 @@ const AppSideBar = () => {
   };
 
   const bottomActions = [
-
     { icon: Settings, label: "Settings", action: handleOpenPopup },
     { icon: HelpCircle, label: "Help Center" },
     { icon: CreditCard, label: "My Subscription", link: "/pricing" },
@@ -113,7 +111,6 @@ const AppSideBar = () => {
 
     return () => document.removeEventListener("click", handleClickOutside);
   }, [isSidebarOpen]);
-
 
   return (
     <>
@@ -165,7 +162,7 @@ const AppSideBar = () => {
               </div>
               <div
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="flex fixed top-3.5  left-0 md:static md:top-auto md:left-auto  mobile-toggle-button  flex-col mt-0 gap-2 md:gap-4 items-center bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-300 mb-6"
+                className="flex fixed top-1.5  left-0 md:static md:top-auto md:left-auto  mobile-toggle-button  flex-col mt-0 gap-2 md:gap-4 items-center bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-300 mb-6"
               >
                 <span className="hidden md:block">
                   <Avatar

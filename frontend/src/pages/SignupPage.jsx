@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { UserDetailContext } from "../context/UserDetailContext";
+
 import { useDispatch } from "react-redux";
 import { setUser } from "../../redux/authSlice";
 import { FcGoogle } from "react-icons/fc";

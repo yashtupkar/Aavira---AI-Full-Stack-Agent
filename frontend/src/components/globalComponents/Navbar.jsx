@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import {
   X,
@@ -14,13 +13,13 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { logout, setUser } from "../../redux/authSlice";
+import { logout, setUser } from "../../../redux/authSlice";
 import Avatar from "react-avatar";
 import { toast } from "react-hot-toast";
-import { fetchUserData } from "../../redux/authActions";
+import { fetchUserData } from "../../../redux/authActions";
 import { Link } from "react-router-dom";
 import { DropdownMenu } from "./Dropdown";
-import UpgradePremiumbtn from "./UpgradePremiumbtn";
+import UpgradePremiumbtn from "../buttons/UpgradePremiumbtn";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -33,7 +32,6 @@ const Navbar = () => {
 
   const { user, token } = useSelector((state) => state.auth);
   const [userAvatar, setUserAvatar] = useState(user?.avatar || "");
-  console.log({ user });
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -115,14 +113,16 @@ const Navbar = () => {
     >
       {/* Logo + Name */}
       <div className="flex items-center gap-4">
-        <div onClick={() => {
-          navigate('/')
-        }}>
+        <div
+          onClick={() => {
+            navigate("/");
+          }}
+        >
           {" "}
           <img
             src="/assets/logo.png"
             alt="Devplex AI Logo"
-            className="h-10 w-auto  hidden md:block"
+            className="h-9 md:h-10 w-auto "
           />
         </div>
 
@@ -134,10 +134,8 @@ const Navbar = () => {
                 to={item.link}
                 className="flex items-center gap-2 px-4 py-2 rounded-md  hover:text-white transition-all duration-200"
               >
-               
                 <span>{item.name}</span>
               </Link>
-
             </li>
           ))}
         </ul>
@@ -158,9 +156,7 @@ const Navbar = () => {
               <Linkedin size={18} className="text-white" />
             </a>
 
-           
-              <DropdownMenu username={user?.name} avatar={userAvatar} />
-            
+            <DropdownMenu username={user?.name} avatar={userAvatar} />
           </div>
         ) : (
           <div className="hidden md:flex items-center gap-3">
@@ -237,6 +233,8 @@ const Navbar = () => {
             animation: "slideDown 0.3s ease forwards",
           }}
         >
+          {" "}
+    
           <ul className="flex flex-col text-gray-300">
             {menuItems.map((item, index) => (
               <li key={index} className="border-b border-gray-800">
@@ -312,19 +310,6 @@ const Navbar = () => {
           </ul>
         </div>
       )}
-
-      <style jsx>{`
-        @keyframes slideDown {
-          from {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </nav>
   );
 };

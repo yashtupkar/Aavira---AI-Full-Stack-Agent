@@ -1,18 +1,23 @@
 import { useState, useEffect, useRef } from "react";
-import Footer from "../components/Footer";
+import Footer from "../components/globalComponents/Footer";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
 import { setUser } from "../../redux/authSlice";
 import { toast } from "react-hot-toast";
-import MyProjects from "../components/MyProjects";
-import MySubscription from "../components/MySubscription";
+import MyProjects from "../components/globalComponents/MyProjects";
+import MySubscription from "../components/globalComponents/MySubscription";
 import Layout from "../layout/layout";
+import { userData } from "../context/UserDetailContext";
 
 const ProfileSettings = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
+    const { userDetails } = userData();
   const dispatch = useDispatch();
   const { user, token } = useSelector((state) => state.auth);
   const [activeTab, setActiveTab] = useState("profile");
+
+
+
   const fileInputRef = useRef(null);
 
   const handleTabChange = (tabName) => {
@@ -21,7 +26,7 @@ const ProfileSettings = () => {
 
   // Single state object for profile data
   const [profileData, setProfileData] = useState({
-    avatar:"",
+    avatar: "",
     username: "",
     name: "",
     bio: "",
@@ -40,7 +45,7 @@ const ProfileSettings = () => {
 
       // Update state with fetched data
       setProfileData({
-        avatar:userData?.avatar || "",
+        avatar: userData?.avatar || "",
         username: userData?.username || "",
         name: userData?.name || "",
         bio: userData?.bio || "",
@@ -70,57 +75,53 @@ const ProfileSettings = () => {
     }));
   };
 
-const handleSave = async (e) => {
-  e.preventDefault();
-  try {
-    setIsLoading(true);
+  const handleSave = async (e) => {
+    e.preventDefault();
+    try {
+      setIsLoading(true);
 
-    const response = await axios.put(
-      `${apiURL}/auth/update-user/${user._id}`,
-      profileData,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    // Get the updated user data from the response
-    const updatedUser = response.data || {};
-
-    // Update local state
-    setProfileData((prevData) => ({
-      avatar: updatedUser?.avatar || prevData.avatar,
-      username: updatedUser?.username || prevData.username,
-      name: updatedUser?.name || prevData.name,
-      bio: updatedUser?.bio || prevData.bio,
-      email: updatedUser?.email || prevData.email,
-      phone: updatedUser?.phone || prevData.phone,
-    }));
-
-    // Update Redux state with the proper structure
-    if (Object.keys(updatedUser).length > 0) {
-      dispatch(
-        setUser({
-          user: { ...user, ...updatedUser },
-          token: token,
-        })
+      const response = await axios.put(
+        `${apiURL}/auth/update-user/${user._id}`,
+        profileData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
-    }
 
-    toast.success("Profile updated successfully!");
-    setIsLoading(false);
-  } catch (error) {
-    console.error("Error saving profile:", error);
-    toast.error("Failed to update profile.");
-    setIsLoading(false);
-  }
+      // Get the updated user data from the response
+      const updatedUser = response.data || {};
+
+      // Update local state
+      setProfileData((prevData) => ({
+        avatar: updatedUser?.avatar || prevData.avatar,
+        username: updatedUser?.username || prevData.username,
+        name: updatedUser?.name || prevData.name,
+        bio: updatedUser?.bio || prevData.bio,
+        email: updatedUser?.email || prevData.email,
+        phone: updatedUser?.phone || prevData.phone,
+      }));
+
+      // Update Redux state with the proper structure
+      if (Object.keys(updatedUser).length > 0) {
+        dispatch(
+          setUser({
+            user: { ...user, ...updatedUser },
+            token: token,
+          })
+        );
+      }
+
+      toast.success("Profile updated successfully!");
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      toast.error("Failed to update profile.");
+      setIsLoading(false);
+    }
   };
 
-
-
-
- 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -176,8 +177,6 @@ const handleSave = async (e) => {
     }
   };
 
-  
-
   return (
     <Layout>
       <div className="min-h-screen  bg-gradient-to-b from-gray-900 to-black text-white">
@@ -191,18 +190,24 @@ const handleSave = async (e) => {
               <p className="text-gray-300 text-sm sm:text-base">
                 Membership:{" "}
                 <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent font-semibold">
-                  Starter
+                  {userDetails?.subscription?.plan === "free"
+                    ? "Free"
+                    : userDetails?.subscription?.plan === "starter"
+                    ? "Starter"
+                    : userDetails?.subscription?.plan === "buisness"
+                    ? "Buisness"
+                    : userDetails?.subscription?.plan === "enterprise"
+                    ? "Enterprise"
+                    : "Free"}
                 </span>
               </p>
             </div>
           </div>
 
-          <hr className="border-gray-700 my-4 sm:my-6" />
-
           {/* Navigation Tabs */}
-          <div className="flex flex-wrap gap-2 mb-6 sm:mb-8 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-2  overflow-x-auto pb-1">
             <button
-              className={`flex items-center ${
+              className={`flex text-sm items-center ${
                 activeTab === "profile"
                   ? "bg-gradient-to-r from-green-500 to-blue-500 text-white"
                   : "text-gray-300 hover:bg-gray-800"
@@ -223,7 +228,7 @@ const handleSave = async (e) => {
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                 ></path>
               </svg>
-              Profile
+              <span className="text-sm">Profile</span>
             </button>
             <button
               className={`flex items-center ${
@@ -253,10 +258,10 @@ const handleSave = async (e) => {
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                 ></path>
               </svg>
-              Projects
+              <span className="text-sm">Projects</span>
             </button>
             <button
-              className={`flex items-center ${
+              className={`flex items-center  ${
                 activeTab === "subscription"
                   ? "bg-gradient-to-r from-green-500 to-blue-500 text-white"
                   : "text-gray-300 hover:bg-gray-800"
@@ -277,9 +282,10 @@ const handleSave = async (e) => {
                   d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
                 ></path>
               </svg>
-              My Subscription
+              <span className="text-sm ">Plan & Bills</span>
             </button>
           </div>
+          <hr className="border-gray-700 sm:mb-6" />
 
           {isLoading ? (
             <div className="flex justify-center items-center py-20">
@@ -295,7 +301,7 @@ const handleSave = async (e) => {
                       <div className="flex flex-col items-center">
                         <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-700 mb-4 border-2 border-gray-400 shadow-lg">
                           <img
-                            src={profileData?.avatar }
+                            src={profileData?.avatar}
                             alt="Profile"
                             className="w-full h-full object-cover"
                           />
