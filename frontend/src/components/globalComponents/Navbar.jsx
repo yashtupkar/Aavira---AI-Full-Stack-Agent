@@ -22,6 +22,7 @@ import { DropdownMenu } from "./Dropdown";
 import UpgradePremiumbtn from "../buttons/UpgradePremiumbtn";
 import { GiTwoCoins } from "react-icons/gi";
 import {userData} from "../../context/UserDetailContext"
+import { ThemeToggle } from "./ThemeTogler";
 
 
 const Navbar = () => {
@@ -156,6 +157,7 @@ const Navbar = () => {
       </div>
       {/* Right Section */}
       <div className="flex items-center gap-3">
+      <ThemeToggle/>
         <UpgradePremiumbtn />
         {user ? (
           <div className="hidden md:flex items-center gap-2">
