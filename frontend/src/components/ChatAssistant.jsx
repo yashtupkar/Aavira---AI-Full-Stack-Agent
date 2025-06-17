@@ -241,7 +241,7 @@ export default function ChatAssistant() {
       <div className="fixed w-full  h-[92vh] md:pl-20 lg:pl-0 bg-black text-gray-200 overflow-hidden">
         <div className="flex flex-col  flex-1 max-w-6xl mx-auto h-full overflow-hidden">
           {/* Header */}
-          <header className="flex items-center justify-between p-3 md:p-4 border-b border-gray-900 bg-gray-950 backdrop-blur-sm">
+          {/* <header className="flex items-center justify-between p-3 md:p-4 border-b border-gray-900 bg-gray-950 backdrop-blur-sm">
             <div className="flex items-center space-x-3">
               <h1 className="text-xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">
                 Devplex Assistant
@@ -263,7 +263,7 @@ export default function ChatAssistant() {
                 <Settings size={isMobile ? 18 : 20} />
               </button>
             </div>
-          </header>
+          </header> */}
 
           {/* Settings panel */}
           {showSettings && (
@@ -297,11 +297,11 @@ export default function ChatAssistant() {
             )}
 
             {messages.length === 0 && (
-              <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
+              <div className="flex flex-col items-center justify-center h-[70vh] text-center text-gray-500">
                 <img
                   src="/assets/logo.png"
                   alt="Devplex AI Logo"
-                  className="h-6 md:h-8 w-auto"
+                  className="h-6 md:h-18 w-auto mb-4"
                 />
                 <h2 className="text-lg md:text-xl font-medium mb-2">
                   How can I help you today?
@@ -345,7 +345,7 @@ export default function ChatAssistant() {
                     className={`px-3 py-2 md:px-4 md:py-3 rounded-2xl ${
                       msg.role === "user"
                         ? "bg-blue-950 border border-blue-900 shadow-md"
-                        : "bg-gray-950 border border-gray-900 shadow-md"
+                        : "bg-zinc-900 border border-gray-900 shadow-md"
                     }`}
                   >
                     {msg.role === "ai" ? (
@@ -407,7 +407,7 @@ export default function ChatAssistant() {
           </main>
 
           {/* Input area */}
-          <div className="p-2 md:p-4 border-t border-gray-900 bg-gray-950 backdrop-blur-sm">
+          <div className="p-2 md:p-4  bg-zinc-900 w-full rounded-xl backdrop-blur-sm">
             <div className="relative flex gap-2 items-center">
               <textarea
                 ref={(el) => {
@@ -418,7 +418,7 @@ export default function ChatAssistant() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 rows={1}
-                className="w-full rounded-xl pl-3 pr-10 md:pl-4 md:pr-12 py-2 md:py-3 resize-none focus:outline-none bg-black border border-gray-800 text-sm md:text-base text-white placeholder-gray-600 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30 transition-all"
+                className="w-full rounded-xl pl-3 pr-10 md:pl-4 md:pr-12 py-2 md:py-3 resize-none focus:outline-none bg-black border border-gray-800 text-sm md:text-base text-white placeholder-gray-600 focus:border-gray-600 focus:ring-1 focus:ring-gray-600/30 transition-all"
                 placeholder="Ask anything..."
                 style={{
                   minHeight: isMobile ? "48px" : "56px",
@@ -427,9 +427,7 @@ export default function ChatAssistant() {
                 disabled={isTyping}
               />
               <div className="absolute right-1.5 md:right-2 bottom-2 md:bottom-3 flex items-center space-x-1">
-                <button className="p-1 md:p-1.5 rounded-lg text-gray-600 hover:text-gray-300 hover:bg-gray-900 transition-colors">
-                  <Smile size={isMobile ? 18 : 20} />
-                </button>
+              
                 {!isMobile && (
                   <button className="p-1.5 rounded-lg text-gray-600 hover:text-gray-300 hover:bg-gray-900 transition-colors">
                     <Paperclip size={20} />

@@ -432,6 +432,74 @@ router.get("/projects/:sessionId", async (req, res) => {
   }
 });
 
+router.get("/project/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const project = await Project.findById(id);
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    res.json({ project });
+  } catch (error) {
+    console.error("Error fetching project files:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// router.delete("/delete-project/:id", async (req, res) => {
+//   try {
+//     const id = req.params.id;
+
+//     const project = await Project.deleteOne({ _id: id });
+    
+
+//     if (!project) {
+//       return res.status(404).json({ error: "Project not found" });
+//     }
+
+//     res.json("Project deleted successfully!");
+//   } catch (error) {
+//     console.error("Error fetching project files:", error);
+//     res.status(500).json({ error: "Internal Server Error" });
+//   }
+// });
+
+router.delete("/delete-project/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // First find the project to get the sessionId
+    const project = await Project.findById(id);
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Store sessionId before deletion
+    const sessionId = project.sessionId;
+
+    // Delete both project and chat in parallel for better performance
+    const [projectDeleteResult, chatDeleteResult] = await Promise.all([
+      Project.deleteOne({ _id: id }),
+      Chat.deleteOne({ sessionId: sessionId }), // Assuming sessionId is the _id in Chat
+    ]);
+
+    // Check if project was actually deleted
+    if (projectDeleteResult.deletedCount === 0) {
+      return res
+        .status(404)
+        .json({ error: "Project not found or already deleted" });
+    }
+
+    res.json({ message: "Project and associated chat deleted successfully!" });
+  } catch (error) {
+    console.error("Error deleting project:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 router.get("/projectDetails/:sessionId", async (req, res) => {
   try {
     const { sessionId } = req.params;
@@ -465,26 +533,97 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
   }
 });
 
+// router.post("/chatResponse", async (req, res) => {
+//   const { prompt } = req.body;
+
+//   if (!prompt) {
+//     return res.status(400).json({ error: "Prompt is required" });
+//   }
+
+//   const result = await ChatResponse(prompt);
+
+
+//   if (result.error) {
+//     return res.status(500).json(result);
+//   }
+
+
+//   res.json({
+//     user: { role: "user", content: prompt },
+//     ai: { role: "ai", content: result.response },
+//   });
+// });
+
 router.post("/chatResponse", async (req, res) => {
-  const { prompt } = req.body;
+  const { prompt, stream = false } = req.body;
 
   if (!prompt) {
     return res.status(400).json({ error: "Prompt is required" });
   }
 
-  const result = await ChatResponse(prompt);
+  // Non-streaming response (original behavior)
+  if (!stream) {
+    const result = await ChatResponse(prompt);
 
+    if (result.error) {
+      return res.status(500).json(result);
+    }
 
-  if (result.error) {
-    return res.status(500).json(result);
+    return res.json({
+      user: { role: "user", content: prompt },
+      ai: { role: "ai", content: result.response },
+    });
   }
 
+  // Streaming response
+  try {
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
 
-  res.json({
-    user: { role: "user", content: prompt },
-    ai: { role: "ai", content: result.response }, 
-  });
+    const streamResponse = await ChatResponse(prompt, true);
+
+    let fullResponse = "";
+
+    streamResponse.on("data", (data) => {
+      const parsed = JSON.parse(data.toString());
+      if (parsed.content) {
+        fullResponse += parsed.content;
+        res.write(`data: ${JSON.stringify({ content: parsed.content })}\n\n`);
+      }
+    });
+
+    streamResponse.on("end", () => {
+      // Add the complete response to conversation history
+      conversationHistory.push({
+        role: "assistant",
+        content: fullResponse.trim(),
+      });
+
+      // Limit history size
+      if (conversationHistory.length > 10) {
+        conversationHistory = conversationHistory.slice(-10);
+      }
+
+      res.end();
+    });
+
+    streamResponse.on("error", (err) => {
+      console.error("Stream error:", err);
+      res.write(
+        `data: ${JSON.stringify({ error: "Stream error occurred" })}\n\n`
+      );
+      res.end();
+    });
+
+    req.on("close", () => {
+      streamResponse.destroy();
+    });
+  } catch (error) {
+    console.error("Error setting up stream:", error);
+    return res.status(500).json({ error: "Failed to initiate stream" });
+  }
 });
-
 
 module.exports = router;

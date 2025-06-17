@@ -20,6 +20,11 @@ const UserSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  role: {
+    type: String,
+    enum: ["user", "admin"],
+    default: "user",
+  },
   verifyOtp: {
     type: String,
     default: "",

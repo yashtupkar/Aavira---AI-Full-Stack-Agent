@@ -20,6 +20,9 @@ import { fetchUserData } from "../../../redux/authActions";
 import { Link } from "react-router-dom";
 import { DropdownMenu } from "./Dropdown";
 import UpgradePremiumbtn from "../buttons/UpgradePremiumbtn";
+import { GiTwoCoins } from "react-icons/gi";
+import {userData} from "../../context/UserDetailContext"
+
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,6 +32,9 @@ const Navbar = () => {
   const profileRef = useRef(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const { userDetails } = userData();
+  
 
   const { user, token } = useSelector((state) => state.auth);
   const [userAvatar, setUserAvatar] = useState(user?.avatar || "");
@@ -101,6 +107,7 @@ const Navbar = () => {
     { name: "About", link: "/about" },
     { name: "Pricing", link: "/pricing" },
     { name: "Terms", link: "/terms-conditions" },
+    { name: "Chat bot", link: "/chatbot" },
   ];
 
   return (
@@ -140,7 +147,13 @@ const Navbar = () => {
           ))}
         </ul>
       </div>
-
+      <div className="flex bg-gray-800 px-3 py-2 text-sm rounded-full gap-1 items-center">
+        <GiTwoCoins className="text-2xl text-yellow-400" />
+        <span>
+          {userDetails?.subscription.tokensAllocated -
+            userDetails?.subscription.tokensUsed}
+        </span>
+      </div>
       {/* Right Section */}
       <div className="flex items-center gap-3">
         <UpgradePremiumbtn />
@@ -234,7 +247,6 @@ const Navbar = () => {
           }}
         >
           {" "}
-    
           <ul className="flex flex-col text-gray-300">
             {menuItems.map((item, index) => (
               <li key={index} className="border-b border-gray-800">

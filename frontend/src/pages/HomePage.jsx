@@ -9,11 +9,13 @@ import axios from "axios";
 import AppSideBar from "../components/globalComponents/AppSideBar";
 import {
   AlertCircle,
+  AlertCircleIcon,
   CheckCircle,
   ChevronRight,
   CircleStop,
   Cross,
   Figma,
+  HelpCircle,
   Link,
   Loader,
   Loader2,
@@ -282,7 +284,7 @@ const Home = () => {
       <div className={`bg-black h-full min-h-screen  `}>
         <UpgradePopup />
 
-        <div className="relative overflow-hidden min-h-screen h-full  flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
+        <div className="relative overflow-hidden min-h-screen h-full flex flex-col items-center justify-center text-center px-4 sm:px-6 bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
           {/* Animated background elements */}
           <div className="absolute inset-0 overflow-hidden z-0">
             <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500 rounded-full mix-blend-screen opacity-20 animate-blob animate-delay-2000"></div>
@@ -296,7 +298,7 @@ const Home = () => {
             {/* Subtle particles */}
             <div className="absolute inset-0 opacity-30">
               {[...Array(20)].map((_, i) => (
-                <div
+                <motion.div
                   key={i}
                   className="absolute rounded-full bg-white"
                   style={{
@@ -304,10 +306,19 @@ const Home = () => {
                     height: `${Math.random() * 4 + 1}px`,
                     top: `${Math.random() * 100}%`,
                     left: `${Math.random() * 100}%`,
-                    animation: `float ${
-                      Math.random() * 10 + 5
-                    }s linear infinite`,
-                    animationDelay: `${Math.random() * 5}s`,
+                  }}
+                  initial={{ opacity: 0 }}
+                  animate={{
+                    opacity: [0, 0.5, 0],
+                    y: [`${Math.random() * 20}px`, `${Math.random() * -20}px`],
+                    x: [`${Math.random() * 20}px`, `${Math.random() * -20}px`],
+                  }}
+                  transition={{
+                    duration: Math.random() * 10 + 5,
+                    repeat: Infinity,
+                    repeatType: "reverse",
+                    ease: "easeInOut",
+                    delay: Math.random() * 5,
                   }}
                 />
               ))}
@@ -315,9 +326,13 @@ const Home = () => {
           </div>
 
           <motion.div
-            initial={{ scale: 0.9 }}
-            whileInView={{ scale: 1 }}
-            transition={{ duration: 0.5 }}
+            initial={{ scale: 0.9, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            transition={{
+              duration: 0.6,
+              ease: [0.16, 1, 0.3, 1],
+              delay: 0.2,
+            }}
             viewport={{ once: true }}
             className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 backdrop-blur-sm"
           >
@@ -327,56 +342,50 @@ const Home = () => {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: -30 }}
+            initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, type: "spring" }}
-            className="text-4xl sm:text-5xl md:text-6xl  bg-gradient-to-r from-white via-blue-200 to-white bg-clip-text text-transparent relative z-10"
+            transition={{
+              duration: 0.8,
+              type: "spring",
+              stiffness: 100,
+              damping: 10,
+              delay: 0.3,
+            }}
+            className="text-4xl sm:text-5xl md:text-6xl bg-gradient-to-r from-white via-blue-200 to-white bg-clip-text text-transparent relative z-10"
           >
             Build faster, Launch smarter.
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            className="mt-4 md:mt-2 mb-4 text-sm md:text-lg  max-w-3xl text-gray-400 px-2 relative z-10"
+            transition={{
+              delay: 0.5,
+              duration: 0.6,
+              ease: "easeOut",
+            }}
+            className="mt-4 md:mt-2 mb-4 text-sm md:text-lg max-w-3xl text-gray-400 px-2 relative z-10"
           >
             Your instant MVP machine with AI-powered development
           </motion.p>
 
-          {/* {error && (
-            <motion.p
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-red-400 text-sm sm:text-base mt-3 px-4 py-2 bg-red-900/30 rounded-lg border border-red-800 backdrop-blur-sm relative z-10"
-            >
-              {error}
-            </motion.p>
-          )}
-
-          {success && (
-            <motion.p
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-emerald-400 text-sm sm:text-base mt-3 px-4 py-2 bg-emerald-900/30 rounded-lg border border-emerald-800 backdrop-blur-sm relative z-10"
-            >
-              {success}
-            </motion.p>
-          )} */}
-
           {showlimitExceedAlert && (
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
-              className="mt-4 flex text-xs md:text-sm justify-between p-2 items-center w-full  bg-yellow-900/40 backdrop-blur-sm max-w-xl border border-yellow-600 text-yellow-600 rounded-md relative z-10 hover:border-gray-600 transition-all"
+              transition={{
+                delay: 0.6,
+                duration: 0.5,
+                ease: "backOut",
+              }}
+              className="mt-4 flex text-xs md:text-sm mb-1 justify-between p-2 items-center w-full bg-yellow-900/40 backdrop-blur-sm max-w-xl border border-yellow-600 text-yellow-600 rounded-md relative z-10 hover:border-gray-600 transition-all"
             >
-              You’ve reached your limit! Please upgrade.
+              <span className="flex gap-2 items-center">
+                <AlertCircleIcon /> You've reached your limit! Please upgrade.
+              </span>
               <div className="flex gap-2 items-center text-white">
                 <p
-                  onClick={() => {
-                    navigate("/pricing");
-                  }}
+                  onClick={() => navigate("/pricing")}
                   className="text-white underline cursor-pointer"
                 >
                   Upgrade Plan
@@ -387,11 +396,16 @@ const Home = () => {
               </div>
             </motion.div>
           )}
+
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.6, duration: 0.8 }}
-            className=" flex flex-col items-center w-full bg-gray-900/50 backdrop-blur-sm max-w-xl border border-gray-700 rounded-xl shadow-2xl mx-2 relative z-10 hover:border-gray-600 transition-all"
+            transition={{
+              delay: 0.7,
+              duration: 0.6,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="flex flex-col items-center w-full bg-gray-900/50 backdrop-blur-sm max-w-xl border border-gray-700 rounded-xl shadow-2xl mx-2 relative z-10 hover:border-gray-600 transition-all"
           >
             {(isLoading || previewUrl) && (
               <div className="bg-black w-full rounded-xl p-4 h-fit">
@@ -492,10 +506,14 @@ const Home = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="mt-4 rounded-xl py-2 px-4 md:p-3 flex items-center justify-center gap-4  w-fit bg-gray-900/40 border border-gray-700 hover:border-gray-600 transition-all cursor-pointer relative z-10"
+            transition={{
+              delay: 1,
+              duration: 0.6,
+              ease: "easeOut",
+            }}
+            className="mt-4 rounded-xl py-2 px-4 md:p-3 flex items-center justify-center gap-4 w-fit bg-gray-900/40 border border-gray-700 hover:border-gray-600 transition-all cursor-pointer relative z-10"
             whileHover={{ y: -2 }}
           >
             <div className="relative">
@@ -518,14 +536,17 @@ const Home = () => {
 
           {/* Additional Features Section */}
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.2, duration: 0.8 }}
+            transition={{
+              delay: 1.2,
+              duration: 0.6,
+              ease: "easeOut",
+            }}
             className="mt-4 w-full px-2 relative z-10"
           >
             <HeroBottom />
           </motion.div>
-
           {/* Glow effects */}
           <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-blue-500 rounded-full filter blur-[90px] opacity-20"></div>
           <div className="absolute -top-20 -right-20 w-64 h-64 bg-purple-500 rounded-full filter blur-[90px] opacity-20"></div>

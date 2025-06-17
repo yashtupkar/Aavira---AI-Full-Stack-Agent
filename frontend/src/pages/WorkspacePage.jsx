@@ -16,6 +16,8 @@ import {
   FolderInput,
   LaptopMinimalCheck,
   Link,
+  Menu,
+  Pen,
   Rocket,
   SendHorizontal,
 } from "lucide-react";
@@ -33,7 +35,9 @@ const WorkspacePage = () => {
   const { user } = useSelector((state) => state.auth);
   const [newPrompt, setNewPrompt] = useState("");
   const [refetch, setRefetch] = useState(false);
-
+  const [projectData, setProjectData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [chatHistory, setChatHistory] = useState([]);
   const [userPromt, setUserPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,6 +47,25 @@ const WorkspacePage = () => {
   const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
   const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
   const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
+
+
+    const fetchProject = async () => {
+      try {
+        setIsLoading(true);
+        const response = await axios.get(
+          `${apiURL}/api/projectDetails/${sessionId}`
+        );
+        setProjectData(response.data.project);
+
+        setError(null);
+      } catch (err) {
+        console.error("Error fetching project:", err);
+        setError("Failed to load project details");
+        setProjectData(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
   const handleOpenPopup = () => {
     setIsUpgradePopupOpen(true);
@@ -63,7 +86,7 @@ const WorkspacePage = () => {
       const response = await axios.get(`${apiURL}/api/chats/${sessionId}`);
       const data = response.data; //
 
-      console.log(data);
+ 
       if (!data || !data.messages) {
         console.error("Error fetching chat: No data or messages found");
         return;
@@ -85,6 +108,7 @@ const WorkspacePage = () => {
   };
 
   useEffect(() => {
+    fetchProject();
     fetchChatHistory();
   }, [sessionId]);
 
@@ -135,10 +159,9 @@ const WorkspacePage = () => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory]);
 
-  const deployProject = async (sessionId) => {
-    const res = await axios.post(`/api/deploy/${sessionId}`);
-    console.log("Deployed at:", res.data.siteUrl);
-  };
+  //fetch
+
+
 
   return (
     <>
@@ -154,12 +177,12 @@ const WorkspacePage = () => {
       />
       <UpgradePopup isOpen={isUpgradePopupOpen} onClose={handleClosePopup} />
       <div className="w-full overflow-y-hidden bg-black h-screen flex flex-col gap-2 overflow-hidden">
-        <div className="w-full flex items-center justify-between pl-10 pr-4 h-18 border-b border-white/20">
-          <div className="ml-0 md:ml-10 px-2 flex gap-4 py-2 rounded bg-gray-800">
+        <div className="w-full flex items-center justify-between pl-10 pr-4 h-14 border-b border-white/20">
+          <div className="ml-0 md:ml-10 px-2 flex gap-4 py-2 rounded bg-zinc-800">
             <h1 className="text-white flex items-center gap-2 text-sm">
               <FolderGit2 size={20} className="text-gray-300" />
-              <span className="truncate max-w-[150px] md:max-w-[300px]">
-                {userPromt}
+              <span className="truncate max-w-[150px] md:max-w-[200px]">
+                {projectData?.projectTitle}
               </span>
             </h1>
           </div>
@@ -199,21 +222,39 @@ const WorkspacePage = () => {
         </div>
 
         <div className="flex gap-4 px-0 md:px-8">
-          <div className=" w-full md:w-1/2 h-[90vh] flex flex-col justify-between gap-4 ml-0 md:ml-12 md:border border-white/20 p-2 md:p-4 rounded-lg bg-gray-900/50 backdrop-blur-sm">
+          <div className=" w-full md:w-1/2 h-[90vh] flex flex-col justify-between ml-0 md:ml-12 md:border border-white/20   rounded-lg bg-black ">
+            <div className="w-full h-18 flex justify-between items-center bg-black border-b border-zinc-800 p-2 rounded-t-xl ">
+              <div className="flex items-center gap-2 text-white text-sm">
+                {" "}
+                <Avatar
+                  src={userAvatar}
+                  name={!user?.name ? user?.email : user?.name}
+                  alt="User Avatar"
+                  size={40}
+                  className="h-10 w-10 rounded-full"
+                />
+                <p >{user?.name}</p>
+              </div>
+              <div className="flex text-gray-400 items-center gap-4  ">
+                <Pen size={18} />
+                <Menu size={18} />
+              </div>
+            </div>
+
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.6, duration: 0.8 }}
-              className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent p-2 md:pr-2"
+              className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent p-4 md:pr-2"
             >
               {chatHistory.map((chat, index) => (
                 <div
                   key={index}
-                  className={`w-full text-white md:py-4 p-2 md:px-5 md:rounded-lg rounded ${
+                  className={`w-full text-white md:py-2 p-2 md:px-3 md:rounded-lg rounded ${
                     chat.role === "user"
-                      ? "bg-gray-800/70 flex items-start gap-4"
-                      : "bg-gray-800/70"
-                  } transition-all hover:bg-gray-700/90`}
+                      ? "bg-blue-500/30 border border-blue-500/60 flex items-start gap-2"
+                      : "bg-zinc-900 border border-zinc-500/50"
+                  } transition-all `}
                 >
                   <div className="flex-shrink-0">
                     {chat.role === "user" && (
@@ -227,7 +268,7 @@ const WorkspacePage = () => {
                     )}
                   </div>
                   <div className="flex-1">
-                    <p className="text-white text-sm md:text-base leading-relaxed break-words whitespace-pre-wrap">
+                    <p className="text-white text-sm leading-relaxed break-words whitespace-pre-wrap">
                       {chat.content}
                     </p>
 
@@ -241,7 +282,7 @@ const WorkspacePage = () => {
                             <li key={i} className="flex items-start gap-2">
                               <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-400" />
                               <div>
-                                <span className="text-white">
+                                <span className="text-white text-xs">
                                   {update.operation}
                                 </span>
                                 <span className="text-blue-300 ml-2 font-mono text-xs">
@@ -306,7 +347,7 @@ const WorkspacePage = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.6, duration: 0.8 }}
-              className="flex flex-col mb-4 md:mb-0 items-center w-full bg-[#27272a6a] md:max-w-2xl border border-gray-500 rounded-xl shadow-lg "
+              className="flex flex-col mb-4 md:mb-0 items-center w-full bg-zinc-800/70 md:max-w-2xl border-t border-zinc-800 shadow-lg "
             >
               {/* Input Field */}
               <textarea
@@ -315,7 +356,7 @@ const WorkspacePage = () => {
                 value={newPrompt}
                 rows={2}
                 onChange={(e) => setNewPrompt(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl   focus:outline-none placeholder-gray-300 text-white  resize-none text-sm sm:text-base"
+                className="w-full px-4 py-3 rounded-xl text-sm  focus:outline-none placeholder-gray-300 text-white  resize-none "
                 autoFocus
               />
 

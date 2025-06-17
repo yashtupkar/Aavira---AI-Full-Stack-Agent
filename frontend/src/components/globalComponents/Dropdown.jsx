@@ -92,7 +92,7 @@ export function DropdownMenu({ username, avatar }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.15 }}
-              className="absolute right-0 mt-2 w-56 bg-gray-900 rounded-lg shadow-xl z-50 border border-gray-700 overflow-hidden"
+              className="absolute right-0 mt-2 w-56 bg-gray-900 rounded-lg shadow-xl z-50 border border-zinc-800 overflow-hidden"
             >
               <div className="p-1">
                 <motion.button
@@ -103,7 +103,7 @@ export function DropdownMenu({ username, avatar }) {
                   }}
                   className="flex items-center w-full px-4 py-2.5 text-sm text-gray-200 rounded-md"
                 >
-                  <User className="h-4 w-4 mr-3 text-blue-400" />
+                  <User className="h-4 w-4 mr-3 text-white" />
                   <span>Profile</span>
                 </motion.button>
 
@@ -113,9 +113,9 @@ export function DropdownMenu({ username, avatar }) {
                     handleOpenPopup();
                     setIsOpen(false);
                   }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm text-gray-200 rounded-md"
+                  className="flex items-center w-full px-4 py-2.5 text-sm text-white"
                 >
-                  <Settings className="h-4 w-4 mr-3 text-purple-400" />
+                  <Settings className="h-4 w-4 mr-3 text-white" />
                   <span>Settings</span>
                 </motion.button>
 

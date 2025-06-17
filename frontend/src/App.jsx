@@ -30,6 +30,8 @@ import Joinus from "./pages/JoinTeamForm";
 
 import VerifyEmail from "./pages/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
+import AdminDashboard from "./pages/AdminPages/AdminDashboard";
+import AdminLayout from "./layout/AdminLayout";
 
 const App = () => {
   return (
@@ -43,7 +45,7 @@ const AppContent = () => {
   const [userDetails, setUserDetails] = useState("");
   const location = useLocation();
 
-  // Google Analytics pageview tracking
+
   useEffect(() => {
     if (window.gtag) {
       window.gtag("config", "G-WYM5G7Q1FT", {
@@ -52,24 +54,12 @@ const AppContent = () => {
     }
   }, [location]);
 
-
-
-  // Check if path matches /workspace/:sessionId
   const isWorkspacePage = location.pathname.startsWith("/workspace/");
 
-  // const isInitialProfileSetup =
-  //   location.pathname.startsWith("/join-us") ||
-  //   location.pathname.startsWith("/signup") ||
-  //   location.pathname.startsWith("/login") ||
-  //   location.pathname.startsWith("/verify-account") ||
-  //  location.pathname.startsWith("/reset-password") || location.pathname.startsWith("/reset-password") ||
-  //   location.pathname.startsWith("/profile-setup");
   return (
     <>
-      {/* <ToastContainer /> */}
       <Toaster />
       {isWorkspacePage && <AppSideBar />}
-      {/* {!isInitialProfileSetup && <AppSideBar />}  */}
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -90,6 +80,11 @@ const AppContent = () => {
         <Route path="/join-us" element={<Joinus />} />
         <Route path="/verify-account" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+        
+        </Route>
       </Routes>
     </>
   );
