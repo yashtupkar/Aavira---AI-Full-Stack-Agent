@@ -1,4 +1,245 @@
-import React, { useState, useEffect, useCallback,  } from "react";
+// import React, { useState, useEffect, useCallback,  } from "react";
+// import {
+//   SandpackProvider,
+//   SandpackLayout,
+//   SandpackCodeEditor,
+//   SandpackPreview,
+//   SandpackFileExplorer,
+// } from "@codesandbox/sandpack-react";
+// import axios from "axios";
+
+// import {
+//   Code,
+//   FolderClock,
+//   GalleryThumbnails,
+//   Maximize,
+//   Minimize,
+//   RefreshCw,
+// } from "lucide-react";
+// import Lookup from '../../Data/Lookup';
+// const CodeEditor = ({ sessionId, refetch}) => {
+//   const [activeTab, setActiveTab] = useState("code");
+//   const [files, setFiles] = useState(Lookup?.DEFAULT_FILE);
+//   const [isMaximized, setIsMaximized] = useState(false);
+//   const [loading, setLoading] = useState(true);
+//   const [error, setError] = useState(null);
+//   const apiURL = import.meta.env.VITE_BASE_URL;
+
+//   const fetchProjectFiles = useCallback(async () => {
+//     if (!sessionId) {
+//       setFiles(Lookup.DEFAULT_FILE);
+//       return;
+//     }
+
+//     try {
+//       setLoading(true);
+//       setError(null);
+
+//       const response = await axios.get(`${apiURL}/api/projects/${sessionId}`);
+
+//       const { files: responseFiles } = response.data;
+
+//       if (!Array.isArray(responseFiles)) {
+//         throw new Error("Server returned invalid files format");
+//       }
+
+//       if (responseFiles.length === 0) {
+//         setFiles(Lookup.DEFAULT_FILE);
+//         setError("No files found in this project.");
+//         return;
+//       }
+
+//       const formattedFiles = {};
+//       for (const file of responseFiles) {
+//         if (!file || !file.filename) {
+//           console.warn("Skipping invalid file:", file);
+//           continue;
+//         }
+
+//         const safeFilename = file.filename.startsWith("/")
+//           ? file.filename
+//           : `/${file.filename}`;
+
+//         formattedFiles[safeFilename] = {
+//           code: typeof file.code === "string" ? file.code : "",
+//           type: file.type || "tsx",
+//         };
+//       }
+
+//       const mergedFiles = { ...Lookup.DEFAULT_FILE, ...formattedFiles };
+
+//       setFiles(mergedFiles);
+//       setTimeout(() => {
+//         setActiveTab("preview");
+//       }, 2000);
+//     } catch (err) {
+//       console.error("Fetch error:", err);
+//       setError(
+//         err.response?.data?.message ||
+//           err.message ||
+//           "Failed to load project files"
+//       );
+//       setFiles(Lookup.DEFAULT_FILE);
+//     } finally {
+//       setLoading(false);
+//     }
+//   }, [sessionId]);
+
+//   useEffect(() => {
+//     fetchProjectFiles();
+//   }, [fetchProjectFiles]);
+
+//   useEffect(() => {
+//     if (refetch) {
+//       fetchProjectFiles();
+//       setActiveTab('code');
+//     }
+//   }, [refetch, fetchProjectFiles]);
+
+//   // Optional: Manually trigger file refresh
+//   const handleRefresh = () => {
+//     fetchProjectFiles();
+    
+//   };
+//     const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+//     useEffect(() => {
+//       const checkScreen = () => {
+//         setIsSmallScreen(window.innerWidth < 768);
+//       };
+
+//       checkScreen(); // initial check
+
+//       window.addEventListener("resize", checkScreen);
+//       return () => window.removeEventListener("resize", checkScreen);
+//     }, []);
+
+
+//   if (loading) return (
+//     <div className="flex items-center justify-center bg-black min-h-screen">
+//       <div className="text-center flex flex-col items-center">
+
+//           <FolderClock size={50} className="text-gray-300" />
+    
+//         <p className="text-gray-300 mt-2">Loading...</p>
+//       </div>
+//     </div>
+//   );
+
+//   return (
+//     <div>
+//       <div className="bg-[#181818] w-full p-2 border border-white/10 flex items-center justify-between">
+//         <div className="flex bg-black p-2 w-fit rounded items-center gap-2 flex-wrap shrink-0">
+//           <h2
+//             onClick={() => setActiveTab("code")}
+//             className={`text-sm flex gap-1 items-center cursor-pointer py-1 px-2 rounded hover:bg-gray-800 ${
+//               activeTab === "code"
+//                 ? "text-blue-600 bg-gray-800 bg-opacity-25"
+//                 : "text-gray-300 bg-gray-900"
+//             }`}
+//           >
+//             Code <Code size={20} />
+//           </h2>
+
+//           <h2
+//             onClick={() => setActiveTab("preview")}
+//             className={`text-sm cursor-pointer flex gap-1 items-center py-1 px-2 rounded hover:bg-gray-800 ${
+//               activeTab === "preview"
+//                 ? "text-blue-600 bg-gray-800 bg-opacity-25"
+//                 : "text-gray-300 bg-gray-900"
+//             }`}
+//           >
+//             Preview <GalleryThumbnails size={20} />
+//           </h2>
+//         </div>
+
+//         <button
+//           onClick={handleRefresh}
+//           className="text-gray-300 hover:text-white flex items-center gap-2 bg-gray-800 px-3 py-1 rounded"
+//         >
+//           <RefreshCw size={16} /> Refresh Files
+//         </button>
+//       </div>
+
+//       {error && (
+//         <div
+//           className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
+//           role="alert"
+//         >
+//           {error}
+//         </div>
+//       )}
+
+//       <SandpackProvider
+//         files={files}
+//         theme="dark"
+//         template="react"
+//         options={{
+//           externalResources: [
+//             "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4",
+//           ],
+//         }}
+//         customSetup={{
+//           dependencies: {
+//             ...Lookup.DEPENDENCY,
+//           },
+//           entry: "/index.js",
+//         }}
+//       >
+//         <SandpackLayout>
+//           {activeTab === "code" ? (
+//             <>
+//               {isSmallScreen ? (
+//                 <>
+//                   <div className="flex overflow-x-scroll">
+//                     <div className="flex flex-col">
+//                       <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
+//                         Files
+//                       </h1>
+//                       <SandpackFileExplorer style={{ height: "97vh" }} />
+//                     </div>
+//                     <SandpackCodeEditor style={{ height: "97vh",   }} />
+//                   </div>
+//                 </>
+//               ) : (
+//                 <>
+//                   <div className="flex flex-col">
+//                     <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
+//                       Files
+//                     </h1>
+//                     <SandpackFileExplorer style={{ height: "75vh" }} />
+//                   </div>
+//                   <SandpackCodeEditor style={{ height: "80vh" }} />
+//                 </>
+//               )}
+//             </>
+//           ) : (
+//             <div
+//               className={`transition-all duration-300 bg-white ${
+//                 isMaximized
+//                   ? "fixed top-0 left-0 w-full h-screen z-[9999]"
+//                   : "relative w-full h-[97vh] md:h-[80vh]"
+//               }`}
+//             >
+//               <button
+//                 onClick={() => setIsMaximized(!isMaximized)}
+//                 className="absolute top-0 right-0 z-40 px-4 py-2 bg-black text-white rounded-md shadow-md hover:bg-gray-800 transition"
+//               >
+//                 {isMaximized ? <Minimize size={20} /> : <Maximize size={20} />}
+//               </button>
+//               <SandpackPreview showNavigator className="w-full h-full" />
+//             </div>
+//           )}
+//         </SandpackLayout>
+//       </SandpackProvider>
+//     </div>
+//   );
+// };
+
+// export default CodeEditor;
+
+
+import React, { useState, useEffect, useCallback } from "react";
 import {
   SandpackProvider,
   SandpackLayout,
@@ -7,7 +248,6 @@ import {
   SandpackFileExplorer,
 } from "@codesandbox/sandpack-react";
 import axios from "axios";
-
 import {
   Code,
   FolderClock,
@@ -17,13 +257,28 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Lookup from '../../Data/Lookup';
-const CodeEditor = ({ sessionId, refetch}) => {
+import { useAppTheme } from "../context/AppThemeContext";
+
+const CodeEditor = ({ sessionId, refetch }) => {
   const [activeTab, setActiveTab] = useState("code");
   const [files, setFiles] = useState(Lookup?.DEFAULT_FILE);
   const [isMaximized, setIsMaximized] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const {isDarkTheme} = useAppTheme(); 
+  const [isDarkMode, setIsDarkMode]=useState(true);// Default to dark mode
   const apiURL = import.meta.env.VITE_BASE_URL;
+
+  // Check for dark mode preference
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    setIsDarkMode(mediaQuery.matches);
+    
+    const handler = (e) => setIsDarkMode(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
 
   const fetchProjectFiles = useCallback(async () => {
     if (!sessionId) {
@@ -96,74 +351,70 @@ const CodeEditor = ({ sessionId, refetch}) => {
     }
   }, [refetch, fetchProjectFiles]);
 
-  // Optional: Manually trigger file refresh
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  useEffect(() => {
+    const checkScreen = () => {
+      setIsSmallScreen(window.innerWidth < 768);
+    };
+
+    checkScreen(); // initial check
+
+    window.addEventListener("resize", checkScreen);
+    return () => window.removeEventListener("resize", checkScreen);
+  }, []);
+
   const handleRefresh = () => {
     fetchProjectFiles();
-    
   };
-    const [isSmallScreen, setIsSmallScreen] = useState(false);
-
-    useEffect(() => {
-      const checkScreen = () => {
-        setIsSmallScreen(window.innerWidth < 768);
-      };
-
-      checkScreen(); // initial check
-
-      window.addEventListener("resize", checkScreen);
-      return () => window.removeEventListener("resize", checkScreen);
-    }, []);
-
 
   if (loading) return (
-    <div className="flex items-center justify-center bg-black min-h-screen">
+    <div className="flex items-center justify-center bg-white dark:bg-black min-h-screen">
       <div className="text-center flex flex-col items-center">
-
-          <FolderClock size={50} className="text-gray-300" />
-    
-        <p className="text-gray-300 mt-2">Loading...</p>
+        <FolderClock size={50} className="text-gray-500 dark:text-gray-300" />
+        <p className="text-gray-500 dark:text-gray-300 mt-2">Loading...</p>
       </div>
     </div>
   );
 
   return (
-    <div>
-      <div className="bg-[#181818] w-full p-2 border border-white/10 flex items-center justify-between">
-        <div className="flex bg-black p-2 w-fit rounded items-center gap-2 flex-wrap shrink-0">
+    <div className="bg-white dark:bg-black">
+      <div className="bg-white dark:bg-[#181818] w-full p-2 border border-gray-300 dark:border-white/10 flex items-center justify-between">
+        <div className="flex w-fit rounded items-center gap-2 flex-wrap shrink-0">
           <h2
             onClick={() => setActiveTab("code")}
-            className={`text-sm flex gap-1 items-center cursor-pointer py-1 px-2 rounded hover:bg-gray-800 ${
+            className={`text-xs flex gap-1 items-center cursor-pointer py-1 px-2 rounded  ${
               activeTab === "code"
-                ? "text-blue-600 bg-gray-800 bg-opacity-25"
-                : "text-gray-300 bg-gray-900"
+                ? " bg-blue-500 text-white "
+                : "text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-zinc-800 "
             }`}
           >
-            Code <Code size={20} />
+            Code <Code size={18} />
           </h2>
 
           <h2
             onClick={() => setActiveTab("preview")}
-            className={`text-sm cursor-pointer flex gap-1 items-center py-1 px-2 rounded hover:bg-gray-800 ${
+            className={`text-xs cursor-pointer flex gap-1 items-center py-1 px-2 rounded  ${
               activeTab === "preview"
-                ? "text-blue-600 bg-gray-800 bg-opacity-25"
-                : "text-gray-300 bg-gray-900"
+                ? " bg-blue-500 text-white "
+                : "text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-zinc-800 "
             }`}
           >
-            Preview <GalleryThumbnails size={20} />
+            Preview <GalleryThumbnails size={18} />
           </h2>
         </div>
 
         <button
           onClick={handleRefresh}
-          className="text-gray-300 hover:text-white flex items-center gap-2 bg-gray-800 px-3 py-1 rounded"
+          className="text-gray-700 text-xs dark:text-gray-300  e cursor-pointer flex items-center gap-2 bg-gray-200 dark:bg-zinc-800 py-1 px-2 rounded"
         >
-          <RefreshCw size={16} /> Refresh Files
+          <RefreshCw size={18} /> Refresh Files
         </button>
       </div>
 
       {error && (
         <div
-          className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
+          className="bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded relative"
           role="alert"
         >
           {error}
@@ -172,12 +423,21 @@ const CodeEditor = ({ sessionId, refetch}) => {
 
       <SandpackProvider
         files={files}
-        theme="dark"
+       theme="dark" 
         template="react"
         options={{
           externalResources: [
             "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4",
           ],
+          classes: {
+            "sp-layout": "rounded-b-lg",
+            "sp-stack": "h-full",
+            "sp-tabs": "bg-gray-100 dark:bg-[#1E1E1E] border-b border-gray-200 dark:border-gray-700",
+            "sp-tabs-scrollable-container": "bg-gray-100 dark:bg-[#1E1E1E]",
+            "sp-tab-button": "text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white",
+            "sp-tab-button-active": "text-blue-600 dark:text-blue-400 border-b-2 border-blue-500 dark:border-blue-400",
+            "sp-icon-standalone": "text-gray-700 dark:text-gray-300",
+          },
         }}
         customSetup={{
           dependencies: {
@@ -192,30 +452,40 @@ const CodeEditor = ({ sessionId, refetch}) => {
               {isSmallScreen ? (
                 <>
                   <div className="flex overflow-x-scroll">
-                    <div className="flex flex-col">
-                      <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
+                    <div className="flex flex-col ">
+                      <h1 className="text-sm h-10 flex items-center px-2 text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-[#181818] border-b border-gray-200 dark:border-white/10">
                         Files
                       </h1>
                       <SandpackFileExplorer style={{ height: "97vh" }} />
                     </div>
-                    <SandpackCodeEditor style={{ height: "97vh",   }} />
+                    <SandpackCodeEditor 
+                      style={{ height: "97vh" }}
+                      showLineNumbers
+                      showInlineErrors
+                      showTabs
+                    />
                   </div>
                 </>
               ) : (
                 <>
                   <div className="flex flex-col">
-                    <h1 className="text-sm h-10 flex items-center px-2 text-gray-200 bg-[#181818] border-b border-white/10">
+                    <h1 className="text-sm h-10 flex items-center px-2 text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-[#181818] border-b border-gray-200 dark:border-white/10">
                       Files
                     </h1>
                     <SandpackFileExplorer style={{ height: "75vh" }} />
                   </div>
-                  <SandpackCodeEditor style={{ height: "80vh" }} />
+                  <SandpackCodeEditor 
+                    style={{ height: "80vh" }}
+                    showLineNumbers
+                    showInlineErrors
+                    showTabs
+                  />
                 </>
               )}
             </>
           ) : (
             <div
-              className={`transition-all duration-300 bg-white ${
+              className={`transition-all duration-300 bg-white dark:bg-gray-900 ${
                 isMaximized
                   ? "fixed top-0 left-0 w-full h-screen z-[9999]"
                   : "relative w-full h-[97vh] md:h-[80vh]"
@@ -223,11 +493,15 @@ const CodeEditor = ({ sessionId, refetch}) => {
             >
               <button
                 onClick={() => setIsMaximized(!isMaximized)}
-                className="absolute top-0 right-0 z-40 px-4 py-2 bg-black text-white rounded-md shadow-md hover:bg-gray-800 transition"
+                className="absolute top-0 right-0 z-40 px-4 py-2 bg-white dark:bg-gray-900 text-gray-600 dark:text-white rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-800 transition"
               >
                 {isMaximized ? <Minimize size={20} /> : <Maximize size={20} />}
               </button>
-              <SandpackPreview showNavigator className="w-full h-full" />
+              <SandpackPreview 
+                showNavigator 
+                className="w-full h-full"
+                style={{ background: isDarkMode ? '#1E1E1E' : '#FFFFFF' }}
+              />
             </div>
           )}
         </SandpackLayout>
@@ -237,5 +511,3 @@ const CodeEditor = ({ sessionId, refetch}) => {
 };
 
 export default CodeEditor;
-
-

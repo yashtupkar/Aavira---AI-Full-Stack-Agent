@@ -356,7 +356,7 @@ function AboutUs() {
 
   return (
     <Layout>
-      <div className="min-h-screen mt-16 bg-gradient-to-b from-black via-gray-900 to-black">
+      <div className="min-h-screen bg-gradient-to-b from-black via-gray-900 to-black">
         {/* Background effects */}
         <div className="fixed inset-0 -z-10">
           <div className="absolute inset-0 bg-gradient-to-tr from-black via-transparent to-blue-950/30 opacity-80" />

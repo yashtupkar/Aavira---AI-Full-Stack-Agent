@@ -12,6 +12,7 @@ import Loader from "../components/globalComponents/Loader";
 import DevplexChatUI from "../components/signUpComponent";
 import { FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi";
 import { Lock, Mail } from "lucide-react";
+import Logo from "../components/globalComponents/Logo";
 
 const LoginPage = ({ onClose = () => {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -146,8 +147,8 @@ const LoginPage = ({ onClose = () => {} }) => {
     return <Loader text="Login Successful!" />;
   }
 
-  return (
-    <div className="flex min-h-screen bg-black">
+return (
+    <div className="flex min-h-screen bg-white dark:bg-black">
       {/* Right side - Branding/Marketing with interactive elements */}
       <div className="hidden md:flex md:w-1/2 p-4">
         <DevplexChatUI />
@@ -162,21 +163,16 @@ const LoginPage = ({ onClose = () => {} }) => {
             className="mb-8 text-center"
           >
             {/* Logo at the top */}
-            <div className="flex justify-center mb-3">
-              <img
-                onClick={() => {
+            <div onClick={() => {
                   navigate("/");
-                }}
-                src="/assets/logo.png"
-                alt="Company Logo"
-                className="h-14 w-auto"
-              />
+                }} className="flex justify-center mb-3">
+          <Logo/>
             </div>
 
-            <h1 className="text-xl md:text-3xl font-bold text-white mb-1">
+            <h1 className="text-xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">
               Welcome back
             </h1>
-            <p className="text-sm  text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Access your developer tools.
             </p>
           </motion.div>
@@ -186,7 +182,7 @@ const LoginPage = ({ onClose = () => {} }) => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mb-6 p-3 text-sm text-red-400 bg-red-900/20 rounded-lg border border-red-800"
+                className="mb-6 p-3 text-sm text-red-600 dark:text-red-400 bg-red-100/70 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
               >
                 {error}
               </motion.div>
@@ -202,7 +198,7 @@ const LoginPage = ({ onClose = () => {} }) => {
             <button
               onClick={googleLogin}
               disabled={isSocialLoading}
-              className="flex text-sm cursor-pointer items-center justify-center w-full py-3 px-4 bg-gray-900 hover:bg-gray-800 rounded-lg text-white transition-all duration-300 group border border-gray-800"
+              className="flex text-sm cursor-pointer items-center justify-center w-full py-3 px-4 bg-gray-50 hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800 rounded-lg text-gray-800 dark:text-white transition-all duration-300 group border border-gray-200 dark:border-gray-800"
             >
               <FcGoogle className="mr-3 text-xl" />
               <span>Continue with Google</span>
@@ -216,11 +212,11 @@ const LoginPage = ({ onClose = () => {} }) => {
             transition={{ delay: 0.3 }}
             className="flex items-center my-6"
           >
-            <div className="flex-grow border-t border-gray-800"></div>
-            <span className="mx-4 text-gray-500 text-sm font-medium">
+            <div className="flex-grow border-t border-gray-300 dark:border-gray-800"></div>
+            <span className="mx-4 text-gray-400 dark:text-gray-500 text-sm font-medium">
               OR CONTINUE WITH EMAIL
             </span>
-            <div className="flex-grow border-t border-gray-800"></div>
+            <div className="flex-grow border-t border-gray-300 dark:border-gray-800"></div>
           </motion.div>
 
           <motion.form
@@ -233,13 +229,13 @@ const LoginPage = ({ onClose = () => {} }) => {
             <div className="group">
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-400 mb-1"
+                className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
               >
                 Email address
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="text-gray-500 h-5 w-5" />
+                  <Mail className="text-gray-400 dark:text-gray-500 h-5 w-5" />
                 </div>
                 <input
                   type="email"
@@ -247,13 +243,13 @@ const LoginPage = ({ onClose = () => {} }) => {
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 bg-gray-900 border text-sm border-gray-800 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 {validateEmail(email) && (
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                     <svg
-                      className="h-5 w-5 text-green-400"
+                      className="h-5 w-5 text-green-500 dark:text-green-400"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -273,13 +269,13 @@ const LoginPage = ({ onClose = () => {} }) => {
             <div className="group">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-400 mb-1"
+                className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
               >
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="text-gray-500 h-5 w-5" />
+                  <Lock className="text-gray-400 dark:text-gray-500 h-5 w-5" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -287,13 +283,13 @@ const LoginPage = ({ onClose = () => {} }) => {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 bg-gray-900 border text-sm border-gray-800 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="cursor-pointer absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-300"
+                  className="cursor-pointer absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
                 >
                   {showPassword ? (
                     <FiEyeOff className="h-5 w-5" />
@@ -313,7 +309,7 @@ const LoginPage = ({ onClose = () => {} }) => {
                 onClick={() => {
                   navigate("/reset-password");
                 }}
-                className="text-blue-500 cursor-pointer hover:text-blue-600 text-sm transition-colors"
+                className="text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 cursor-pointer text-sm transition-colors"
               >
                 Forgot password?
               </p>
@@ -377,11 +373,11 @@ const LoginPage = ({ onClose = () => {} }) => {
             transition={{ delay: 0.7 }}
             className="text-center text-sm mt-2"
           >
-            <p className="text-gray-400">
+            <p className="text-gray-500 dark:text-gray-400">
               Don't have an account?{" "}
               <button
                 onClick={() => navigate("/signup")}
-                className="cursor-pointer  text-blue-400 hover:text-blue-300 font-medium transition-colors"
+                className="cursor-pointer text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium transition-colors"
               >
                 Create one
               </button>

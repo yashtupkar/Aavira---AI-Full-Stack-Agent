@@ -4,6 +4,7 @@ import DevplexChatUI from "../components/signUpComponent";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-hot-toast";
+import Logo from "../components/globalComponents/Logo";
 
 const VerifyEmail = () => {
   const [otp, setOtp] = useState("");
@@ -114,96 +115,96 @@ const VerifyEmail = () => {
   };
   
 
-  return (
-    <div className="min-h-screen bg-black text-white overflow-hidden relative">
-      <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
-        {/* Left side - Modern interactive showcase */}
-        <div className="hidden md:flex md:w-1/2 p-4">
-          <DevplexChatUI />
-        </div>
+return (
+  <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white overflow-hidden relative">
+    <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
+      {/* Left side - Modern interactive showcase */}
+      <div className="hidden md:flex md:w-1/2 p-4">
+        <DevplexChatUI />
+      </div>
 
-        {/* Right side - Verification form */}
-        <div className="w-full md:w-1/2 flex flex-col bg-black items-center justify-center p-6 md:p-6 lg:p-16">
-          <div className=" rounded-2xl shadow-xl overflow-hidden w-full max-w-md ">
-            <div className="p-8">
-              <div className="text-center mb-8">
-                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-700 mb-4">
-                  <Mail className="h-6 w-6 text-blue-400" />
+      {/* Right side - Verification form */}
+      <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
+        <div className="rounded-2xl  overflow-hidden w-full max-w-md ">
+          <div className="p-8">
+            <div className="text-center mb-8">
+              <div className="mx-auto flex items-center justify-center h-12 mb-4">
+                <Logo/>
+              </div>
+              <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+                Verify Your Email
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                We've sent a 6-digit OTP to your email address
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <div
+                  className="flex justify-center space-x-3"
+                  onPaste={handlePaste}
+                >
+                  {[...Array(6)].map((_, index) => (
+                    <input
+                      key={index}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={1}
+                      value={otpValues[index]}
+                      onChange={(e) => handleInput(e, index)}
+                      onKeyDown={(e) => handleKeyDown(e, index)}
+                      ref={(el) => (inputRefs.current[index] = el)}
+                      className="w-12 h-12 text-center text-2xl font-medium bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 dark:text-white"
+                      autoFocus={index === 0}
+                    />
+                  ))}
                 </div>
-                <h1 className="text-2xl font-bold text-white mb-2">
-                  Verify Your Email
-                </h1>
-                <p className="text-gray-400">
-                  We've sent a 6-digit OTP to your email address
+                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 text-center">
+                  {otp.length}/6 digits entered
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <div
-                    className="flex justify-center space-x-3"
-                    onPaste={handlePaste}
+              <button
+                type="submit"
+                disabled={otp.length !== 6}
+                className={`w-full flex items-center justify-center py-3 px-4 rounded-lg shadow-md transition-all duration-200 ${
+                  otp.length === 6
+                    ? "bg-blue-600 hover:bg-blue-700 text-white"
+                    : "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                Verify Account
+              </button>
+
+              <div className="text-center text-sm text-gray-500 dark:text-gray-400">
+                <p className="flex items-center justify-center gap-1">
+                  <Clock className="h-4 w-4" />
+                  Didn't receive code?{" "}
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    disabled={isResendDisabled}
+                    className={`font-medium ${
+                      isResendDisabled
+                        ? "text-gray-400 dark:text-gray-500"
+                        : "text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300"
+                    }`}
                   >
-                    {[...Array(6)].map((_, index) => (
-                      <input
-                        key={index}
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        maxLength={1}
-                        value={otpValues[index]}
-                        onChange={(e) => handleInput(e, index)}
-                        onKeyDown={(e) => handleKeyDown(e, index)}
-                        ref={(el) => (inputRefs.current[index] = el)}
-                        className="w-12 h-12 text-center text-2xl font-medium bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white"
-                        autoFocus={index === 0}
-                      />
-                    ))}
-                  </div>
-                  <p className="mt-2 text-sm text-gray-500 text-center">
-                    {otp.length}/6 digits entered
-                  </p>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={otp.length !== 6}
-                  className={`w-full flex items-center justify-center py-3 px-4 rounded-lg shadow-md transition-all duration-200 ${
-                    otp.length === 6
-                      ? "bg-blue-600 hover:bg-blue-700 text-white"
-                      : "bg-gray-700 text-gray-400 cursor-not-allowed"
-                  }`}
-                >
-                  Verify Account
-                </button>
-
-                <div className="text-center text-sm text-gray-400">
-                  <p className="flex items-center justify-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    Didn't receive code?{" "}
-                    <button
-                      type="button"
-                      onClick={handleResendOtp}
-                      disabled={isResendDisabled}
-                      className={`font-medium ${
-                        isResendDisabled
-                          ? "text-gray-500"
-                          : "text-blue-400 hover:text-blue-300"
-                      }`}
-                    >
-                      {isResendDisabled
-                        ? `Resend in ${countdown}s`
-                        : "Resend OTP"}
-                    </button>
-                  </p>
-                </div>
-              </form>
-            </div>
+                    {isResendDisabled
+                      ? `Resend in ${countdown}s`
+                      : "Resend OTP"}
+                  </button>
+                </p>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 };
 
 export default VerifyEmail;
