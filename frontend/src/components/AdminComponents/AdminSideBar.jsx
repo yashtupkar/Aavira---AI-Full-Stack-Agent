@@ -1,96 +1,3 @@
-// import { motion } from "framer-motion";
-// import { NavLink } from "react-router-dom";
-// import {
-//   FiHome,
-//   FiLayers,
-//   FiPieChart,
-//   FiSettings,
-//   FiChevronLeft,
-// } from "react-icons/fi";
-
-// const AdminSidebar = ({ isOpen, toggleSidebar }) => {
-//   const variants = {
-//     open: { width: "16rem", transition: { duration: 0.3 } },
-//     closed: { width: "5rem", transition: { duration: 0.3 } },
-//   };
-
-//   return (
-//     <motion.aside
-//       className={`flex flex-col h-full bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-sm`}
-//       animate={isOpen ? "open" : "closed"}
-//       variants={variants}
-//       initial={isOpen ? "open" : "closed"}
-//     >
-//       <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-//         {isOpen ? (
-//           <motion.h1
-//             className="text-xl font-bold text-indigo-600 dark:text-indigo-400"
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 1 }}
-//           >
-//             DevPlex AI
-//           </motion.h1>
-//         ) : (
-//           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-//             <div className="w-8 h-8 bg-indigo-600 dark:bg-indigo-400 rounded-full"></div>
-//           </motion.div>
-//         )}
-       
-//       </div>
-
-//       <nav className="flex-1 overflow-y-auto p-2">
-//         <NavItem to="/" icon={<FiHome />} text="Dashboard" isOpen={isOpen} />
-//         <NavItem
-//           to="/projects"
-//           icon={<FiLayers />}
-//           text="Projects"
-//           isOpen={isOpen}
-//         />
-//         <NavItem
-//           to="/analytics"
-//           icon={<FiPieChart />}
-//           text="Analytics"
-//           isOpen={isOpen}
-//         />
-//         <NavItem
-//           to="/settings"
-//           icon={<FiSettings />}
-//           text="Settings"
-//           isOpen={isOpen}
-//         />
-//       </nav>
-//     </motion.aside>
-//   );
-// };
-
-// const NavItem = ({ to, icon, text, isOpen }) => {
-//   return (
-//     <NavLink
-//       to={to}
-//       className={({ isActive }) =>
-//         `flex items-center p-3 rounded-lg mb-1 transition-colors ${
-//           isActive
-//             ? "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
-//             : "hover:bg-gray-100 dark:hover:bg-gray-700"
-//         }`
-//       }
-//     >
-//       <div className="text-lg">{icon}</div>
-//       {isOpen && (
-//         <motion.span
-//           className="ml-3"
-//           initial={{ opacity: 0, x: -10 }}
-//           animate={{ opacity: 1, x: 0 }}
-//           transition={{ delay: 0.1 }}
-//         >
-//           {text}
-//         </motion.span>
-//       )}
-//     </NavLink>
-//   );
-// };
-
-// export default AdminSidebar;
 
 import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
@@ -158,6 +65,18 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
           to="/admin/dashboard"
           icon={<FiHome className="w-5 h-5" />}
           text="Dashboard"
+          isOpen={isOpen}
+        />
+        <NavItem
+          to="/admin/users"
+          icon={<FiHome className="w-5 h-5" />}
+          text="Users"
+          isOpen={isOpen}
+        />
+        <NavItem
+          to="/admin/subscriptions"
+          icon={<FiHome className="w-5 h-5" />}
+          text="Subscriptions"
           isOpen={isOpen}
         />
         <NavItem

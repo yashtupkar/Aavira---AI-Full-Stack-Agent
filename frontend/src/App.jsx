@@ -33,6 +33,8 @@ import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/AdminPages/AdminDashboard";
 import AdminLayout from "./layout/AdminLayout";
 import AdminLogin from "./pages/AdminLogin";
+import UserManagement from "./pages/AdminPages/UserManagement";
+import SubscriptionManagement from "./pages/AdminPages/SubscriptionManagement";
 
 const App = () => {
   return (
@@ -85,7 +87,9 @@ const AppContent = () => {
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
-        
+                    <Route path="users" element={<UserManagement />} />
+                        <Route path="subscriptions" element={<SubscriptionManagement />} />
+          
         </Route>
       </Routes>
     </>
