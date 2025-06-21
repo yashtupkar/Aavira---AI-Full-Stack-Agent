@@ -386,7 +386,7 @@ const Home = () => {
       <div className="flex gap-2 items-center text-gray-800 dark:text-white">
         <p
           onClick={() => navigate("/pricing")}
-          className="text-gray-800 dark:text-white underline cursor-pointer"
+          className="text-gray-800 flex gap-1 dark:text-white underline cursor-pointer"
         >
           Upgrade <span className="hidden md:block">Plan</span>
         </p>

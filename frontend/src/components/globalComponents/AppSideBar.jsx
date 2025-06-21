@@ -852,7 +852,7 @@ const AppSideBar = () => {
               </div>
               <div
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="flex fixed top-1.5 left-0 md:static md:top-auto md:left-auto mobile-toggle-button flex-col mt-0 gap-2 md:gap-4 items-center bg-black dark:bg-gray-900 md:bg-transparent rounded p-2 md:p-0 text-gray-300 dark:text-gray-400 mb-6"
+                className="flex fixed top-1.5 left-0 md:static md:top-auto md:left-auto mobile-toggle-button flex-col mt-0 gap-2 md:gap-4 items-center bg-white dark:bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-500 dark:text-gray-400 mb-6"
               >
                 <span className="hidden md:block">
                   <Avatar

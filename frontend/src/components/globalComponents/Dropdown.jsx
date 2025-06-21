@@ -73,7 +73,7 @@ const { isDarkMode, toggleDarkMode } = useAppTheme();
             size={35}
             className="h-9 w-9 rounded-full"
           />
-          <span className="text-gray-800 dark:text-gray-200 text-sm font-medium">
+          <span className="text-gray-800 hidden md:block dark:text-gray-200 text-sm font-medium">
             {capitalizeFirst(username)}
           </span>
           <ChevronDown
@@ -96,7 +96,8 @@ const { isDarkMode, toggleDarkMode } = useAppTheme();
             >
               <div className="p-1 space-y-1">
                 {/* User Info Section */}
-                <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+
+                {userDetails &&    <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
                   <div className="flex items-center gap-3">
                     <Avatar
                       src={avatar}
@@ -114,7 +115,8 @@ const { isDarkMode, toggleDarkMode } = useAppTheme();
                       </p>
                     </div>
                   </div>
-                </div>
+                </div>}
+             
 
                 {/* Main Menu Items */}
                 <motion.button

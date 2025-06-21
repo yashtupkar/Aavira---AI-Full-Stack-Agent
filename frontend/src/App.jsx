@@ -32,6 +32,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/AdminPages/AdminDashboard";
 import AdminLayout from "./layout/AdminLayout";
+import AdminLogin from "./pages/AdminLogin";
 
 const App = () => {
   return (
@@ -80,6 +81,7 @@ const AppContent = () => {
         <Route path="/join-us" element={<Joinus />} />
         <Route path="/verify-account" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/admin-login" element={<AdminLogin/>} />
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />

@@ -371,7 +371,7 @@ return (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7 }}
-            className="text-center text-sm mt-2"
+            className="text-center text-sm mt-2 flex flex-col items-center space-y-2"
           >
             <p className="text-gray-500 dark:text-gray-400">
               Don't have an account?{" "}
@@ -382,6 +382,15 @@ return (
                 Create one
               </button>
             </p>
+      <p className="text-gray-500 dark:text-gray-400">
+  Administrator access?{" "}
+  <button
+    onClick={() => navigate("/admin-login")}
+    className="cursor-pointer text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium transition-colors"
+  >
+    Login here
+  </button>
+</p>
           </motion.div>
         </div>
       </div>

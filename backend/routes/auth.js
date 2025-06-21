@@ -7,7 +7,7 @@ const Chat = require("../models/ChatSchema.js");
 const Project = require("../models/ProjectSchema.js");
 const authMiddleware = require("../middleWares/authMiddleware.js");
 const transporter  = require("../config/nodemailer.js");
-const { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE } = require("../config/emailTampletes.js");
+const { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE, ADMIN_VERIFY_TEMPLATE } = require("../config/emailTampletes.js");
 const Subscription = require("../models/Subscription.js");
 
 require("../services/pasport.js")
@@ -372,6 +372,129 @@ router.post("/sign-in", async (req, res) => {
 router.post("/logout", (req, res) => {
   return res.status(200).json({ message: "Logged out successfully" });
 });
+
+//Admin Login
+router.post("/admin-signin", async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    // Check if admin exists
+    const admin = await User.findOne({ 
+      email, 
+    });
+    if (!admin || admin.role !== "admin") {
+      return res.status(404).json({ 
+        success: false,
+        error: "Unauthorized access" 
+      });
+    }
+    
+  
+    // Generate and save OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+    
+    admin.verifyOtp = otp;
+    admin.verifyOtpExpireAt = otpExpiry;
+    await admin.save();
+
+    // Send OTP via Email
+    const mailOptions = {
+      from: process.env.SENDER_EMAIL,
+      to: admin.email,
+      subject: "Admin Login Verification OTP",
+      html: ADMIN_VERIFY_TEMPLATE
+        .replace("{{otp}}", otp)
+        .replace("{{email}}", admin.email)
+        .replace("{{expiry}}", "10 minutes")
+    };
+
+    await transporter.sendMail(mailOptions);
+    
+    res.json({
+      success: true,
+      message: "OTP sent to admin email",
+    });
+  } catch (error) {
+    console.error("Admin OTP error:", error);
+    res.status(500).json({ 
+      success: false,
+      error: "OTP generation failed" 
+    });
+  }
+});
+
+// Admin OTP Verification
+router.post("/admin-verification", async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    
+    const admin = await User.findOne({ 
+      email, 
+      role: "admin" 
+    });
+    
+    if (!admin) {
+      return res.status(404).json({ 
+        success: false,
+        error: "Admin not found" 
+      });
+    }
+
+    // OTP Validation
+    if (!admin.verifyOtp || 
+        admin.verifyOtp !== otp ||
+        new Date() > admin.verifyOtpExpireAt) {
+      return res.status(401).json({ 
+        success: false,
+        error: "Invalid/expired OTP" 
+      });
+    }
+
+    // Clear OTP after successful login
+    admin.verifyOtp = "";
+    admin.verifyOtpExpireAt = 0;
+    await admin.save();
+
+    // Generate token
+    const token = jwt.sign(
+      { 
+        id: admin._id, 
+        role: admin.role 
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "8h" }
+    );
+
+    // Set secure cookie
+    res.cookie("admin_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 8 * 60 * 60 * 1000 // 8 hours
+    });
+
+    res.json({
+      success: true,
+      message: "Admin login successful",
+      user: {
+        id: admin._id,
+        email: admin.email,
+        name: admin.name,
+        role: admin.role
+      },
+      redirect: "/admin/dashboard"
+    });
+  } catch (error) {
+    console.error("OTP verification error:", error);
+    res.status(500).json({ 
+      success: false,
+      error: "Login failed" 
+    });
+  }
+});
+
+
 
 router.get("/user", async (req, res) => {
   try {
