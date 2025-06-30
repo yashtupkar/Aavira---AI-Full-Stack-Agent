@@ -240,37 +240,7 @@ return (
                       </div>
                     </motion.div>
 
-                    <motion.div
-                      whileHover={{ x: 5 }}
-                      className="flex items-start group"
-                    >
-                      <div className="flex-shrink-0 mt-1 p-3 bg-blue-100/50 dark:bg-indigo-600/20 rounded-xl group-hover:bg-blue-200/50 dark:group-hover:bg-indigo-600/30 transition-all duration-300">
-                        <svg
-                          className="w-6 h-6 text-blue-600 dark:text-indigo-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="1.5"
-                            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
-                          />
-                        </svg>
-                      </div>
-                      <div className="ml-4">
-                        <p className="text-blue-600 dark:text-indigo-300 text-sm font-medium">
-                          Phone
-                        </p>
-                        <a
-                          href="tel:+1234567890"
-                          className="text-gray-800 dark:text-white text-lg hover:text-blue-700 dark:hover:text-indigo-400 transition-colors"
-                        >
-                          +1 (234) 567-890
-                        </a>
-                      </div>
-                    </motion.div>
+                  
                   </div>
                 </motion.div>
               </div>

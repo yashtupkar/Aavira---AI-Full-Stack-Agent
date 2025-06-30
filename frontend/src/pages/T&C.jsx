@@ -99,9 +99,7 @@ const TermsConditions = () => {
                 At Devplex AI, we offer digital services and AI-driven software
                 tools delivered instantly via our web platform. Due to the
                 nature of our product (SaaS platform and AI-generated outputs),
-                all purchases are final, and we do not offer returns, exchanges,
-                or refunds for any subscription plans, credit purchases, or
-                usage-based fees once the transaction is complete.
+                all purchases are final.
               </p>
             </section>
             <section className="text-left">
