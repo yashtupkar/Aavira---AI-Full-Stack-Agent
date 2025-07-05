@@ -93,7 +93,7 @@ const TermsConditions = () => {
 
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                Return and Refund Policy – Devplex AI
+                Refund Policy – Devplex AI
               </h2>
               <p className="text-gray-600 dark:text-gray-300 pl-4">
                 At Devplex AI, we offer digital services and AI-driven software
