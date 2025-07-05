@@ -233,17 +233,12 @@ return (
                           Location
                         </p>
                         <p className="text-gray-800 dark:text-white text-lg">
-                           Banglore  office Location- BTM Layout, 2nd Stage, Bengaluru, Karnataka, 560076
+                           AI Bhavan, Rajgir Gaya Highway, Rajgir (Nalanda), Bihar-803116
 
                           <br />
                           <span className="text-sm text-gray-500 dark:text-gray-400 my-2">Mobile: +917063963001</span>
                         </p>
-                          <p className="text-gray-800 dark:text-white text-lg">
-                          Gurgaon office Location- Sector 45,  Gurgaon, Haryana 122003
-
-                          <br />
-                          <span className="text-sm text-gray-500 dark:text-gray-400 my-2">Mobile: +917543034300</span>
-                        </p>
+                        
                     
                       </div>
                     </motion.div>

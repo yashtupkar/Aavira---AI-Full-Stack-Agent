@@ -18,7 +18,7 @@ router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
 
   try {
-    let user = await User.findOne({ email });
+    let user = await User.findOne({ email }).populate('subscription');
 
     if (!user) {
       // Create new user
@@ -36,7 +36,7 @@ router.post("/google-login", async (req, res) => {
       const subscription = new Subscription({
         userId: user._id,
         plan: "free",
-        tokensAllocated: 1000,
+        tokensAllocated: 10000,
         tokensUsed: 0,
         subscribedAt: new Date(),
         status: "active",

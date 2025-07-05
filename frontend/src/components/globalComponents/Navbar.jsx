@@ -140,7 +140,7 @@ const Navbar = () => {
         {!user && <ThemeToggle />}
         {user ? (
           <>
-            <TokenCounter userDetails={userDetails} />
+            <TokenCounter/>
 
             <div className="flex items-center gap-2">
               <DropdownMenu username={user?.name} avatar={userAvatar} />
