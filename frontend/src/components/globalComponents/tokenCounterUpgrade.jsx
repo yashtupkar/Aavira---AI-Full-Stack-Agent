@@ -12,7 +12,8 @@ const TokenCounter = () => {
   return (
     <div className="relative">
       {/* Token Counter Button */}
-      {user && user.subscription && <button 
+      {user && user.subscription &&
+      <button 
         onClick={() => setShowPopup(!showPopup)}
         className="flex items-center gap-1 md:gap-2 bg-gradient-to-r cursor-pointer from-yellow-100 to-yellow-50 dark:from-yellow-900/30 dark:to-yellow-800/20 px-2 md:px-3 py-1 md:py-1.5 text-sm rounded-full border border-yellow-200 dark:border-yellow-800/50 shadow-sm hover:shadow-md transition-all duration-200 group"
       >
