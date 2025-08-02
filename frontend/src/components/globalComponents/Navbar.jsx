@@ -34,6 +34,7 @@ const Navbar = () => {
 
   const { userDetails } = userData();
   const { user } = useSelector((state) => state.auth);
+
   const [userAvatar, setUserAvatar] = useState(user?.avatar || "");
 
   useEffect(() => {

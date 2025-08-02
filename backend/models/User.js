@@ -45,6 +45,19 @@ const UserSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  createdTasks: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Task",
+    },
+  ],
+  assignedTasks: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Task",
+    },
+  ],
+
 });
 
 const User = mongoose.model("User", UserSchema);

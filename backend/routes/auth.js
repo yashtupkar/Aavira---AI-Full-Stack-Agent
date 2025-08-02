@@ -314,7 +314,7 @@ router.post('/reset-password',async (req, res) => {
 router.post("/sign-in", async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).populate("chats").populate("subscription");
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
@@ -352,16 +352,7 @@ router.post("/sign-in", async (req, res) => {
         token,
         userId: user.id,
         firstLogin: user.firstLogin,
-        user: {
-          _id: user.id,
-          email: user.email,
-          name: user.name,
-          avatar: user.avatar,
-          phone: user.phone,
-        
-          bio: user.bio,
-          username:user.username,
-        },
+        user: user
       });
   } catch (error) {
     console.error("Error during sign-in:", error);
@@ -414,6 +405,7 @@ router.post("/admin-signin", async (req, res) => {
     res.json({
       success: true,
       message: "OTP sent to admin email",
+      admin: admin
     });
   } catch (error) {
     console.error("Admin OTP error:", error);
@@ -466,24 +458,12 @@ router.post("/admin-verification", async (req, res) => {
       { expiresIn: "8h" }
     );
 
-    // Set secure cookie
-    res.cookie("admin_token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 8 * 60 * 60 * 1000 // 8 hours
-    });
-
+ 
     res.json({
       success: true,
       message: "Admin login successful",
-      user: {
-        id: admin._id,
-        email: admin.email,
-        name: admin.name,
-        role: admin.role
-      },
-      redirect: "/admin/dashboard"
+      user: admin,
+      token: token
     });
   } catch (error) {
     console.error("OTP verification error:", error);

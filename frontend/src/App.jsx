@@ -35,6 +35,11 @@ import AdminLayout from "./layout/AdminLayout";
 import AdminLogin from "./pages/AdminLogin";
 import UserManagement from "./pages/AdminPages/UserManagement";
 import SubscriptionManagement from "./pages/AdminPages/SubscriptionManagement";
+import ApiKeyManagementPanel from "./pages/AdminPages/ApiKeyManagement";
+import TeamManagementPanal from "./pages/AdminPages/TeamManagement";
+import TaskDashboard from "./pages/AdminPages/TaskManagement";
+import CalendarTimeline from "./pages/AdminPages/CalenderTimeline";
+import TasksDetail from "./components/AdminComponents/TasksDetail";
 
 const App = () => {
   return (
@@ -83,13 +88,18 @@ const AppContent = () => {
         <Route path="/join-us" element={<Joinus />} />
         <Route path="/verify-account" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/admin-login" element={<AdminLogin/>} />
+        <Route path="/admin-login" element={<AdminLogin />} />
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
-                    <Route path="users" element={<UserManagement />} />
-                        <Route path="subscriptions" element={<SubscriptionManagement />} />
-          
+          <Route path="users" element={<UserManagement />} />
+          <Route path="subscriptions" element={<SubscriptionManagement />} />
+          <Route path="api-keys" element={<ApiKeyManagementPanel />} />
+          <Route path="team-management" element={<TeamManagementPanal />} />
+          <Route path="tasks" element={<TaskDashboard />} />
+          <Route path="task-details/:id" element={<TasksDetail/>} />
+
+          <Route path="calender" element={<CalendarTimeline />} />
         </Route>
       </Routes>
     </>

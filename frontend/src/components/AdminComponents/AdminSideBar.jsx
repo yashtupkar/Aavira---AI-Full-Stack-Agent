@@ -9,6 +9,8 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
+import Logo from "../../components/globalComponents/Logo"
+import { CreditCard, Key, Users } from "lucide-react";
 
 const AdminSidebar = ({ isOpen, toggleSidebar }) => {
   const variants = {
@@ -44,20 +46,14 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center space-x-2"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">
-              DP
-            </div>
+            <Logo />
             <span className="text-lg font-semibold text-gray-800 dark:text-white whitespace-nowrap">
-              DevPlex AI
+              Devplex Admin
             </span>
           </motion.div>
         ) : (
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold mx-auto">
-            DP
-          </div>
+          <Logo />
         )}
-
- 
       </div>
 
       <div className="flex-1 overflow-y-auto p-2">
@@ -69,14 +65,20 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
         />
         <NavItem
           to="/admin/users"
-          icon={<FiHome className="w-5 h-5" />}
+          icon={<Users className="w-5 h-5" />}
           text="Users"
           isOpen={isOpen}
         />
         <NavItem
           to="/admin/subscriptions"
-          icon={<FiHome className="w-5 h-5" />}
+          icon={<CreditCard className="w-5 h-5" />}
           text="Subscriptions"
+          isOpen={isOpen}
+        />
+        <NavItem
+          to="/admin/api-keys"
+          icon={<Key className="w-5 h-5" />}
+          text="API Keys"
           isOpen={isOpen}
         />
         <NavItem

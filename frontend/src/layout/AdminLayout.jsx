@@ -6,7 +6,7 @@ import { Outlet } from "react-router-dom";
 const AdminLayout = ({ children }) => {
     const [sidebarOpen, setSidebarOpen] = useState(true);
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-black">
+    <div className="flex h-screen fixed w-[100%] top-0 left-0 bg-gray-100 dark:bg-black">
       {/* Sidebar */}
       <AdminSidebar
         isOpen={sidebarOpen}

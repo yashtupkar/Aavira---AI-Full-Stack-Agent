@@ -6,28 +6,28 @@ const testimonials = [
   {
     content:
       "Creative geniuses who listen, understand, and craft captivating visuals - an agency that truly understands our needs.",
-    author: "Satyam Choudhary",
+    author: "Ram Roy",
     role: "Product Manager",
     avatar: "/assets/avatar4.png",
   },
   {
     content:
       "A refreshing and imaginative agency that consistently delivers exceptional results - highly recommended for any project.",
-    author: "Rajkumar Sharma",
+    author: "Shivani Choudhary",
     role: "Tech Lead",
     avatar: "/assets/avatar3.png",
   },
   {
     content:
       "Their team's artistic flair and strategic approach resulted in remarkable campaigns - a reliable creative partner.",
-    author: "Yash Roy",
+    author: "Shivam Gupta",
     role: "CEO",
     avatar: "/assets/avatar2.png",
   },
   {
     content:
       "From concept to execution, their creativity knows no bounds - a game-changer for our brand's success.",
-    author: "Shivani Gupta",
+    author: "Kunal Sharma",
     role: "Startup Founder",
     avatar: "/assets/avatar1.png",
   },
