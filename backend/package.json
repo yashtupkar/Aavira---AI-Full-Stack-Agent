@@ -14,11 +14,12 @@
   "dependencies": {
     "@google-cloud/storage": "^7.16.0",
     "@google/generative-ai": "^0.24.0",
-    "axios": "^1.8.4",
+    "axios": "^1.11.0",
     "bcryptjs": "^3.0.2",
     "cloudinary": "^1.41.3",
     "connect-mongo": "^5.1.0",
     "cors": "^2.8.5",
+    "crypto": "^1.0.1",
     "dedent": "^1.5.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
@@ -41,6 +42,7 @@
     "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",
     "path": "^0.12.7",
+    "pg-sdk-node": "https://phonepe.mycloudrepo.io/public/repositories/phonepe-pg-sdk-node/releases/v2/phonepe-pg-sdk-node.tgz",
     "uuid": "^11.1.0"
   }
 }

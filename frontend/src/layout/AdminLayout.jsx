@@ -1,10 +1,48 @@
 import React, { useState } from "react";
 import AdminSidebar from "../components/AdminComponents/AdminSideBar";
 import AdminNavbar from "../components/AdminComponents/AdminNavbar";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import Logo from "../components/globalComponents/Logo";
 
 const AdminLayout = ({ children }) => {
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { user } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
+  
+  // Check if the user is an admin
+  if (!user || user.role !== "admin") {
+ return (
+   <div className="flex flex-col items-center justify-center h-screen bg-gray-100 dark:bg-gray-900 text-center p-6">
+     <div className="max-w-md w-full">
+       <div className="bg-white dark:bg-gray-800 p-8  transform hover:scale-105 transition-transform duration-300">
+         <div className="mb-6 w-fit mx-auto">
+           <Logo />
+         </div>
+         <h1 className="text-4xl font-extrabold text-gray-800 dark:text-white mb-3">
+           Access Denied
+         </h1>
+         <p className="text-gray-600 dark:text-gray-300 mb-8">
+           You do not have the necessary permissions to view this page. This
+           area is restricted to administrators only.
+         </p>
+         <div
+           onClick={() => {
+             navigate("/");
+           }}
+           className="inline-block px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300"
+         >
+           Go Back Home
+         </div>
+       </div>
+     </div>
+   </div>
+ );  }
+
+
+
+
+
   return (
     <div className="flex h-screen fixed w-[100%] top-0 left-0 bg-gray-100 dark:bg-black">
       {/* Sidebar */}

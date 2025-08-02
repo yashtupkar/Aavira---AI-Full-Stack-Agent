@@ -40,6 +40,7 @@ import TeamManagementPanal from "./pages/AdminPages/TeamManagement";
 import TaskDashboard from "./pages/AdminPages/TaskManagement";
 import CalendarTimeline from "./pages/AdminPages/CalenderTimeline";
 import TasksDetail from "./components/AdminComponents/TasksDetail";
+import PaymentComponent from "./pages/PaymentPage";
 
 const App = () => {
   return (
@@ -89,6 +90,7 @@ const AppContent = () => {
         <Route path="/verify-account" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/payment" element={<PaymentComponent />} />
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
@@ -97,7 +99,7 @@ const AppContent = () => {
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />
           <Route path="team-management" element={<TeamManagementPanal />} />
           <Route path="tasks" element={<TaskDashboard />} />
-          <Route path="task-details/:id" element={<TasksDetail/>} />
+          <Route path="task-details/:id" element={<TasksDetail />} />
 
           <Route path="calender" element={<CalendarTimeline />} />
         </Route>

@@ -241,188 +241,186 @@ export default function ChatAssistant() {
   };
 
  return (
-  <Layout>
-    <div className="fixed w-full h-[92vh] md:pl-20 lg:pl-0 bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
-      <div className="flex flex-col flex-1 max-w-6xl mx-auto h-full overflow-hidden">
-        {/* Settings panel */}
-        {showSettings && (
-          <div className="p-3 md:p-4 bg-gray-100 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-900">
-            <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
-              <button
-                onClick={clearChat}
-                className="flex items-center justify-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-950 dark:hover:bg-red-900 transition-colors text-red-700 dark:text-red-300 hover:text-red-800 dark:hover:text-white"
-              >
-                <Trash2 size={18} /> Clear Chat
-              </button>
-              <div className="text-xs text-gray-500 dark:text-gray-500 text-center md:text-right">
-                Model: Gemini-1.5-pro • Temperature: 0.7
-              </div>
-            </div>
-          </div>
-        )}
+   <Layout>
+     <div className="fixed w-full h-[92vh] md:pl-20 lg:pl-0 bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
+       <div className="flex flex-col flex-1 max-w-6xl mx-auto h-full overflow-hidden">
+         {/* Settings panel */}
+         {showSettings && (
+           <div className="p-3 md:p-4 bg-gray-100 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-900">
+             <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
+               <button
+                 onClick={clearChat}
+                 className="flex items-center justify-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-950 dark:hover:bg-red-900 transition-colors text-red-700 dark:text-red-300 hover:text-red-800 dark:hover:text-white"
+               >
+                 <Trash2 size={18} /> Clear Chat
+               </button>
+               <div className="text-xs text-gray-500 dark:text-gray-500 text-center md:text-right">
+                 Model: Gemini-1.5-pro • Temperature: 0.7
+               </div>
+             </div>
+           </div>
+         )}
 
-        {/* Messages area */}
-        <main className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent p-2 md:p-4 space-y-4 md:space-y-6 bg-white dark:bg-black">
-          {error && (
-            <div className="p-3 rounded-lg bg-red-100 dark:bg-red-950 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-200 mb-4 flex items-center">
-              <div className="flex-1 text-sm md:text-base">{error}</div>
-              <button
-                onClick={() => setError(null)}
-                className="text-red-500 dark:text-red-400 hover:text-red-800 dark:hover:text-white"
-              >
-                ×
-              </button>
-            </div>
-          )}
+         {/* Messages area */}
+         <main className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-800 scrollbar-track-transparent p-2 md:p-4 space-y-4 md:space-y-6 bg-white dark:bg-black">
+           {error && (
+             <div className="p-3 rounded-lg bg-red-100 dark:bg-red-950 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-200 mb-4 flex items-center">
+               <div className="flex-1 text-sm md:text-base">{error}</div>
+               <button
+                 onClick={() => setError(null)}
+                 className="text-red-500 dark:text-red-400 hover:text-red-800 dark:hover:text-white"
+               >
+                 ×
+               </button>
+             </div>
+           )}
 
-          {messages.length === 0 && (
-            <div className="flex flex-col items-center justify-center h-[70vh] text-center text-gray-500 dark:text-gray-500">
-              <div className="flex items-center justify-center  mb-4">
-            <Logo width={16} height={16} />
-              </div>
-              <h2 className="text-lg md:text-xl font-medium mb-2 text-gray-900 dark:text-gray-200">
-                How can I help you today?
-              </h2>
-              <p className="max-w-md text-sm md:text-base px-4 text-gray-600 dark:text-gray-400">
-                Ask me anything about coding, debugging, or tech concepts.
-              </p>
-            </div>
-          )}
+           {messages.length === 0 && (
+             <div className="flex flex-col items-center justify-center h-[70vh] text-center text-gray-500 dark:text-gray-500">
+               <div className="flex items-center justify-center  mb-4">
+                 <Logo width={16} height={16} />
+               </div>
+               <h2 className="text-lg md:text-xl font-medium mb-2 text-gray-900 dark:text-gray-200">
+                 How can I help you today?
+               </h2>
+               <p className="max-w-md text-sm md:text-base px-4 text-gray-600 dark:text-gray-400">
+                 Ask me anything about coding, debugging, or tech concepts.
+               </p>
+             </div>
+           )}
 
-          {messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`flex ${
-                msg.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`flex max-w-[95%] sm:max-w-[90%] md:max-w-[85%] ${
-                  msg.role === "user" ? "flex-row-reverse" : "flex-row"
-                } items-start gap-2 md:gap-3`}
-              >
-                <div
-                  className={`flex-shrink-0 mt-1 rounded-full p-1.5 md:p-2 `
-            }
-                >
-                  {msg.role === "user" ? (
-                   <img src={userDetails?.avatar} className="w-10 h-10 rounded-xl"/>
-                  ) : (
-                    <Logo/>
-                  )}
-                </div>
-                <div
-                  className={`px-3 py-2 md:px-4 md:py-3 rounded-2xl ${
-                    msg.role === "user"
-                      ? "bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-900 shadow-md"
-                      : "bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-gray-900 shadow-md"
-                  }`}
-                >
-                  {msg.role === "ai" ? (
-                    <div className="prose prose-invert max-w-none text-sm md:text-base text-gray-800 dark:text-gray-200">
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={components}
-                      >
-                        {msg.content}
-                      </ReactMarkdown>
-                    </div>
-                  ) : (
-                    <div className="whitespace-pre-line text-sm md:text-base text-gray-900 dark:text-gray-100">
-                      {msg.content}
-                    </div>
-                  )}
-                  <div
-                    className={`text-xs mt-1 md:mt-1.5 ${
-                      msg.role === "user"
-                        ? "text-blue-600/70 dark:text-blue-400/70"
-                        : "text-gray-500 dark:text-gray-600"
-                    }`}
-                  >
-                    {msg.timestamp}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
+           {messages.map((msg, idx) => (
+             <div
+               key={idx}
+               className={`flex ${
+                 msg.role === "user" ? "justify-end" : "justify-start"
+               }`}
+             >
+               <div
+                 className={`flex max-w-[95%] sm:max-w-[90%] md:max-w-[85%] ${
+                   msg.role === "user" ? "flex-row-reverse" : "flex-row"
+                 } items-start gap-2 md:gap-3`}
+               >
+                 <div
+                   className={`flex-shrink-0 mt-1 rounded-full p-1.5 md:p-2 `}
+                 >
+                   {msg.role === "user" ? (
+                     <img
+                       src={userDetails?.avatar}
+                       className="w-10 h-10 rounded-xl"
+                     />
+                   ) : (
+                     <Logo />
+                   )}
+                 </div>
+                 <div
+                   className={`px-3 py-2 md:px-4 md:py-3 rounded-2xl ${
+                     msg.role === "user"
+                       ? "bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-900 shadow-md"
+                       : "bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-gray-900 shadow-md"
+                   }`}
+                 >
+                   {msg.role === "ai" ? (
+                     <div className="prose prose-invert max-w-none text-sm md:text-base text-gray-800 dark:text-gray-200">
+                       <ReactMarkdown
+                         remarkPlugins={[remarkGfm]}
+                         components={components}
+                       >
+                         {msg.content}
+                       </ReactMarkdown>
+                     </div>
+                   ) : (
+                     <div className="whitespace-pre-line text-sm md:text-base text-gray-900 dark:text-gray-100">
+                       {msg.content}
+                     </div>
+                   )}
+                   <div
+                     className={`text-xs mt-1 md:mt-1.5 ${
+                       msg.role === "user"
+                         ? "text-blue-600/70 dark:text-blue-400/70"
+                         : "text-gray-500 dark:text-gray-600"
+                     }`}
+                   >
+                     {msg.timestamp}
+                   </div>
+                 </div>
+               </div>
+             </div>
+           ))}
 
-          {isTyping && (
-            <div className="flex justify-start">
-              <div className="flex max-w-[85%] flex-row items-start gap-2 md:gap-3">
-                <div className="flex-shrink-0 mt-1 rounded-full p-1.5 md:p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
-                  <img
-                    src="/assets/logo.png"
-                    alt="Devplex AI Logo"
-                    className="h-6 md:h-8 w-auto"
-                  />
-                </div>
-                <div className="px-3 py-2 md:px-4 md:py-3 rounded-2xl bg-gray-100 dark:bg-gray-950 border border-gray-200 dark:border-gray-900">
-                  <div className="flex space-x-2">
-                    <div className="h-2 w-2 md:h-2.5 md:w-2.5 bg-gray-400 dark:bg-gray-600 rounded-full animate-bounce"></div>
-                    <div
-                      className="h-2 w-2 md:h-2.5 md:w-2.5 bg-gray-400 dark:bg-gray-600 rounded-full animate-bounce"
-                      style={{ animationDelay: "0.2s" }}
-                    ></div>
-                    <div
-                      className="h-2 w-2 md:h-2.5 md:w-2.5 bg-gray-400 dark:bg-gray-600 rounded-full animate-bounce"
-                      style={{ animationDelay: "0.4s" }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+           {isTyping && (
+             <div className="flex justify-start">
+               <div className="flex max-w-[85%] flex-row items-start gap-2 md:gap-3">
+                 <div className="">
+                   <Logo/>
+                 </div>
+                 <div className="px-3 py-2 md:px-4 md:py-3 rounded-2xl bg-gray-100 dark:bg-gray-950 border border-gray-200 dark:border-gray-900">
+                   <div className="flex space-x-2">
+                     <div className="h-2 w-2 md:h-2.5 md:w-2.5 bg-gray-400 dark:bg-gray-600 rounded-full animate-bounce"></div>
+                     <div
+                       className="h-2 w-2 md:h-2.5 md:w-2.5 bg-gray-400 dark:bg-gray-600 rounded-full animate-bounce"
+                       style={{ animationDelay: "0.2s" }}
+                     ></div>
+                     <div
+                       className="h-2 w-2 md:h-2.5 md:w-2.5 bg-gray-400 dark:bg-gray-600 rounded-full animate-bounce"
+                       style={{ animationDelay: "0.4s" }}
+                     ></div>
+                   </div>
+                 </div>
+               </div>
+             </div>
+           )}
 
-          <div ref={messagesEndRef} />
-        </main>
+           <div ref={messagesEndRef} />
+         </main>
 
-        {/* Input area */}
-        <div className="p-2 md:p-4 bg-gray-50 dark:bg-zinc-900 w-full rounded-xl backdrop-blur-sm">
-          <div className="relative flex gap-2 items-center">
-            <textarea
-              ref={(el) => {
-                inputRef.current = el;
-                textareaRef.current = el;
-              }}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              rows={1}
-              className="w-full rounded-xl pl-3 pr-10 md:pl-4 md:pr-12 py-2 md:py-3 resize-none focus:outline-none bg-white dark:bg-black border border-gray-300 dark:border-gray-800 text-sm md:text-base text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-600 focus:border-gray-400 dark:focus:border-gray-600 focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-600/30 transition-all"
-              placeholder="Ask anything..."
-              style={{
-                minHeight: isMobile ? "48px" : "56px",
-                maxHeight: "200px",
-              }}
-              disabled={isTyping}
-            />
-            <div className="absolute right-1.5 md:right-2 bottom-2 md:bottom-3 flex items-center space-x-1">
-              {!isMobile && (
-                <button className="p-1.5 rounded-lg text-gray-500 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-900 transition-colors">
-                  <Paperclip size={20} />
-                </button>
-              )}
-              <button
-                onClick={handleSend}
-                disabled={!input.trim() || isTyping}
-                className={`p-1.5 md:p-2 rounded-lg transition-colors ${
-                  input.trim() && !isTyping
-                    ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white"
-                    : "bg-gray-200 dark:bg-gray-900 text-gray-400 dark:text-gray-600 cursor-not-allowed"
-                }`}
-              >
-                <SendHorizontal size={isMobile ? 18 : 20} />
-              </button>
-            </div>
-          </div>
-          <div className="text-xs text-center text-gray-500 dark:text-gray-400 mt-1 md:mt-2">
-            {isTyping
-              ? "Assistant is typing..."
-              : "Devplex Assistant may produce inaccurate information"}
-          </div>
-        </div>
-      </div>
-    </div>
-  </Layout>
-);
+         {/* Input area */}
+         <div className="p-2 md:p-4 bg-gray-50 dark:bg-zinc-900 w-full rounded-xl backdrop-blur-sm">
+           <div className="relative flex gap-2 items-center">
+             <textarea
+               ref={(el) => {
+                 inputRef.current = el;
+                 textareaRef.current = el;
+               }}
+               value={input}
+               onChange={(e) => setInput(e.target.value)}
+               onKeyDown={handleKeyDown}
+               rows={1}
+               className="w-full rounded-xl pl-3 pr-10 md:pl-4 md:pr-12 py-2 md:py-3 resize-none focus:outline-none bg-white dark:bg-black border border-gray-300 dark:border-gray-800 text-sm md:text-base text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-600 focus:border-gray-400 dark:focus:border-gray-600 focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-600/30 transition-all"
+               placeholder="Ask anything..."
+               style={{
+                 minHeight: isMobile ? "48px" : "56px",
+                 maxHeight: "200px",
+               }}
+               disabled={isTyping}
+             />
+             <div className="absolute right-1.5 md:right-2 bottom-2 md:bottom-3 flex items-center space-x-1">
+               {!isMobile && (
+                 <button className="p-1.5 rounded-lg text-gray-500 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-900 transition-colors">
+                   <Paperclip size={20} />
+                 </button>
+               )}
+               <button
+                 onClick={handleSend}
+                 disabled={!input.trim() || isTyping}
+                 className={`p-1.5 md:p-2 rounded-lg transition-colors ${
+                   input.trim() && !isTyping
+                     ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white"
+                     : "bg-gray-200 dark:bg-gray-900 text-gray-400 dark:text-gray-600 cursor-not-allowed"
+                 }`}
+               >
+                 <SendHorizontal size={isMobile ? 18 : 20} />
+               </button>
+             </div>
+           </div>
+           <div className="text-xs text-center text-gray-500 dark:text-gray-400 mt-1 md:mt-2">
+             {isTyping
+               ? "Assistant is typing..."
+               : "Devplex Assistant may produce inaccurate information"}
+           </div>
+         </div>
+       </div>
+     </div>
+   </Layout>
+ );
 }

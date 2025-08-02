@@ -12,6 +12,7 @@ const userRoute = require("./routes/userRoute");
 const apiRoute = require("./routes/apiRoute");
 const subscriptionRoute = require("./routes/subscriptionRoute");
 const taskRoute = require("./routes/TaskRoutes");
+const paymentRoute = require("./routes/paymentRoute");
 
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
@@ -75,6 +76,7 @@ app.use("/api", userRoute);
 app.use("/api", apiRoute);
 app.use("/api/subscription", subscriptionRoute);
 app.use("/api/task", taskRoute);
+app.use("/api/payments", paymentRoute);
 
 
 
