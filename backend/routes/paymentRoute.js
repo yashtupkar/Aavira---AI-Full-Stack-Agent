@@ -22,6 +22,8 @@ const client = StandardCheckoutClient.getInstance(
   env
 );
 
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:5000";
+
 router.post("/create-order", async (req, res) => {
   try {
     const { amount } = req.body;
@@ -32,7 +34,7 @@ router.post("/create-order", async (req, res) => {
 
     const merchantOrderId = randomUUID();
 
-    const redirectUrl = `http://localhost:5000/check-status?merchantOrderId=${merchantOrderId}`;
+    const redirectUrl = `${BACKEND_URL}/check-status?merchantOrderId=${merchantOrderId}`;
 
     const request = StandardCheckoutPayRequest.builder()
       .merchantOrderId(merchantOrderId)
@@ -43,6 +45,8 @@ router.post("/create-order", async (req, res) => {
     const response = await client.pay(request);
 
     return res.json({
+      success: true,
+      message: "Order created successfully",
       checkoutPageUrl: response.redirectUrl,
     });
   } catch (error) {
@@ -64,9 +68,9 @@ router.get("/check-status", async (req, res) => {
     const status = response.state;
 
     if (status === "COMPLETED") {
-      return res.redirect("http://locahost:5173/success");
+      return res.redirect("https://www.devplex.in/success");
     } else {
-      return res.redirect("http://localhost:5173/failure");
+      return res.redirect("https://www.devplex.in/failure");
     }
   } catch (error) {
     console.error("error creating order" + error);
