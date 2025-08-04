@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import axios from "axios";
 
 function PaymentComponent() {
   const [amount, setAmount] = useState("");
