@@ -74,8 +74,8 @@ function PaymentComponent() {
         );
 
         // Redirect to PhonePe checkout
-        console.log("Redirecting to:", data.checkoutPageUrl);
-        window.location.href = data.checkoutPageUrl;
+        console.log("Redirecting to:", data.data.checkoutPageUrl);
+        window.location.href = data.data.checkoutPageUrl;
       } else {
         throw new Error("Invalid response from server");
       }
