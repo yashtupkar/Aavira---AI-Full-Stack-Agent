@@ -44,11 +44,13 @@ router.post("/create-order", async (req, res) => {
 
     const response = await client.pay(request);
 
-    return res.json({
-      success: true,
-      message: "Order created successfully",
+  return res.json({
+    success: true,
+    message: "Order created successfully",
+    data: {
       checkoutPageUrl: response.redirectUrl,
-    });
+    },
+  });
   } catch (error) {
     console.error("error creating order" + error);
     res.status(500).send("Error creating order");
