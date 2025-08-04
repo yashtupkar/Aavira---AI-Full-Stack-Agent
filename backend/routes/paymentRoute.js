@@ -57,26 +57,129 @@ router.post("/create-order", async (req, res) => {
   }
 });
 
+// router.get("/check-status", async (req, res) => {
+//   try {
+//     const { merchantOrderId } = req.query;
+
+//     if (!merchantOrderId) {
+//       return res.status(400).send("MerchantOrderId is required");
+//     }
+
+//     const response = await client.getOrderStatus(merchantOrderId);
+
+//     const status = response.state;
+
+//     if (status === "COMPLETED") {
+//       return res.redirect("https://www.devplex.in/success");
+//     } else {
+//       return res.redirect("https://www.devplex.in/failure");
+//     }
+//   } catch (error) {
+//     console.error("error creating order" + error);
+//     res.status(500).send("Error getting status");
+//   }
+// });
+
 router.get("/check-status", async (req, res) => {
+  const { merchantOrderId, redirect } = req.query;
+  const startTime = Date.now();
+
   try {
-    const { merchantOrderId } = req.query;
-
-    if (!merchantOrderId) {
-      return res.status(400).send("MerchantOrderId is required");
+    // 1. Validate input
+    if (!merchantOrderId || !/^[\w-]+$/.test(merchantOrderId)) {
+      console.warn(`Invalid merchantOrderId: ${merchantOrderId}`);
+      return res.status(400).json({
+        success: false,
+        error: "Valid merchantOrderId is required",
+        code: "INVALID_ID",
+      });
     }
 
-    const response = await client.getOrderStatus(merchantOrderId);
+    // 2. Get payment status with timeout
+    const statusResponse = await Promise.race([
+      client.getOrderStatus(merchantOrderId),
+      new Promise(
+        (_, reject) => setTimeout(() => reject(new Error("Timeout")), 10000) // 10s timeout
+      ),
+    ]);
 
-    const status = response.state;
-
-    if (status === "COMPLETED") {
-      return res.redirect("https://www.devplex.in/success");
-    } else {
-      return res.redirect("https://www.devplex.in/failure");
+    // 3. Verify response structure
+    if (!statusResponse?.state) {
+      console.error("Invalid response from payment gateway:", statusResponse);
+      throw new Error("Invalid gateway response");
     }
+
+    const status = statusResponse.state.toUpperCase();
+    const duration = Date.now() - startTime;
+
+    // 4. Log status check
+    console.log({
+      event: "PAYMENT_STATUS_CHECK",
+      merchantOrderId,
+      status,
+      durationMs: duration,
+      timestamp: new Date().toISOString(),
+    });
+
+    // 5. Determine redirect behavior
+    const statusPaths = {
+      COMPLETED: "success",
+      FAILED: "failure",
+      CANCELLED: "failure",
+      PENDING: "pending",
+      REFUNDED: "refund",
+    };
+
+    const path = statusPaths[status] || "unknown";
+    const baseUrl = redirect || "https://www.devplex.in";
+    const redirectUrl = `${baseUrl}/payment/${path}?orderId=${merchantOrderId}`;
+
+    // 6. Respond
+    if (req.query.noRedirect) {
+      return res.json({
+        success: true,
+        status,
+        redirectUrl,
+        merchantOrderId,
+      });
+    }
+
+    return res.redirect(302, redirectUrl);
   } catch (error) {
-    console.error("error creating order" + error);
-    res.status(500).send("Error getting status");
+    const duration = Date.now() - startTime;
+    console.error({
+      event: "PAYMENT_STATUS_ERROR",
+      merchantOrderId,
+      error: error.message,
+      stack: error.stack,
+      durationMs: duration,
+      timestamp: new Date().toISOString(),
+    });
+
+    // Special handling for timeout
+    if (error.message.includes("Timeout")) {
+      return res.status(504).json({
+        success: false,
+        error: "Payment gateway timeout",
+        code: "GATEWAY_TIMEOUT",
+      });
+    }
+
+    // Fallback redirect
+    const baseUrl = redirect || "https://www.devplex.in";
+    const redirectUrl = `${baseUrl}/payment/error?orderId=${
+      merchantOrderId || "unknown"
+    }`;
+
+    if (req.query.noRedirect) {
+      return res.status(500).json({
+        success: false,
+        error: "Error checking payment status",
+        code: "STATUS_CHECK_FAILED",
+      });
+    }
+
+    return res.redirect(302, redirectUrl);
   }
 });
 
