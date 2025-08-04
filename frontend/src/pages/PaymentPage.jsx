@@ -19,104 +19,95 @@ function PaymentComponent() {
     return "";
   };
 
-  const createOrder = async () => {
-    // Reset error state
-    setError("");
+const createOrder = async () => {
 
-    // Validate amount
-    const validationError = validateAmount(amount);
-    if (validationError) {
-      setError(validationError);
-      return;
+  setError("");
+
+
+  const validationError = validateAmount(amount);
+  if (validationError) {
+    setError(validationError);
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const amountInPaise = Math.round(parseFloat(amount) * 100);
+
+    const response = await axios.post(
+      `${API_BASE_URL}/api/payments/create-order`,
+      {
+        amount: amountInPaise,
+        userId: user._id,
+        metadata: {
+          source: "web_app",
+          timestamp: new Date().toISOString(),
+        },
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const data = response.data;
+
+    if (!data.success || !data.data?.checkoutPageUrl) {
+      throw new Error("Invalid response from server - missing checkout URL");
     }
 
-    setLoading(true);
+    // Store order info in sessionStorage for reference
+    sessionStorage.setItem(
+      "currentOrder",
+      JSON.stringify({
+        merchantOrderId: data.data.merchantOrderId,
+        amount: amountInPaise,
+        timestamp: new Date().toISOString(),
+      })
+    );
 
-    try {
-      const amountInPaise = Math.round(parseFloat(amount) * 100);
-
-      const response = await fetch(
-        `${API_BASE_URL}/api/payments/create-order`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            amount: amountInPaise,
-            userId: user._id,
-            metadata: {
-              source: "web_app",
-              timestamp: new Date().toISOString(),
-            },
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.error || `HTTP error! status: ${response.status}`
-        );
-      }
-
-      const data = await response.json();
-
-      if (data.success && data.data.checkoutPageUrl) {
-        // Store order info in sessionStorage for reference
-        sessionStorage.setItem(
-          "currentOrder",
-          JSON.stringify({
-            merchantOrderId: data.data.merchantOrderId,
-            amount: amountInPaise,
-            timestamp: new Date().toISOString(),
-          })
-        );
-
-        // Redirect to PhonePe checkout
-                console.log("Response:", response.checkoutPageUrl);
-
-                        console.log(
-                          "Response.data:",
-                          response.data.checkoutPageUrl
-                        );
-
-                          
-
-        console.log("Redirecting to:", response.checkoutPageUrl);
-        window.location.href = data.data.checkoutPageUrl;
-      } else {
-        throw new Error("Invalid response from server");
-      }
-    } catch (error) {
-      console.error("Error creating order:", error);
-
-      // Handle different types of errors
-      if (error.name === "AbortError") {
-        setError(
-          "Request timeout. Please check your internet connection and try again."
-        );
-      } else if (
-        error.message.includes("400") ||
-        error.message.includes("HTTP error! status: 400")
-      ) {
-        setError(
-          "Invalid payment details. Please check the amount and try again."
-        );
-      } else if (
-        error.message.includes("500") ||
-        error.message.includes("HTTP error! status: 5")
-      ) {
-        setError("Server error. Please try again later.");
-      } else if (error.message.includes("Failed to fetch")) {
-        setError("Network error. Please check your internet connection.");
-      } else {
-        setError(error.message || "Something went wrong. Please try again.");
-      }
-    } finally {
-      setLoading(false);
+    // Verify the checkout URL is valid before redirecting
+    const checkoutUrl = data.data.checkoutPageUrl;
+    if (typeof checkoutUrl !== "string" || !checkoutUrl.startsWith("http")) {
+      throw new Error("Invalid checkout URL received from server");
     }
-  };
+
+    console.log("Redirecting to:", checkoutUrl);
+    window.location.href = checkoutUrl;
+  } catch (error) {
+    console.error("Error creating order:", error);
+
+    // Handle different types of errors
+    if (axios.isCancel(error)) {
+      setError("Request cancelled. Please try again.");
+    } else if (error.response) {
+      // Server responded with a status code outside 2xx
+      const status = error.response.status;
+      const serverError = error.response.data?.error;
+
+      if (status === 400) {
+        setError(
+          serverError ||
+            "Invalid payment details. Please check the amount and try again."
+        );
+      } else if (status >= 500) {
+        setError(serverError || "Server error. Please try again later.");
+      } else {
+        setError(serverError || `Request failed with status ${status}`);
+      }
+    } else if (error.request) {
+      // Request was made but no response received
+      setError("Network error. Please check your internet connection.");
+    } else {
+      // Something happened in setting up the request
+      setError(error.message || "Something went wrong. Please try again.");
+    }
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleAmountChange = (e) => {
     const value = e.target.value;
