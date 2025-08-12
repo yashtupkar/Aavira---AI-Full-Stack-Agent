@@ -14,7 +14,7 @@ const clientSecret = process.env.PHONEPE_API_KEY;
 const clientVersion = 1;
 const env =
   process.env.NODE_ENV === "production" ? Env.PRODUCTION : Env.SANDBOX;
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+const FRONTEND_URL = process.env.CLIENT_URL || "http://localhost:3000";
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:5000";
 
 // Initialize PhonePe client
