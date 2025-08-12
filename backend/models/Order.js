@@ -8,7 +8,7 @@ const OrderSchema = new Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+     
     },
     transactionId: String, // From payment gateway
 
