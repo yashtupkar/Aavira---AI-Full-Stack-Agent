@@ -31,6 +31,11 @@ export default function PaymentCheckoutPage() {
   const [error, setError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
 
+  // ✅ New state for payment verification
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState(null);
+  const [orderDetails, setOrderDetails] = useState(null);
+
   // Form data state
   const [formData, setFormData] = useState({
     name: user?.name || "",
@@ -103,7 +108,7 @@ export default function PaymentCheckoutPage() {
   const durationPrice = calculateDurationPrice();
   const taxes = Math.round(durationPrice * 0.18); // 18% GST
 
-  // Sample coupon codes (in production, this should come from backend)
+  // ✅ Move coupon validation to backend in production
   const validCoupons = {
     WELCOME20: {
       discount: 20,
@@ -137,7 +142,7 @@ export default function PaymentCheckoutPage() {
     if (error) setError("");
   };
 
-  // Apply coupon function
+  // ✅ Enhanced coupon application (TODO: move to backend)
   const applyCoupon = async () => {
     const trimmedCode = couponCode.trim().toUpperCase();
 
@@ -150,7 +155,7 @@ export default function PaymentCheckoutPage() {
     setCouponError("");
 
     try {
-      // Simulate API call delay (replace with actual API call in production)
+      // TODO: Replace with actual API call to backend for coupon validation
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       if (validCoupons[trimmedCode]) {
@@ -199,7 +204,7 @@ export default function PaymentCheckoutPage() {
     return true;
   }, [formData.name, formData.email, formData.phone]);
 
-  // Validate form before submission (only called when needed)
+  // Validate form before submission
   const validateForm = () => {
     if (!formData.name.trim()) {
       setError("Please enter your full name");
@@ -224,6 +229,91 @@ export default function PaymentCheckoutPage() {
     return true;
   };
 
+  // ✅ Enhanced payment verification function
+  const verifyPayment = useCallback(
+    async (merchantOrderId) => {
+      if (!merchantOrderId) return;
+
+      console.log(`🔍 Verifying payment status for: ${merchantOrderId}`);
+      setIsVerifyingPayment(true);
+
+      try {
+        const response = await axios.get(
+          `${API_BASE_URL}/api/payments/verify-payment?merchantOrderId=${merchantOrderId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${
+                user.token || localStorage.getItem("token")
+              }`,
+            },
+            timeout: 10000,
+          }
+        );
+
+        const { success, status, transactionId } = response.data;
+
+        if (success && status === "COMPLETED") {
+          console.log("✅ Payment verified successfully:", transactionId);
+          setPaymentStatus("COMPLETED");
+          setShowSuccess(true);
+
+          // Clear URL parameters for cleaner UX
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+
+          // Clear session storage
+          sessionStorage.removeItem("currentOrder");
+          return true;
+        } else if (status === "FAILED") {
+          setError("Payment failed. Please try again or contact support.");
+          setPaymentStatus("FAILED");
+        } else {
+          console.log("⏳ Payment still pending, will retry...");
+          setPaymentStatus("PENDING");
+        }
+        return false;
+      } catch (error) {
+        console.error("❌ Payment verification failed:", error.message);
+        setError("Unable to verify payment status. Please refresh the page.");
+        return false;
+      } finally {
+        setIsVerifyingPayment(false);
+      }
+    },
+    [API_BASE_URL, user.token]
+  );
+
+  // ✅ Enhanced order details fetching
+  const fetchOrderDetails = useCallback(
+    async (merchantOrderId) => {
+      try {
+        const response = await axios.get(
+          `${API_BASE_URL}/api/payments/order/${merchantOrderId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${
+                user.token || localStorage.getItem("token")
+              }`,
+            },
+            timeout: 10000,
+          }
+        );
+
+        if (response.data.success) {
+          setOrderDetails(response.data.data);
+          return response.data.data;
+        }
+      } catch (error) {
+        console.error("Failed to fetch order details:", error.message);
+      }
+      return null;
+    },
+    [API_BASE_URL, user.token]
+  );
+
   // Handle payment submission
   const handleSubmit = async () => {
     // Validate form data
@@ -244,7 +334,7 @@ export default function PaymentCheckoutPage() {
     try {
       const amountInPaise = Math.round(finalPrice * 100);
 
-      // Prepare metadata
+      // ✅ Enhanced metadata with additional tracking info
       const metadata = {
         plan: name,
         duration: selectedDuration.label,
@@ -258,6 +348,8 @@ export default function PaymentCheckoutPage() {
         durationDiscount: selectedDuration.discount,
         gstAmount: taxes,
         originalAmount: durationPrice,
+        userAgent: navigator.userAgent,
+        timestamp: new Date().toISOString(),
       };
 
       console.log("Creating payment order with:", {
@@ -266,7 +358,7 @@ export default function PaymentCheckoutPage() {
         metadata,
       });
 
-      // Create order
+      // Create order with enhanced error handling
       const response = await axios.post(
         `${API_BASE_URL}/api/payments/create-order`,
         {
@@ -296,7 +388,7 @@ export default function PaymentCheckoutPage() {
         data.data.merchantOrderId
       );
 
-      // Store order info in session storage for reference
+      // ✅ Enhanced session storage with additional details
       sessionStorage.setItem(
         "currentOrder",
         JSON.stringify({
@@ -307,11 +399,16 @@ export default function PaymentCheckoutPage() {
           timestamp: new Date().toISOString(),
           customerEmail: formData.email,
           customerName: formData.name,
+          integrationMethod: data.data.integrationMethod,
+          expireAt: data.data.expireAt,
         })
       );
 
       // Store form data for success page
       sessionStorage.setItem("paymentFormData", JSON.stringify(formData));
+
+      // ✅ Add a slight delay before redirect to ensure session storage is saved
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Redirect to PhonePe payment gateway
       console.log("Redirecting to payment gateway:", data.data.checkoutPageUrl);
@@ -326,22 +423,23 @@ export default function PaymentCheckoutPage() {
         errorMessage =
           "Request timeout. Please check your connection and try again.";
       } else if (error.response) {
-        // Server responded with error status
         const status = error.response.status;
+        const errorData = error.response.data;
+
         if (status === 401) {
           errorMessage = "Authentication failed. Please log in again.";
           navigate("/login");
           return;
         } else if (status === 400) {
-          errorMessage =
-            error.response.data?.error || "Invalid payment details.";
+          errorMessage = errorData?.error || "Invalid payment details.";
         } else if (status === 500) {
           errorMessage = "Server error. Please try again later.";
+        } else if (status === 504) {
+          errorMessage = "Payment gateway timeout. Please try again.";
         } else {
-          errorMessage = error.response.data?.error || errorMessage;
+          errorMessage = errorData?.error || errorMessage;
         }
       } else if (error.request) {
-        // No response received
         errorMessage =
           "Could not connect to payment service. Please check your internet connection.";
       } else if (error.message) {
@@ -352,20 +450,99 @@ export default function PaymentCheckoutPage() {
     }
   };
 
-  // Check URL parameters for payment status on component mount
+  // ✅ Enhanced useEffect for payment status checking with polling
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const status = urlParams.get("status");
-    const orderId = urlParams.get("orderId");
+    let pollInterval;
+    let pollAttempts = 0;
+    const maxPollAttempts = 24; // Poll for up to 2 minutes (24 * 5 seconds)
 
-    if (status === "success" && orderId) {
-      setShowSuccess(true);
-      // Clear URL parameters
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  }, []);
+    const checkPaymentStatus = async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const status = urlParams.get("status");
+      const orderId = urlParams.get("orderId");
 
-  // Success modal
+      // Check URL parameters first
+      if (status && orderId) {
+        console.log(`📋 URL status check: ${status} for order: ${orderId}`);
+
+        if (status === "success") {
+          const verified = await verifyPayment(orderId);
+          if (verified) {
+            await fetchOrderDetails(orderId);
+            return;
+          }
+
+          // If verification failed, start polling
+          setPaymentStatus("PENDING");
+          pollInterval = setInterval(async () => {
+            pollAttempts++;
+            console.log(
+              `🔄 Polling attempt ${pollAttempts}/${maxPollAttempts}`
+            );
+
+            const verified = await verifyPayment(orderId);
+            if (verified || pollAttempts >= maxPollAttempts) {
+              clearInterval(pollInterval);
+              if (!verified && pollAttempts >= maxPollAttempts) {
+                setError(
+                  "Payment verification timed out. Please contact support if payment was deducted."
+                );
+              }
+            }
+          }, 5000); // Poll every 5 seconds
+        } else if (status === "failed" || status === "error") {
+          setError("Payment failed. Please try again.");
+          setPaymentStatus("FAILED");
+          // Clear URL parameters
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+        }
+      } else {
+        // Check session storage for pending orders
+        const currentOrder = sessionStorage.getItem("currentOrder");
+        if (currentOrder) {
+          try {
+            const orderData = JSON.parse(currentOrder);
+            const orderAge =
+              Date.now() - new Date(orderData.timestamp).getTime();
+
+            // If order is less than 30 minutes old, check its status
+            if (orderAge < 30 * 60 * 1000) {
+              console.log("🔄 Checking status of pending order from session");
+              await verifyPayment(orderData.merchantOrderId);
+            } else {
+              console.log("⏰ Order in session storage is too old, clearing");
+              sessionStorage.removeItem("currentOrder");
+            }
+          } catch (error) {
+            console.error("Error parsing order data from session:", error);
+            sessionStorage.removeItem("currentOrder");
+          }
+        }
+      }
+    };
+
+    checkPaymentStatus();
+
+    // Listen for popstate events (browser back/forward)
+    const handlePopState = () => {
+      checkPaymentStatus();
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      if (pollInterval) {
+        clearInterval(pollInterval);
+      }
+    };
+  }, [verifyPayment, fetchOrderDetails]);
+
+  // ✅ Enhanced success modal with order details
   if (showSuccess) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
@@ -379,6 +556,38 @@ export default function PaymentCheckoutPage() {
           <p className="text-gray-600 dark:text-gray-400 mb-2">
             Your {name} plan has been activated successfully.
           </p>
+
+          {orderDetails && (
+            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-4 text-sm">
+              <div className="flex justify-between mb-2">
+                <span className="text-gray-600 dark:text-gray-400">
+                  Amount:
+                </span>
+                <span className="font-medium text-gray-900 dark:text-white">
+                  {orderDetails.formattedAmount}
+                </span>
+              </div>
+              {orderDetails.transactionId && (
+                <div className="flex justify-between mb-2">
+                  <span className="text-gray-600 dark:text-gray-400">
+                    Transaction ID:
+                  </span>
+                  <span className="font-mono text-xs text-gray-900 dark:text-white">
+                    {orderDetails.transactionId}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-gray-600 dark:text-gray-400">
+                  Duration:
+                </span>
+                <span className="font-medium text-gray-900 dark:text-white">
+                  {orderDetails.planDuration?.label}
+                </span>
+              </div>
+            </div>
+          )}
+
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             Check your email for access details and receipt.
           </p>
@@ -392,12 +601,36 @@ export default function PaymentCheckoutPage() {
             <button
               onClick={() => {
                 setShowSuccess(false);
+                sessionStorage.removeItem("currentOrder");
+                sessionStorage.removeItem("paymentFormData");
                 navigate("/");
               }}
               className="w-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 py-3 rounded-lg transition-colors font-medium"
             >
               Back to Home
             </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ✅ Show verification loading state
+  if (isVerifyingPayment) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg border dark:border-zinc-800 p-8 text-center shadow-lg">
+          <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Loader2 className="w-10 h-10 text-blue-600 dark:text-blue-500 animate-spin" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+            Verifying Payment...
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            Please wait while we confirm your payment status.
+          </p>
+          <div className="text-sm text-gray-500 dark:text-gray-400">
+            This usually takes a few seconds.
           </div>
         </div>
       </div>
@@ -434,13 +667,22 @@ export default function PaymentCheckoutPage() {
                 <p className="text-red-700 dark:text-red-300 text-sm mt-1">
                   {error}
                 </p>
+                {paymentStatus === "PENDING" && (
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="mt-2 text-sm text-red-600 dark:text-red-400 underline hover:no-underline"
+                  >
+                    Refresh to check status
+                  </button>
+                )}
               </div>
             </div>
           )}
 
           <div className="grid lg:grid-cols-2 gap-8">
-            {/* Order Summary */}
+            {/* Order Summary - Same as before */}
             <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm dark:border dark:border-zinc-800 p-6 h-fit">
+              {/* ... Keep your existing order summary JSX ... */}
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 Order Summary
               </h2>
@@ -668,7 +910,7 @@ export default function PaymentCheckoutPage() {
               </div>
             </div>
 
-            {/* Payment Form */}
+            {/* Payment Form - Keep your existing form JSX */}
             <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm dark:border dark:border-zinc-800 p-6">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 Payment Details

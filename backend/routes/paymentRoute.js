@@ -750,6 +750,62 @@ router.post("/webhook", async (req, res) => {
   }
 });
 
+router.get("/verify-payment", async (req, res) => {
+  const { merchantOrderId } = req.query;
+  if (!merchantOrderId || !/^[a-f0-9-]{36}$/.test(merchantOrderId)) {
+    return res.status(400).json({
+      success: false,
+      error: "Invalid or missing merchantOrderId",
+    });
+  }
+
+  // First, check if webhook already marked it as completed
+  const order = await Order.findOne({ merchantOrderId });
+  if (!order) {
+    return res.status(404).json({ success: false, error: "Order not found" });
+  }
+
+  // If already completed, return success
+  if (order.status === "COMPLETED") {
+    return res.json({
+      success: true,
+      status: "COMPLETED",
+      transactionId: order.transactionId,
+    });
+  }
+
+  // If still pending, immediately check status with PhonePe (force async check)
+  if (order.status === "PENDING") {
+    try {
+      const statusResponse = await client.checkStatus(merchantOrderId);
+      const status = statusResponse?.state?.toUpperCase();
+      if (status === "SUCCESS" || status === "COMPLETED") {
+        // Update order as before, save transactionId, etc.
+        order.status = "COMPLETED";
+        order.transactionId =
+          statusResponse.transactionId || statusResponse.merchantTransactionId;
+        await order.save();
+        return res.json({
+          success: true,
+          status: "COMPLETED",
+          transactionId: order.transactionId,
+        });
+      }
+    } catch (error) {
+      console.error("Manual status check failed:", error.message);
+      // Do not fail—just return pending, let frontend poll again
+    }
+  }
+
+  // In all other cases, return the current status for polling
+  res.json({
+    success: true,
+    status: order.status,
+    transactionId: order.transactionId,
+  });
+});
+
+
 // ✅ Enhanced order details endpoint
 router.get("/order/:merchantOrderId", async (req, res) => {
   try {
