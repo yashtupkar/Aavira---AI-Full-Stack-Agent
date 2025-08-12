@@ -88,7 +88,7 @@ export default function PaymentCheckoutPage() {
         };
       case "Starter":
         return {
-          basePrice: 2470,
+          basePrice: 1,
           name: "Starter",
           durationOptions,
         };
