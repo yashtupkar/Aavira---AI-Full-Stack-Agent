@@ -15,9 +15,9 @@ const PaymentStatus = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Extract parameters from URL
+  // Extract status from URL path and orderId from query params
   const pathSegments = location.pathname.split("/");
-  const statusFromPath = pathSegments[pathSegments.length - 1]; // success, failure, error, pending
+  const statusFromPath = pathSegments[pathSegments.length - 1];
   const query = new URLSearchParams(location.search);
   const orderId = query.get("orderId");
 
@@ -29,13 +29,32 @@ const PaymentStatus = () => {
       return;
     }
 
+    // ✅ Clear expired orders from session storage
+    clearExpiredOrders();
+
     // Fetch order details if orderId exists
-    if (orderId) {
+    if (orderId && orderId !== "invalid" && orderId !== "unknown") {
       fetchOrderDetails();
     } else {
       setLoading(false);
     }
   }, [statusFromPath, orderId, navigate]);
+
+  // ✅ Function to clear expired orders from session storage
+  const clearExpiredOrders = () => {
+    try {
+      const orderInfo = sessionStorage.getItem("currentOrder");
+      if (orderInfo) {
+        const order = JSON.parse(orderInfo);
+        if (order.expiry && Date.now() > order.expiry) {
+          sessionStorage.removeItem("currentOrder");
+          sessionStorage.removeItem("paymentFormData");
+        }
+      }
+    } catch (error) {
+      console.error("Error clearing expired orders:", error);
+    }
+  };
 
   const fetchOrderDetails = async () => {
     try {
