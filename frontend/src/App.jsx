@@ -42,6 +42,7 @@ import CalendarTimeline from "./pages/AdminPages/CalenderTimeline";
 import TasksDetail from "./components/AdminComponents/TasksDetail";
 import PaymentComponent from "./pages/PaymentPage";
 import PaymentStatus from "./pages/PaymentStatus";
+import PaymentCheckoutPage from "./pages/PaymentCheckoutPage";
 
 const App = () => {
   return (
@@ -92,8 +93,11 @@ const AppContent = () => {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/payment" element={<PaymentComponent />} />
-        <Route path="/payment/status" element={<PaymentStatus />} />
-
+        <Route path="/payment/success" element={<PaymentStatus />} />
+        <Route path="/payment/failure" element={<PaymentStatus />} />
+        <Route path="/payment/error" element={<PaymentStatus />} />
+        <Route path="/payment/pending" element={<PaymentStatus />} />{" "}
+        <Route path="/checkout" element={<PaymentCheckoutPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />

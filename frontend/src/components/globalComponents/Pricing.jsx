@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Check, Zap, Star, Gem, Crown } from "lucide-react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 function Pricing() {
   const [isAnnual, setIsAnnual] = useState(false);
+  const navigate = useNavigate();
 
   const plans = [
     {
@@ -78,6 +80,12 @@ function Pricing() {
     },
   ];
 
+  const handleButtonClick = (plan) => {
+    if (plan.buttonText !== "Active") {
+      navigate("/checkout", { state: { plan: plan.name } });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -123,8 +131,8 @@ function Pricing() {
             >
               <div
                 className={`absolute top-1 w-6 h-6 rounded-full transition-all duration-300 ${
-                  isAnnual 
-                    ? "bg-blue-500 left-7" 
+                  isAnnual
+                    ? "bg-blue-500 left-7"
                     : "bg-gray-500 dark:bg-gray-600 left-1"
                 }`}
               />
@@ -134,7 +142,10 @@ function Pricing() {
                 isAnnual ? "text-gray-900 dark:text-white" : "text-gray-500"
               }`}
             >
-              Annual <span className="text-sm text-blue-500 dark:text-blue-400">(Save 20%)</span>
+              Annual{" "}
+              <span className="text-sm text-blue-500 dark:text-blue-400">
+                (Save 20%)
+              </span>
             </span>
           </div>
         </motion.div>
@@ -165,7 +176,9 @@ function Pricing() {
                 <h3 className="text-xl font-bold ml-2">{plan.name}</h3>
               </div>
 
-              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">{plan.description}</p>
+              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">
+                {plan.description}
+              </p>
 
               <div className="mb-6">
                 <div className="flex items-end">
@@ -173,19 +186,23 @@ function Pricing() {
                     <span className="text-3xl font-bold">Custom</span>
                   ) : (
                     <>
-                    {plan.price === 0 ?
-                    <span className="text-gray-600 text-3xl font-bold dark:text-white">Free</span>
-                     : <>
-                        <span className="text-3xl font-bold">
-                        ₹
-                        {isAnnual
-                          ? Math.floor(plan.price * 12 * 0.8)
-                          : plan.price}
-                      </span>
-                      <span className="text-gray-500 dark:text-gray-400 ml-1">
-                        {isAnnual ? "/year" : "/month"}
-                      </span></> }
-                   
+                      {plan.price === 0 ? (
+                        <span className="text-gray-600 text-3xl font-bold dark:text-white">
+                          Free
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-3xl font-bold">
+                            ₹
+                            {isAnnual
+                              ? Math.floor(plan.price * 12 * 0.8)
+                              : plan.price}
+                          </span>
+                          <span className="text-gray-500 dark:text-gray-400 ml-1">
+                            {isAnnual ? "/year" : "/month"}
+                          </span>
+                        </>
+                      )}
                     </>
                   )}
                 </div>
@@ -203,7 +220,9 @@ function Pricing() {
                 )}
                 <div
                   className={`text-xs mt-1 ${
-                    plan.primary ? "text-blue-500 dark:text-blue-300" : "text-gray-500"
+                    plan.primary
+                      ? "text-blue-500 dark:text-blue-300"
+                      : "text-gray-500"
                   }`}
                 >
                   {plan.perPerson}
@@ -211,6 +230,7 @@ function Pricing() {
               </div>
 
               <button
+                onClick={() => handleButtonClick(plan)}
                 className={`w-full py-3 rounded-lg font-medium transition-all duration-300 mb-6 ${
                   plan.primary
                     ? "bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 shadow-lg shadow-blue-500/30 text-white"
@@ -250,7 +270,10 @@ function Pricing() {
             All plans come with a 14-day free trial. Need something custom?{" "}
             <br className="hidden sm:block" />
             Contact our{" "}
-            <a href="#" className="text-blue-500 dark:text-blue-400 hover:underline">
+            <a
+              href="#"
+              className="text-blue-500 dark:text-blue-400 hover:underline"
+            >
               sales team
             </a>{" "}
             for enterprise solutions.
