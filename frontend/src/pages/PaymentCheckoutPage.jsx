@@ -225,6 +225,133 @@ export default function PaymentCheckoutPage() {
   };
 
   // Handle payment submission
+  // const handleSubmit = async () => {
+  //   // Validate form data
+  //   if (!validateForm()) {
+  //     return;
+  //   }
+
+  //   // Check if user is logged in
+  //   if (!user || !user._id) {
+  //     setError("Please log in to continue with payment");
+  //     navigate("/login");
+  //     return;
+  //   }
+
+  //   setIsProcessing(true);
+  //   setError("");
+
+  //   try {
+  //     const amountInPaise = Math.round(finalPrice * 100);
+
+  //     // Prepare metadata
+  //     const metadata = {
+  //       plan: name,
+  //       duration: selectedDuration.label,
+  //       coupon: appliedCoupon?.code || null,
+  //       discount: discountAmount,
+  //       customerName: formData.name.trim(),
+  //       customerEmail: formData.email.trim().toLowerCase(),
+  //       customerPhone: formData.phone.trim(),
+  //       source: "web_app",
+  //       basePrice,
+  //       durationDiscount: selectedDuration.discount,
+  //       gstAmount: taxes,
+  //       originalAmount: durationPrice,
+  //     };
+
+  //     console.log("Creating payment order with:", {
+  //       amount: amountInPaise,
+  //       userId: user._id,
+  //       metadata,
+  //     });
+
+  //     // Create order
+  //     const response = await axios.post(
+  //       `${API_BASE_URL}/api/payments/create-order`,
+  //       {
+  //         amount: amountInPaise,
+  //         userId: user._id,
+  //         metadata,
+  //       },
+  //       {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${
+  //             user.token || localStorage.getItem("token")
+  //           }`,
+  //         },
+  //         timeout: 30000, // 30 second timeout
+  //       }
+  //     );
+
+  //     const data = response.data;
+
+  //     if (!data.success || !data.data?.checkoutPageUrl) {
+  //       throw new Error(data.error || "Invalid response from server");
+  //     }
+
+  //     console.log(
+  //       "Payment order created successfully:",
+  //       data.data.merchantOrderId
+  //     );
+
+  //     // Store order info in session storage for reference
+  //     sessionStorage.setItem(
+  //       "currentOrder",
+  //       JSON.stringify({
+  //         merchantOrderId: data.data.merchantOrderId,
+  //         amount: amountInPaise,
+  //         plan: name,
+  //         duration: selectedDuration.label,
+  //         timestamp: new Date().toISOString(),
+  //         customerEmail: formData.email,
+  //         customerName: formData.name,
+  //       })
+  //     );
+
+  //     // Store form data for success page
+  //     sessionStorage.setItem("paymentFormData", JSON.stringify(formData));
+
+  //     // Redirect to PhonePe payment gateway
+  //     console.log("Redirecting to payment gateway:", data.data.checkoutPageUrl);
+  //     window.location.href = data.data.checkoutPageUrl;
+  //   } catch (error) {
+  //     console.error("Payment error:", error);
+  //     setIsProcessing(false);
+
+  //     let errorMessage = "Payment failed. Please try again.";
+
+  //     if (error.code === "ECONNABORTED") {
+  //       errorMessage =
+  //         "Request timeout. Please check your connection and try again.";
+  //     } else if (error.response) {
+  //       // Server responded with error status
+  //       const status = error.response.status;
+  //       if (status === 401) {
+  //         errorMessage = "Authentication failed. Please log in again.";
+  //         navigate("/login");
+  //         return;
+  //       } else if (status === 400) {
+  //         errorMessage =
+  //           error.response.data?.error || "Invalid payment details.";
+  //       } else if (status === 500) {
+  //         errorMessage = "Server error. Please try again later.";
+  //       } else {
+  //         errorMessage = error.response.data?.error || errorMessage;
+  //       }
+  //     } else if (error.request) {
+  //       // No response received
+  //       errorMessage =
+  //         "Could not connect to payment service. Please check your internet connection.";
+  //     } else if (error.message) {
+  //       errorMessage = error.message;
+  //     }
+
+  //     setError(errorMessage);
+  //   }
+  // };
+
   const handleSubmit = async () => {
     // Validate form data
     if (!validateForm()) {
@@ -244,20 +371,27 @@ export default function PaymentCheckoutPage() {
     try {
       const amountInPaise = Math.round(finalPrice * 100);
 
-      // Prepare metadata
+      // ✅ Enhanced validation for amount
+      if (amountInPaise < 100 || amountInPaise > 10000000) {
+        throw new Error(
+          "Invalid payment amount. Amount must be between ₹1 and ₹100,000"
+        );
+      }
+
+      // Prepare metadata with additional validation
       const metadata = {
         plan: name,
         duration: selectedDuration.label,
         coupon: appliedCoupon?.code || null,
-        discount: discountAmount,
+        discount: discountAmount || 0,
         customerName: formData.name.trim(),
         customerEmail: formData.email.trim().toLowerCase(),
         customerPhone: formData.phone.trim(),
         source: "web_app",
-        basePrice,
-        durationDiscount: selectedDuration.discount,
-        gstAmount: taxes,
-        originalAmount: durationPrice,
+        basePrice: basePrice || 0,
+        durationDiscount: selectedDuration.discount || 0,
+        gstAmount: taxes || 0,
+        originalAmount: durationPrice || 0,
       };
 
       console.log("Creating payment order with:", {
@@ -266,29 +400,58 @@ export default function PaymentCheckoutPage() {
         metadata,
       });
 
-      // Create order
-      const response = await axios.post(
-        `${API_BASE_URL}/api/payments/create-order`,
-        {
-          amount: amountInPaise,
-          userId: user._id,
-          metadata,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              user.token || localStorage.getItem("token")
-            }`,
-          },
-          timeout: 30000, // 30 second timeout
+      // ✅ Enhanced error handling and retry logic
+      const createOrderWithRetry = async (retries = 2) => {
+        try {
+          const response = await axios.post(
+            `${API_BASE_URL}/api/payments/create-order`,
+            {
+              amount: amountInPaise,
+              userId: user._id,
+              metadata,
+            },
+            {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${
+                  user.token || localStorage.getItem("token")
+                }`,
+              },
+              timeout: 30000, // 30 second timeout
+            }
+          );
+          return response;
+        } catch (error) {
+          if (
+            retries > 0 &&
+            (error.code === "ECONNABORTED" || error.code === "NETWORK_ERROR")
+          ) {
+            console.log(
+              `Retrying payment creation... ${retries} attempts left`
+            );
+            await new Promise((resolve) => setTimeout(resolve, 1000)); // Wait 1 second before retry
+            return createOrderWithRetry(retries - 1);
+          }
+          throw error;
         }
-      );
+      };
 
+      // Create order with retry mechanism
+      const response = await createOrderWithRetry();
       const data = response.data;
 
-      if (!data.success || !data.data?.checkoutPageUrl) {
-        throw new Error(data.error || "Invalid response from server");
+      // ✅ Enhanced response validation
+      if (!data.success) {
+        throw new Error(data.error || "Payment order creation failed");
+      }
+
+      if (!data.data?.checkoutPageUrl) {
+        throw new Error("No checkout URL received from payment gateway");
+      }
+
+      // ✅ Validate checkout URL format
+      if (!data.data.checkoutPageUrl.startsWith("https://")) {
+        throw new Error("Invalid checkout URL received");
       }
 
       console.log(
@@ -296,52 +459,79 @@ export default function PaymentCheckoutPage() {
         data.data.merchantOrderId
       );
 
-      // Store order info in session storage for reference
-      sessionStorage.setItem(
-        "currentOrder",
-        JSON.stringify({
-          merchantOrderId: data.data.merchantOrderId,
-          amount: amountInPaise,
-          plan: name,
-          duration: selectedDuration.label,
-          timestamp: new Date().toISOString(),
-          customerEmail: formData.email,
-          customerName: formData.name,
-        })
-      );
+      // ✅ Enhanced session storage with expiry
+      const orderInfo = {
+        merchantOrderId: data.data.merchantOrderId,
+        amount: amountInPaise,
+        plan: name,
+        duration: selectedDuration.label,
+        timestamp: new Date().toISOString(),
+        customerEmail: formData.email,
+        customerName: formData.name,
+        expiry: Date.now() + 24 * 60 * 60 * 1000, // 24 hours expiry
+        checkoutUrl: data.data.checkoutPageUrl,
+      };
 
-      // Store form data for success page
+      sessionStorage.setItem("currentOrder", JSON.stringify(orderInfo));
       sessionStorage.setItem("paymentFormData", JSON.stringify(formData));
 
-      // Redirect to PhonePe payment gateway
+      // ✅ Add loading indicator for redirect
       console.log("Redirecting to payment gateway:", data.data.checkoutPageUrl);
-      window.location.href = data.data.checkoutPageUrl;
+
+      // Optional: Show loading message
+      setError("Redirecting to payment gateway...");
+
+      // Small delay to ensure state updates before redirect
+      setTimeout(() => {
+        window.location.href = data.data.checkoutPageUrl;
+      }, 500);
     } catch (error) {
       console.error("Payment error:", error);
       setIsProcessing(false);
 
       let errorMessage = "Payment failed. Please try again.";
 
+      // ✅ Enhanced error handling
       if (error.code === "ECONNABORTED") {
         errorMessage =
           "Request timeout. Please check your connection and try again.";
       } else if (error.response) {
-        // Server responded with error status
         const status = error.response.status;
-        if (status === 401) {
-          errorMessage = "Authentication failed. Please log in again.";
-          navigate("/login");
-          return;
-        } else if (status === 400) {
-          errorMessage =
-            error.response.data?.error || "Invalid payment details.";
-        } else if (status === 500) {
-          errorMessage = "Server error. Please try again later.";
-        } else {
-          errorMessage = error.response.data?.error || errorMessage;
+        const responseData = error.response.data;
+
+        switch (status) {
+          case 400:
+            errorMessage =
+              responseData?.error ||
+              "Invalid payment details. Please check your information.";
+            break;
+          case 401:
+            errorMessage = "Authentication failed. Please log in again.";
+            // Clear stored tokens
+            localStorage.removeItem("token");
+            sessionStorage.removeItem("user");
+            navigate("/login");
+            return;
+          case 403:
+            errorMessage = "Payment not authorized. Please contact support.";
+            break;
+          case 429:
+            errorMessage =
+              "Too many requests. Please wait a moment and try again.";
+            break;
+          case 500:
+            errorMessage = "Server error. Please try again later.";
+            break;
+          case 503:
+            errorMessage =
+              "Payment service temporarily unavailable. Please try again later.";
+            break;
+          default:
+            errorMessage =
+              responseData?.error ||
+              `Server error (${status}). Please try again.`;
         }
       } else if (error.request) {
-        // No response received
         errorMessage =
           "Could not connect to payment service. Please check your internet connection.";
       } else if (error.message) {
@@ -349,8 +539,45 @@ export default function PaymentCheckoutPage() {
       }
 
       setError(errorMessage);
+
+      // ✅ Optional: Log error for debugging (remove in production)
+      if (process.env.NODE_ENV === "development") {
+        console.error("Full error details:", {
+          message: error.message,
+          response: error.response?.data,
+          status: error.response?.status,
+          code: error.code,
+        });
+      }
     }
   };
+
+  // ✅ Function to clear expired orders from session storage
+  const clearExpiredOrders = () => {
+    try {
+      const orderInfo = sessionStorage.getItem("currentOrder");
+      if (orderInfo) {
+        const order = JSON.parse(orderInfo);
+        if (order.expiry && Date.now() > order.expiry) {
+          sessionStorage.removeItem("currentOrder");
+          sessionStorage.removeItem("paymentFormData");
+        }
+      }
+    } catch (error) {
+      console.error("Error clearing expired orders:", error);
+    }
+  };
+
+  // ✅ Function to validate payment amount
+  const validatePaymentAmount = (amount) => {
+    const amountInPaise = Math.round(amount * 100);
+    return amountInPaise >= 100 && amountInPaise <= 10000000;
+  };
+
+  // ✅ Call this on component mount
+  useEffect(() => {
+    clearExpiredOrders();
+  }, []);
 
   // Check URL parameters for payment status on component mount
   useEffect(() => {

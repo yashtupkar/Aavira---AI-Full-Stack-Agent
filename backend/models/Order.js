@@ -7,8 +7,8 @@ const OrderSchema = new Schema(
     merchantOrderId: {
       type: String,
       required: true,
-      unique: true,
-     
+      unique: true, // ✅ Keep this - it automatically creates a unique index
+      // Removed: index: true (not needed since unique: true creates an index)
     },
     transactionId: String, // From payment gateway
 
@@ -133,10 +133,11 @@ const OrderSchema = new Schema(
   }
 );
 
-// Compound Indexes for better query performance
+// ✅ Compound Indexes for better query performance (keep these)
 OrderSchema.index({ userId: 1, status: 1 });
 OrderSchema.index({ status: 1, createdAt: -1 });
-OrderSchema.index({ merchantOrderId: 1 }, { unique: true });
+// ❌ REMOVE this line - it's causing the duplicate index warning:
+// OrderSchema.index({ merchantOrderId: 1 }, { unique: true });
 OrderSchema.index({ transactionId: 1 }, { sparse: true });
 OrderSchema.index({ userEmail: 1, status: 1 });
 
