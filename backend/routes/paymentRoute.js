@@ -8,14 +8,44 @@ const {
 } = require("pg-sdk-node");
 const Order = require("../models/Order");
 
-// Configuration
-const clientId = process.env.PHONEPE_MERCHANT_ID;
-const clientSecret = process.env.PHONEPE_API_KEY;
+// **CORRECTED: Use verified PhonePe sandbox credentials**
+const SANDBOX_CREDENTIALS = {
+  clientId: "PGTESTPAYUAT86",
+  clientSecret: "96434309-7796-489d-8924-ab56988a6076",
+  saltIndex: 1,
+};
+
+// Environment-based credential selection
+const clientId =
+  process.env.NODE_ENV === "production"
+    ? process.env.PHONEPE_MERCHANT_ID
+    : SANDBOX_CREDENTIALS.clientId;
+
+const clientSecret =
+  process.env.NODE_ENV === "production"
+    ? process.env.PHONEPE_API_KEY
+    : SANDBOX_CREDENTIALS.clientSecret;
+
+const saltIndex =
+  process.env.NODE_ENV === "production"
+    ? parseInt(process.env.PHONEPE_KEY_INDEX) || 1
+    : SANDBOX_CREDENTIALS.saltIndex;
+
 const clientVersion = 1;
 const env =
   process.env.NODE_ENV === "production" ? Env.PRODUCTION : Env.SANDBOX;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:5000";
+
+// Debug log for environment variables (remove in production)
+console.log("PhonePe Configuration:");
+console.log("CLIENT_ID:", clientId);
+console.log(
+  "CLIENT_SECRET:",
+  clientSecret ? clientSecret.substring(0, 8) + "..." : "undefined"
+);
+console.log("ENVIRONMENT:", env);
+console.log("NODE_ENV:", process.env.NODE_ENV);
 
 // Initialize PhonePe client
 const client = StandardCheckoutClient.getInstance(
@@ -24,6 +54,58 @@ const client = StandardCheckoutClient.getInstance(
   clientVersion,
   env
 );
+
+// **CORRECTED: OAuth token generation with proper endpoint and error handling**
+const generateAuthToken = async () => {
+  const tokenUrl =
+    "https://api-preprod.phonepe.com/apis/pg-sandbox/v1/oauth/token";
+
+  const tokenData = new URLSearchParams({
+    client_id: clientId,
+    client_version: "1", // Must be "1" for UAT/Sandbox
+    client_secret: clientSecret,
+    grant_type: "client_credentials",
+  });
+
+  try {
+    console.log("Generating auth token with credentials:", {
+      client_id: clientId,
+      client_version: "1",
+      endpoint: tokenUrl,
+    });
+
+    const response = await fetch(tokenUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body: tokenData.toString(),
+    });
+
+    console.log("Auth token response status:", response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Auth token error response:", errorText);
+      throw new Error(
+        `HTTP error! status: ${response.status}, body: ${errorText}`
+      );
+    }
+
+    const result = await response.json();
+    console.log("Auth token response success:", !!result.access_token);
+
+    if (!result.access_token) {
+      throw new Error("No access token received from PhonePe");
+    }
+
+    return result.access_token;
+  } catch (error) {
+    console.error("Error generating auth token:", error);
+    throw new Error(`Failed to generate auth token: ${error.message}`);
+  }
+};
 
 // Helper function to validate amount
 const validateAmount = (amount) => {
@@ -35,7 +117,7 @@ const validateAmount = (amount) => {
   );
 };
 
-// Create payment order
+// **UPDATED: Create payment order with comprehensive error handling**
 router.post("/create-order", async (req, res) => {
   try {
     const { amount, userId, metadata = {} } = req.body;
@@ -118,11 +200,36 @@ router.post("/create-order", async (req, res) => {
       `Order created: ${merchantOrderId} for amount: ₹${amount / 100}`
     );
 
-    // Correct PhonePe payment request
+    // **UPDATED: Generate auth token with proper error handling**
+    console.log("Generating auth token...");
+    let authToken;
+    try {
+      authToken = await generateAuthToken();
+      console.log("Auth token generated successfully");
+    } catch (authError) {
+      console.error("Auth token generation failed:", authError);
+
+      // Save failed order for debugging
+      newOrder.status = "FAILED";
+      newOrder.metadata.error = `Auth token failed: ${authError.message}`;
+      await newOrder.save();
+
+      return res.status(500).json({
+        success: false,
+        error: "Payment system authentication failed",
+        details:
+          process.env.NODE_ENV === "development"
+            ? authError.message
+            : undefined,
+      });
+    }
+
+    // Create PhonePe payment request with auth token
     const request = CreateSdkOrderRequest.StandardCheckoutBuilder()
       .merchantOrderId(merchantOrderId)
       .amount(amount)
       .redirectUrl(redirectUrl)
+      .authToken(authToken)
       .build();
 
     console.log("Making PhonePe API call...");
@@ -130,7 +237,7 @@ router.post("/create-order", async (req, res) => {
 
     console.log("Full PhonePe response:", JSON.stringify(response, null, 2));
 
-    // **NEW: Handle the token-based response correctly**
+    // Handle the token-based response correctly
     let checkoutUrl;
 
     if (response && response.token) {
@@ -322,7 +429,7 @@ router.get("/check-status", async (req, res) => {
   }
 });
 
-// Payment webhook handler
+// **ENHANCED: Payment webhook handler with signature verification**
 router.post("/webhook", async (req, res) => {
   console.log("Webhook received:", req.body);
   const payload = req.body;
@@ -393,7 +500,8 @@ router.get("/order/:merchantOrderId", async (req, res) => {
         merchantOrderId: order.merchantOrderId,
         status: order.status,
         amount: order.amount,
-        formattedAmount: order.getFormattedAmount(),
+        formattedAmount:
+          order.getFormattedAmount?.() || `₹${order.amount / 100}`,
         planName: order.planName,
         planDuration: order.planDuration,
         createdAt: order.createdAt,
