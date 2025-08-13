@@ -63,13 +63,13 @@ export default function PaymentCheckoutPage() {
         };
       case "Starter":
         return {
-          basePrice: 100, // Updated to match backend expectations (₹2.47)
+          basePrice: 2,
           name: "Starter",
           durationOptions,
         };
       case "Business":
         return {
-          basePrice: 846200, // ₹8462 in paise
+          basePrice: 8462,
           name: "Business",
           durationOptions,
         };
@@ -81,7 +81,7 @@ export default function PaymentCheckoutPage() {
         };
       default:
         return {
-          basePrice: 247000, // ₹2470 in paise
+          basePrice: 2470,
           name: "Starter",
           durationOptions,
         };
@@ -93,43 +93,37 @@ export default function PaymentCheckoutPage() {
     durationOptions[2] || durationOptions[0]
   );
 
-  // Calculate price based on duration (all calculations in paise)
+  // Calculate price based on duration
   const calculateDurationPrice = () => {
     const baseTotal = basePrice * selectedDuration.value;
-    const durationDiscount = Math.round(
-      (baseTotal * selectedDuration.discount) / 100
-    );
+    const durationDiscount = (baseTotal * selectedDuration.discount) / 100;
     return baseTotal - durationDiscount;
   };
 
   const durationPrice = calculateDurationPrice();
   const taxes = Math.round(durationPrice * 0.18); // 18% GST
 
-  // Enhanced coupon validation with backend integration
+  // Sample coupon codes (in production, this should come from backend)
   const validCoupons = {
     WELCOME20: {
       discount: 20,
       type: "percentage",
       description: "Welcome Discount",
-      minAmount: 10000, // ₹100 minimum
     },
     SAVE500: {
-      discount: 50000, // ₹500 in paise
+      discount: 500,
       type: "fixed",
       description: "Flat ₹500 Off",
-      minAmount: 100000, // ₹1000 minimum
     },
     STUDENT10: {
       discount: 10,
       type: "percentage",
       description: "Student Discount",
-      minAmount: 5000, // ₹50 minimum
     },
     FIRST50: {
       discount: 50,
       type: "percentage",
       description: "First Time User",
-      minAmount: 20000, // ₹200 minimum
     },
   };
 
@@ -143,9 +137,10 @@ export default function PaymentCheckoutPage() {
     if (error) setError("");
   };
 
-  // Apply coupon function with backend validation
+  // Apply coupon function
   const applyCoupon = async () => {
     const trimmedCode = couponCode.trim().toUpperCase();
+
     if (!trimmedCode) {
       setCouponError("Please enter a coupon code");
       return;
@@ -155,27 +150,13 @@ export default function PaymentCheckoutPage() {
     setCouponError("");
 
     try {
-      // For now, using client-side validation
-      // In production, you should validate coupons with your backend
+      // Simulate API call delay (replace with actual API call in production)
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       if (validCoupons[trimmedCode]) {
-        const coupon = validCoupons[trimmedCode];
-
-        // Check minimum amount requirement
-        if (coupon.minAmount && durationPrice < coupon.minAmount) {
-          setCouponError(
-            `Minimum order value of ₹${(coupon.minAmount / 100).toFixed(
-              2
-            )} required for this coupon`
-          );
-          setIsCouponLoading(false);
-          return;
-        }
-
         setAppliedCoupon({
           code: trimmedCode,
-          ...coupon,
+          ...validCoupons[trimmedCode],
         });
         setCouponCode("");
         setCouponError("");
@@ -183,7 +164,6 @@ export default function PaymentCheckoutPage() {
         setCouponError("Invalid coupon code");
       }
     } catch (error) {
-      console.error("Coupon validation error:", error);
       setCouponError("Error applying coupon. Please try again.");
     } finally {
       setIsCouponLoading(false);
@@ -207,13 +187,11 @@ export default function PaymentCheckoutPage() {
   };
 
   const discountAmount = calculateDiscount();
-  const subtotal = Math.max(0, durationPrice - discountAmount);
-  const gstAmount = Math.round(subtotal * 0.18); // GST on discounted amount
-  const finalPrice = subtotal + gstAmount;
+  const finalPrice = Math.max(0, durationPrice - discountAmount + taxes);
 
-  // Enhanced form validation
+  // Memoized validation result to prevent infinite re-renders
   const isFormValid = useMemo(() => {
-    if (!formData.name.trim() || formData.name.trim().length < 2) return false;
+    if (!formData.name.trim()) return false;
     if (!formData.email.trim()) return false;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) return false;
     if (!formData.phone.trim()) return false;
@@ -221,14 +199,10 @@ export default function PaymentCheckoutPage() {
     return true;
   }, [formData.name, formData.email, formData.phone]);
 
-  // Enhanced form validation with specific error messages
+  // Validate form before submission (only called when needed)
   const validateForm = () => {
     if (!formData.name.trim()) {
       setError("Please enter your full name");
-      return false;
-    }
-    if (formData.name.trim().length < 2) {
-      setError("Name must be at least 2 characters long");
       return false;
     }
     if (!formData.email.trim()) {
@@ -243,17 +217,14 @@ export default function PaymentCheckoutPage() {
       setError("Please enter your phone number");
       return false;
     }
-
-    const cleanPhone = formData.phone.replace(/\D/g, "");
-    if (!/^\d{10}$/.test(cleanPhone)) {
+    if (!/^\d{10}$/.test(formData.phone.replace(/\D/g, ""))) {
       setError("Please enter a valid 10-digit phone number");
       return false;
     }
-
     return true;
   };
 
-  // Enhanced payment submission with better error handling
+  // Handle payment submission
   const handleSubmit = async () => {
     // Validate form data
     if (!validateForm()) {
@@ -263,18 +234,7 @@ export default function PaymentCheckoutPage() {
     // Check if user is logged in
     if (!user || !user._id) {
       setError("Please log in to continue with payment");
-      navigate("/login", {
-        state: {
-          redirect: location.pathname,
-          plan: selectedPlan,
-        },
-      });
-      return;
-    }
-
-    // Minimum amount check (₹1 = 100 paise)
-    if (finalPrice < 100) {
-      setError("Minimum payment amount is ₹1.00");
+      navigate("/login");
       return;
     }
 
@@ -282,7 +242,9 @@ export default function PaymentCheckoutPage() {
     setError("");
 
     try {
-      // Prepare metadata with better structure
+      const amountInPaise = Math.round(finalPrice * 100);
+
+      // Prepare metadata
       const metadata = {
         plan: name,
         duration: selectedDuration.label,
@@ -290,41 +252,34 @@ export default function PaymentCheckoutPage() {
         discount: discountAmount,
         customerName: formData.name.trim(),
         customerEmail: formData.email.trim().toLowerCase(),
-        customerPhone: formData.phone.replace(/\D/g, ""), // Clean phone number
+        customerPhone: formData.phone.trim(),
         source: "web_app",
-        basePrice: basePrice,
+        basePrice,
         durationDiscount: selectedDuration.discount,
-        gstAmount: gstAmount,
+        gstAmount: taxes,
         originalAmount: durationPrice,
-        subtotal: subtotal,
-        userAgent: navigator.userAgent,
-        timestamp: new Date().toISOString(),
       };
 
       console.log("Creating payment order with:", {
-        amount: finalPrice,
+        amount: amountInPaise,
         userId: user._id,
         metadata,
       });
 
-      // Get token for authorization
-      const token = user.token || localStorage.getItem("token");
-      if (!token) {
-        throw new Error("Authentication token not found. Please login again.");
-      }
-
-      // Create order with enhanced configuration
+      // Create order
       const response = await axios.post(
         `${API_BASE_URL}/api/payments/create-order`,
         {
-          amount: finalPrice, // Amount in paise
+          amount: amountInPaise,
           userId: user._id,
           metadata,
         },
         {
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${
+              user.token || localStorage.getItem("token")
+            }`,
           },
           timeout: 30000, // 30 second timeout
         }
@@ -332,12 +287,8 @@ export default function PaymentCheckoutPage() {
 
       const data = response.data;
 
-      if (!data.success) {
-        throw new Error(data.error || "Failed to create payment order");
-      }
-
-      if (!data.data?.checkoutPageUrl) {
-        throw new Error("Payment URL not received from server");
+      if (!data.success || !data.data?.checkoutPageUrl) {
+        throw new Error(data.error || "Invalid response from server");
       }
 
       console.log(
@@ -345,84 +296,54 @@ export default function PaymentCheckoutPage() {
         data.data.merchantOrderId
       );
 
-      // Store comprehensive order info for reference
-      const orderInfo = {
-        merchantOrderId: data.data.merchantOrderId,
-        phonePeTransactionId: data.data.phonePeTransactionId,
-        amount: finalPrice,
-        plan: name,
-        duration: selectedDuration.label,
-        timestamp: new Date().toISOString(),
-        customerEmail: formData.email,
-        customerName: formData.name,
-        customerPhone: formData.phone,
-        couponUsed: appliedCoupon?.code || null,
-        discountAmount: discountAmount,
-        gstAmount: gstAmount,
-        originalAmount: durationPrice,
-      };
-
-      // Store in both session and local storage for reliability
-      sessionStorage.setItem("currentOrder", JSON.stringify(orderInfo));
-      localStorage.setItem("lastOrderId", data.data.merchantOrderId);
+      // Store order info in session storage for reference
+      sessionStorage.setItem(
+        "currentOrder",
+        JSON.stringify({
+          merchantOrderId: data.data.merchantOrderId,
+          amount: amountInPaise,
+          plan: name,
+          duration: selectedDuration.label,
+          timestamp: new Date().toISOString(),
+          customerEmail: formData.email,
+          customerName: formData.name,
+        })
+      );
 
       // Store form data for success page
       sessionStorage.setItem("paymentFormData", JSON.stringify(formData));
 
+      // Redirect to PhonePe payment gateway
       console.log("Redirecting to payment gateway:", data.data.checkoutPageUrl);
-
-      // Add a small delay to ensure storage is complete
-      setTimeout(() => {
-        window.location.href = data.data.checkoutPageUrl;
-      }, 100);
+      window.location.href = data.data.checkoutPageUrl;
     } catch (error) {
       console.error("Payment error:", error);
       setIsProcessing(false);
 
       let errorMessage = "Payment failed. Please try again.";
 
-      if (axios.isAxiosError(error)) {
-        if (error.code === "ECONNABORTED") {
+      if (error.code === "ECONNABORTED") {
+        errorMessage =
+          "Request timeout. Please check your connection and try again.";
+      } else if (error.response) {
+        // Server responded with error status
+        const status = error.response.status;
+        if (status === 401) {
+          errorMessage = "Authentication failed. Please log in again.";
+          navigate("/login");
+          return;
+        } else if (status === 400) {
           errorMessage =
-            "Request timeout. Please check your connection and try again.";
-        } else if (error.response) {
-          const status = error.response.status;
-          const responseData = error.response.data;
-
-          switch (status) {
-            case 400:
-              errorMessage =
-                responseData?.error || "Invalid payment details provided.";
-              break;
-            case 401:
-              errorMessage = "Session expired. Please login again.";
-              // Clear stored tokens
-              localStorage.removeItem("token");
-              setTimeout(() => navigate("/login"), 2000);
-              break;
-            case 403:
-              errorMessage = "Payment not allowed. Please contact support.";
-              break;
-            case 404:
-              errorMessage =
-                "Payment service not found. Please try again later.";
-              break;
-            case 429:
-              errorMessage =
-                "Too many requests. Please wait before trying again.";
-              break;
-            case 500:
-              errorMessage = "Server error. Please try again later.";
-              break;
-            default:
-              errorMessage =
-                responseData?.error ||
-                `Server error (${status}). Please try again.`;
-          }
-        } else if (error.request) {
-          errorMessage =
-            "Could not connect to payment service. Please check your internet connection.";
+            error.response.data?.error || "Invalid payment details.";
+        } else if (status === 500) {
+          errorMessage = "Server error. Please try again later.";
+        } else {
+          errorMessage = error.response.data?.error || errorMessage;
         }
+      } else if (error.request) {
+        // No response received
+        errorMessage =
+          "Could not connect to payment service. Please check your internet connection.";
       } else if (error.message) {
         errorMessage = error.message;
       }
@@ -431,66 +352,39 @@ export default function PaymentCheckoutPage() {
     }
   };
 
-  // Enhanced success check on component mount
+  // Check URL parameters for payment status on component mount
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const status = urlParams.get("status");
     const orderId = urlParams.get("orderId");
 
-    // Check for success in URL params
     if (status === "success" && orderId) {
       setShowSuccess(true);
       // Clear URL parameters
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-
-    // Check for stored order completion
-    const completedOrder = sessionStorage.getItem("paymentCompleted");
-    if (completedOrder) {
-      setShowSuccess(true);
-      sessionStorage.removeItem("paymentCompleted");
-    }
   }, []);
 
-  // Enhanced success modal with more information
+  // Success modal
   if (showSuccess) {
-    const orderInfo = JSON.parse(
-      sessionStorage.getItem("currentOrder") || "{}"
-    );
-
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg border dark:border-zinc-800 p-8 text-center shadow-lg">
           <div className="w-20 h-20 bg-green-50 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-500" />
           </div>
-
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
             Payment Successful!
           </h2>
-
           <p className="text-gray-600 dark:text-gray-400 mb-2">
             Your {name} plan has been activated successfully.
           </p>
-
-          {orderInfo.merchantOrderId && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-              Order ID: {orderInfo.merchantOrderId}
-            </p>
-          )}
-
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             Check your email for access details and receipt.
           </p>
-
           <div className="space-y-3">
             <button
-              onClick={() => {
-                // Clear stored data
-                sessionStorage.removeItem("currentOrder");
-                sessionStorage.removeItem("paymentFormData");
-                navigate("/dashboard");
-              }}
+              onClick={() => navigate("/dashboard")}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg transition-colors font-medium"
             >
               Go to Dashboard
@@ -498,8 +392,6 @@ export default function PaymentCheckoutPage() {
             <button
               onClick={() => {
                 setShowSuccess(false);
-                sessionStorage.removeItem("currentOrder");
-                sessionStorage.removeItem("paymentFormData");
                 navigate("/");
               }}
               className="w-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 py-3 rounded-lg transition-colors font-medium"
@@ -531,11 +423,11 @@ export default function PaymentCheckoutPage() {
             </h1>
           </div>
 
-          {/* Enhanced Error Alert */}
+          {/* Error Alert */}
           {error && (
             <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-              <div className="flex-1">
+              <div>
                 <h4 className="font-medium text-red-800 dark:text-red-200">
                   Payment Error
                 </h4>
@@ -543,17 +435,11 @@ export default function PaymentCheckoutPage() {
                   {error}
                 </p>
               </div>
-              <button
-                onClick={() => setError("")}
-                className="p-1 hover:bg-red-100 dark:hover:bg-red-800/30 rounded"
-              >
-                <X className="w-4 h-4 text-red-600 dark:text-red-400" />
-              </button>
             </div>
           )}
 
           <div className="grid lg:grid-cols-2 gap-8">
-            {/* Order Summary - Updated price display */}
+            {/* Order Summary */}
             <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm dark:border dark:border-zinc-800 p-6 h-fit">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 Order Summary
@@ -619,7 +505,7 @@ export default function PaymentCheckoutPage() {
                 </div>
               </div>
 
-              {/* Updated Price Breakdown */}
+              {/* Price Breakdown */}
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">
@@ -627,7 +513,7 @@ export default function PaymentCheckoutPage() {
                     {selectedDuration.value > 1 ? "s" : ""})
                   </span>
                   <span className="text-gray-900 dark:text-white font-medium">
-                    ₹{((basePrice * selectedDuration.value) / 100).toFixed(2)}
+                    ₹{(basePrice * selectedDuration.value).toLocaleString()}
                   </span>
                 </div>
 
@@ -642,9 +528,8 @@ export default function PaymentCheckoutPage() {
                         (basePrice *
                           selectedDuration.value *
                           selectedDuration.discount) /
-                        100 /
                         100
-                      ).toFixed(2)}
+                      ).toLocaleString()}
                     </span>
                   </div>
                 )}
@@ -655,7 +540,7 @@ export default function PaymentCheckoutPage() {
                       Coupon ({appliedCoupon.code})
                     </span>
                     <span className="text-green-600 dark:text-green-400 font-medium">
-                      -₹{(discountAmount / 100).toFixed(2)}
+                      -₹{discountAmount.toLocaleString()}
                     </span>
                   </div>
                 )}
@@ -665,7 +550,7 @@ export default function PaymentCheckoutPage() {
                     GST (18%)
                   </span>
                   <span className="text-gray-900 dark:text-white font-medium">
-                    ₹{(gstAmount / 100).toFixed(2)}
+                    ₹{taxes.toLocaleString()}
                   </span>
                 </div>
 
@@ -675,24 +560,30 @@ export default function PaymentCheckoutPage() {
                       Total Amount
                     </span>
                     <span className="font-bold text-indigo-600 dark:text-indigo-400 text-xl">
-                      ₹{(finalPrice / 100).toFixed(2)}
+                      ₹{finalPrice.toLocaleString()}
                     </span>
                   </div>
 
-                  {discountAmount > 0 && (
+                  {basePrice * selectedDuration.value - finalPrice + taxes >
+                    500 && (
                     <div className="mt-2 flex justify-between items-center">
                       <span className="text-green-600 dark:text-green-400 font-medium">
                         🎉 You saved
                       </span>
                       <span className="font-bold text-green-600 dark:text-green-400">
-                        ₹{(discountAmount / 100).toFixed(2)}
+                        ₹
+                        {(
+                          basePrice * selectedDuration.value -
+                          finalPrice +
+                          taxes
+                        ).toLocaleString()}
                       </span>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Enhanced Coupon Code Section */}
+              {/* Coupon Code Section */}
               <div className="mt-6 pt-6 border-t dark:border-zinc-800">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">
                   Have a Coupon Code?
@@ -707,8 +598,7 @@ export default function PaymentCheckoutPage() {
                           {appliedCoupon.code}
                         </span>
                         <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                          {appliedCoupon.description} - Saved ₹
-                          {(discountAmount / 100).toFixed(2)}
+                          {appliedCoupon.description} - Saved ₹{discountAmount}
                         </p>
                       </div>
                     </div>
@@ -748,7 +638,6 @@ export default function PaymentCheckoutPage() {
                         Apply
                       </button>
                     </div>
-
                     {couponError && (
                       <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4" />
@@ -779,14 +668,13 @@ export default function PaymentCheckoutPage() {
               </div>
             </div>
 
-            {/* Payment Form - Keep your existing form code but update the submit button */}
+            {/* Payment Form */}
             <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm dark:border dark:border-zinc-800 p-6">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 Payment Details
               </h2>
 
               <div className="space-y-5">
-                {/* Your existing form fields remain the same */}
                 {/* Personal Information */}
                 <div>
                   <label
@@ -863,6 +751,7 @@ export default function PaymentCheckoutPage() {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                     Payment Method
                   </label>
+
                   <div className="grid grid-cols-1 gap-3">
                     <div
                       className={`
@@ -911,11 +800,11 @@ export default function PaymentCheckoutPage() {
                   </div>
                 </div>
 
-                {/* Enhanced Submit Button */}
+                {/* Submit Button */}
                 <div className="pt-4">
                   <button
                     onClick={handleSubmit}
-                    disabled={isProcessing || !isFormValid || finalPrice < 100}
+                    disabled={isProcessing || !isFormValid}
                     className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white py-4 px-6 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-3 text-lg shadow-lg"
                   >
                     {isProcessing ? (
@@ -926,7 +815,7 @@ export default function PaymentCheckoutPage() {
                     ) : (
                       <>
                         <CreditCard className="w-5 h-5" />
-                        Pay ₹{(finalPrice / 100).toFixed(2)}
+                        Pay ₹{finalPrice.toLocaleString()}
                       </>
                     )}
                   </button>
@@ -937,12 +826,6 @@ export default function PaymentCheckoutPage() {
                     <br />
                     💰 30-day money-back guarantee • 📞 24/7 customer support
                   </p>
-
-                  {!isFormValid && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2">
-                      Please fill in all required fields to continue
-                    </p>
-                  )}
                 </div>
               </div>
             </div>
