@@ -8,125 +8,129 @@ const {
 } = require("pg-sdk-node");
 const Order = require("../models/Order");
 
-// **CORRECTED: Use verified PhonePe sandbox credentials**
-const SANDBOX_CREDENTIALS = {
-  clientId: "PGTESTPAYUAT86",
-  clientSecret: "96434309-7796-489d-8924-ab56988a6076",
-  saltIndex: 1,
+// Configuration
+const config = {
+  clientId: process.env.PHONEPE_MERCHANT_ID,
+  clientSecret: process.env.PHONEPE_API_KEY,
+  clientVersion: 1,
+  env: process.env.NODE_ENV === "production" ? Env.PRODUCTION : Env.SANDBOX,
+  frontendUrl: process.env.FRONTEND_URL || "http://localhost:3000",
+  backendUrl: process.env.BACKEND_URL || "http://localhost:5000",
+  minAmount: 100, // 1 INR (100 paise)
+  maxAmount: 10000000, // 100,000 INR (10,000,000 paise)
+  gstPercentage: 18,
 };
-
-// Environment-based credential selection
-const clientId =
-  process.env.NODE_ENV === "production"
-    ? process.env.PHONEPE_MERCHANT_ID
-    : SANDBOX_CREDENTIALS.clientId;
-
-const clientSecret =
-  process.env.NODE_ENV === "production"
-    ? process.env.PHONEPE_API_KEY
-    : SANDBOX_CREDENTIALS.clientSecret;
-
-const saltIndex =
-  process.env.NODE_ENV === "production"
-    ? parseInt(process.env.PHONEPE_KEY_INDEX) || 1
-    : SANDBOX_CREDENTIALS.saltIndex;
-
-const clientVersion = 1;
-const env =
-  process.env.NODE_ENV === "production" ? Env.PRODUCTION : Env.SANDBOX;
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:5000";
-
-// Debug log for environment variables (remove in production)
-console.log("PhonePe Configuration:");
-console.log("CLIENT_ID:", clientId);
-console.log(
-  "CLIENT_SECRET:",
-  clientSecret ? clientSecret.substring(0, 8) + "..." : "undefined"
-);
-console.log("ENVIRONMENT:", env);
-console.log("NODE_ENV:", process.env.NODE_ENV);
 
 // Initialize PhonePe client
-const client = StandardCheckoutClient.getInstance(
-  clientId,
-  clientSecret,
-  clientVersion,
-  env
+const paymentClient = StandardCheckoutClient.getInstance(
+  config.clientId,
+  config.clientSecret,
+  config.clientVersion,
+  config.env
 );
 
-// **CORRECTED: OAuth token generation with proper endpoint and error handling**
-const generateAuthToken = async () => {
-  const tokenUrl =
-    "https://api-preprod.phonepe.com/apis/pg-sandbox/v1/oauth/token";
+// Helper functions
+const helpers = {
+  validateAmount: (amount) => {
+    const amountNum = Number(amount);
+    return (
+      !isNaN(amountNum) &&
+      amountNum >= config.minAmount &&
+      amountNum <= config.maxAmount
+    );
+  },
 
-  const tokenData = new URLSearchParams({
-    client_id: clientId,
-    client_version: "1", // Must be "1" for UAT/Sandbox
-    client_secret: clientSecret,
-    grant_type: "client_credentials",
-  });
+  parseDuration: (duration) => {
+    let months = 1;
+    let label = "1 Month";
 
-  try {
-    console.log("Generating auth token with credentials:", {
-      client_id: clientId,
-      client_version: "1",
-      endpoint: tokenUrl,
-    });
-
-    const response = await fetch(tokenUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        Accept: "application/json",
-      },
-      body: tokenData.toString(),
-    });
-
-    console.log("Auth token response status:", response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Auth token error response:", errorText);
-      throw new Error(
-        `HTTP error! status: ${response.status}, body: ${errorText}`
-      );
+    if (typeof duration === "string") {
+      label = duration;
+      if (duration.includes("6")) months = 6;
+      else if (
+        duration.includes("12") ||
+        duration.toLowerCase().includes("year")
+      )
+        months = 12;
+      else if (duration.includes("24") || duration.includes("2 year"))
+        months = 24;
     }
 
-    const result = await response.json();
-    console.log("Auth token response success:", !!result.access_token);
+    return { months, label };
+  },
 
-    if (!result.access_token) {
-      throw new Error("No access token received from PhonePe");
+  redirectToFrontend: (res, status, merchantOrderId) => {
+    const statusPaths = {
+      success: "success",
+      failure: "failure",
+      error: "error",
+      pending: "pending",
+      cancelled: "failure",
+    };
+
+    const path = statusPaths[status] || "error";
+    const redirectUrl = `${config.frontendUrl}/payment/${path}?orderId=${merchantOrderId}`;
+    return res.redirect(302, redirectUrl);
+  },
+
+  handleStatusRedirect: (res, status, merchantOrderId, queryParams) => {
+    if (queryParams.noRedirect === "true") {
+      return res.json({
+        success: true,
+        status,
+        merchantOrderId,
+      });
     }
 
-    return result.access_token;
-  } catch (error) {
-    console.error("Error generating auth token:", error);
-    throw new Error(`Failed to generate auth token: ${error.message}`);
-  }
+    const statusMap = {
+      COMPLETED: "success",
+      FAILED: "failure",
+      CANCELLED: "failure",
+      PENDING: "pending",
+      REFUNDED: "success",
+    };
+
+    return helpers.redirectToFrontend(
+      res,
+      statusMap[status] || "error",
+      merchantOrderId
+    );
+  },
+
+  handleStatusError: (res, error, merchantOrderId, queryParams) => {
+    if (queryParams.noRedirect === "true") {
+      const statusCode = error.message.includes("timeout") ? 504 : 500;
+      return res.status(statusCode).json({
+        success: false,
+        error: error.message.includes("timeout")
+          ? "Payment gateway timeout"
+          : "Error checking payment status",
+        code: error.message.includes("timeout")
+          ? "GATEWAY_TIMEOUT"
+          : "STATUS_CHECK_FAILED",
+      });
+    }
+
+    return helpers.redirectToFrontend(
+      res,
+      "error",
+      merchantOrderId || "unknown"
+    );
+  },
 };
 
-// Helper function to validate amount
-const validateAmount = (amount) => {
-  const amountNum = Number(amount);
-  return (
-    !isNaN(amountNum) &&
-    amountNum >= 100 && // Minimum ₹1 (100 paise)
-    amountNum <= 10000000 // Maximum ₹100,000 (10,000,000 paise)
-  );
-};
-
-// **UPDATED: Create payment order with comprehensive error handling**
+// Create payment order
 router.post("/create-order", async (req, res) => {
   try {
     const { amount, userId, metadata = {} } = req.body;
 
     // Validate input
-    if (!amount || !validateAmount(amount)) {
+    if (!amount || !helpers.validateAmount(amount)) {
       return res.status(400).json({
         success: false,
-        error: "Invalid amount. Must be between ₹1 and ₹100,000",
+        error: `Invalid amount. Must be between ₹${
+          config.minAmount / 100
+        } and ₹${config.maxAmount / 100}`,
       });
     }
 
@@ -137,7 +141,7 @@ router.post("/create-order", async (req, res) => {
       });
     }
 
-    // Extract required fields from metadata
+    // Extract metadata fields with defaults
     const {
       plan = "Unknown Plan",
       duration = "1 Month",
@@ -149,25 +153,11 @@ router.post("/create-order", async (req, res) => {
     } = metadata;
 
     const merchantOrderId = randomUUID();
-    const redirectUrl = `${BACKEND_URL}/api/payments/check-status?merchantOrderId=${merchantOrderId}`;
+    const redirectUrl = `${config.backendUrl}/api/payments/check-status?merchantOrderId=${merchantOrderId}`;
+    const { months: durationMonths, label: durationLabel } =
+      helpers.parseDuration(duration);
 
-    // Parse duration to extract months
-    let durationMonths = 1;
-    let durationLabel = "1 Month";
-
-    if (typeof duration === "string") {
-      durationLabel = duration;
-      if (duration.includes("6")) durationMonths = 6;
-      else if (
-        duration.includes("12") ||
-        duration.toLowerCase().includes("year")
-      )
-        durationMonths = 12;
-      else if (duration.includes("24") || duration.includes("2 year"))
-        durationMonths = 24;
-    }
-
-    // Create order in database with proper structure
+    // Create order in database
     const newOrder = new Order({
       merchantOrderId,
       amount,
@@ -182,8 +172,8 @@ router.post("/create-order", async (req, res) => {
       },
       couponCode: coupon,
       discountAmount: discount || 0,
-      gstAmount: Math.round(amount * 0.15), // Approximate GST from total
-      gstPercentage: 18,
+      gstAmount: Math.round(amount * (config.gstPercentage / 100)),
+      gstPercentage: config.gstPercentage,
       paymentGateway: "PHONEPE",
       ipAddress: req.ip || req.connection.remoteAddress,
       userAgent: req.get("User-Agent"),
@@ -196,66 +186,29 @@ router.post("/create-order", async (req, res) => {
     });
 
     await newOrder.save();
-    console.log(
-      `Order created: ${merchantOrderId} for amount: ₹${amount / 100}`
-    );
 
-    // **UPDATED: Generate auth token with proper error handling**
-    console.log("Generating auth token...");
-    let authToken;
-    try {
-      authToken = await generateAuthToken();
-      console.log("Auth token generated successfully");
-    } catch (authError) {
-      console.error("Auth token generation failed:", authError);
-
-      // Save failed order for debugging
-      newOrder.status = "FAILED";
-      newOrder.metadata.error = `Auth token failed: ${authError.message}`;
-      await newOrder.save();
-
-      return res.status(500).json({
-        success: false,
-        error: "Payment system authentication failed",
-        details:
-          process.env.NODE_ENV === "development"
-            ? authError.message
-            : undefined,
-      });
-    }
-
-    // Create PhonePe payment request with auth token
+    // Create PhonePe payment request
     const request = CreateSdkOrderRequest.StandardCheckoutBuilder()
       .merchantOrderId(merchantOrderId)
       .amount(amount)
       .redirectUrl(redirectUrl)
-      .authToken(authToken)
       .build();
 
-    console.log("Making PhonePe API call...");
-    const response = await client.createSdkOrder(request);
+    const response = await paymentClient.createSdkOrder(request);
 
-    console.log("Full PhonePe response:", JSON.stringify(response, null, 2));
-
-    // Handle the token-based response correctly
-    let checkoutUrl;
-
-    if (response && response.token) {
-      // Construct the checkout URL using the token
-      const baseUrl =
-        env === Env.SANDBOX
-          ? "https://standard-sandbox.phonepe.com/standard-checkout"
-          : "https://standard.phonepe.com/standard-checkout";
-
-      checkoutUrl = `${baseUrl}?token=${response.token}`;
-    } else {
-      console.error("No token received in response:", response);
+    // Handle response and construct checkout URL
+    if (!response?.token) {
       throw new Error("Invalid response from payment gateway - no token found");
     }
 
-    console.log(`Payment initiated: ${merchantOrderId}, URL: ${checkoutUrl}`);
+    const baseUrl =
+      config.env === Env.SANDBOX
+        ? "https://standard-sandbox.phonepe.com/standard-checkout"
+        : "https://standard.phonepe.com/standard-checkout";
 
-    // Update order with payment initiation details
+    const checkoutUrl = `${baseUrl}?token=${response.token}`;
+
+    // Update order with payment details
     newOrder.checkoutPageUrl = checkoutUrl;
     newOrder.status = "PENDING";
     newOrder.paymentRequest = {
@@ -263,9 +216,9 @@ router.post("/create-order", async (req, res) => {
       amount,
       redirectUrl,
       timestamp: new Date(),
-      phonePeOrderId: response.orderId, // Store PhonePe's order ID
-      token: response.token, // Store the token
-      expireAt: new Date(response.expireAt), // Store expiration time
+      phonePeOrderId: response.orderId,
+      token: response.token,
+      expireAt: new Date(response.expireAt),
     };
     await newOrder.save();
 
@@ -284,7 +237,7 @@ router.post("/create-order", async (req, res) => {
   } catch (error) {
     console.error("Error creating order:", error);
 
-    // Try to save failed order for debugging
+    // Save failed order for debugging
     try {
       const failedOrder = new Order({
         merchantOrderId: `failed_${Date.now()}`,
@@ -320,38 +273,29 @@ router.get("/check-status", async (req, res) => {
     // Validate input
     if (!merchantOrderId || !/^[\w-]+$/.test(merchantOrderId)) {
       console.error(`Invalid merchantOrderId: ${merchantOrderId}`);
-      return redirectToFrontend(res, "error", "invalid");
+      return helpers.redirectToFrontend(res, "error", "invalid");
     }
-
-    console.log(`Checking status for order: ${merchantOrderId}`);
 
     // Get order from database
     const order = await Order.findOne({ merchantOrderId });
     if (!order) {
       console.error(`Order not found: ${merchantOrderId}`);
-      return redirectToFrontend(res, "error", merchantOrderId);
+      return helpers.redirectToFrontend(res, "error", merchantOrderId);
     }
 
     // Check if order is already completed
     if (order.status === "COMPLETED") {
-      console.log(`Order already completed: ${merchantOrderId}`);
-      return redirectToFrontend(res, "success", merchantOrderId);
+      return helpers.redirectToFrontend(res, "success", merchantOrderId);
     }
 
-    // Get payment status from PhonePe (correct method)
+    // Get payment status from PhonePe with timeout
     const statusResponse = await Promise.race([
-      client.checkStatus(merchantOrderId),
+      paymentClient.checkStatus(merchantOrderId),
       new Promise((_, reject) =>
         setTimeout(() => reject(new Error("Gateway timeout")), 15000)
       ),
     ]);
 
-    console.log(`Status response for ${merchantOrderId}:`, {
-      state: statusResponse?.state,
-      code: statusResponse?.code,
-    });
-
-    // Verify response structure
     if (!statusResponse?.state) {
       throw new Error("Invalid gateway response - no state");
     }
@@ -369,7 +313,7 @@ router.get("/check-status", async (req, res) => {
 
     const mappedStatus = statusMapping[status] || status;
 
-    // Update order status in database
+    // Update order status
     order.status = mappedStatus;
     order.paymentResponse = statusResponse;
     order.callbackResponse = {
@@ -397,7 +341,12 @@ router.get("/check-status", async (req, res) => {
     });
 
     // Redirect based on status
-    return handleStatusRedirect(res, mappedStatus, merchantOrderId, req.query);
+    return helpers.handleStatusRedirect(
+      res,
+      mappedStatus,
+      merchantOrderId,
+      req.query
+    );
   } catch (error) {
     const duration = Date.now() - startTime;
     console.error({
@@ -425,13 +374,12 @@ router.get("/check-status", async (req, res) => {
       console.error("Could not update order with error:", updateError);
     }
 
-    return handleStatusError(res, error, merchantOrderId, req.query);
+    return helpers.handleStatusError(res, error, merchantOrderId, req.query);
   }
 });
 
-// **ENHANCED: Payment webhook handler with signature verification**
+// Payment webhook handler
 router.post("/webhook", async (req, res) => {
-  console.log("Webhook received:", req.body);
   const payload = req.body;
   const signature = req.headers["x-verify"];
 
@@ -500,8 +448,7 @@ router.get("/order/:merchantOrderId", async (req, res) => {
         merchantOrderId: order.merchantOrderId,
         status: order.status,
         amount: order.amount,
-        formattedAmount:
-          order.getFormattedAmount?.() || `₹${order.amount / 100}`,
+        formattedAmount: order.getFormattedAmount(),
         planName: order.planName,
         planDuration: order.planDuration,
         createdAt: order.createdAt,
@@ -517,61 +464,5 @@ router.get("/order/:merchantOrderId", async (req, res) => {
     });
   }
 });
-
-// Helper function for redirects
-function redirectToFrontend(res, status, merchantOrderId) {
-  const statusPaths = {
-    success: "success",
-    failure: "failure",
-    error: "error",
-    pending: "pending",
-    cancelled: "failure",
-  };
-
-  const path = statusPaths[status] || "error";
-  const redirectUrl = `${FRONTEND_URL}/payment/${path}?orderId=${merchantOrderId}`;
-
-  console.log(`Redirecting to: ${redirectUrl}`);
-  return res.redirect(302, redirectUrl);
-}
-
-// Helper function to handle status redirects
-function handleStatusRedirect(res, status, merchantOrderId, queryParams) {
-  if (queryParams.noRedirect === "true") {
-    return res.json({
-      success: true,
-      status,
-      merchantOrderId,
-    });
-  }
-
-  const statusMap = {
-    COMPLETED: "success",
-    FAILED: "failure",
-    CANCELLED: "failure",
-    PENDING: "pending",
-    REFUNDED: "success", // Treat refund as success for now
-  };
-
-  return redirectToFrontend(res, statusMap[status] || "error", merchantOrderId);
-}
-
-// Helper function to handle status errors
-function handleStatusError(res, error, merchantOrderId, queryParams) {
-  if (queryParams.noRedirect === "true") {
-    const statusCode = error.message.includes("timeout") ? 504 : 500;
-    return res.status(statusCode).json({
-      success: false,
-      error: error.message.includes("timeout")
-        ? "Payment gateway timeout"
-        : "Error checking payment status",
-      code: error.message.includes("timeout")
-        ? "GATEWAY_TIMEOUT"
-        : "STATUS_CHECK_FAILED",
-    });
-  }
-
-  return redirectToFrontend(res, "error", merchantOrderId || "unknown");
-}
 
 module.exports = router;
