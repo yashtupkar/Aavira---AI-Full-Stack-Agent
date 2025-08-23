@@ -91,7 +91,6 @@ const Navbar = () => {
     { name: "Home", link: "/" },
     { name: "About", link: "/about" },
     { name: "Pricing", link: "/pricing" },
-    { name: "Terms", link: "/terms-conditions" },
     { name: "Chat bot", link: "/chatbot" },
   ];
   return (

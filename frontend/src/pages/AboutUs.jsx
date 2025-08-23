@@ -332,17 +332,7 @@ function AboutUs() {
         },
       ],
     },
-    {
-      name: "Shreya Yadav",
-      role: "Frontend Developer",
-      image: "/assets/shreya_pf.jpg",
-      socialLinks: [
-        {
-          icon: "linkedin",
-          url: "https://www.linkedin.com/in/shreya-yadav-256a94200/",
-        },
-      ],
-    },
+
     {
       name: "Yash Tupkar",
       role: "Software Engineer (Full Stack)",
@@ -362,6 +352,17 @@ function AboutUs() {
         {
           icon: "linkedin",
           url: "https://www.linkedin.com/in/nitin-kumar-sing/",
+        },
+      ],
+    },
+    {
+      name: "Tirthabrata Sahu",
+      role: "Backend Developer",
+      image: "/assets/Tirthabrata.jpg",
+      socialLinks: [
+        {
+          icon: "linkedin",
+          url: "https://www.linkedin.com/in/tirtha-brata-sahu-647018297/",
         },
       ],
     },

@@ -34,7 +34,6 @@ function Pricing() {
       features: [
         "AI Code Generation",
         "Multi-Language Support",
-        "Manage 5 Projects",
         "Performance Optimization",
         "Better Cloud Hosting",
       ],
@@ -51,7 +50,6 @@ function Pricing() {
       perPerson: "Best Value",
       features: [
         "Full-Stack Development",
-        "Manage 20 Projects",
         "Optimization & Bug Fixes",
         "Dedicated Cloud Hosting",
         "Team Collaboration",

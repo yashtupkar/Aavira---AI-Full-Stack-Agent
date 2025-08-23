@@ -46,7 +46,6 @@ export default function PaymentCheckoutPage() {
   const getPlanDetails = () => {
     const durationOptions = [
       { label: "1 Month", value: 1, discount: 0 },
-      { label: "6 Months", value: 6, discount: 10 },
       { label: "1 Year", value: 12, discount: 20 },
       { label: "2 Years", value: 24, discount: 30 },
     ];
@@ -115,8 +114,8 @@ export default function PaymentCheckoutPage() {
       description: "Flat ₹500 Off",
       minAmount: 100000, // ₹1,000 minimum
     },
-    STUDENT10: {
-      discount: 10,
+    STUDENT50: {
+      discount: 50,
       type: "percentage",
       description: "Student Discount",
       minAmount: 5000, // ₹50 minimum
