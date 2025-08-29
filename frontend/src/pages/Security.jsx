@@ -1,124 +1,3 @@
-// import React from "react";
-// import Navbar from "../components/globalComponents/Navbar";
-// import Footer from "../components/globalComponents/Footer";
-// import Layout from "../layout/layout";
-
-// const Security = () => {
-//   return (
-//     <Layout>
-//       <div className="min-h-screen  bg-gradient-to-b from-gray-900 to-black text-white flex flex-col items-center justify-center px-4 py-6 md:py-16">
-//         <div className="max-w-3xl">
-//           <h1 className="text-4xl md:text-5xl  font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-//             Security at Devplex AI
-//           </h1>
-//           <p className="text-gray-300 mb-6">Last Updated: 1 April 2025</p>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Data Protection & Privacy
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               We employ industry-standard encryption protocols (AES-256, TLS
-//               1.3) to safeguard data in transit and at rest.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Strict access control mechanisms ensure only authorized users can
-//               interact with your data.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Compliant with GDPR, CCPA, and other major data privacy
-//               regulations.
-//             </p>
-//           </section>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Secure AI Development
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               AI models are continuously monitored and optimized to identify and
-//               mitigate potential security vulnerabilities.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Regular security audits and automated threat detection systems
-//               ensure the safety of your applications.
-//             </p>
-//           </section>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Infrastructure Security
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               Deployed on trusted cloud providers with robust physical and
-//               network security measures.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Firewalls, DDoS protection, and advanced intrusion detection
-//               systems are implemented to prevent unauthorized access.
-//             </p>
-//           </section>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Continuous Monitoring & Updates
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               Automated systems provide real-time monitoring of all components
-//               to detect and respond to threats instantly.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Regular updates ensure compliance with the latest security
-//               standards and practices.
-//             </p>
-//           </section>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Secure DevOps (DevSecOps)
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               Integrated security checks throughout CI/CD pipelines to detect
-//               and resolve vulnerabilities early.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Automated compliance checks to ensure adherence to best practices
-//               and regulatory requirements.
-//             </p>
-//           </section>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Incident Response & Recovery
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               Comprehensive backup and disaster recovery plans to maintain data
-//               integrity and availability.
-//             </p>
-//             <p className="text-gray-300 ml-4">
-//               Transparent reporting and communication channels in case of
-//               security incidents.
-//             </p>
-//           </section>
-
-//           <section className="mb-8 text-left">
-//             <h2 className="text-2xl font-semibold mb-2">
-//               Your Security, Our Priority
-//             </h2>
-//             <p className="text-gray-300 ml-4">
-//               At Devplex AI, we are committed to providing you with a secure,
-//               reliable, and efficient platform. Your innovation deserves the
-//               highest level of protection, and we ensure that at every step.
-//             </p>
-//           </section>
-//         </div>
-//       </div>
-//       <Footer />
-//     </Layout>
-//   );
-// };
-
-// export default Security;
 import React from "react";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
@@ -133,11 +12,14 @@ const Security = () => {
             <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
               Security at Devplex AI
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mb-8">Last Updated: 1 April 2025</p>
+            <p className="text-gray-600 dark:text-gray-400 mb-8">
+              Last Updated: 29 Aug 2025
+            </p>
           </header>
 
           {/* Security Sections */}
           <div className="space-y-8">
+            {/* Data Protection */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Data Protection & Privacy
@@ -148,8 +30,8 @@ const Security = () => {
                   1.3) to safeguard data in transit and at rest.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Strict access control mechanisms ensure only authorized users can
-                  interact with your data.
+                  Strict access control mechanisms ensure only authorized users
+                  can interact with your data.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
                   Compliant with GDPR, CCPA, and other major data privacy
@@ -158,14 +40,15 @@ const Security = () => {
               </div>
             </section>
 
+            {/* Secure AI Development */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Secure AI Development
               </h2>
               <div className="space-y-2 pl-4">
                 <p className="text-gray-600 dark:text-gray-300">
-                  AI models are continuously monitored and optimized to identify and
-                  mitigate potential security vulnerabilities.
+                  AI models are continuously monitored and optimized to identify
+                  and mitigate potential security vulnerabilities.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
                   Regular security audits and automated threat detection systems
@@ -174,6 +57,7 @@ const Security = () => {
               </div>
             </section>
 
+            {/* Infrastructure Security */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Infrastructure Security
@@ -190,14 +74,15 @@ const Security = () => {
               </div>
             </section>
 
+            {/* Continuous Monitoring */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Continuous Monitoring & Updates
               </h2>
               <div className="space-y-2 pl-4">
                 <p className="text-gray-600 dark:text-gray-300">
-                  Automated systems provide real-time monitoring of all components
-                  to detect and respond to threats instantly.
+                  Automated systems provide real-time monitoring of all
+                  components to detect and respond to threats instantly.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
                   Regular updates ensure compliance with the latest security
@@ -206,30 +91,32 @@ const Security = () => {
               </div>
             </section>
 
+            {/* DevSecOps */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Secure DevOps (DevSecOps)
               </h2>
               <div className="space-y-2 pl-4">
                 <p className="text-gray-600 dark:text-gray-300">
-                  Integrated security checks throughout CI/CD pipelines to detect
-                  and resolve vulnerabilities early.
+                  Integrated security checks throughout CI/CD pipelines to
+                  detect and resolve vulnerabilities early.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Automated compliance checks to ensure adherence to best practices
-                  and regulatory requirements.
+                  Automated compliance checks to ensure adherence to best
+                  practices and regulatory requirements.
                 </p>
               </div>
             </section>
 
+            {/* Incident Response */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Incident Response & Recovery
               </h2>
               <div className="space-y-2 pl-4">
                 <p className="text-gray-600 dark:text-gray-300">
-                  Comprehensive backup and disaster recovery plans to maintain data
-                  integrity and availability.
+                  Comprehensive backup and disaster recovery plans to maintain
+                  data integrity and availability.
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
                   Transparent reporting and communication channels in case of
@@ -238,6 +125,80 @@ const Security = () => {
               </div>
             </section>
 
+            {/* Code Compliance & Security */}
+            <section className="text-left">
+              <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
+                Code Compliance & Security at Devplex AI
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300 pl-4 mb-4">
+                At Devplex AI, we understand that trust, compliance, and
+                security are non-negotiable in software development. Our
+                platform is built with enterprise-grade safeguards to ensure
+                applications generated are production-ready, secure, and
+                compliant with industry standards.
+              </p>
+
+              <h3 className="text-xl font-medium mt-4 mb-2 text-gray-800 dark:text-gray-200">
+                Code Compliance
+              </h3>
+              <ul className="list-disc list-inside space-y-2 pl-6 text-gray-600 dark:text-gray-300">
+                <li>
+                  Best Practices by Default – Code generated follows established
+                  frameworks (React, Node.js, Express, PostgreSQL, etc.) with
+                  clean architecture.
+                </li>
+                <li>
+                  Linting & Static Analysis – Automated checks for style,
+                  performance, and maintainability.
+                </li>
+                <li>
+                  OWASP Guidelines – Adheres to OWASP Top 10 to prevent
+                  vulnerabilities like SQL injection, XSS, CSRF.
+                </li>
+                <li>
+                  Regulatory Alignment – Configurable for compliance with GDPR,
+                  SOC 2, ISO 27001, HIPAA (where applicable).
+                </li>
+              </ul>
+
+              <h3 className="text-xl font-medium mt-6 mb-2 text-gray-800 dark:text-gray-200">
+                🔒 Security Features
+              </h3>
+              <ul className="list-disc list-inside space-y-2 pl-6 text-gray-600 dark:text-gray-300">
+                <li>
+                  Authentication & Authorization – Built-in secure auth with
+                  role-based access control (RBAC).
+                </li>
+                <li>
+                  Data Encryption – Encryption at rest (AES-256) and in transit
+                  (TLS 1.3).
+                </li>
+                <li>
+                  Secrets Management – API keys, tokens, and environment
+                  variables stored securely (no hardcoding).
+                </li>
+                <li>
+                  Vulnerability Scanning – Continuous security audits and
+                  dependency checks (via tools like Snyk).
+                </li>
+                <li>
+                  Audit Logging – Track all system and user activities for
+                  accountability.
+                </li>
+              </ul>
+
+              <h3 className="text-xl font-medium mt-6 mb-2 text-gray-800 dark:text-gray-200">
+                Why This Matters
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 pl-4">
+                By embedding compliance and security into the code generation
+                pipeline itself, Devplex AI ensures startups and enterprises can
+                ship faster without sacrificing safety—something generic
+                low-code/no-code tools often overlook.
+              </p>
+            </section>
+
+            {/* Closing Statement */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
                 Your Security, Our Priority
