@@ -118,7 +118,7 @@ Do not wrap the response in markdown or add any extraneous text.
     const response = await axios.post(
       API_URL,
       {
-        model: "anthropic/claude-3.7-sonnet",
+        model: "anthropic/claude-sonnet-4",
         messages: [
           {
             role: "user",

@@ -527,7 +527,7 @@ const Home = () => {
     </div>
     <div className="text-left">
       <p className="text-gray-800 dark:text-white text-xs md:text-base font-medium">
-        Claude 3.7 Sonnet is now available!
+        Claude Sonnet 4 is now available!
       </p>
       <p className="text-xs text-gray-600 dark:text-gray-400">
         More powerful and 2x faster
@@ -557,7 +557,7 @@ const Home = () => {
 
         <Testimonials />
 
-        <Pricing />
+        {/* <Pricing /> */}
         <Contact_form />
         <FAQ />
         <Footer />
