@@ -44,7 +44,6 @@ import UsageLimitAlert from "../components/modals/UsageLimitAlert";
 import EmailVerifyAlert from "../components/modals/EmailVerifyAlert";
 import Layout from "../layout/layout";
 import WhatsNewPopup from "../components/modals/WhatsNew";
-import PromptPresets from "../components/HomePageComponents/promptPresets";
 import Hero from "../components/HomePageComponents/Hero";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
