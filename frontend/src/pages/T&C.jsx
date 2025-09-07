@@ -5,7 +5,7 @@ import Footer from "../components/globalComponents/Footer";
 const TermsConditions = () => {
   return (
     <Layout>
-      <div className="min-h-screen bg-white dark:bg-gradient-to-b dark:from-gray-900 dark:to-black text-gray-800 dark:text-white">
+      <div className="min-h-screen pt-10 bg-white dark:bg-gradient-to-b dark:from-gray-900 dark:to-black text-gray-800 dark:text-white">
         <div className="container mx-auto px-4 py-8 md:py-16 max-w-4xl">
           {/* Header */}
           <header className="text-center mb-12">

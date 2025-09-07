@@ -173,7 +173,7 @@ const SignupPage = ({ onClose = () => {} }) => {
     },
   });
 return (
-  <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-white overflow-hidden relative">
+  <div className="min-h-screen  bg-white dark:bg-gray-950 text-gray-900 dark:text-white overflow-hidden relative">
     <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
       {/* Left side - Modern interactive showcase */}
       <div className="hidden md:flex md:w-1/2 p-4">
@@ -181,7 +181,7 @@ return (
       </div>
 
       {/* Right side - Signup form */}
-      <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
+      <div className="w-full h-screen md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
         <div className="w-full max-w-sm">
           <motion.div
             initial={{ opacity: 0, y: -20 }}

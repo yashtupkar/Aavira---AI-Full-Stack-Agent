@@ -8,8 +8,10 @@ import Layout from "../layout/layout";
 const PricingPage = () => {
   return (
     <Layout>
-      <Pricing />
-      <Footer />
+      <div className="pt-10">
+        <Pricing />
+        <Footer />
+      </div>
     </Layout>
   );
 };

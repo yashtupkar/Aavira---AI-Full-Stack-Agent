@@ -159,7 +159,7 @@ const AdminLogin = () => {
         </div>
 
         {/* Right side - Admin login form */}
-        <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
+        <div className="w-full h-screen md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
           <div className="w-full max-w-md bg-white dark:bg-black rounded-2xl overflow-hidden">
             {/* Unauthorized access message */}
 {unauthorized && (
@@ -188,7 +188,7 @@ const AdminLogin = () => {
 )}
 
             {!unauthorized && <> {!isEmailSent  ? (
-              <form onSubmit={handleSendOtp} className="p-8 space-y-6">
+              <form onSubmit={handleSendOtp} className="md:p-8 space-y-6">
                 <div className="text-center">
                        <div onClick={() => {
                   navigate("/");

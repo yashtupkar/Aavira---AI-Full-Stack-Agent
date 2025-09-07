@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 
 function HeroBottom() {
   return (
-    <div className="h-fit bg-transparent pb-20 flex items-center justify-center p-4">
+    <div className="h-fit bg-transparent  flex items-center justify-center">
       <div className="text-white flex flex-col items-center max-w-xl">
         <h2 className="text-lg font-light text-gray-500 dark:text-gray-300  mb-2">
           100+ founders are building with Devplex

@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import AppSideBar from "./globalComponents/AppSideBar";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -23,6 +23,7 @@ import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import Layout from "../layout/layout";
 import Logo from "./globalComponents/Logo";
 import { userData } from "../context/UserDetailContext";
+import { useSelector } from "react-redux";
 
 export default function ChatAssistant() {
   const location = useLocation();
@@ -37,7 +38,10 @@ export default function ChatAssistant() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showSidebar, setShowSidebar] = useState(false);
 
-  const {userDetails} = userData();
+  const navigate = useNavigate();
+
+  const { userDetails } = userData();
+  const {user} = useSelector((state) => state.auth);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -242,7 +246,7 @@ export default function ChatAssistant() {
 
  return (
    <Layout>
-     <div className="fixed w-full h-[92vh] md:pl-20 lg:pl-0 bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
+     <div className="fixed pt-20 w-full h-[98vh] md:pl-20 lg:pl-0 bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
        <div className="flex flex-col flex-1 max-w-6xl mx-auto h-full overflow-hidden">
          {/* Settings panel */}
          {showSettings && (
@@ -401,7 +405,7 @@ export default function ChatAssistant() {
                  </button>
                )}
                <button
-                 onClick={handleSend}
+                 onClick={() => { user? handleSend : navigate('/login') }}
                  disabled={!input.trim() || isTyping}
                  className={`p-1.5 md:p-2 rounded-lg transition-colors ${
                    input.trim() && !isTyping
