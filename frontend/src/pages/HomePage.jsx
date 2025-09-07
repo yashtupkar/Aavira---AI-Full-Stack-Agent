@@ -135,8 +135,8 @@ const Home = () => {
         <Testimonials />
 
         {/* <Pricing /> */}
-        <Contact_form />
-        <FAQ />
+        {/* <Contact_form /> */}
+        {/* <FAQ /> */}
         <Footer />
 
         {isModalOpen && (

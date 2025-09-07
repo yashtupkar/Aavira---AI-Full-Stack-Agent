@@ -163,6 +163,8 @@ const Footer = () => {
                 { label: "Home", link: "/" },
                 { label: "About", link: "/about" },
                 { label: "Pricing", link: "/pricing" },
+                { label: "FAQ", link: "/faq" },
+                { label: "Contact", link: "/contact" }, // Added Contact link below FAQ
               ].map((item) => (
                 <li key={item.label}>
                   <Link

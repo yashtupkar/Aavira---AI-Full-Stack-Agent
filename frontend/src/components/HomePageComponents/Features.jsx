@@ -307,15 +307,15 @@ function Feature() {
             ))}
           </div>
           <div className="flex flex-col md:flex-row items-center justify-center gap-4">
-            <motion.a
+            {/* <motion.a
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               href="#"
               className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-medium transition-colors"
             >
               Start Now
-            </motion.a>
-            <motion.button
+            </motion.a> */}
+            {/* <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => {
@@ -324,7 +324,7 @@ function Feature() {
               className="bg-white/10 dark:bg-white/10 hover:bg-white/20 dark:hover:bg-white/20 text-gray-900 dark:text-white px-8 py-3 rounded-lg font-medium transition-colors border border-gray-300 dark:border-white/20"
             >
               Upgrade
-            </motion.button>
+            </motion.button> */}
           </div>
           <motion.p
             initial={{ opacity: 0 }}

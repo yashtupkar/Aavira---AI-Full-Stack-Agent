@@ -1404,16 +1404,16 @@ const Process = () => {
             whileTap={{ scale: 0.98 }}
             className="inline-block"
           >
-            <button className="px-8 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium text-lg shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 transition-all duration-300">
+            {/* <button className="px-8 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium text-lg shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 transition-all duration-300">
               Start Building with AI
               <span className="ml-2 inline-block transition-transform group-hover:translate-x-1">
                 &rarr;
               </span>
-            </button>
+            </button> */}
           </motion.div>
-          <p className="mt-4 text-gray-500 dark:text-gray-400 text-sm">
+          {/* <p className="mt-4 text-gray-500 dark:text-gray-400 text-sm">
             No credit card required. Get started in seconds.
-          </p>
+          </p> */}
         </motion.div>
       </div>
     </div>

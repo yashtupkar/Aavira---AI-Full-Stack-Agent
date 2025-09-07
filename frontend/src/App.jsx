@@ -43,6 +43,8 @@ import TasksDetail from "./components/AdminComponents/TasksDetail";
 import PaymentComponent from "./pages/PaymentPage";
 import PaymentStatus from "./pages/PaymentStatus";
 import PaymentCheckoutPage from "./pages/PaymentCheckoutPage";
+import FAQ from "./components/HomePageComponents/FaqSection"; // adjust path if needed
+import ContactForm from "./components/HomePageComponents/ContactForm"; // adjust path if needed
 
 const App = () => {
   return (
@@ -55,7 +57,6 @@ const App = () => {
 const AppContent = () => {
   const [userDetails, setUserDetails] = useState("");
   const location = useLocation();
-
 
   useEffect(() => {
     if (window.gtag) {
@@ -109,6 +110,8 @@ const AppContent = () => {
 
           <Route path="calender" element={<CalendarTimeline />} />
         </Route>
+        <Route path="/faq" element={<FAQ />} />
+        <Route path="/contact" element={<ContactForm />} />
       </Routes>
     </>
   );
