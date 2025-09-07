@@ -34,7 +34,6 @@ import {
 
 
 import toast from "react-hot-toast";
-import PromptPresets from "./promptPresets";
 import HeroBottom from "./heroBottom";
 import { v4 as uuidv4 } from "uuid";
 const Hero = () => {
