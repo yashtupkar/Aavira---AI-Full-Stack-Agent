@@ -134,7 +134,7 @@ const Home = () => {
 
         <Testimonials />
 
-        <Pricing />
+        {/* <Pricing /> */}
         <Contact_form />
         <FAQ />
         <Footer />
