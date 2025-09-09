@@ -1,5 +1,6 @@
 import { Server, RefreshCw, Cog } from "lucide-react";
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet";
 
 export default function ServiceDown() {
   const [dots, setDots] = useState(".");
@@ -23,6 +24,9 @@ export default function ServiceDown() {
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-gradient-to-br from-gray-900 to-black p-6">
+      <Helmet>
+        <title>Site Under Maintanance - Devplex</title>
+      </Helmet>
       <div className="w-full max-w-md animate-fade-in">
         <div className="relative overflow-hidden rounded-2xl bg-black p-8 shadow-2xl ring-1 ring-zinc-800/50 backdrop-blur-sm">
           {/* Animated background elements */}

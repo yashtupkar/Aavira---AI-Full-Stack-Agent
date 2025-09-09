@@ -429,7 +429,6 @@ const Hero = () => {
           ))}
         </div>
       </div>
-
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         whileInView={{ scale: 1, opacity: 1 }}
@@ -457,11 +456,10 @@ const Hero = () => {
           damping: 10,
           delay: 0.3,
         }}
-        className="text-2xl sm:text-5xl md:text-6xl   bg-gradient-to-r from-gray-900 dark:from-white via-blue-600 dark:via-blue-200 to-gray-900 dark:to-white bg-clip-text text-transparent relative z-10"
+        className="text-4xl md:text-6xl  mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent"
       >
         Build faster, Launch smarter.
       </motion.h1>
-
       <motion.p
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -474,7 +472,6 @@ const Hero = () => {
       >
         Your instant MVP machine with AI-powered development
       </motion.p>
-
       {showlimitExceedAlert && (
         <motion.div
           initial={{ opacity: 0, y: 10, scale: 0.95 }}
@@ -503,7 +500,6 @@ const Hero = () => {
           </div>
         </motion.div>
       )}
-
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -562,6 +558,10 @@ const Hero = () => {
           } px-5 py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none text-sm md:text-lg    focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
           autoFocus
         />
+
+        <div className="absolute bottom-20 right-4 text-xs text-gray-400 dark:text-gray-500">
+          {prompt.length}/1500
+        </div>
 
         <div className="flex justify-between p-1.5 md:p-3 items-center w-full bg-gray-100/50 dark:bg-zinc-900/50 rounded-b-2xl border-t border-gray-200 dark:border-gray-800">
           <div className="flex gap-2">
@@ -656,49 +656,72 @@ const Hero = () => {
           </div>
         </div>
       </motion.div>
-      <div className=" flex flex-wrap mt-4 mb-4 justify-center gap-2 ">
+      <div className="flex flex-wrap items-center mt-6 mb-6 justify-center gap-3">
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          whileInView={{ scale: 1, opacity: 1, y: 0 }}
           transition={{
             duration: 0.6,
             ease: [0.16, 1, 0.3, 1],
-            delay: 0.2,
+            delay: 0.1,
           }}
-          className="w-fit py-1  px-2  mb-2 rounded-xl border border-gray-300 dark:border-zinc-600  flex items-center gap-2 text-sm"
+          whileHover={{
+            y: -5,
+            transition: { duration: 0.2 },
+          }}
+          className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
         >
-          <GraduationCap size={18} />
-          <p className="truncate max-w-[150px]">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="relative z-10 p-1.5 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg text-white">
+            <GraduationCap size={16} />
+          </div>
+          <p className="relative z-10 text-xs md:text-base truncate max-w-[100px] md:max-w-[160px] text-gray-700 dark:text-gray-200 font-medium">
             Create edutech platform for the next gen students
           </p>
         </motion.div>
+
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          whileInView={{ scale: 1, opacity: 1, y: 0 }}
           transition={{
             duration: 0.6,
             ease: [0.16, 1, 0.3, 1],
             delay: 0.2,
           }}
-          className="w-fit py-1 px-2  mb-2 rounded-xl border border-gray-300 dark:border-zinc-600  flex items-center gap-2 text-sm"
+          whileHover={{
+            y: -5,
+            transition: { duration: 0.2 },
+          }}
+          className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
         >
-          <LayoutList size={18} />
-          <p className="truncate max-w-[150px]">
-            Develop a saas platform to manage tasks
+          <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-teal-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="relative z-10 p-1.5 bg-gradient-to-br from-green-500 to-teal-600 rounded-lg text-white">
+            <LayoutList size={16} />
+          </div>
+          <p className="relative z-10  text-xs md:text-base truncate max-w-[100px] md:max-w-[160px] text-gray-700 dark:text-gray-200 font-medium">
+            Develop a SaaS platform to manage tasks
           </p>
         </motion.div>
+
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          whileInView={{ scale: 1, opacity: 1, y: 0 }}
           transition={{
             duration: 0.6,
             ease: [0.16, 1, 0.3, 1],
-            delay: 0.2,
+            delay: 0.3,
           }}
-          className="w-fit py-1 px-2  mb-2 rounded-xl border border-gray-300 dark:border-zinc-600  flex items-center gap-2 text-sm"
+          whileHover={{
+            y: -5,
+            transition: { duration: 0.2 },
+          }}
+          className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
         >
-          <BicepsFlexed size={18} />
-          <p className="truncate max-w-[150px]">
+          <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 to-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="relative z-10 p-1.5 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg text-white">
+            <BicepsFlexed size={16} />
+          </div>
+          <p className="relative  text-xs md:text-base truncate max-w-[100px] md:max-w-[160px] text-gray-700 dark:text-gray-200 font-medium">
             Create fitness app to track workouts
           </p>
         </motion.div>
@@ -718,7 +741,6 @@ const Hero = () => {
           />
         </div>
       )}
-
       {/* Additional Features Section */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}

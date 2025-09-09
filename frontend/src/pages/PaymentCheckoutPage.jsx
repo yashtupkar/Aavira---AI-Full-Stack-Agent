@@ -17,6 +17,8 @@ import Navbar from "../components/globalComponents/Navbar";
 import Logo from "../components/globalComponents/Logo";
 import { useSelector } from "react-redux";
 import axios from "axios";
+import Layout from "../layout/layout";
+import { Helmet } from "react-helmet";
 
 export default function PaymentCheckoutPage() {
   const location = useLocation();
@@ -469,9 +471,11 @@ export default function PaymentCheckoutPage() {
   }
 
   return (
-    <>
-      <Navbar />
-      <div className="min-h-screen bg-gray-50 dark:bg-black py-20 px-4">
+    <Layout>
+      <Helmet>
+        <title>Payment Checkout - Devplex</title>
+      </Helmet>
+      <div className="min-h-screen max-w-5xl mx-auto  bg-gray-50 dark:bg-black pt-30 pb-10 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8 flex items-center gap-3">
             <button
@@ -893,6 +897,6 @@ export default function PaymentCheckoutPage() {
           </div>
         </div>
       </div>
-    </>
+    </Layout>
   );
 }

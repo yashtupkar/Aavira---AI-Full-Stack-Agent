@@ -45,6 +45,8 @@ import EmailVerifyAlert from "../components/modals/EmailVerifyAlert";
 import Layout from "../layout/layout";
 import WhatsNewPopup from "../components/modals/WhatsNew";
 import Hero from "../components/HomePageComponents/Hero";
+import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
+import { Helmet } from "react-helmet";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -124,14 +126,18 @@ const Home = () => {
 
   return (
     <Layout>
+      <Helmet>
+        <title>Devplex - AI Website Builder</title>
+      </Helmet>
       <EmailVerifyAlert />
       <div className={`bg-black h-full min-h-screen  `}>
         <UpgradePopup />
-<Hero/>
+        <Hero />
         <Process />
         <Feature />
 
         <Testimonials />
+        <JoinWaitlist />
 
         {/* <Pricing /> */}
         {/* <Contact_form /> */}

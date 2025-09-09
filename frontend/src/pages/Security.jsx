@@ -1,10 +1,14 @@
 import React from "react";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
+import { Helmet } from "react-helmet";
 
 const Security = () => {
   return (
     <Layout>
+      <Helmet>
+        <title>Security - Devplex</title>
+      </Helmet>
       <div className="min-h-screen pt-10 bg-white dark:bg-gradient-to-b dark:from-gray-900 dark:to-black text-gray-800 dark:text-white">
         <div className="container mx-auto px-4 py-8 md:py-16 max-w-4xl">
           {/* Header */}

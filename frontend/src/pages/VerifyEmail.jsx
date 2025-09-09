@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import Logo from "../components/globalComponents/Logo";
+import { Helmet } from "react-helmet";
 
 const VerifyEmail = () => {
   const [otp, setOtp] = useState("");
@@ -117,6 +118,9 @@ const VerifyEmail = () => {
 
 return (
   <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white overflow-hidden relative">
+    <Helmet>
+      <title>Account Verification - Devplex</title>
+    </Helmet>
     <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
       {/* Left side - Modern interactive showcase */}
       <div className="hidden md:flex md:w-1/2 p-4">
@@ -129,7 +133,7 @@ return (
           <div className="p-8">
             <div className="text-center mb-8">
               <div className="mx-auto flex items-center justify-center h-12 mb-4">
-                <Logo/>
+                <Logo />
               </div>
               <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
                 Verify Your Email

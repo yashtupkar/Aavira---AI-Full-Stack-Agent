@@ -3,17 +3,18 @@ const EMAIL_VERIFY_TEMPLATE = `
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-  <title>Email Verify</title>
+  <title>Verify Your Email - DevPlex</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" type="text/css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" type="text/css">
   <style type="text/css">
     body {
       margin: 0;
       padding: 0;
-      font-family: 'Open Sans', sans-serif;
-      background: #E5E5E5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #334155;
     }
 
     table, td {
@@ -23,74 +24,183 @@ const EMAIL_VERIFY_TEMPLATE = `
     .container {
       width: 100%;
       max-width: 500px;
-      margin: 70px 0px;
+      margin: 40px auto;
       background-color: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 5px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+      padding: 40px 30px 30px;
+      text-align: center;
+      color: white;
     }
 
     .main-content {
-      padding: 48px 30px 40px;
-      color: #000000;
+      padding: 40px 30px;
     }
 
-    .button {
-      width: 100%;
-      background: #22D172;
-      text-decoration: none;
-      display: inline-block;
-      padding: 10px 0;
-      color: #fff;
-      font-size: 14px;
+    .footer {
+      padding: 24px 30px;
+      background: #F8FAFC;
       text-align: center;
-      font-weight: bold;
-      border-radius: 7px;
+      font-size: 12px;
+      color: #64748B;
+    }
+
+    .otp-container {
+      background: #F1F5F9;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 24px 0;
+      text-align: center;
+    }
+
+    .otp-code {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      color: #6366F1;
+      padding: 16px 0;
+      font-family: 'Courier New', monospace;
+    }
+
+    .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .email-highlight {
+      background: #F1F5F9;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+      font-weight: 500;
+      color: #6366F1;
+      text-align: center;
     }
 
     @media only screen and (max-width: 480px) {
       .container {
-        width: 80% !important;
+        width: 90% !important;
+        margin: 20px auto;
       }
-
-      .button {
-        width: 50% !important;
+      
+      .header, .main-content, .footer {
+        padding: 24px 20px;
+      }
+      
+      .otp-code {
+        font-size: 24px;
+        letter-spacing: 6px;
       }
     }
   </style>
 </head>
 
 <body>
-  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#F6FAFB">
+  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#f8fafc">
     <tbody>
       <tr>
         <td valign="top" align="center">
           <table class="container" width="600" cellspacing="0" cellpadding="0" border="0">
             <tbody>
+              <!-- Header Section -->
+              <tr>
+                <td class="header">
+                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div class="icon">✅</div>
+                          <h1 style="margin: 0 0 8px; font-size: 28px; font-weight: 700;">Verify Your Email</h1>
+                          <p style="margin: 0; opacity: 0.9; font-size: 16px; font-weight: 400;">Secure your DevPlex account</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+              
+              <!-- Main Content -->
               <tr>
                 <td class="main-content">
                   <table width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tbody>
                       <tr>
-                        <td style="padding: 0 0 24px; font-size: 18px; line-height: 150%; font-weight: bold;">
-                          Verify your email
+                        <td style="padding: 0 0 16px; font-size: 16px; line-height: 160%;">
+                          Hello,
                         </td>
                       </tr>
                       <tr>
-                        <td style="padding: 0 0 10px; font-size: 14px; line-height: 150%;">
-                          You are just one step away to verify your account for this email: <span style="color: #4C83EE;">{{email}}</span>.
+                        <td style="padding: 0 0 16px; font-size: 16px; line-height: 160%;">
+                          You're just one step away from verifying your DevPlex account. We've sent this verification code to:
+                        </td>
+                      </tr>
+                      
+                      <!-- Email Highlight -->
+                      <tr>
+                        <td>
+                          <div class="email-highlight">
+                            <strong>{{email}}</strong>
+                          </div>
+                        </td>
+                      </tr>
+                      
+                      <tr>
+                        <td style="padding: 16px 0 8px; font-size: 16px; line-height: 160%; text-align: center;">
+                          <strong>Your verification code:</strong>
+                        </td>
+                      </tr>
+                      
+                      <!-- OTP Container -->
+                      <tr>
+                        <td>
+                          <div class="otp-container">
+                            <div class="otp-code">{{otp}}</div>
+                            <p style="margin: 0; font-size: 14px; color: #64748B;">This code will expire in 24 hours</p>
+                          </div>
+                        </td>
+                      </tr>
+                      
+                      <tr>
+                        <td style="padding: 16px 0 8px; font-size: 14px; line-height: 160%; color: #64748B;">
+                          For security reasons, please do not share this code with anyone. DevPlex will never ask you for your verification code.
+                        </td>
+                      </tr>
+                      
+                      <tr>
+                        <td style="padding: 24px 0 8px; font-size: 14px; line-height: 160%;">
+                          If you didn't request this code, please ignore this email or contact our support team if you have concerns.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+              
+              <!-- Footer -->
+              <tr>
+                <td class="footer">
+                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tbody>
+                      <tr>
+                        <td style="padding: 0 0 8px;">
+                          Need help? Contact our support team at <a href="mailto:support@devplex.com" style="color: #6366F1; text-decoration: none;">support@devplex.com</a>
                         </td>
                       </tr>
                       <tr>
-                        <td style="padding: 0 0 16px; font-size: 14px; line-height: 150%; font-weight: 700;">
-                          Use below OTP to verify your account.
+                        <td style="padding: 0 0 8px;">
+                          © 2023 DevPlex. All rights reserved.
                         </td>
                       </tr>
                       <tr>
-                        <td style="padding: 0 0 24px;">
-                          <p class="button" >{{otp}}</p>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="padding: 0 0 10px; font-size: 14px; line-height: 150%;">
-                          This OTP is valid for 24 hours.
+                        <td>
+                          <a href="#" style="color: #64748B; text-decoration: underline;">Privacy Policy</a> • 
+                          <a href="#" style="color: #64748B; text-decoration: underline;">Terms of Service</a>
                         </td>
                       </tr>
                     </tbody>
@@ -357,9 +467,220 @@ const ADMIN_VERIFY_TEMPLATE = `
 </html>
 `;
 
+const JOIN_WAITING_LIST_TEMPLATE = `
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+  <title>Welcome to DevPlex Waitlist</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" type="text/css">
+  <style type="text/css">
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    table, td {
+      border-collapse: collapse;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      margin: 40px auto;
+      background-color: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 5px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+      padding: 40px 30px 30px;
+      text-align: center;
+      color: white;
+    }
+
+    .main-content {
+      padding: 40px 30px;
+    }
+
+    .footer {
+      padding: 24px 30px;
+      background: #F8FAFC;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+    }
+
+    .highlight {
+      background: #F1F5F9;
+      padding: 16px;
+      border-radius: 12px;
+      margin: 20px 0;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .social-links a {
+      display: inline-block;
+      margin: 0 8px;
+      color: #6366F1;
+      text-decoration: none;
+    }
+
+    @media only screen and (max-width: 480px) {
+      .container {
+        width: 90% !important;
+        margin: 20px auto;
+      }
+      
+      .header, .main-content, .footer {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#f8fafc">
+    <tbody>
+      <tr>
+        <td valign="top" align="center">
+          <table class="container" width="600" cellspacing="0" cellpadding="0" border="0">
+            <tbody>
+              <!-- Header Section -->
+              <tr>
+                <td class="header">
+                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div class="icon">🚀</div>
+                          <h1 style="margin: 0 0 8px; font-size: 28px; font-weight: 700;">You're on the Waitlist!</h1>
+                          <p style="margin: 0; opacity: 0.9; font-size: 16px; font-weight: 400;">Thank you for joining DevPlex</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+              
+              <!-- Main Content -->
+              <tr>
+                <td class="main-content">
+                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tbody>
+                      <tr>
+                        <td style="padding: 0 0 16px; font-size: 16px; line-height: 160%;">
+                          Hello there,
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 0 16px; font-size: 16px; line-height: 160%;">
+                          Thank you for joining the DevPlex waitlist! We're excited to have you on board and can't wait to show you what we've been building.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 0 16px; font-size: 16px; line-height: 160%;">
+                          We've added the following email address to our waitlist:
+                        </td>
+                      </tr>
+                      
+                      <!-- Email Highlight -->
+                      <tr>
+                        <td>
+                          <div class="highlight">
+                            <strong style="font-size: 18px; color: #6366F1;">{{email}}</strong>
+                          </div>
+                        </td>
+                      </tr>
+                      
+                      <tr>
+                        <td style="padding: 16px 0 8px; font-size: 16px; line-height: 160%;">
+                          <strong>What happens next?</strong>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 0 4px; font-size: 15px; line-height: 160%;">
+                          ✅ We'll notify you as soon as DevPlex launches
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 0 4px; font-size: 15px; line-height: 160%;">
+                          ✅ You'll get early access to all templates and resources
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 0 4px; font-size: 15px; line-height: 160%;">
+                          ✅ Exclusive launch discounts will be sent to you
+                        </td>
+                      </tr>
+                      
+                      <tr>
+                        <td style="padding: 24px 0 8px; font-size: 16px; line-height: 160%;">
+                          In the meantime, follow us on social media to stay updated with our progress and get a sneak peek of what's coming!
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+              
+              <!-- Footer -->
+              <tr>
+                <td class="footer">
+                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tbody>
+                      <tr>
+                        <td style="padding: 0 0 16px;">
+                          <div class="social-links">
+                            <a href="#" style="color: #6366F1; text-decoration: none; font-weight: 500;">Twitter</a> • 
+                            <a href="#" style="color: #6366F1; text-decoration: none; font-weight: 500;">LinkedIn</a> • 
+                            <a href="#" style="color: #6366F1; text-decoration: none; font-weight: 500;">Instagram</a>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 0 0 8px;">
+                          © 2023 DevPlex. All rights reserved.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <a href="#" style="color: #64748B; text-decoration: underline;">Unsubscribe</a> • 
+                          <a href="#" style="color: #64748B; text-decoration: underline;">Privacy Policy</a>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>`;
+
 
 module.exports = {
   EMAIL_VERIFY_TEMPLATE,
   PASSWORD_RESET_TEMPLATE,
-  ADMIN_VERIFY_TEMPLATE
+  ADMIN_VERIFY_TEMPLATE,
+  JOIN_WAITING_LIST_TEMPLATE
 };

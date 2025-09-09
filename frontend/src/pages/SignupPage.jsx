@@ -15,6 +15,7 @@ import DevplexChatUI from "../components/signUpComponent";
 import { useGoogleLogin } from "@react-oauth/google";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import Logo from "../components/globalComponents/Logo";
+import { Helmet } from "react-helmet";
 
 // Replace this with your actual logo import
 
@@ -174,6 +175,9 @@ const SignupPage = ({ onClose = () => {} }) => {
   });
 return (
   <div className="min-h-screen  bg-white dark:bg-gray-950 text-gray-900 dark:text-white overflow-hidden relative">
+    <Helmet>
+      <title>User Sign Up - Devplex</title>
+    </Helmet>
     <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
       {/* Left side - Modern interactive showcase */}
       <div className="hidden md:flex md:w-1/2 p-4">
@@ -190,10 +194,13 @@ return (
             className="mb-8 text-center"
           >
             {/* Logo at the top */}
-            <div onClick={() => {
-                 navigate("/");
-               }} className="flex justify-center mb-3">
-             <Logo/>
+            <div
+              onClick={() => {
+                navigate("/");
+              }}
+              className="flex justify-center mb-3"
+            >
+              <Logo />
             </div>
 
             <h1 className="text-xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">
@@ -254,78 +261,78 @@ return (
             onSubmit={handleSubmit}
             className="space-y-5"
           >
-           <div className="group">
-                       <label
-                         htmlFor="email"
-                         className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
-                       >
-                         Email address
-                       </label>
-                       <div className="relative">
-                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                           <Mail className="text-gray-400 dark:text-gray-500 h-5 w-5" />
-                         </div>
-                         <input
-                           type="email"
-                           id="email"
-                           placeholder="Email"
-                           value={email}
-                           onChange={(e) => setEmail(e.target.value)}
-                           className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
-                           required
-                         />
-                         {validateEmail(email) && (
-                           <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                             <svg
-                               className="h-5 w-5 text-green-500 dark:text-green-400"
-                               fill="none"
-                               viewBox="0 0 24 24"
-                               stroke="currentColor"
-                             >
-                               <path
-                                 strokeLinecap="round"
-                                 strokeLinejoin="round"
-                                 strokeWidth={2}
-                                 d="M5 13l4 4L19 7"
-                               />
-                             </svg>
-                           </div>
-                         )}
-                       </div>
-                     </div>
+            <div className="group">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
+              >
+                Email address
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Mail className="text-gray-400 dark:text-gray-500 h-5 w-5" />
+                </div>
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  required
+                />
+                {validateEmail(email) && (
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                    <svg
+                      className="h-5 w-5 text-green-500 dark:text-green-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                  </div>
+                )}
+              </div>
+            </div>
 
             <div className="group">
-             <label
-                            htmlFor="password"
-                            className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
-                          >
-                            Password
-                          </label>
-                          <div className="relative">
-                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                              <Lock className="text-gray-400 dark:text-gray-500 h-5 w-5" />
-                            </div>
-                            <input
-                              type={showPassword ? "text" : "password"}
-                              id="password"
-                              placeholder="••••••••"
-                              value={password}
-                              onChange={(e) => setPassword(e.target.value)}
-                              className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
-                              required
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword(!showPassword)}
-                              className="cursor-pointer absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
-                            >
-                              {showPassword ? (
-                                <FiEyeOff className="h-5 w-5" />
-                              ) : (
-                                <FiEye className="h-5 w-5" />
-                              )}
-                            </button>
-                          </div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Lock className="text-gray-400 dark:text-gray-500 h-5 w-5" />
+                </div>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="cursor-pointer absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+                >
+                  {showPassword ? (
+                    <FiEyeOff className="h-5 w-5" />
+                  ) : (
+                    <FiEye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
 
               {/* Password strength indicator */}
               {password && (

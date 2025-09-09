@@ -23,6 +23,7 @@ import {
 import Footer from "../components/globalComponents/Footer";
 import { useSelector } from "react-redux";
 import Layout from "../layout/layout";
+import { Helmet } from "react-helmet";
 
 // Animation variants
 const sectionVariants = {
@@ -371,6 +372,9 @@ function AboutUs() {
   return (
     <div className={darkMode ? "dark" : ""}>
       <Layout>
+        <Helmet>
+          <title>About - Devplex</title>
+        </Helmet>
         <div className="min-h-screen bg-gradient-to-b from-gray-50 via-gray-100 to-gray-200 dark:from-black dark:via-gray-900 dark:to-black transition-colors duration-300">
           {/* Dark mode toggle */}
           <button

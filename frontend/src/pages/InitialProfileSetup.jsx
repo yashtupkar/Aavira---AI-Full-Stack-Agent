@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import Loader from "../components/globalComponents/Loader";
 import axios from "axios";
 import { User, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import { Helmet } from "react-helmet";
 
 const InitialProfileSetup = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -575,6 +576,9 @@ const InitialProfileSetup = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
     >
+      <Helmet>
+        <title>Profile Setup - Devplex</title>
+      </Helmet>
       <div className="absolute top-0 left-0 w-full flex items-center border-b border-gray-600 px-4 py-2">
         <img
           src="/assets/logo.png"
@@ -599,14 +603,7 @@ const InitialProfileSetup = () => {
             alt="Devplex AI Logo"
             className="h-14 mb-4 w-auto self-center group-hover:scale-110 transition-transform duration-300"
           />
-          {/* <motion.h1
-            className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-3"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-          >
-            Welcome to DevPlex
-          </motion.h1> */}
+       
           <motion.p
             className="text-gray-400 text-sm sm:text-base"
             initial={{ opacity: 0 }}

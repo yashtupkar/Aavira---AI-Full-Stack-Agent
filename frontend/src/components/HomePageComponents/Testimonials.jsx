@@ -102,7 +102,7 @@ function Testimonials() {
       <div className="max-w-7xl mx-auto flex flex-col items-center relative z-10">
         {/* Header section with modern styling */}
         <div className="text-center mb-12 md:mb-20">
-          <motion.div
+          {/* <motion.div
             initial={{ scale: 0.9 }}
             whileInView={{ scale: 1 }}
             transition={{ duration: 0.5 }}
@@ -112,6 +112,24 @@ function Testimonials() {
             <span className="text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
               Testimonials
             </span>
+          </motion.div> */}
+          <motion.div className="flex justify-center mb-8">
+            <motion.div
+              animate={{
+                scale: [1, 1.1, 1],
+                rotate: [0, 5, -5, 0],
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              🌟
+            </motion.div>
+            <motion.span className="ml-1 text-sm md:text-lg  text-gray-600 dark:text-white">
+              Testimonials
+            </motion.span>
           </motion.div>
           <motion.h1
             className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent"
