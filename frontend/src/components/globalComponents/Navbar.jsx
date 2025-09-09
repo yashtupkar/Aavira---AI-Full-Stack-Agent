@@ -25,13 +25,12 @@ import { toast } from "react-hot-toast";
 import { fetchUserData } from "../../../redux/authActions";
 import { Link } from "react-router-dom";
 import { DropdownMenu } from "./Dropdown";
-import UpgradePremiumbtn from "../buttons/UpgradePremiumbtn";
-import { GiTwoCoins } from "react-icons/gi";
 import { userData } from "../../context/UserDetailContext";
 import { ThemeToggle } from "./ThemeTogler";
 import TokenCounter from "./tokenCounterUpgrade";
 import Logo from "../globalComponents/Logo";
 import { TbMenuDeep } from "react-icons/tb";
+import { motion } from "framer-motion";
 
 const Navbar = ({ scrollContainerRef }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -119,9 +118,14 @@ const Navbar = ({ scrollContainerRef }) => {
   ];
 
   return (
-    <div className="fixed top-2 left-0 right-0 z-50">
-      <nav
-        className={`w-[90%] md:w-[70%] mx-auto rounded-full transition-all duration-300 
+   <motion.div 
+  className="fixed top-2 left-0 right-0 z-50"
+  initial={{ y: -50, opacity: 0 }}
+  animate={{ y: 0, opacity: 1 }}
+  transition={{ duration: 1.0, ease: "easeOut" }}
+>
+  <nav
+    className={`w-[90%] md:w-[70%] mx-auto rounded-full transition-all duration-300 
         py-2 px-4 sm:px-10 md:px-8 flex items-center justify-between 
           ${
             isScrolled
@@ -129,7 +133,7 @@ const Navbar = ({ scrollContainerRef }) => {
               : "bg-transparent border-transparent"
           }
           text-black dark:text-white`}
-      >
+  >
         {/* Logo + Desktop Nav */}
         <div className="flex items-center gap-4">
           <div
@@ -371,7 +375,7 @@ const Navbar = ({ scrollContainerRef }) => {
           </div>
         )}
       </nav>
-    </div>
+    </motion.div>
   );
 };
 

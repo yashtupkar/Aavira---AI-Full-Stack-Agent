@@ -500,6 +500,7 @@ const Hero = () => {
           </div>
         </motion.div>
       )}
+
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -508,7 +509,7 @@ const Hero = () => {
           duration: 0.6,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="flex flex-col items-center w-full overflow-hidden bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm max-w-3xl border border-gray-300 dark:border-gray-700 rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-10  transition-all"
+        className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl overflow-hidden bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-300 dark:border-gray-700 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-10 transition-all  "
       >
         {(isLoading || previewUrl) && (
           <div className="bg-gray-100 dark:bg-black/50 w-full rounded-xl p-4 h-fit">
@@ -545,7 +546,6 @@ const Hero = () => {
           type="text"
           placeholder={`Ask Devplex to create ${placeholder}`}
           value={prompt}
-          rows={5}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -553,13 +553,13 @@ const Hero = () => {
               if (!loading) handleGenerate();
             }
           }}
-          className={`w-full ${
+          className={`w-full h-40 md:h-48 ${
             isPromptEnhancing ? "animate-pulse" : ""
           } px-5 py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none text-sm md:text-lg    focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
           autoFocus
         />
 
-        <div className="absolute bottom-20 right-4 text-xs text-gray-400 dark:text-gray-500">
+        <div className="absolute bottom-14 md:bottom-20 right-4 text-xs text-gray-400 dark:text-gray-500">
           {prompt.length}/1500
         </div>
 
@@ -639,7 +639,7 @@ const Hero = () => {
               disabled={loading}
               whileHover={!loading ? { scale: 1.03 } : {}}
               whileTap={!loading ? { scale: 0.97 } : {}}
-              className="px-5 py-2.5 text-sm cursor-pointer font-medium bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-5 py-2.5 text-sm cursor-pointer font-medium bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2]  text-white rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {loading ? (
                 <>
@@ -656,6 +656,7 @@ const Hero = () => {
           </div>
         </div>
       </motion.div>
+
       <div className="flex flex-wrap items-center mt-6 mb-6 justify-center gap-3">
         <motion.div
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -726,6 +727,7 @@ const Hero = () => {
           </p>
         </motion.div>
       </div>
+
       {isPreviewOpen && (
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center">
           <button

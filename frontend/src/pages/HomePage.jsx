@@ -47,6 +47,8 @@ import WhatsNewPopup from "../components/modals/WhatsNew";
 import Hero from "../components/HomePageComponents/Hero";
 import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
+import CTAButton from "../components/HomePageComponents/CTAButton";
+import NewFooter from "../components/HomePageComponents/Footer";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -138,11 +140,8 @@ const Home = () => {
 
         <Testimonials />
         <JoinWaitlist />
-
-        {/* <Pricing /> */}
-        {/* <Contact_form /> */}
-        {/* <FAQ /> */}
-        <Footer />
+        <CTAButton/>
+        <Footer/>
 
         {isModalOpen && (
           <WaitingScreen

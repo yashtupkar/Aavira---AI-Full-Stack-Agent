@@ -12,12 +12,12 @@ const Security = () => {
       <div className="min-h-screen pt-10 bg-white dark:bg-gradient-to-b dark:from-gray-900 dark:to-black text-gray-800 dark:text-white">
         <div className="container mx-auto px-4 py-8 md:py-16 max-w-4xl">
           {/* Header */}
-          <header className="text-center mb-8">
+          <header className="text-left mb-8">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
-              Security at Devplex AI
+              Security - Devplex 
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mb-8">
-              Last Updated: 29 Aug 2025
+              Effective Date: 29 Aug 2025
             </p>
           </header>
 
