@@ -10,7 +10,7 @@ const Layout = ({ children }) => {
 
   return (
     <div className="app-container flex h-screen bg-gray-50 dark:bg-gray-900">
-      <AppSideBar/>
+  
       <div className="content-wrapper flex-1 flex flex-col overflow-hidden">
         {/* Pass the ref as a prop to the Navbar */}
         <Navbar scrollContainerRef={mainContentRef} />
