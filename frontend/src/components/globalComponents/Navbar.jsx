@@ -118,14 +118,14 @@ const Navbar = ({ scrollContainerRef }) => {
   ];
 
   return (
-   <motion.div 
-  className="fixed top-2 left-0 right-0 z-50"
-  initial={{ y: -50, opacity: 0 }}
-  animate={{ y: 0, opacity: 1 }}
-  transition={{ duration: 1.0, ease: "easeOut" }}
->
-  <nav
-    className={`w-[90%] md:w-[70%] mx-auto rounded-full transition-all duration-300 
+    <motion.div
+      className="fixed top-2 left-0 right-0 z-50"
+      initial={{ y: -50, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 1.0, ease: "easeOut" }}
+    >
+      <nav
+        className={`w-[90%] md:w-[90%] lg:w-[70%] mx-auto rounded-full transition-all duration-300 
         py-2 px-4 sm:px-10 md:px-8 flex items-center justify-between 
           ${
             isScrolled
@@ -133,7 +133,7 @@ const Navbar = ({ scrollContainerRef }) => {
               : "bg-transparent border-transparent"
           }
           text-black dark:text-white`}
-  >
+      >
         {/* Logo + Desktop Nav */}
         <div className="flex items-center gap-4">
           <div
@@ -143,7 +143,6 @@ const Navbar = ({ scrollContainerRef }) => {
             <Logo />
             <h1 className="text-xl md:text-2xl ">Devplex</h1>
           </div>
-        
 
           <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
             {menuItems.map((item, index) => (
@@ -152,7 +151,6 @@ const Navbar = ({ scrollContainerRef }) => {
                   to={item.link}
                   className="flex  items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
                 >
-               
                   <span className="relative">
                     {item.name}
                     <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 rounded-full group-hover:w-full"></span>
@@ -168,7 +166,9 @@ const Navbar = ({ scrollContainerRef }) => {
           <span className="hidden md:block"> {!user && <ThemeToggle />}</span>
           {user ? (
             <>
-              <span className="hidden md:block"><TokenCounter /></span>
+              <span className="hidden md:block">
+                <TokenCounter />
+              </span>
 
               <div className="flex items-center gap-2">
                 <DropdownMenu username={user?.name} avatar={userAvatar} />
@@ -195,25 +195,10 @@ const Navbar = ({ scrollContainerRef }) => {
           )}
 
           {/* Mobile Section */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <div className="flex gap-1 items-center">
-              {user && (
-                <div
-                  onClick={() => navigate("/profile")}
-                  className="cursor-pointer hidden md:block"
-                >
-                  <Avatar
-                    src={userAvatar}
-                    name={!user?.name ? user?.email : user?.name}
-                    alt="User Avatar"
-                    size={32}
-                    className="rounded-full "
-                    textSizeRatio={2}
-                  />
-                </div>
-              )}
               <button
-                className="menu-button w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 bg-black text-white transition-colors"
+                className="menu-button lg:hidden w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 dark:bg-white bg-black dark:text-gray-600 text-white transition-colors"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-label="Toggle menu"
               >
