@@ -267,7 +267,7 @@ return (
                 <Trash2 size={18} /> Clear Chat
               </button>
               <div className="text-xs text-gray-500 dark:text-gray-400 text-center md:text-right bg-white dark:bg-gray-800/50 py-1.5 px-3 rounded-lg">
-                Model: Gemini-1.5-pro • Temperature: 0.7
+                Model: Deepseek R1 • Temperature: 0.7
               </div>
             </div>
           </div>
@@ -291,7 +291,7 @@ return (
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-[70vh] text-center text-gray-500 dark:text-gray-500">
               <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 shadow-lg mb-6">
-                <Logo width={32} height={32} />
+                <Logo width={32} height={22} />
               </div>
               <h2 className="text-xl md:text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-200">
                 How can I help you today?
