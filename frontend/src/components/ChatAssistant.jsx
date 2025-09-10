@@ -481,6 +481,7 @@ import {
   User,
   X,
   AlertCircle,
+  CircleStop,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -497,16 +498,7 @@ export default function ChatAssistant() {
   const location = useLocation();
   const { prompt } = location.state || {};
   const apiURL = import.meta.env.VITE_BASE_URL;
-  const [messages, setMessages] = useState([
-    {
-      role: "ai",
-      content: "Hello! How can I assist you today?",
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    },
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -959,7 +951,7 @@ export default function ChatAssistant() {
                   } items-start gap-3 md:gap-4`}
                 >
                   <div
-                    className={`flex-shrink-0 mt-1 rounded-2xl p-1.5 md:p-2 ${
+                    className={`flex-shrink-0 mt-1 hidden sm:block rounded-2xl p-1.5 md:p-2 ${
                       msg.role === "user"
                         ? "bg-blue-100 dark:bg-blue-900/30"
                         : "bg-gray-100 dark:bg-gray-800"
@@ -1108,23 +1100,21 @@ export default function ChatAssistant() {
                 {isTyping ? (
                   <button
                     onClick={handleStop}
-                    className="flex items-center gap-2 px-4 py-4 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg transition-colors text-sm"
+                    className="flex items-center gap-2 px-3 py-3 md:px-4 md:py-4 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg transition-colors text-sm"
                   >
-                    <X size={16} />
-                    Stop
+                    Stop <CircleStop size={16} />
                   </button>
                 ) : (
                   <button
                     onClick={handleSend}
                     disabled={!input.trim()}
-                    className={`flex items-center gap-2 px-4 py-4 rounded-lg transition-colors ${
+                    className={`flex text-sm md:text-base items-center gap-2 px-3 py-3 md:px-4 md:py-4 rounded-lg transition-colors ${
                       input.trim()
                         ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white"
-                        : "bg-gray-200 dark:bg-gray-900 text-gray-400 dark:text-gray-600 cursor-not-allowed"
+                        : "bg-gray-200 dark:bg-zinc-800 text-gray-400 dark:text-gray-600 cursor-not-allowed"
                     }`}
                   >
-                    <SendHorizontal size={isMobile ? 18 : 20} />
-                    Send
+                    Send <SendHorizontal size={isMobile ? 16 : 20} />
                   </button>
                 )}
               </div>
