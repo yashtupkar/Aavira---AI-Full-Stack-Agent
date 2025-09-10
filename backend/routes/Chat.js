@@ -14,7 +14,7 @@ const router = express.Router();
 
 router.post("/start-chat", async (req, res) => {
   try {
-    const { userId, prompt, sessionId } = req.body;
+    const { userId, prompt } = req.body;
 
     // Validate input
     if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
@@ -32,14 +32,8 @@ router.post("/start-chat", async (req, res) => {
         code: "INVALID_USER_ID",
       });
     }
-        if (!sessionId || typeof sessionId !== "string") {
-          return res.status(400).json({
-            error: "Invalid session ID",
-            details: "Must provide a valid session ID",
-            code: "INVALID_SESSION_ID",
-          });
-        }
-
+   
+const sessionId = uuidv4();
     
     let aiResponse,
       aiError = null;

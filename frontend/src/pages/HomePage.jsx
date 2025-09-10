@@ -143,14 +143,7 @@ const Home = () => {
         <CTAButton/>
         <Footer/>
 
-        {isModalOpen && (
-          <WaitingScreen
-            isOpen={isModalOpen}
-            progress={progress}
-            status={status}
-            onClose={() => setIsModalOpen(false)}
-          />
-        )}
+     
         {showChatModal && (
           <AnimatePresence>
             <motion.div

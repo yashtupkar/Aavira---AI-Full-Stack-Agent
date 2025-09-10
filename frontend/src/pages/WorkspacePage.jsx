@@ -166,7 +166,7 @@ const WorkspacePage = () => {
   }, [chatHistory]);
 
   return (
-    <Layout>
+    <>
       <Helmet>
         <title>Workspace - Devplex</title>
       </Helmet>
@@ -480,7 +480,7 @@ const WorkspacePage = () => {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 };
 

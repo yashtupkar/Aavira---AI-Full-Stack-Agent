@@ -370,10 +370,12 @@ const enhanceGeneratedCode = async (
   existingFiles,
   retryCount = 0
 ) => {
-  const API_KEY = process.env.GEMINI_API?.trim();
+  const API_KEY = process.env.OPENROUTER_API_KEY?.trim();
 
   if (!API_KEY) {
-    console.error("❌ Missing GEMINI_API key in environment variables.");
+    console.error(
+      "❌ Missing OPENROUTER_API_KEY key in environment variables."
+    );
     return {
       error: "API key is missing",
       code: "MISSING_API_KEY",

@@ -1,10 +1,12 @@
 const axios = require("axios");
 
 const generateCodeFromAI = async (userPrompt) => {
-  const API_KEY = process.env.CLAUDE_API_KEY;
+  const API_KEY = process.env.OPENROUTER_API_KEY;
 
   if (!API_KEY) {
-    console.error("Error: Missing CLAUDE_API_KEY in environment variables.");
+    console.error(
+      "Error: Missing OPENROUTER_API_KEY in environment variables."
+    );
     return {
       error: "API key is missing",
       details: "Please check your environment configuration",
@@ -118,7 +120,7 @@ Do not wrap the response in markdown or add any extraneous text.
     const response = await axios.post(
       API_URL,
       {
-        model: "anthropic/claude-sonnet-4",
+        model: "anthropic/claude-3.7-sonnet",
         messages: [
           {
             role: "user",
