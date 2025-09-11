@@ -61,5 +61,6 @@ export default config;`,
     firebase: "^11.1.0",
     "@google/generative-ai": "^0.21.0",
   },
+
 };
 

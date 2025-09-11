@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import FAQ from "../components/HomePageComponents/FaqSection";
+
 import Pricing from "../components/globalComponents/Pricing";
-import Contact_form from "../components/HomePageComponents/ContactForm";
 import axios from "axios";
 import AppSideBar from "../components/globalComponents/AppSideBar";
 import {
@@ -49,6 +48,7 @@ import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
 import NewFooter from "../components/HomePageComponents/Footer";
+import BottomNav from "../components/globalComponents/BottomNavigation";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -132,6 +132,7 @@ const Home = () => {
         <title>Devplex - AI Website Builder</title>
       </Helmet>
       <EmailVerifyAlert />
+   
       <div className={`bg-black h-full min-h-screen  `}>
         <UpgradePopup />
         <Hero />

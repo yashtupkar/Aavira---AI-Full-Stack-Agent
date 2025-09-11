@@ -989,8 +989,8 @@ const config = {
 
 // PhonePe API URLs - FIXED URLs
 const PHONEPE_URLS = {
-  sandbox: "https://api-preprod.phonepe.com/apis/pg-sandbox/checkout/v2/pay",
-  production: "	https://api.phonepe.com/apis/pg/checkout/v2/pay", // This was correct
+  sandbox: "https://api-preprod.phonepe.com/apis/pg-sandbox",
+  production: "https://api.phonepe.com/apis/hermes", 
 };
 
 const baseUrl = PHONEPE_URLS[config.environment];

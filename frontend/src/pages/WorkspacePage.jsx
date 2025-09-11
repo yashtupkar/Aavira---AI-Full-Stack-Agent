@@ -53,6 +53,21 @@ const WorkspacePage = () => {
   const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
   const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
   const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
+  const [sandpackError, setSandpackError] = useState(null);
+    const [expandedMessages, setExpandedMessages] = useState({});
+
+    const toggleExpand = (index) => {
+      setExpandedMessages((prev) => ({
+        ...prev,
+        [index]: !prev[index],
+      }));
+    };
+
+   const handleCodeEditorError = (errorText) => {
+     setSandpackError(errorText);
+     console.log("Error received from CodeEditor:", errorText);
+  
+   };
 
   const {userDetails} = userData();
 
@@ -232,9 +247,9 @@ const WorkspacePage = () => {
 
         <div className="flex gap-4 px-0 md:px-8">
           <div className="w-full md:w-1/2 h-[90vh] flex flex-col justify-between ml-0 md:ml-12 md:border border-gray-200 dark:border-white/20 rounded-lg bg-white dark:bg-black">
+            {/* Header */}
             <div className="w-full h-18 flex justify-between items-center bg-white dark:bg-black border-b border-gray-200 dark:border-zinc-800 p-2 rounded-t-xl">
               <div className="flex items-center gap-2 text-gray-800 dark:text-white text-sm">
-                {" "}
                 <Avatar
                   src={userAvatar}
                   name={!user?.name ? user?.email : user?.name}
@@ -250,63 +265,85 @@ const WorkspacePage = () => {
               </div>
             </div>
 
+            {/* Chat Section */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.6, duration: 0.8 }}
               className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent p-4 md:pr-2"
             >
-              {chatHistory.map((chat, index) => (
-                <div
-                  key={index}
-                  className={`w-full text-gray-800 dark:text-white md:py-2 p-2 md:px-3 md:rounded-lg rounded ${
-                    chat.role === "user"
-                      ? "bg-blue-100 dark:bg-blue-500/30 border border-blue-200 dark:border-blue-500/60 flex items-start gap-2"
-                      : "bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-500/50"
-                  } transition-all`}
-                >
-                  <div className="flex-shrink-0">
-                    {chat.role === "user" && (
-                      <Avatar
-                        src={userAvatar}
-                        name={!user?.name ? user?.email : user?.name}
-                        alt="User Avatar"
-                        size={40}
-                        className="h-10 w-10 rounded-full"
-                      />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-gray-800 dark:text-white text-sm leading-relaxed break-words whitespace-pre-wrap">
-                      {chat.content}
-                    </p>
+              {chatHistory.map((chat, index) => {
+                const isExpanded = expandedMessages[index];
+                const contentTooLong = chat.content?.length > 300; // threshold
+                const displayedContent =
+                  !isExpanded && contentTooLong
+                    ? chat.content.slice(0, 300) + "..."
+                    : chat.content;
 
-                    {chat.updates && chat.updates.length > 0 && (
-                      <div className="mt-3 bg-gray-200 dark:bg-black rounded-lg p-2">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                          File updates:
+                return (
+                  <div
+                    key={index}
+                    className={`w-full text-gray-800 dark:text-white md:py-2 p-2 md:px-3 md:rounded-lg rounded ${
+                      chat.role === "user"
+                        ? "bg-blue-100 dark:bg-blue-500/30 border border-blue-200 dark:border-blue-500/60 flex items-start gap-2"
+                        : "bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-500/50"
+                    } transition-all`}
+                  >
+                    <div className="flex-shrink-0">
+                      {chat.role === "user" && (
+                        <Avatar
+                          src={userAvatar}
+                          name={!user?.name ? user?.email : user?.name}
+                          alt="User Avatar"
+                          size={40}
+                          className="h-10 w-10 rounded-full"
+                        />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-gray-800 dark:text-white text-sm leading-relaxed break-words break-all whitespace-pre-wrap">
+                        {displayedContent}
+                      </p>
+
+                      {/* Show More / Show Less */}
+                      {contentTooLong && (
+                        <button
+                          onClick={() => toggleExpand(index)}
+                          className="text-xs text-blue-600 dark:text-blue-400 mt-1 hover:underline"
+                        >
+                          {isExpanded ? "Show Less" : "Show More"}
+                        </button>
+                      )}
+
+                      {/* File Updates */}
+                      {chat.updates && chat.updates.length > 0 && (
+                        <div className="mt-3 bg-gray-200 dark:bg-black rounded-lg p-2">
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                            File updates:
+                          </div>
+                          <ul className="space-y-2">
+                            {chat.updates.map((update, i) => (
+                              <li key={i} className="flex items-start gap-2">
+                                <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-500 dark:text-green-400" />
+                                <div>
+                                  <span className="text-gray-800 dark:text-white text-xs">
+                                    {update.operation}
+                                  </span>
+                                  <span className="text-blue-600 dark:text-blue-300 ml-2 font-mono text-xs">
+                                    {update.file}
+                                  </span>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                        <ul className="space-y-2">
-                          {chat.updates.map((update, i) => (
-                            <li key={i} className="flex items-start gap-2">
-                              <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-500 dark:text-green-400" />
-                              <div>
-                                <span className="text-gray-800 dark:text-white text-xs">
-                                  {update.operation}
-                                </span>
-                                <span className="text-blue-600 dark:text-blue-300 ml-2 font-mono text-xs">
-                                  {update.file}
-                                </span>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
+              {/* Loading */}
               {loading && (
                 <div className="w-full bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white py-3 px-4 flex items-center gap-3 rounded-md animate-pulse">
                   <video autoPlay loop muted className="w-12 rounded-full">
@@ -317,48 +354,124 @@ const WorkspacePage = () => {
                 </div>
               )}
 
-              {!loading && (
-                <>
-                  <div
-                    onClick={() => setIsCodeEditorOpen("true")}
-                    className="w-full bg-gray-300/70 dark:bg-gray-800/70 md:hidden text-gray-800 dark:text-white py-3 px-4 flex items-center justify-between gap-3 rounded-md"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
-                      <span>
-                        Preview <br />
-                        <p className="text-xs">
-                          Project Developed Successfully
-                        </p>
-                      </span>
+              {/* Sandpack Error */}
+              {sandpackError && (
+                <div className="w-full bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-700 rounded-lg p-4 mb-2 shadow-sm">
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className="bg-amber-100 dark:bg-yellow-900/30 p-1.5 rounded-full flex-shrink-0 mt-0.5">
+                      <svg
+                        className="w-4 h-4 text-amber-600 dark:text-yellow-500"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
                     </div>
-                    <ExternalLink />
-                  </div>
-                  <div className="w-full bg-gray-300/70 dark:bg-gray-800/70 hidden text-gray-800 dark:text-white py-3 px-4 md:flex items-center justify-between gap-3 rounded-md">
-                    <div className="flex items-center gap-2">
-                      <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-green-500 to-blue-500"></span>
-                      <span>
-                        Preview <br />
-                        <p className="text-xs">
-                          Project Developed Successfully
-                        </p>
-                      </span>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-base font-semibold text-amber-800 dark:text-yellow-200 mb-1">
+                        Compilation Error
+                      </h4>
+                      <p className="text-amber-600 dark:text-yellow-400 text-xs mb-3">
+                        Your code has syntax errors that need to be resolved
+                      </p>
                     </div>
-                    <ExternalLink />
+                    <button
+                      onClick={() => setSandpackError(null)}
+                      className="flex-shrink-0 text-amber-500 hover:text-amber-700 dark:text-yellow-400 dark:hover:text-yellow-200 transition-colors p-1"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </button>
                   </div>
-                </>
+
+                  <div className="bg-white max-w-sm dark:bg-gray-800 rounded-md p-3 mb-3 max-h-32 overflow-y-auto border border-amber-200 dark:border-gray-600">
+                    <pre className="text-xs font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
+                      {sandpackError}
+                    </pre>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => {
+                        const fixPrompt = `Fix this compilation error: ${sandpackError}`;
+                        setNewPrompt(fixPrompt);
+                        // Automatically send the prompt
+                        enhanceProject(fixPrompt, sessionId);
+                        setSandpackError(null);
+                      }}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
+                    >
+                      <svg
+                        className="w-3 h-3"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
+                      </svg>
+                      Fix with AI
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        navigator.clipboard.writeText(sandpackError)
+                      }
+                      className="bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-gray-300 dark:border-gray-600 flex items-center gap-1.5"
+                    >
+                      <svg
+                        className="w-3 h-3"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                        />
+                      </svg>
+                      Copy
+                    </button>
+
+                    <button
+                      onClick={() => setSandpackError(null)}
+                      className="text-amber-600 dark:text-yellow-400 hover:text-amber-800 dark:hover:text-yellow-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
               )}
 
               <div ref={bottomRef} className="h-0" />
             </motion.div>
 
+            {/* Input Section */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.6, duration: 0.8 }}
               className="flex flex-col mb-4 md:mb-0 items-center w-full bg-gray-100 dark:bg-zinc-800/70 md:max-w-2xl border-t border-gray-200 dark:border-zinc-800 shadow-lg"
             >
-              {/* Input Field */}
               <textarea
                 type="text"
                 placeholder="How can Devplex help you today?"
@@ -369,7 +482,6 @@ const WorkspacePage = () => {
                 autoFocus
               />
 
-              {/* Generate Button */}
               <div className="flex justify-between p-2 items-center mt-2 w-full">
                 <div className="flex gap-1">
                   <label
@@ -425,7 +537,11 @@ const WorkspacePage = () => {
               </div>
             )}
 
-            <CodeEditor sessionId={sessionId} refetch={refetch} />
+            <CodeEditor
+              sessionId={sessionId}
+              refetch={refetch}
+              onError={handleCodeEditorError}
+            />
           </motion.div>
 
           {/*For mobile screens */}
@@ -485,3 +601,5 @@ const WorkspacePage = () => {
 };
 
 export default WorkspacePage;
+
+

@@ -105,14 +105,13 @@ const Navbar = ({ scrollContainerRef }) => {
   };
 
   const menuItems = [
-    { name: "About us", link: "/about", icon: <Info size={18} /> },
+    { name: "About", link: "/about", icon: <Info size={18} /> },
     { name: "Pricing", link: "/pricing", icon: <CreditCard size={18} /> },
     {
       name: "Chat",
       link: "/chatbot",
       icon: <MessageSquareQuote size={18} />,
     },
-    { name: "FAQ's", link: "/faq", icon: <Lightbulb size={18} /> },
 
     { name: "Contact", link: "/contact", icon: <Phone size={18} /> },
   ];

@@ -535,98 +535,6 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
   }
 });
 
-// router.post("/chatResponse", async (req, res) => {
-//   const { prompt } = req.body;
-
-//   if (!prompt) {
-//     return res.status(400).json({ error: "Prompt is required" });
-//   }
-
-//   const result = await ChatResponse(prompt);
-
-
-//   if (result.error) {
-//     return res.status(500).json(result);
-//   }
-
-
-//   res.json({
-//     user: { role: "user", content: prompt },
-//     ai: { role: "ai", content: result.response },
-//   });
-// });
-
-// router.post("/chatResponse", async (req, res) => {
-//   const { prompt, stream = false } = req.body;
-
-//   if (!prompt) {
-//     return res.status(400).json({ error: "Prompt is required" });
-//   }
-
-//   // Non-streaming response (original behavior)
-//   if (!stream) {
-//     const result = await ChatResponse(prompt);
-
-//     if (result.error) {
-//       return res.status(500).json(result);
-//     }
-
-//     return res.json({
-//       user: { role: "user", content: prompt },
-//       ai: { role: "ai", content: result.response },
-//     });
-//   }
-
-//   // Streaming response
-//   try {
-//     res.setHeader("Content-Type", "text/event-stream");
-//     res.setHeader("Cache-Control", "no-cache");
-//     res.setHeader("Connection", "keep-alive");
-//     res.flushHeaders();
-
-//     const streamResponse = await ChatResponse(prompt, true);
-
-//     let fullResponse = "";
-
-//     streamResponse.on("data", (data) => {
-//       const parsed = JSON.parse(data.toString());
-//       if (parsed.content) {
-//         fullResponse += parsed.content;
-//         res.write(`data: ${JSON.stringify({ content: parsed.content })}\n\n`);
-//       }
-//     });
-
-//     streamResponse.on("end", () => {
-//       // Add the complete response to conversation history
-//       conversationHistory.push({
-//         role: "assistant",
-//         content: fullResponse.trim(),
-//       });
-
-//       // Limit history size
-//       if (conversationHistory.length > 10) {
-//         conversationHistory = conversationHistory.slice(-10);
-//       }
-
-//       res.end();
-//     });
-
-//     streamResponse.on("error", (err) => {
-//       console.error("Stream error:", err);
-//       res.write(
-//         `data: ${JSON.stringify({ error: "Stream error occurred" })}\n\n`
-//       );
-//       res.end();
-//     });
-
-//     req.on("close", () => {
-//       streamResponse.destroy();
-//     });
-//   } catch (error) {
-//     console.error("Error setting up stream:", error);
-//     return res.status(500).json({ error: "Failed to initiate stream" });
-//   }
-// });
 
 router.post("/chatResponse", async (req, res) => {
   const { prompt, stream = false } = req.body;
@@ -741,5 +649,232 @@ router.post("/chatResponse", async (req, res) => {
   }
 });
 
+//get all projects
+router.get("/fetch-all-projects", async (req, res) => {
+  try {
+    const projects = await Project.find(
+      {},
+      {
+        projectTitle: 1,
+        explanation: 1,
+        sessionId: 1,
+        createdAt: 1,
+      }
+    ).populate("userId", "name email avatar");
+
+    res.json({ projects });
+  } catch (error) {
+    console.error("Error fetching all projects:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+//delete projet by sessionId
+router.delete("/delete-project-by-session/:sessionId", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+
+    // Find and delete project and chat
+    const [project, chat] = await Promise.all([
+      Project.findOneAndDelete({ sessionId }),
+      Chat.findOneAndDelete({ sessionId }),
+    ]);
+
+    if (!project && !chat) {
+      return res.status(404).json({
+        success: false,
+        error: "Project and chat not found",
+      });
+    }
+
+    // Remove references from user(s)
+    const updatePromises = [];
+
+    if (project?.userId) {
+      updatePromises.push(
+        User.findByIdAndUpdate(project.userId, {
+          $pull: { projects: project._id },
+        })
+      );
+    }
+
+    if (chat?.userId) {
+      updatePromises.push(
+        User.findByIdAndUpdate(chat.userId, { $pull: { chats: chat._id } })
+      );
+    }
+
+    if (updatePromises.length > 0) {
+      await Promise.all(updatePromises);
+    }
+
+    res.json({
+      success: true,
+      message:
+        "Project, associated chat, and user references removed successfully",
+      data: {
+        projectDeleted: !!project,
+        chatDeleted: !!chat,
+        usersUpdated: updatePromises.length,
+      },
+    });
+  } catch (error) {
+    console.error("Error deleting project:", error);
+    res.status(500).json({
+      success: false,
+      error: "Internal Server Error",
+    });
+  }
+});
+
+//bulk delete projects by sessionIds
+router.delete("/bulk-delete-projects", async (req, res) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const { sessionIds } = req.body;
+
+    // Validation
+    if (!sessionIds) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({
+        error: "sessionIds field is required",
+      });
+    }
+
+    if (!Array.isArray(sessionIds)) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({
+        error: "sessionIds must be an array",
+      });
+    }
+
+    if (sessionIds.length === 0) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({
+        error: "sessionIds array cannot be empty",
+      });
+    }
+
+    // Validate and sanitize sessionIds
+    const validSessionIds = sessionIds.filter(
+      (id) => id && typeof id === "string" && id.trim() !== ""
+    );
+
+    if (validSessionIds.length === 0) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({
+        error: "No valid sessionIds provided",
+      });
+    }
+
+    // Find projects and chats to be deleted to get their IDs and user references
+    const projectsToDelete = await Project.find({
+      sessionId: { $in: validSessionIds },
+    }).session(session);
+
+    const chatsToDelete = await Chat.find({
+      sessionId: { $in: validSessionIds },
+    }).session(session);
+
+    // Get all unique user IDs that need to be updated
+    const userIds = [
+      ...new Set([
+        ...projectsToDelete.map((p) => p.userId?.toString()).filter(Boolean),
+        ...chatsToDelete.map((c) => c.userId?.toString()).filter(Boolean),
+      ]),
+    ];
+
+    // Get project and chat IDs for user reference removal
+    const projectIdsToRemove = projectsToDelete.map((p) => p._id);
+    const chatIdsToRemove = chatsToDelete.map((c) => c._id);
+
+    // If nothing exists to delete, return early
+    if (projectsToDelete.length === 0 && chatsToDelete.length === 0) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(404).json({
+        success: false,
+        message: "No projects or chats found with the provided sessionIds",
+        data: {
+          nonExistentSessionIds: validSessionIds,
+          projectsDeleted: 0,
+          chatsDeleted: 0,
+        },
+      });
+    }
+
+    // Delete projects and chats
+    const [deleteProjectsResult, deleteChatsResult] = await Promise.all([
+      Project.deleteMany({ sessionId: { $in: validSessionIds } }).session(
+        session
+      ),
+      Chat.deleteMany({ sessionId: { $in: validSessionIds } }).session(session),
+    ]);
+
+    // Remove references from users if there are any users to update
+    if (userIds.length > 0) {
+      await User.updateMany(
+        { _id: { $in: userIds } },
+        {
+          $pull: {
+            projects: { $in: projectIdsToRemove },
+            chats: { $in: chatIdsToRemove },
+          },
+        }
+      ).session(session);
+    }
+
+    // Get non-existent sessionIds for response
+    const existingSessionIds = [
+      ...new Set([
+        ...projectsToDelete.map((p) => p.sessionId),
+        ...chatsToDelete.map((c) => c.sessionId),
+      ]),
+    ];
+    const nonExistentSessionIds = validSessionIds.filter(
+      (id) => !existingSessionIds.includes(id)
+    );
+
+    await session.commitTransaction();
+    session.endSession();
+
+    res.json({
+      success: true,
+      message:
+        "Projects, associated chats, and user references removed successfully",
+      data: {
+        projectsDeleted: deleteProjectsResult.deletedCount,
+        chatsDeleted: deleteChatsResult.deletedCount,
+        totalDeleted:
+          deleteProjectsResult.deletedCount + deleteChatsResult.deletedCount,
+        usersUpdated: userIds.length,
+      },
+      metadata: {
+        sessionIdsRequested: sessionIds.length,
+        sessionIdsProcessed: existingSessionIds.length,
+        nonExistentSessionIds: nonExistentSessionIds,
+        invalidSessionIds: sessionIds.length - validSessionIds.length,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+
+    console.error("Error bulk deleting projects:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Internal Server Error",
+      ...(process.env.NODE_ENV === "development" && { details: error.message }),
+    });
+  }
+});
 
 module.exports = router;

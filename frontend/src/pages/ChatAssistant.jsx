@@ -489,7 +489,7 @@ import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import Layout from "../layout/layout";
-import Logo from "./globalComponents/Logo";
+import Logo from "../components/globalComponents/Logo";
 import { userData } from "../context/UserDetailContext";
 import { useSelector } from "react-redux";
 import { Helmet } from "react-helmet";

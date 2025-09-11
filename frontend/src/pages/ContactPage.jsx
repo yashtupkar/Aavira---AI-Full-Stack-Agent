@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
-import Footer from "../globalComponents/Footer";
-import Layout from "../../layout/layout";
+
+
 import { Clock, Mail, MapPin } from "lucide-react";
+import Layout from "../layout/layout";
+import Footer from "../components/globalComponents/Footer";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({

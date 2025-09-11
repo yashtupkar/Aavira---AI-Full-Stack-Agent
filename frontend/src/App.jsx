@@ -9,7 +9,6 @@ import {
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
-// import { ToastContainer } from "react-toastify";
 import { Toaster } from "react-hot-toast";
 import AuthSuccess from "./components/AuthSuccess";
 import WorkspacePage from "./pages/WorkspacePage";
@@ -22,7 +21,7 @@ import AboutUs from "./pages/AboutUs";
 import Navbar from "./components/globalComponents/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import ProfileSettings from "./pages/Profile";
-import ChatAssistant from "./components/ChatAssistant";
+
 import AppSideBar from "./components/globalComponents/AppSideBar";
 import ServiceDown from "./components/globalComponents/SeviceDown";
 import InitialProfileSetup from "./pages/InitialProfileSetup";
@@ -43,8 +42,11 @@ import TasksDetail from "./components/AdminComponents/TasksDetail";
 import PaymentComponent from "./pages/PaymentPage";
 import PaymentStatus from "./pages/PaymentStatus";
 import PaymentCheckoutPage from "./pages/PaymentCheckoutPage";
-import FAQ from "./components/HomePageComponents/FaqSection"; // adjust path if needed
-import ContactForm from "./components/HomePageComponents/ContactForm"; // adjust path if needed
+import ProjectManagement from "./pages/AdminPages/ProjectManagement";
+import ChatAssistant from "./pages/ChatAssistant";
+import FAQ from "./pages/FaqPage";
+import ContactForm from "./pages/ContactPage";
+import MyProjects from "./components/globalComponents/MyProjects";
 
 const App = () => {
   return (
@@ -102,6 +104,7 @@ const AppContent = () => {
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />
+          <Route path="projects" element={<ProjectManagement />} />
           <Route path="subscriptions" element={<SubscriptionManagement />} />
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />
           <Route path="team-management" element={<TeamManagementPanal />} />
@@ -112,6 +115,7 @@ const AppContent = () => {
         </Route>
         <Route path="/faq" element={<FAQ />} />
         <Route path="/contact" element={<ContactForm />} />
+        <Route path="/projects" element={<MyProjects />} />
       </Routes>
     </>
   );

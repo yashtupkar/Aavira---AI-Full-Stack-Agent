@@ -202,8 +202,9 @@ import React, { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
-import Layout from "../../layout/layout";
-import Footer from "../globalComponents/Footer";
+import Layout from "../layout/layout";
+import Footer from "../components/globalComponents/Footer";
+
 
 const faqs = [
   {
