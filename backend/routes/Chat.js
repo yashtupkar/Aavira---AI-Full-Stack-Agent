@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
 const ChatResponse = require("../services/ChatAssistant");
+const { createLog } = require("../utils/activityLogger");
 
 
 const router = express.Router();
@@ -15,6 +16,15 @@ const router = express.Router();
 router.post("/start-chat", async (req, res) => {
   try {
     const { userId, prompt } = req.body;
+
+    await createLog({
+      userId: userId ? new mongoose.Types.ObjectId(userId) : null,
+      username: null,
+      activity: "GENERATION",
+      description: `User ${userId} initiated a new generation request`,
+      status: "info",
+
+    })
 
     // Validate input
     if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
@@ -38,27 +48,6 @@ const sessionId = uuidv4();
     let aiResponse,
       aiError = null;
 
-    // try {
-    //   aiResponse = await generateCodeFromAI(prompt);
-
-    //   if (!aiResponse) {
-    //     console.log("gemini service activated");
-    //      aiResponse = await generateCodeFromGemini(prompt);
-    //   }
-
-    //   if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
-    //     aiError = new Error("Incomplete AI response");
-    //     aiError.code = "AI_INCOMPLETE_RESPONSE";
-    //     throw aiError;
-    //   }
-    // } catch (error) {
-    //   console.error("AI Service Error:", {
-    //     message: error.message,
-    //     stack: error.stack,
-    //     code: error.code || "UNKNOWN_AI_ERROR",
-    //   });
-    //   aiError = error;
-    // }
 
 try {
   try {
@@ -66,6 +55,14 @@ try {
 
     // Check if the response contains an error object from our function
     if (aiResponse && aiResponse.error) {
+          await createLog({
+            userId: userId ? new mongoose.Types.ObjectId(userId) : null,
+            username: null,
+            activity: "GENERATION",
+            description: `Error during AI generation: ${aiResponse.details || aiResponse.error}`,
+            status: "error",
+          });
+
       // This means the generateCodeFromAI function returned an error object
       if (
         aiResponse.code === "HTTP_401" ||
@@ -174,6 +171,16 @@ try {
       },
       { new: true }
     );
+
+  await createLog({
+    userId,
+    activity: "GENERATION",
+    description: aiError
+      ? `Generation but failed with error: ${aiError.message}`
+      : `Generation successfully (Project: ${savedProject?.projectTitle})`,
+    status: aiError ? "error" : "success",
+    duration: aiResponse?.duration || undefined,
+  });
 
     return res.status(201).json({
       success: true,

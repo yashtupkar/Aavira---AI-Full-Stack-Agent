@@ -31,6 +31,7 @@ import TokenCounter from "./tokenCounterUpgrade";
 import Logo from "../globalComponents/Logo";
 import { TbMenuDeep } from "react-icons/tb";
 import { motion } from "framer-motion";
+import axios from "axios";
 
 const Navbar = ({ scrollContainerRef }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -42,6 +43,8 @@ const Navbar = ({ scrollContainerRef }) => {
 
   const { userDetails } = userData();
   const { user } = useSelector((state) => state.auth);
+
+  const apiURL = import.meta.env.VITE_BASE_URL;
 
   const [userAvatar, setUserAvatar] = useState(user?.avatar || "");
 
@@ -95,14 +98,35 @@ const Navbar = ({ scrollContainerRef }) => {
    return () => scrollContainer.removeEventListener("scroll", handleScroll);
  }, [scrollContainerRef]);
 
-  const handleLogout = () => {
+  const handleLogout = async() => {
     localStorage.clear();
-    dispatch(logout());
-    toast.success("Sign Out Successfully");
-    setTimeout(() => {
-      window.location.href = "/";
-    }, 1000);
+    try {
+
+
+      dispatch(logout());
+      const response = await axios.post(`${apiURL}/auth/logout`, { user });
+      if (response.data.success) {
+        toast.success("Sign Out Successfully");
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 1000);
+      }
+      
+      
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.error("Error during logout. Please try again.");
+      
+    }
+  
   };
+
+    const handleScrollToWaitlist = () => {
+      const section = document.getElementById("waitlist");
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" });
+      }
+    };
 
   const menuItems = [
     { name: "About", link: "/about", icon: <Info size={18} /> },
@@ -134,31 +158,52 @@ const Navbar = ({ scrollContainerRef }) => {
           text-black dark:text-white`}
       >
         {/* Logo + Desktop Nav */}
-        <div className="flex items-center gap-4">
-          <div
-            onClick={() => navigate("/")}
-            className="cursor-pointer  flex gap-2 items-center hover:opacity-80 transition-opacity"
-          >
-            <Logo />
-            <h1 className="text-xl md:text-2xl ">Devplex</h1>
-          </div>
 
-          <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
-            {menuItems.map((item, index) => (
-              <li key={index} className="relative group">
-                <Link
-                  to={item.link}
-                  className="flex  items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
-                >
-                  <span className="relative">
-                    {item.name}
-                    <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 rounded-full group-hover:w-full"></span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div
+          onClick={() => navigate("/")}
+          className="cursor-pointer  flex gap-2 items-center hover:opacity-80 transition-opacity"
+        >
+          <Logo />
+          <h1 className="text-xl md:text-2xl ">Devplex</h1>
         </div>
+
+        <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
+          {menuItems.map((item, index) => (
+            <li key={index} className="relative group">
+              <Link
+                to={item.link}
+                className="flex  items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
+              >
+                <span className="relative">
+                  {item.name}
+                  <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 rounded-full group-hover:w-full"></span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          <motion.li
+            className="inline-block font-semibold"
+            animate={{
+              backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{
+              background:
+                "linear-gradient(-45deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6)",
+              backgroundSize: "400% 400%",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}
+            onClick={handleScrollToWaitlist}
+          >
+            Join Waitlist!
+          </motion.li>
+        </ul>
 
         {/* Right Section */}
         <div className="flex items-center gap-3">
@@ -197,7 +242,7 @@ const Navbar = ({ scrollContainerRef }) => {
           <div className="flex items-center gap-2 lg:hidden">
             <div className="flex gap-1 items-center">
               <button
-                className="menu-button lg:hidden w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 dark:bg-white bg-black dark:text-gray-600 text-white transition-colors"
+                className="menu-button  w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 dark:bg-white bg-black dark:text-gray-600 text-white transition-colors"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-label="Toggle menu"
               >
@@ -207,91 +252,10 @@ const Navbar = ({ scrollContainerRef }) => {
           </div>
         </div>
 
-        {/* Mobile Menu */}
-        {/* {isOpen && (
-          <div
-            ref={menuRef}
-            className={`fixed md:hidden  ${
-            isScrolled ? "right-0" : "right-4" }  top-13  w-[200px] shadow-lg shadow-black/50 rounded-xl z-20 
-              ${
-                isScrolled
-                  ? "bg-white/90 dark:bg-black backdrop-blur-lg border-b border-white/20 dark:border-gray-700/50"
-                  : "bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm border-b border-gray-300/50 dark:border-gray-800/50"
-              }`}
-          >
-            <ul className="flex flex-col text-gray-700 dark:text-gray-300">
-              {menuItems.map((item, index) => (
-                <li
-                  key={index}
-                  className="border-b border-gray-300 dark:border-gray-800"
-                >
-                  <Link
-                    to={item.link}
-                    className="flex items-center gap-3 px-6 py-4 hover:bg-gray-100 dark:hover:bg-zinc-900 transition-colors"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                </li>
-              ))}
-
-              {user ? (
-                <>
-                  <li className="border-b border-gray-300 dark:border-zinc-800">
-                    <div
-                      onClick={() => {
-                        navigate("/settings");
-                        setIsOpen(false);
-                      }}
-                      className="flex items-center gap-3 px-6 py-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-                    >
-                      <Settings size={16} />
-                      <span>Settings</span>
-                    </div>
-                  </li>
-                  <li>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full text-left px-6 py-4 flex items-center gap-3 text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                    >
-                      <LogOut size={16} />
-                      <span>Sign Out</span>
-                    </button>
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li className="border-b border-gray-300 cursor-pointer dark:border-gray-800">
-                    <Link
-                      to="/login"
-                      className="flex items-center  gap-3 px-6 py-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <LogIn size={16} />
-                      <span>Login</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/signup"
-                      className="flex items-center gap-3 px-6 py-4 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <Sparkles size={16} />
-                      <span>Try Now</span>
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-        )} */}
-
         {isOpen && (
           <div
             ref={menuRef}
-            className={`fixed md:hidden ${
+            className={`fixed lg:hidden ${
               isScrolled ? "right-0" : "right-4"
             } top-14 w-[180px] shadow-lg p-2 shadow-black/30 rounded-xl z-20 
     bg-white dark:bg-zinc-900 `}

@@ -140,7 +140,7 @@ const Home = () => {
         <Feature />
 
         <Testimonials />
-        <JoinWaitlist />
+        <JoinWaitlist  />
         <CTAButton/>
         <Footer/>
 

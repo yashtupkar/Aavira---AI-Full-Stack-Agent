@@ -9,16 +9,109 @@ const authMiddleware = require("../middleWares/authMiddleware.js");
 const transporter  = require("../config/nodemailer.js");
 const { EMAIL_VERIFY_TEMPLATE, PASSWORD_RESET_TEMPLATE, ADMIN_VERIFY_TEMPLATE } = require("../config/emailTampletes.js");
 const Subscription = require("../models/Subscription.js");
+const { createLog } = require("../utils/activityLogger.js");
 
 require("../services/pasport.js")
 
 const router = express.Router();
 
+// router.post("/google-login", async (req, res) => {
+//   const { sub, name, email, picture } = req.body;
+
+//   try {
+//     let user = await User.findOne({ email }).populate('subscription');
+
+//     if (!user) {
+//       // Create new user
+//       user = new User({
+//         googleId: sub,
+//         name,
+//         email,
+//         avatar: picture,
+     
+//       });
+
+//       await user.save();
+
+//       // Create subscription for new user
+//       const subscription = new Subscription({
+//         userId: user._id,
+//         plan: "free",
+//         tokensAllocated: 10000,
+//         tokensUsed: 0,
+//         subscribedAt: new Date(),
+//         status: "active",
+//       });
+
+//       await subscription.save();
+
+//       // Link subscription to user
+//       user.subscription = subscription._id;
+//       await user.save();
+//     } else {
+//       // Existing user — update Google info if not present
+//       if (!user.googleId) {
+//         user.googleId = sub;
+//         user.avatar = user.avatar || picture;
+//         user.name = user.name || name;
+//         await user.save();
+//       }
+
+//       // If no subscription exists, create free one
+//       if (!user.subscription) {
+//         const subscription = new Subscription({
+//           userId: user._id,
+//           plan: "free",
+//           tokensAllocated: 1000,
+//           tokensUsed: 0,
+//           subscribedAt: new Date(),
+//           status: "active",
+//         });
+
+//         await subscription.save();
+
+//         user.subscription = subscription._id;
+//         await user.save();
+//       }
+//     }
+
+//     // Create JWT
+//     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+//       expiresIn: "1h",
+//     });
+
+//         await createLog({
+//           userId: user._id,
+//           username: user.username,
+//           activity: "LOGIN",
+//           description: `${user.username} logged in`,
+//           status: "success",
+//         });
+
+//     res.status(200).json({
+//       message: "Login successful",
+//       user,
+//       token,
+//     });
+//   } catch (error) {
+//     console.error("Google login error:", error);
+//        await createLog({
+//          userId: user._id,
+//          username: user.username,
+//          activity: "LOGIN",
+//          description: `${user.username} logged in`,
+//          status: "failed",
+//        });
+//     res.status(500).json({ message: "Server error" });
+//   }
+// });
+
+
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
 
   try {
-    let user = await User.findOne({ email }).populate('subscription');
+    let user = await User.findOne({ email }).populate("subscription");
 
     if (!user) {
       // Create new user
@@ -27,7 +120,6 @@ router.post("/google-login", async (req, res) => {
         name,
         email,
         avatar: picture,
-     
       });
 
       await user.save();
@@ -79,6 +171,15 @@ router.post("/google-login", async (req, res) => {
       expiresIn: "1h",
     });
 
+    // Log success
+    await createLog({
+      userId: user._id,
+      username: user.username || user.name || email,
+      activity: "LOGIN",
+      description: `${user.username || user.name || email} logged in`,
+      status: "success",
+    });
+
     res.status(200).json({
       message: "Login successful",
       user,
@@ -86,6 +187,17 @@ router.post("/google-login", async (req, res) => {
     });
   } catch (error) {
     console.error("Google login error:", error);
+
+    // Log failure safely
+    await createLog({
+      userId: (typeof user !== "undefined" && user?._id) || null,
+      username:
+        (typeof user !== "undefined" && (user.username || user.name)) || email,
+      activity: "LOGIN",
+      description: `Login failed for ${email}: ${error.message}`,
+      status: "failed",
+    });
+
     res.status(500).json({ message: "Server error" });
   }
 });
@@ -93,6 +205,75 @@ router.post("/google-login", async (req, res) => {
 
 
 //Sign Up
+// router.post("/sign-up", async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     // Basic validation
+//     if (!email || !password) {
+//       return res
+//         .status(400)
+//         .json({ error: "Email and password are required." });
+//     }
+
+//     const existingUser = await User.findOne({ email });
+
+//     if (existingUser) {
+//       if (!existingUser.password && existingUser.googleId) {
+//         return res.status(403).json({
+//           message: "Email is registered via Google. Please use Google Sign-In.",
+//         });
+//       }
+//       return res.status(400).json({ error: "Email already exists." });
+//     }
+
+//     // Create new user with hashed password
+//     const hashedPassword = await bcrypt.hash(password, 10);
+
+//     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+//     const newUser = new User({
+//       email,
+//       password: hashedPassword,
+//       verifyOtp: otp,
+//       verifyOtpExpireAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+//     });
+
+//     await newUser.save();
+
+//     const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
+//       expiresIn: "7d",
+//     });
+
+//     // Email options
+//     const mailOptions = {
+//       from: process.env.SENDER_EMAIL,
+//       to: newUser.email,
+//       subject: "Account Verification OTP",
+//       html: EMAIL_VERIFY_TEMPLATE.replace("{{otp}}", otp).replace(
+//         "{{email}}",
+//         newUser.email
+//       ),
+//     };
+
+//     await transporter.sendMail(mailOptions);
+
+   
+
+
+//     res.status(201).json({
+//       message: "User registered successfully. OTP sent to email.",
+//       token,
+//       user: newUser,
+//       isNewUser:true
+//     });
+//   } catch (error) {
+//     console.error("Sign-up error:", error);
+//     res.status(500).json({ error: "Internal server error." });
+//   }
+// });
+
+
 router.post("/sign-up", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -146,20 +327,37 @@ router.post("/sign-up", async (req, res) => {
 
     await transporter.sendMail(mailOptions);
 
-   
-
+    // ✅ Log successful signup
+    await createLog({
+      userId: newUser._id,
+      username: newUser.username || newUser.email,
+      activity: "SIGNUP",
+      description: `New account created for ${newUser.email}`,
+      status: "success",
+    });
 
     res.status(201).json({
       message: "User registered successfully. OTP sent to email.",
       token,
       user: newUser,
-      isNewUser:true
+      isNewUser: true,
     });
   } catch (error) {
     console.error("Sign-up error:", error);
+
+    // ✅ Log failed signup attempt (use email from request)
+    await createLog({
+      userId: null,
+      username: email,
+      activity: "SIGNUP",
+      description: `Failed signup attempt for ${email}: ${error.message}`,
+      status: "failed",
+    });
+
     res.status(500).json({ error: "Internal server error." });
   }
 });
+
 
 //Send Verification OTP
 router.post('/send-verification-otp', async (req, res) => {
@@ -311,57 +509,253 @@ router.post('/reset-password',async (req, res) => {
 });
 
 // Local sign-in
+// router.post("/sign-in", async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+//     const user = await User.findOne({ email }).populate("chats").populate("subscription");
+//     if (!user || !(await bcrypt.compare(password, user.password))) {
+//       return res.status(401).json({ error: "Invalid credentials" });
+//     }
+
+//     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+//       expiresIn: "1h",
+//     });
+
+//     res.cookie("token", token, {
+//       httpOnly: true,
+//       secure: true,
+//       sameSite: "strict",
+//     });
+
+//      if (!user.subscription) {
+//        const subscription = new Subscription({
+//          userId: user._id,
+//          plan: "free",
+//          tokensAllocated: 1000,
+//          tokensUsed: 0,
+//          subscribedAt: new Date(),
+//          status: "active",
+//        });
+
+//        await subscription.save();
+
+//        user.subscription = subscription._id;
+//        await user.save();
+//      }
+
+   
+
+//       res.json({
+//         message: "Login successful",
+//         token,
+//         userId: user.id,
+//         firstLogin: user.firstLogin,
+//         user: user
+//       });
+//   } catch (error) {
+//     console.error("Error during sign-in:", error);
+//     res.status(500).json({ error: "Error! Please try again." });
+//   }
+// });
+
+// router.post("/sign-in", async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+//     const user = await User.findOne({ email })
+//       .populate("chats")
+//       .populate("subscription");
+
+//     if (!user || !(await bcrypt.compare(password, user.password))) {
+//       if (user) {
+//         await createLog({
+//           userId: user._id,
+//           username: user.username || user.email,
+//           activity: "LOGIN",
+//           description: `${
+//             user.username || user.email
+//           } failed to login (invalid credentials)`,
+//           status: "failed",
+//         });
+//       }
+//       return res.status(401).json({ error: "Invalid credentials" });
+//     }
+
+//     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+//       expiresIn: "1h",
+//     });
+
+//     res.cookie("token", token, {
+//       httpOnly: true,
+//       secure: true,
+//       sameSite: "strict",
+//     });
+
+//     // Ensure subscription exists
+//     if (!user.subscription) {
+//       const subscription = new Subscription({
+//         userId: user._id,
+//         plan: "free",
+//         tokensAllocated: 1000,
+//         tokensUsed: 0,
+//         subscribedAt: new Date(),
+//         status: "active",
+//       });
+
+//       await subscription.save();
+
+//       user.subscription = subscription._id;
+//       await user.save();
+//     }
+
+//     // ✅ Log success
+//     await createLog({
+//       userId: user._id,
+//       username: user.username || user.email,
+//       activity: "LOGIN",
+//       description: `${user.username || user.email} logged in successfully`,
+//       status: "success",
+//     });
+
+//     res.json({
+//       message: "Login successful",
+//       token,
+//       userId: user.id,
+//       firstLogin: user.firstLogin,
+//       user: user,
+//     });
+//   } catch (error) {
+//     console.error("Error during sign-in:", error);
+
+//     // ✅ Log failure safely (if user object exists in request body)
+//     if (req.body?.email) {
+//       const failedUser = await User.findOne({ email: req.body.email });
+//       if (failedUser) {
+//         await createLog({
+//           userId: failedUser._id,
+//           username: failedUser.username || failedUser.email,
+//           activity: "LOGIN",
+//           description: `${
+//             failedUser.username || failedUser.email
+//           } login attempt failed due to server error`,
+//           status: "failed",
+//         });
+//       }
+//     }
+
+//     res.status(500).json({ error: "Error! Please try again." });
+//   }
+// });
+
+
 router.post("/sign-in", async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email }).populate("chats").populate("subscription");
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+
+    // ✅ explicitly select password
+    const user = await User.findOne({ email })
+      .select("+password")
+      .populate("chats")
+      .populate("subscription");
+
+    // ✅ check if user exists & password is valid
+    if (
+      !user ||
+      !user.password ||
+      !(await bcrypt.compare(password, user.password))
+    ) {
+      if (user) {
+        await createLog({
+          userId: user._id,
+          username: user.username || user.email,
+          activity: "LOGIN",
+          description: `${
+            user.username || user.email
+          } failed to login (invalid credentials)`,
+          status: "failed",
+        });
+      }
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
+    // ✅ create JWT
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
+    // ✅ set cookie
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
     });
 
-     if (!user.subscription) {
-       const subscription = new Subscription({
-         userId: user._id,
-         plan: "free",
-         tokensAllocated: 1000,
-         tokensUsed: 0,
-         subscribedAt: new Date(),
-         status: "active",
-       });
-
-       await subscription.save();
-
-       user.subscription = subscription._id;
-       await user.save();
-     }
-
-   
-
-      res.json({
-        message: "Login successful",
-        token,
-        userId: user.id,
-        firstLogin: user.firstLogin,
-        user: user
+    // ✅ ensure subscription exists
+    if (!user.subscription) {
+      const subscription = new Subscription({
+        userId: user._id,
+        plan: "free",
+        tokensAllocated: 1000,
+        tokensUsed: 0,
+        subscribedAt: new Date(),
+        status: "active",
       });
+
+      await subscription.save();
+
+      user.subscription = subscription._id;
+      await user.save();
+    }
+
+    // ✅ log success
+    await createLog({
+      userId: user._id,
+      username: user.username || user.email,
+      activity: "LOGIN",
+      description: `${user.username || user.email} logged in successfully`,
+      status: "success",
+    });
+
+    // ✅ response
+    res.json({
+      message: "Login successful",
+      token,
+      userId: user.id,
+      firstLogin: user.firstLogin,
+      user,
+    });
   } catch (error) {
     console.error("Error during sign-in:", error);
+
+    // ✅ safe log for failed attempts
+    if (req.body?.email) {
+      const failedUser = await User.findOne({ email: req.body.email });
+      if (failedUser) {
+        await createLog({
+          userId: failedUser._id,
+          username: failedUser.username || failedUser.email,
+          activity: "LOGIN",
+          description: `${
+            failedUser.username || failedUser.email
+          } login attempt failed due to server error`,
+          status: "failed",
+        });
+      }
+    }
+
     res.status(500).json({ error: "Error! Please try again." });
   }
 });
 
-router.post("/logout", (req, res) => {
-  return res.status(200).json({ message: "Logged out successfully" });
+router.post("/logout", async(req, res) => {
+  const { user } = req.body;
+  await createLog({
+    userId: user._id,
+    username: user.username || user.email,
+    activity: "LOGOUT",
+    description: `${user.username || user.email} logged out`,
+    status: "success",
+  })
+  return res.status(200).json({success:true, message: "Logged out successfully" });
 });
 
 //Admin Login
@@ -458,6 +852,13 @@ router.post("/admin-verification", async (req, res) => {
       { expiresIn: "8h" }
     );
 
+    await createLog({
+      userId: admin._id,
+      username: admin.username || admin.email,
+      activity: "ADMIN_LOGIN",
+      description: `Admin ${admin.username || admin.email} logged in`,
+      status: "success",
+    });
  
     res.json({
       success: true,
@@ -467,6 +868,13 @@ router.post("/admin-verification", async (req, res) => {
     });
   } catch (error) {
     console.error("OTP verification error:", error);
+    await createLog({
+      userId: null,
+      username: email,
+      activity: "ADMIN_LOGIN",
+      description: `Failed admin login attempt for ${email}: ${error.message}`,
+      status: "failed",
+    });
     res.status(500).json({ 
       success: false,
       error: "Login failed" 

@@ -384,7 +384,10 @@ export default function JoinWaitlist() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black relative overflow-hidden">
+    <div
+      id="waitlist"
+      className="min-h-screen bg-white dark:bg-black relative overflow-hidden"
+    >
       {/* Full-screen popup */}
       <AnimatePresence>
         {showPopup && (

@@ -10,7 +10,7 @@ import {
   FiChevronRight,
 } from "react-icons/fi";
 import Logo from "../../components/globalComponents/Logo"
-import { CreditCard, Key, Users } from "lucide-react";
+import { Activity, CreditCard, Key, Users } from "lucide-react";
 
 const AdminSidebar = ({ isOpen, toggleSidebar }) => {
   const variants = {
@@ -88,9 +88,9 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
           isOpen={isOpen}
         />
         <NavItem
-          to="/admin/analytics"
-          icon={<FiPieChart className="w-5 h-5" />}
-          text="Analytics"
+          to="/admin/activities/logs"
+          icon={<Activity className="w-5 h-5" />}
+          text="Activity logs"
           isOpen={isOpen}
         />
         <NavItem

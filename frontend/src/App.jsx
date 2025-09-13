@@ -47,6 +47,8 @@ import ChatAssistant from "./pages/ChatAssistant";
 import FAQ from "./pages/FaqPage";
 import ContactForm from "./pages/ContactPage";
 import MyProjects from "./components/globalComponents/MyProjects";
+import ActivityLogs from "./pages/AdminPages/ActivityLog";
+import JoinWaitListPage from "./pages/JoinWaitListPage";
 
 const App = () => {
   return (
@@ -101,9 +103,11 @@ const AppContent = () => {
         <Route path="/payment/error" element={<PaymentStatus />} />
         <Route path="/payment/pending" element={<PaymentStatus />} />{" "}
         <Route path="/checkout" element={<PaymentCheckoutPage />} />
+        <Route path="/join-waitlist" element={<JoinWaitListPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />
+          <Route path="activities/logs" element={<ActivityLogs />} />
           <Route path="projects" element={<ProjectManagement />} />
           <Route path="subscriptions" element={<SubscriptionManagement />} />
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />

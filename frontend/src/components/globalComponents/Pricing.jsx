@@ -79,9 +79,10 @@ function Pricing() {
   ];
 
   const handleButtonClick = (plan) => {
-    if (plan.buttonText !== "Active") {
-      navigate("/checkout", { state: { plan: plan.name } });
-    }
+    navigate("/join-waitlist");
+    // if (plan.buttonText !== "Active") {
+    //   navigate("/checkout", { state: { plan: plan.name } });
+    // }
   };
 
   return (
