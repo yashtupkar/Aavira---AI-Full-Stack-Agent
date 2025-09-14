@@ -25,7 +25,7 @@ const logSchema = new mongoose.Schema(
     details: mongoose.Schema.Types.Mixed, // For storing additional data
     status: {
       type: String,
-      enum: ["success","failed", "error", "warning", "info"],
+      enum: ["success","failed", "error", "warning", "info", "enterprise", "contact"],
       default: "info",
       index: true,
     },

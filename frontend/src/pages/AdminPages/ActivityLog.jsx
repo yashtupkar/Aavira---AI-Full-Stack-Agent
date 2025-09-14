@@ -298,30 +298,46 @@ export default function ActivityLogs() {
           let statusStyles = "";
           let statusTextStyles = "";
 
-          switch ((log.status || "").toLowerCase()) {
-            case "success":
-              statusStyles =
-                "border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20";
-              statusTextStyles = "text-green-700 dark:text-green-400";
-              break;
-            case "error":
-            case "failed":
-              statusStyles =
-                "border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20";
-              statusTextStyles = "text-red-700 dark:text-red-400";
-              break;
-            case "warning":
-              statusStyles =
-                "border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20";
-              statusTextStyles = "text-yellow-700 dark:text-yellow-400";
-              break;
-            case "info":
-            default:
-              statusStyles =
-                "border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20";
-              statusTextStyles = "text-blue-700 dark:text-blue-400";
-              break;
-          }
+      switch ((log.status || "").toLowerCase()) {
+        case "success":
+          statusStyles =
+            "border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20";
+          statusTextStyles = "text-green-700 dark:text-green-400";
+          break;
+
+        case "error":
+        case "failed":
+          statusStyles =
+            "border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20";
+          statusTextStyles = "text-red-700 dark:text-red-400";
+          break;
+
+        case "warning":
+          statusStyles =
+            "border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20";
+          statusTextStyles = "text-yellow-700 dark:text-yellow-400";
+          break;
+
+        case "enterprise":
+          statusStyles =
+            "border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/20";
+          statusTextStyles = "text-purple-700 dark:text-purple-400";
+          break;
+
+        case "contact":
+          statusStyles =
+            "border-l-4 border-teal-500 bg-teal-50 dark:bg-teal-900/20";
+          statusTextStyles = "text-teal-700 dark:text-teal-400";
+          break;
+
+        case "info":
+        default:
+          statusStyles =
+            "border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20";
+          statusTextStyles = "text-blue-700 dark:text-blue-400";
+          break;
+      }
+
 
           return (
             <div

@@ -78,12 +78,16 @@ function Pricing() {
     },
   ];
 
-  const handleButtonClick = (plan) => {
+const handleButtonClick = (plan) => {
+  if (plan.name === "Enterprise") {
+    navigate("/enterprise");
+  } else {
     navigate("/join-waitlist");
     // if (plan.buttonText !== "Active") {
     //   navigate("/checkout", { state: { plan: plan.name } });
     // }
-  };
+  }
+};
 
   return (
     <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white py-12 px-4 sm:px-6 lg:px-8">
