@@ -376,18 +376,7 @@ function AboutUs() {
           <title>About - Devplex</title>
         </Helmet>
         <div className="min-h-screen bg-gradient-to-b from-gray-50 via-gray-100 to-gray-200 dark:from-black dark:via-gray-900 dark:to-black transition-colors duration-300">
-          {/* Dark mode toggle */}
-          <button
-            onClick={toggleDarkMode}
-            className="fixed z-50 bottom-6 right-6 p-3 rounded-full bg-white dark:bg-gray-800 shadow-lg hover:shadow-xl transition-all"
-            aria-label="Toggle dark mode"
-          >
-            {darkMode ? (
-              <Sun className="w-5 h-5 text-yellow-400" />
-            ) : (
-              <Moon className="w-5 h-5 text-gray-700" />
-            )}
-          </button>
+         
 
           {/* Background effects */}
           <div className="fixed inset-0 -z-10">

@@ -12,9 +12,7 @@ export default function BottomNav() {
 
   const navItems = [
     { id: "projects", label: "Projects", link: "/projects", icon: FolderOpen },
-    { id: "chat", label: "Chat", link: "/chatbot", icon: MessageCircle },
-    { id: "settings", label: "Settings", link: "/settings", icon: Settings },
-    { id: "report", label: "Report", link: "/report", icon: AlertTriangle },
+  
   ];
 
   return (
@@ -45,7 +43,7 @@ export default function BottomNav() {
       {/* Desktop floating nav */}
       <div className="hidden md:flex items-center justify-center">
         <nav
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center justify-center px-4 py-2 rounded-full shadow-lg 
+          className="fixed bottom-6 right-4 flex items-center justify-center px-4 py-2 rounded-full shadow-lg 
           bg-white/90 dark:bg-zinc-900/70 backdrop-blur-md border border-zinc-200 dark:border-zinc-700"
         >
           {navItems.map((item) => {

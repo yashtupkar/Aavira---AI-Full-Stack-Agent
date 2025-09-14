@@ -155,15 +155,12 @@ const Footer = () => {
             </div>
           </div>
 
-     
           <div className="md:ml-8">
             <h3 className="text-lg font-semibold mb-2 relative ">Product</h3>
             <ul className="space-y-3">
               {[
                 { label: "Home", link: "/" },
                 { label: "Pricing", link: "/pricing" },
-                { label: "FAQ", link: "/faq" },
-                { label: "Contact", link: "/contact" },
                 { label: "Students", link: "/contact" },
               ].map((item) => (
                 <li key={item.label}>
@@ -182,11 +179,11 @@ const Footer = () => {
             <h3 className="text-lg font-semibold mb-2 relative ">Company</h3>
             <ul className="space-y-3">
               {[
-              
                 { label: "About", link: "/about" },
-               
+                { label: "FAQ", link: "/faq" },
+                { label: "Contact", link: "/contact" },
+
                 { label: "Careers", link: "/careers" },
-              
               ].map((item) => (
                 <li key={item.label}>
                   <Link

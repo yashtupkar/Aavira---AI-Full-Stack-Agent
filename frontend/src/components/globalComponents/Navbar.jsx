@@ -182,7 +182,7 @@ const Navbar = ({ scrollContainerRef }) => {
             </li>
           ))}
           <motion.li
-            className="inline-block font-semibold"
+            className="inline-block ml-4 font-semibold cursor-pointer"
             animate={{
               backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
             }}
@@ -199,7 +199,15 @@ const Navbar = ({ scrollContainerRef }) => {
               backgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
-            onClick={handleScrollToWaitlist}
+            onClick={() => {
+              // Check if we're on the home route
+              if (window.location.pathname === "/") {
+                handleScrollToWaitlist();
+              } else {
+                // Redirect to /join-waitlist from any other route
+                navigate("/join-waitlist");
+              }
+            }}
           >
             Join Waitlist!
           </motion.li>

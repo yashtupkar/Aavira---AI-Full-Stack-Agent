@@ -12,7 +12,7 @@ function Pricing() {
       name: "Free",
       icon: <Star className="w-5 h-5 text-yellow-400 dark:text-yellow-400" />,
       description: "For individual developers and non-tech founders.",
-      tokens: "1M",
+      tokens: "500k",
       price: 0,
       perPerson: "Basic",
       features: [
@@ -29,7 +29,7 @@ function Pricing() {
       icon: <Zap className="w-5 h-5 text-blue-400 dark:text-blue-400" />,
       description: "For Initial stage startups & indie developers.",
       price: 2470,
-      tokens: "10M",
+      tokens: "5M",
       perPerson: "Recommended",
       features: [
         "AI Code Generation",
@@ -46,7 +46,7 @@ function Pricing() {
       icon: <Gem className="w-5 h-5 text-purple-400 dark:text-purple-400" />,
       description: "For growing startups & small businesses.",
       price: 8462,
-      tokens: "25M",
+      tokens: "20M",
       perPerson: "Best Value",
       features: [
         "Full-Stack Development",

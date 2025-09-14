@@ -17,6 +17,7 @@ const promptEnhancerRoute = require("./routes/promptEnhancerRoute");
 const waitingListRoute = require("./routes/waitingListRoute");
 const logRoute = require("./routes/logRoute");
 const webScraperRoute = require("./routes/webScraper");
+const contactRoute = require("./routes/contactRoute");
 
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
@@ -84,6 +85,7 @@ app.use("/api/payments", paymentRoute);
 app.use("/api/prompt", promptEnhancerRoute);
 app.use("/api/activities", logRoute);
 app.use("/api/web", webScraperRoute);
+app.use("/api", contactRoute);
 app.use("/api/join-waiting-list", waitingListRoute);
 
 

@@ -55,7 +55,7 @@ const Hero = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showChatModal, setShowChatModal] = useState(false);
-  
+  const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(true) 
 
   const [placeholder, setPlaceholder] = useState("");
 
@@ -84,113 +84,235 @@ const Hero = () => {
     }
   };
 
-    const handleGenerate = async () => {
-      if (!user) {
-        navigate("/login");
-        return;
-      }
+    // const handleGenerate = async () => {
+    //   if (!user) {
+    //     navigate("/login");
+    //     return;
+    //   }
 
-      if (!prompt.trim()) {
-        setError("Please describe your idea.");
-        return;
-      }
+    //   if (!prompt.trim()) {
+    //     setError("Please describe your idea.");
+    //     return;
+    //   }
 
-      // Developer mode OFF → always redirect to chatbot
-      if (!isDeveloperMode) {
-        setShowChatModal(true);
-        setTimeout(() => {
-          setShowChatModal(false);
-          navigate("/chatbot", { state: { prompt } });
-        }, 2000);
-        return;
-      }
+    //   // Developer mode OFF → always redirect to chatbot
+    //   if (!isDeveloperMode) {
+    //     setShowChatModal(true);
+    //     setTimeout(() => {
+    //       setShowChatModal(false);
+    //       navigate("/chatbot", { state: { prompt } });
+    //     }, 2000);
+    //     return;
+    //   }
 
-      // Developer mode ON → check for keywords
-      const devKeywords = [
-        "website",
-        "web app",
-        "web",
-        "ui",
-        "make",
-        "react",
-        "node",
-        "code",
-        "api",
-        "html",
-        "css",
-        "javascript",
-        "frontend",
-        "backend",
-        "database",
-        "project",
-        "developer",
-        "app",
-        "develop",
-        "create",
-      ];
+    //   // Developer mode ON → check for keywords
+    //   const devKeywords = [
+    //     "website",
+    //     "web app",
+    //     "web",
+    //     "ui",
+    //     "make",
+    //     "react",
+    //     "node",
+    //     "code",
+    //     "api",
+    //     "html",
+    //     "css",
+    //     "javascript",
+    //     "frontend",
+    //     "backend",
+    //     "database",
+    //     "project",
+    //     "developer",
+    //     "app",
+    //     "develop",
+    //     "create",
+    //   ];
 
-      const isDevPrompt = devKeywords.some((keyword) =>
-        prompt.toLowerCase().includes(keyword)
+    //   const isDevPrompt = devKeywords.some((keyword) =>
+    //     prompt.toLowerCase().includes(keyword)
+    //   );
+
+    //   // If NOT a dev prompt → redirect to chatbot
+    //   if (!isDevPrompt) {
+    //     setShowChatModal(true);
+    //     setTimeout(() => {
+    //       setShowChatModal(false);
+    //       navigate("/chatbot", { state: { prompt } });
+    //     }, 2000);
+    //     return;
+    //   }
+
+    //   // Dev mode + matched keywords → generate code
+    //   setError("");
+    //   setLoading(true);
+    //   setProgress(0);
+    //   setStatus("loading");
+    //   setIsModalOpen(true);
+
+    //   try {
+    //     const response = await axios.post(
+    //       `${apiURL}/api/start-chat`,
+    //       { userId: user._id, prompt },
+    //       {
+    //     headers: {
+    //       'Authorization': `Bearer ${localStorage.getItem("token")}`, // Add this line
+    //       'Content-Type': 'application/json'
+    //     }
+    //   },
+    //       {
+    //         onDownloadProgress: (progressEvent) => {
+    //           const percentCompleted = Math.round(
+    //             (progressEvent.loaded * 100) / progressEvent.total
+    //           );
+    //           setProgress(percentCompleted);
+    //         },
+    //       }
+    //     );
+
+    //     if (response.data.sessionId) {
+    //       setStatus("success");
+    //       setProgress(100);
+    //       setPrompt("");
+
+    //       setTimeout(() => {
+    //         setIsModalOpen(false);
+    //         navigate(`/workspace/${response.data.sessionId}`);
+    //       }, 1000);
+    //     } else {
+    //       throw new Error("Failed to start session.");
+    //     }
+    //   } catch (error) {
+    //     console.error("Error starting chat:", error);
+    //     setStatus("error");
+    //     setError("Something went wrong. Please try again.");
+    //   } finally {
+    //     setLoading(false);
+    //   }
+    // };
+
+  const handleGenerate = async () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    // Redirect to waitlist if flag is true
+    if (redirectToJoinWaitlist) {
+      navigate("/join-waitlist");
+      return;
+    }
+
+    if (!prompt.trim()) {
+      setError("Please describe your idea.");
+      return;
+    }
+
+    // Developer mode OFF → always redirect to chatbot
+    if (!isDeveloperMode) {
+      setShowChatModal(true);
+      setTimeout(() => {
+        setShowChatModal(false);
+        navigate("/chatbot", { state: { prompt } });
+      }, 2000);
+      return;
+    }
+
+    // Developer mode ON → check for keywords
+    const devKeywords = [
+      "website",
+      "web app",
+      "web",
+      "ui",
+      "make",
+      "react",
+      "node",
+      "code",
+      "api",
+      "html",
+      "css",
+      "javascript",
+      "frontend",
+      "backend",
+      "database",
+      "project",
+      "developer",
+      "app",
+      "develop",
+      "create",
+    ];
+
+    const isDevPrompt = devKeywords.some((keyword) =>
+      prompt.toLowerCase().includes(keyword)
+    );
+
+    // If NOT a dev prompt → redirect to chatbot
+    if (!isDevPrompt) {
+      setShowChatModal(true);
+      setTimeout(() => {
+        setShowChatModal(false);
+        navigate("/chatbot", { state: { prompt } });
+      }, 2000);
+      return;
+    }
+
+    // Dev mode + matched keywords → generate code
+    setError("");
+    setLoading(true);
+    setProgress(0);
+    setStatus("loading");
+    setIsModalOpen(true);
+
+    try {
+      const response = await axios.post(
+        `${apiURL}/api/start-chat`,
+        { userId: user._id, prompt },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+          onDownloadProgress: (progressEvent) => {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setProgress(percentCompleted);
+          },
+        }
       );
 
-      // If NOT a dev prompt → redirect to chatbot
-      if (!isDevPrompt) {
-        setShowChatModal(true);
+      if (response.data.sessionId) {
+        setStatus("success");
+        setProgress(100);
+        setPrompt("");
+
         setTimeout(() => {
-          setShowChatModal(false);
-          navigate("/chatbot", { state: { prompt } });
-        }, 2000);
-        return;
+          setIsModalOpen(false);
+          navigate(`/workspace/${response.data.sessionId}`);
+        }, 1000);
+      } else {
+        throw new Error("Failed to start session.");
       }
+    } catch (error) {
+      console.error("Error starting chat:", error);
+      setStatus("error");
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      // Dev mode + matched keywords → generate code
-      setError("");
-      setLoading(true);
-      setProgress(0);
-      setStatus("loading");
-      setIsModalOpen(true);
+  useEffect(() => {
+    let timer;
+    if (error || success) {
+      timer = setTimeout(() => {
+        if (error) setError(null);
+        if (success) setSuccess(null);
+      }, 2000);
+    }
 
-      try {
-        const response = await axios.post(
-          `${apiURL}/api/start-chat`,
-          { userId: user._id, prompt },
-          {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem("token")}`, // Add this line
-          'Content-Type': 'application/json'
-        }
-      },
-          {
-            onDownloadProgress: (progressEvent) => {
-              const percentCompleted = Math.round(
-                (progressEvent.loaded * 100) / progressEvent.total
-              );
-              setProgress(percentCompleted);
-            },
-          }
-        );
-
-        if (response.data.sessionId) {
-          setStatus("success");
-          setProgress(100);
-          setPrompt("");
-
-          setTimeout(() => {
-            setIsModalOpen(false);
-            navigate(`/workspace/${response.data.sessionId}`);
-          }, 1000);
-        } else {
-          throw new Error("Failed to start session.");
-        }
-      } catch (error) {
-        console.error("Error starting chat:", error);
-        setStatus("error");
-        setError("Something went wrong. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
+    return () => clearTimeout(timer);
+  }, [error, success]);
   
   useEffect(() => {
     let timer;
