@@ -1143,6 +1143,8 @@ import {
   AlertCircle,
   CircleStop,
   ArrowDown,
+  Square,
+  Play,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -1169,6 +1171,67 @@ export default function ChatAssistant() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showSidebar, setShowSidebar] = useState(false);
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
+    const [htmlPreview, setHtmlPreview] = useState({
+      isOpen: false,
+      content: "",
+      title: "HTML Preview",
+    });
+  const previewIframeRef = useRef(null);
+  
+    const runHtmlCode = (code, language = "html") => {
+      // Create a complete HTML document if the code is just partial
+      let fullHtml = code;
+
+      if (
+        language === "html" &&
+        !code.trim().toLowerCase().startsWith("<!doctype html>") &&
+        !code.includes("<html>") &&
+        !code.includes("<head>")
+      ) {
+        fullHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Preview</title>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+      max-width: 100%;
+      margin: 0 auto;
+      background-color: #f8f9fa;
+    }
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    ${code}
+  </div>
+</body>
+</html>`;
+      }
+
+      setHtmlPreview({
+        isOpen: true,
+        content: fullHtml,
+        title: "HTML Preview",
+      });
+    };
+
+    // Function to close the preview
+    const closeHtmlPreview = () => {
+      setHtmlPreview({
+        isOpen: false,
+        content: "",
+        title: "HTML Preview",
+      });
+    };
 
   const navigate = useNavigate();
 
@@ -1510,11 +1573,68 @@ export default function ChatAssistant() {
   };
 
   // Custom components for markdown rendering
+  // const components = {
+  //   code({ node, inline, className, children, ...props }) {
+  //     const match = /language-(\w+)/.exec(className || "");
+  //     const language = match ? match[1] : "";
+  //     const code = String(children).replace(/\n$/, "");
+
+  //     if (inline) {
+  //       return (
+  //         <code className="bg-black px-1.5 py-0.5 rounded-md text-sm font-mono">
+  //           {children}
+  //         </code>
+  //       );
+  //     }
+
+  //     return (
+  //       <div className="relative rounded-lg overflow-hidden my-4 border border-gray-800 group">
+  //         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3 py-2 bg-black border-b border-gray-800">
+  //           <span className="text-xs font-mono text-gray-400 break-words">
+  //             {language || "code"}
+  //           </span>
+  //           <button
+  //             onClick={() => copyToClipboard(code, code)}
+  //             className="p-1.5 cursor-pointer rounded-md hover:bg-gray-900 text-gray-400 hover:text-white transition-colors self-start sm:self-auto"
+  //             title="Copy code"
+  //             aria-label="Copy code"
+  //           >
+  //             {copiedCode === code ? (
+  //               <Check size={16} className="text-green-400" />
+  //             ) : (
+  //               <Copy size={16} />
+  //             )}
+  //           </button>
+  //         </div>
+
+  //         <div className="overflow-x-auto ">
+  //           <SyntaxHighlighter
+  //             language={language}
+  //             style={vscDarkPlus}
+  //             customStyle={{
+  //               margin: 0,
+  //               padding: "1rem",
+  //               borderRadius: 0,
+  //               background: "#000000",
+  //               fontSize: "0.8rem",
+  //               minWidth: "100%",
+  //             }}
+  //             wrapLongLines={true}
+  //           >
+  //             {code}
+  //           </SyntaxHighlighter>
+  //         </div>
+  //       </div>
+  //     );
+  //   },
+  // };
+
   const components = {
     code({ node, inline, className, children, ...props }) {
       const match = /language-(\w+)/.exec(className || "");
       const language = match ? match[1] : "";
       const code = String(children).replace(/\n$/, "");
+      const isHtml = language === "html" || language === "htm";
 
       if (inline) {
         return (
@@ -1530,18 +1650,32 @@ export default function ChatAssistant() {
             <span className="text-xs font-mono text-gray-400 break-words">
               {language || "code"}
             </span>
-            <button
-              onClick={() => copyToClipboard(code, code)}
-              className="p-1.5 cursor-pointer rounded-md hover:bg-gray-900 text-gray-400 hover:text-white transition-colors self-start sm:self-auto"
-              title="Copy code"
-              aria-label="Copy code"
-            >
-              {copiedCode === code ? (
-                <Check size={16} className="text-green-400" />
-              ) : (
-                <Copy size={16} />
+            <div className="flex gap-1 self-start sm:self-auto">
+              {/* Run button for HTML code */}
+              {isHtml && (
+                <button
+                  onClick={() => runHtmlCode(code, language)}
+                  className="px-3 py-1.5 flex items-center bg-gray-900 rounded-full  cursor-pointer  hover:bg-gray-900 text-gray-400 hover:text-green-400 transition-colors"
+                  title="Run HTML"
+                  aria-label="Run HTML"
+                >
+                  Run
+                  <Play size={16} />
+                </button>
               )}
-            </button>
+              <button
+                onClick={() => copyToClipboard(code, code)}
+                className="p-1.5 cursor-pointer rounded-md hover:bg-gray-900 text-gray-400 hover:text-white transition-colors"
+                title="Copy code"
+                aria-label="Copy code"
+              >
+                {copiedCode === code ? (
+                  <Check size={16} className="text-green-400" />
+                ) : (
+                  <Copy size={16} />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto ">
@@ -1568,10 +1702,209 @@ export default function ChatAssistant() {
 
   return (
     <>
-      <AppSideBar/>
+      <AppSideBar />
       <Helmet>
         <title>Chat Assistant - Devplex</title>
       </Helmet>
+      {/* HTML Preview Modal */}
+      {htmlPreview.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-md">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full h-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden transform transition-all duration-300 scale-95 animate-in fade-in-90 zoom-in-90">
+            {/* Header with tabs and controls */}
+            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+              <div className="flex items-center space-x-2">
+                <div className="flex rounded-lg bg-gray-200 dark:bg-gray-700 p-1">
+                  {["Preview", "Code", "Output"].map((tab) => (
+                    <button
+                      key={tab}
+                      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
+                        (htmlPreview.activeTab || "Preview") === tab
+                          ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm"
+                          : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+                      }`}
+                      onClick={() =>
+                        setHtmlPreview((prev) => ({ ...prev, activeTab: tab }))
+                      }
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                {/* Responsive controls */}
+                <div className="hidden md:flex items-center space-x-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                  {["Mobile", "Tablet", "Desktop"].map((size) => (
+                    <button
+                      key={size}
+                      className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                        htmlPreview.viewportSize === size
+                          ? "bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-xs"
+                          : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+                      }`}
+                      onClick={() =>
+                        setHtmlPreview((prev) => ({
+                          ...prev,
+                          viewportSize: size,
+                        }))
+                      }
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => {
+                    const blob = new Blob([htmlPreview.content], {
+                      type: "text/html",
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "preview.html";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  title="Download HTML"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                    />
+                  </svg>
+                </button>
+
+                <button
+                  onClick={closeHtmlPreview}
+                  className="p-2 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  aria-label="Close preview"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+
+            {/* Content area */}
+            <div className="flex-1 overflow-hidden relative">
+              {htmlPreview.activeTab === "Preview" && (
+                <div className="h-full flex items-center justify-center p-4 bg-gray-100 dark:bg-gray-800">
+                  <div
+                    className={`bg-white shadow-lg rounded-lg overflow-hidden transition-all duration-300
+              ${
+                htmlPreview.viewportSize === "Mobile"
+                  ? "w-full max-w-md h-[80vh]"
+                  : htmlPreview.viewportSize === "Tablet"
+                  ? "w-full max-w-2xl h-[80vh]"
+                  : "w-full h-full"
+              }`}
+                  >
+                    <iframe
+                      ref={previewIframeRef}
+                      srcDoc={htmlPreview.content}
+                      title="HTML Preview"
+                      className="w-full h-full border-0"
+                      sandbox="allow-same-origin allow-scripts"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {htmlPreview.activeTab === "Code" && (
+                <div className="h-full bg-gray-900 p-4 overflow-auto">
+                  <SyntaxHighlighter
+                    language="html"
+                    style={vscDarkPlus}
+                    customStyle={{
+                      background: "transparent",
+                      padding: 0,
+                      fontSize: "0.9rem",
+                    }}
+                    wrapLongLines={false}
+                  >
+                    {htmlPreview.content}
+                  </SyntaxHighlighter>
+                </div>
+              )}
+
+              {htmlPreview.activeTab === "Output" && (
+                <div className="h-full bg-gray-900 p-4 text-white font-mono text-sm overflow-auto">
+                  <div className="text-green-400">
+                    // Console output will appear here
+                  </div>
+                  <div className="text-gray-500 mt-2">
+                    // Note: For security reasons, browser restricts console
+                    access to iframes
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer with status and actions */}
+            <div className="p-3 bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 flex justify-between items-center">
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-1">
+                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
+                  <span>Running</span>
+                </div>
+                <div className="hidden sm:block">
+                  {htmlPreview.viewportSize} view • {htmlPreview.content.length}{" "}
+                  characters
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => {
+                    if (previewIframeRef.current) {
+                      previewIframeRef.current.contentWindow.location.reload();
+                    }
+                  }}
+                  className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors flex items-center gap-2 text-xs"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  Reload
+                </button>
+
+                <button
+                  onClick={closeHtmlPreview}
+                  className="px-3 py-1.5 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg transition-colors flex items-center gap-2 text-xs"
+                >
+                  <Square size={14} />
+                  Close Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="fixed  w-full h-screen md:pl-20 lg:pl-0 bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
         <div className="flex flex-col flex-1 max-w-5xl mx-auto h-full overflow-hidden">
           {/* Settings panel */}
