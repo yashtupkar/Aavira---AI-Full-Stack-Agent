@@ -13,20 +13,217 @@ const { createLog } = require("../utils/activityLogger");
 
 const router = express.Router();
 
+// router.post("/start-chat", async (req, res) => {
+//   try {
+//     const { userId, prompt } = req.body;
+
+//     await createLog({
+//       userId: userId ? new mongoose.Types.ObjectId(userId) : null,
+//       username: null,
+//       activity: "GENERATION",
+//       description: `User ${userId} initiated a new generation request`,
+//       status: "info",
+
+//     })
+
+//     // Validate input
+//     if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
+//       return res.status(400).json({
+//         error: "Invalid prompt",
+//         details: "Prompt must be a non-empty string",
+//         code: "INVALID_PROMPT",
+//       });
+//     }
+
+//     if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+//       return res.status(400).json({
+//         error: "Invalid user ID",
+//         details: "Must provide a valid MongoDB ObjectId",
+//         code: "INVALID_USER_ID",
+//       });
+//     }
+   
+// const sessionId = uuidv4();
+    
+//     let aiResponse,
+//       aiError = null;
+
+
+// try {
+//   try {
+//     aiResponse = await generateCodeFromAI(prompt); // Attempts to use Claude
+
+//     // Check if the response contains an error object from our function
+//     if (aiResponse && aiResponse.error) {
+//           await createLog({
+//             userId: userId ? new mongoose.Types.ObjectId(userId) : null,
+//             username: null,
+//             activity: "GENERATION",
+//             description: `Error during AI generation: ${aiResponse.details || aiResponse.error}`,
+//             status: "error",
+//           });
+
+//       // This means the generateCodeFromAI function returned an error object
+//       if (
+//         aiResponse.code === "HTTP_401" ||
+//         (aiResponse.details && aiResponse.details.includes("401")) ||
+//         aiResponse.apiErrorDetails?.error?.code === 401
+//       ) {
+//         console.log(
+//           "Claude API authentication failed, falling back to Gemini:",
+//           aiResponse.details
+//         );
+//         aiResponse = await generateCodeFromGemini(prompt);
+//       } else {
+//         // For other errors returned by the function, create a proper error object
+//         const funcError = new Error(aiResponse.details || aiResponse.error);
+//         funcError.code = aiResponse.code;
+//         funcError.details = aiResponse;
+//         throw funcError;
+//       }
+//     }
+//   } catch (claudeError) {
+//     // This handles errors thrown during the API call or those we threw above
+//     if (
+//       claudeError.response?.error?.code === 401 ||
+//       claudeError.response?.status === 401 ||
+//       claudeError.message?.includes("401") ||
+//       claudeError.code === "HTTP_401"
+//     ) {
+//       console.log(
+//         "Claude API authentication failed, falling back to Gemini:",
+//         claudeError.response?.error?.message || claudeError.message
+//       );
+//       aiResponse = await generateCodeFromGemini(prompt);
+//     } else {
+//       // If it's a different type of error with Claude, re-throw it
+//       throw claudeError;
+//     }
+//   }
+
+//   // Validate the response regardless of which service provided it
+//   if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
+//     aiError = new Error("Incomplete AI response");
+//     aiError.code = "AI_INCOMPLETE_RESPONSE";
+//     throw aiError;
+//   }
+// } catch (error) {
+//   console.error("AI Service Error:", {
+//     message: error.message,
+//     stack: error.stack,
+//     code: error.code || "UNKNOWN_AI_ERROR",
+//     response: error.response?.error || error.response || error.details,
+//   });
+//   aiError = error;
+// }
+//     const messages = [
+//       { role: "user", content: prompt },
+//       {
+//         role: "assistant",
+//         content: aiError ? `Error: ${aiError.message}` : aiResponse.response,
+//         updates: aiError ? "No updates generated" : aiResponse.updates,
+//       },
+//     ];
+
+//     const chatData = {
+//       userId: new mongoose.Types.ObjectId(userId),
+//       sessionId,
+//       messages,
+//       metadata: {
+//         aiError: aiError
+//           ? {
+//               message: aiError.message,
+//               code: aiError.code,
+//               timestamp: new Date(),
+//             }
+//           : null,
+//         aiSuccess: !aiError,
+//       },
+//     };
+
+//     const [savedChat, savedProject] = await Promise.all([
+//       Chat.create(chatData),
+//       !aiError
+//         ? Project.create({
+//             sessionId,
+//             userId: new mongoose.Types.ObjectId(userId),
+//             response: aiResponse.response,
+//             updates: aiResponse.updates,
+//             projectTitle: aiResponse.projectTitle,
+//             explanation: aiResponse.explanation || "No explanation provided",
+//             files: Object.entries(aiResponse.files || {}).map(
+//               ([filename, file]) => ({
+//                 filename,
+//                 code: file.code || "",
+//               })
+//             ),
+//           })
+//         : null,
+//     ]);
+
+//     await User.findByIdAndUpdate(
+//       userId,
+//       {
+//         $push: {
+//           chats: savedChat._id,
+//           ...(savedProject && { projects: savedProject._id }),
+//         },
+//       },
+//       { new: true }
+//     );
+
+//   await createLog({
+//     userId,
+//     activity: "GENERATION",
+//     description: aiError
+//       ? `Generation but failed with error: ${aiError.message}`
+//       : `Generation successfully (Project: ${savedProject?.projectTitle})`,
+//     status: aiError ? "error" : "success",
+//     duration: aiResponse?.duration || undefined,
+//   });
+
+//     return res.status(201).json({
+//       success: true,
+//       sessionId: savedChat.sessionId,
+//       messages: savedChat.messages.map(({ role, content, timestamp }) => ({
+//         role,
+//         content,
+//         timestamp,
+//       })),
+//       createdAt: savedChat.createdAt,
+//       status: aiError ? "partial_success" : "complete_success",
+//       error: aiError
+//         ? { message: aiError.message, code: aiError.code, retrySuggested: true }
+//         : null,
+//       project: savedProject
+//         ? {
+//             id: savedProject._id,
+//             title: savedProject.projectTitle,
+//             files: savedProject.files.map((file) => file.filename),
+//           }
+//         : null,
+//     });
+//   } catch (error) {
+//     console.error("Chat Endpoint Error:", {
+//       name: error.name,
+//       message: error.message,
+//       stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
+//     });
+
+//     return res.status(error.name === "ValidationError" ? 400 : 500).json({
+//       success: false,
+//       error: "Internal server error",
+//       details: error.message,
+//       ...(process.env.NODE_ENV === "development" && { stack: error.stack }),
+//     });
+//   }
+// });
+
 router.post("/start-chat", async (req, res) => {
   try {
     const { userId, prompt } = req.body;
 
-    await createLog({
-      userId: userId ? new mongoose.Types.ObjectId(userId) : null,
-      username: null,
-      activity: "GENERATION",
-      description: `User ${userId} initiated a new generation request`,
-      status: "info",
-
-    })
-
-    // Validate input
+    // Validate input FIRST
     if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
       return res.status(400).json({
         error: "Invalid prompt",
@@ -42,80 +239,95 @@ router.post("/start-chat", async (req, res) => {
         code: "INVALID_USER_ID",
       });
     }
-   
-const sessionId = uuidv4();
-    
+
+    // Find user AFTER validation
+    const ExistingUser = await User.findById(userId);
+    if (!ExistingUser) {
+      return res.status(404).json({
+        error: "User not found",
+        details: "No user exists with the provided ID",
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    // Now you can safely access user.username
+    await createLog({
+      userId: new mongoose.Types.ObjectId(userId),
+      username: ExistingUser.name,
+      activity: "GENERATION",
+      description: `User ${ExistingUser.name} with id:${userId} initiated a new generation request`,
+      status: "info",
+    });
+
+    const sessionId = uuidv4();
+
     let aiResponse,
       aiError = null;
 
+    try {
+      try {
+        aiResponse = await generateCodeFromAI(prompt);
 
-try {
-  try {
-    aiResponse = await generateCodeFromAI(prompt); // Attempts to use Claude
-
-    // Check if the response contains an error object from our function
-    if (aiResponse && aiResponse.error) {
+        if (aiResponse && aiResponse.error) {
           await createLog({
-            userId: userId ? new mongoose.Types.ObjectId(userId) : null,
-            username: null,
+            userId: new mongoose.Types.ObjectId(userId),
+            username: ExistingUser.name,
             activity: "GENERATION",
-            description: `Error during AI generation: ${aiResponse.details || aiResponse.error}`,
+            description: `Error during AI generation: ${
+              aiResponse.details || aiResponse.error
+            }`,
             status: "error",
           });
 
-      // This means the generateCodeFromAI function returned an error object
-      if (
-        aiResponse.code === "HTTP_401" ||
-        (aiResponse.details && aiResponse.details.includes("401")) ||
-        aiResponse.apiErrorDetails?.error?.code === 401
-      ) {
-        console.log(
-          "Claude API authentication failed, falling back to Gemini:",
-          aiResponse.details
-        );
-        aiResponse = await generateCodeFromGemini(prompt);
-      } else {
-        // For other errors returned by the function, create a proper error object
-        const funcError = new Error(aiResponse.details || aiResponse.error);
-        funcError.code = aiResponse.code;
-        funcError.details = aiResponse;
-        throw funcError;
+          if (
+            aiResponse.code === "HTTP_401" ||
+            (aiResponse.details && aiResponse.details.includes("401")) ||
+            aiResponse.apiErrorDetails?.error?.code === 401
+          ) {
+            console.log(
+              "Claude API authentication failed, falling back to Gemini:",
+              aiResponse.details
+            );
+            aiResponse = await generateCodeFromGemini(prompt);
+          } else {
+            const funcError = new Error(aiResponse.details || aiResponse.error);
+            funcError.code = aiResponse.code;
+            funcError.details = aiResponse;
+            throw funcError;
+          }
+        }
+      } catch (claudeError) {
+        if (
+          claudeError.response?.error?.code === 401 ||
+          claudeError.response?.status === 401 ||
+          claudeError.message?.includes("401") ||
+          claudeError.code === "HTTP_401"
+        ) {
+          console.log(
+            "Claude API authentication failed, falling back to Gemini:",
+            claudeError.response?.error?.message || claudeError.message
+          );
+          aiResponse = await generateCodeFromGemini(prompt);
+        } else {
+          throw claudeError;
+        }
       }
-    }
-  } catch (claudeError) {
-    // This handles errors thrown during the API call or those we threw above
-    if (
-      claudeError.response?.error?.code === 401 ||
-      claudeError.response?.status === 401 ||
-      claudeError.message?.includes("401") ||
-      claudeError.code === "HTTP_401"
-    ) {
-      console.log(
-        "Claude API authentication failed, falling back to Gemini:",
-        claudeError.response?.error?.message || claudeError.message
-      );
-      aiResponse = await generateCodeFromGemini(prompt);
-    } else {
-      // If it's a different type of error with Claude, re-throw it
-      throw claudeError;
-    }
-  }
 
-  // Validate the response regardless of which service provided it
-  if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
-    aiError = new Error("Incomplete AI response");
-    aiError.code = "AI_INCOMPLETE_RESPONSE";
-    throw aiError;
-  }
-} catch (error) {
-  console.error("AI Service Error:", {
-    message: error.message,
-    stack: error.stack,
-    code: error.code || "UNKNOWN_AI_ERROR",
-    response: error.response?.error || error.response || error.details,
-  });
-  aiError = error;
-}
+      if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
+        aiError = new Error("Incomplete AI response");
+        aiError.code = "AI_INCOMPLETE_RESPONSE";
+        throw aiError;
+      }
+    } catch (error) {
+      console.error("AI Service Error:", {
+        message: error.message,
+        stack: error.stack,
+        code: error.code || "UNKNOWN_AI_ERROR",
+        response: error.response?.error || error.response || error.details,
+      });
+      aiError = error;
+    }
+
     const messages = [
       { role: "user", content: prompt },
       {
@@ -172,15 +384,16 @@ try {
       { new: true }
     );
 
-  await createLog({
-    userId,
-    activity: "GENERATION",
-    description: aiError
-      ? `Generation but failed with error: ${aiError.message}`
-      : `Generation successfully (Project: ${savedProject?.projectTitle})`,
-    status: aiError ? "error" : "success",
-    duration: aiResponse?.duration || undefined,
-  });
+    await createLog({
+      userId,
+      username: ExistingUser.name,
+      activity: "GENERATION",
+      description: aiError
+        ? `Generation but failed with error: ${aiError.message}`
+        : `Generation successfully (Project: ${savedProject?.projectTitle})`,
+      status: aiError ? "error" : "success",
+      duration: aiResponse?.duration || undefined,
+    });
 
     return res.status(201).json({
       success: true,
@@ -218,7 +431,6 @@ try {
     });
   }
 });
-
 
 router.post("/enhance-chat", async (req, res) => {
   try {

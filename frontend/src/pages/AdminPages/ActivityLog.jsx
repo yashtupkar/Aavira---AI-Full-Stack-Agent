@@ -10,7 +10,7 @@ export default function ActivityLogs() {
   const [error, setError] = useState(null);
   const [autoScroll, setAutoScroll] = useState(true);
   const [selectedLog, setSelectedLog] = useState(null);
-  const [dateFilter, setDateFilter] = useState("all"); // New state for date filtering
+  const [dateFilter, setDateFilter] = useState("today"); // New state for date filtering
   const containerRef = useRef(null);
   const apiURL = import.meta.env.VITE_BASE_URL;
 
