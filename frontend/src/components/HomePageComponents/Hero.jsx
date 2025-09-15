@@ -55,7 +55,7 @@ const Hero = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showChatModal, setShowChatModal] = useState(false);
-  const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(false) 
+  const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(true); 
 
   const [placeholder, setPlaceholder] = useState("");
 
@@ -595,22 +595,13 @@ const Hero = () => {
 
           <div className="flex justify-between p-1.5 md:p-3 items-center w-full bg-gray-100/50 dark:bg-zinc-900/50 rounded-b-2xl border-t border-gray-200 dark:border-gray-800">
             <div className="flex gap-2">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="p-2 text-sm  cursor-pointer rounded-lg flex items-center gap-2 bg-gray-200 dark:bg-transparent hover:bg-gray-300 dark:hover:bg-zinc-700 transition-all "
-              >
-                <GraduationCap
-                  size={18}
-                  className="text-gray-600 dark:text-zinc-300"
-                />
-              </motion.div>
               <motion.label
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="p-2 text-sm cursor-pointer rounded-lg flex items-center gap-2 bg-gray-200 dark:bg-zinc-900 hover:bg-gray-300 dark:hover:bg-zinc-800 transition-all "
               >
                 <Image size={18} className="text-gray-600 dark:text-zinc-300" />
+                Attach
                 <input
                   type="file"
                   className="hidden"
@@ -700,14 +691,19 @@ const Hero = () => {
               y: -5,
               transition: { duration: 0.2 },
             }}
-            className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
+            onClick={() =>
+              setPrompt(
+                "Create a modern edutech platform with AI tutors, interactive classrooms, and student progress tracking. Make it scalable and engaging for next-gen learners."
+              )
+            }
+            className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10 p-1.5 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg text-white">
               <GraduationCap size={16} />
             </div>
             <p className="relative z-10 text-xs md:text-base truncate max-w-[100px] md:max-w-[160px] text-gray-700 dark:text-gray-200 font-medium">
-              Create edutech platform for the next gen students
+              Create edtech platform for the next gen students
             </p>
           </motion.div>
 
@@ -723,7 +719,12 @@ const Hero = () => {
               y: -5,
               transition: { duration: 0.2 },
             }}
-            className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
+            onClick={() =>
+              setPrompt(
+                "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard."
+              )
+            }
+            className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-teal-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10 p-1.5 bg-gradient-to-br from-green-500 to-teal-600 rounded-lg text-white">
@@ -746,7 +747,12 @@ const Hero = () => {
               y: -5,
               transition: { duration: 0.2 },
             }}
-            className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
+            onClick={() =>
+              setPrompt(
+                "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables."
+              )
+            }
+            className="group relative w-fit p-2 md:py-2 md:px-4 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 to-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative z-10 p-1.5 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg text-white">
