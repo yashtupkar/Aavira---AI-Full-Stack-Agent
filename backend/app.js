@@ -28,7 +28,7 @@ connectDB();
 app.use(express.json());
 
 const allowedOrigins = [
-  "https://devplex-ai-sigma.vercel.app",
+  "https://devplex-staging.vercel.app",
   "https://www.devplex.in",
   "https://devplex.in",
   "http://localhost:5173",
