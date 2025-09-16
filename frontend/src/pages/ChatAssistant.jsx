@@ -2043,17 +2043,16 @@ export default function ChatAssistant() {
                         {msg.content}
                       </div>
                     )}
-                    <div
-                      className={`text-xs mt-2 md:mt-2.5 ${
-                        msg.role === "user"
+                    {!isTyping && <div
+                      className={`text-xs mt-2 md:mt-2.5 ${msg.role === "user"
                           ? "text-blue-600/70 dark:text-blue-400/70"
                           : msg.isError
-                          ? "text-red-500/70 dark:text-red-400/70"
-                          : "text-gray-500 dark:text-gray-600"
-                      }`}
+                            ? "text-red-500/70 dark:text-red-400/70"
+                            : "text-gray-500 dark:text-gray-600"
+                        }`}
                     >
                       {msg.timestamp}
-                    </div>
+                    </div>}
 
                     {/* Show loading animation only for the last AI message that's still streaming */}
                     {isTyping &&

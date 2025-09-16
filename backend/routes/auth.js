@@ -336,10 +336,19 @@ router.post("/sign-up", async (req, res) => {
       status: "success",
     });
 
+    const safeUser = newUser.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.createdTasks;
+    delete safeUser.assignedTasks;
+
     res.status(201).json({
       message: "User registered successfully. OTP sent to email.",
       token,
-      user: newUser,
+      user: safeUser,
       isNewUser: true,
     });
   } catch (error) {
@@ -967,7 +976,17 @@ router.put("/update-user/:id", async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    res.status(200).json(updatedUser);
+    const safeUser = updatedUser.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.createdTasks;
+    delete safeUser.assignedTasks;
+  
+
+    res.status(200).json( safeUser );
   } catch (error) {
     res
       .status(500)
