@@ -24,7 +24,6 @@ import ProfileSettings from "./pages/Profile";
 
 import AppSideBar from "./components/globalComponents/AppSideBar";
 import ServiceDown from "./components/globalComponents/SeviceDown";
-import InitialProfileSetup from "./pages/InitialProfileSetup";
 import Joinus from "./pages/JoinTeamForm";
 
 import VerifyEmail from "./pages/VerifyEmail";
@@ -35,10 +34,7 @@ import AdminLogin from "./pages/AdminLogin";
 import UserManagement from "./pages/AdminPages/UserManagement";
 import SubscriptionManagement from "./pages/AdminPages/SubscriptionManagement";
 import ApiKeyManagementPanel from "./pages/AdminPages/ApiKeyManagement";
-import TeamManagementPanal from "./pages/AdminPages/TeamManagement";
-import TaskDashboard from "./pages/AdminPages/TaskManagement";
 import CalendarTimeline from "./pages/AdminPages/CalenderTimeline";
-import TasksDetail from "./components/AdminComponents/TasksDetail";
 import PaymentComponent from "./pages/PaymentPage";
 import PaymentStatus from "./pages/PaymentStatus";
 import PaymentCheckoutPage from "./pages/PaymentCheckoutPage";
@@ -92,7 +88,6 @@ const AppContent = () => {
         <Route path="/security" element={<Security />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/profile" element={<ProfileSettings />} />
-        <Route path="/profile-setup" element={<InitialProfileSetup />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
         <Route path="/join-us" element={<Joinus />} />
         <Route path="/verify-account" element={<VerifyEmail />} />
@@ -113,10 +108,6 @@ const AppContent = () => {
           <Route path="projects" element={<ProjectManagement />} />
           <Route path="subscriptions" element={<SubscriptionManagement />} />
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />
-          <Route path="team-management" element={<TeamManagementPanal />} />
-          <Route path="tasks" element={<TaskDashboard />} />
-          <Route path="task-details/:id" element={<TasksDetail />} />
-
           <Route path="calender" element={<CalendarTimeline />} />
         </Route>
         <Route path="/faq" element={<FAQ />} />

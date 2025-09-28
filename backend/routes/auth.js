@@ -1,5 +1,4 @@
 const express = require("express");
-const passport = require("passport");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User.js");
@@ -15,10 +14,11 @@ const {
 const Subscription = require("../models/Subscription.js");
 const { createLog } = require("../utils/activityLogger.js");
 
-require("../services/pasport.js");
+
 
 const router = express.Router();
 
+//google login
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
 
@@ -115,6 +115,7 @@ router.post("/google-login", async (req, res) => {
   }
 });
 
+//local signup
 router.post("/sign-up", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -508,10 +509,23 @@ router.post("/admin-signin", async (req, res) => {
 
     await transporter.sendMail(mailOptions);
 
+   const safeAdmin = admin.toObject();
+   delete safeAdmin.password;
+   delete safeAdmin.verifyOtp;
+   delete safeAdmin.verifyOtpExpireAt;
+   delete safeAdmin.resetPassOtp;
+   delete safeAdmin.resetPassOtpExpireAt;
+   delete safeAdmin.googleId;
+   delete safeAdmin.firstLogin;
+   delete safeAdmin.isAccountVerified;
+   delete safeAdmin.avatar;
+   delete safeAdmin.projects;
+   
+
     res.json({
       success: true,
       message: "OTP sent to admin email",
-      admin: admin,
+      admin: safeAdmin,
     });
   } catch (error) {
     console.error("Admin OTP error:", error);
@@ -574,10 +588,23 @@ router.post("/admin-verification", async (req, res) => {
       status: "success",
     });
 
+     const safeAdmin = admin.toObject();
+     delete safeAdmin.password;
+     delete safeAdmin.verifyOtp;
+     delete safeAdmin.verifyOtpExpireAt;
+     delete safeAdmin.resetPassOtp;
+    delete safeAdmin.resetPassOtpExpireAt;
+    delete safeAdmin.googleId;
+    delete safeAdmin.firstLogin;
+    delete safeAdmin.isAccountVerified;
+    delete safeAdmin.avatar;
+    delete safeAdmin.projects;
+    
+
     res.json({
       success: true,
       message: "Admin login successful",
-      user: admin,
+      user: safeAdmin,
       token: token,
     });
   } catch (error) {
@@ -661,60 +688,8 @@ router.get("/user/:id", async (req, res) => {
   }
 });
 
-//update user by id
-router.put("/update-user/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const updatedData = req.body;
 
-    const updatedUser = await User.findByIdAndUpdate(
-      id,
-      { ...updatedData, firstLogin: false },
-      {
-        new: true, // return the updated document
-        runValidators: true, // ensure schema validations are applied
-      }
-    );
 
-    if (!updatedUser) {
-      return res.status(404).json({ message: "User not found" });
-    }
 
-    const safeUser = updatedUser.toObject();
-    delete safeUser.password;
-    delete safeUser.verifyOtp;
-    delete safeUser.verifyOtpExpireAt;
-    delete safeUser.resetPassOtp;
-    delete safeUser.resetPassOtpExpireAt;
-    delete safeUser.createdTasks;
-    delete safeUser.assignedTasks;
-
-    res.status(200).json(safeUser);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error updating user", error: error.message });
-  }
-});
-
-//route to delete user permanantly
-router.delete("/delete-user/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const user = await User.findById(id);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    await User.findByIdAndDelete(id);
-    await Chat.deleteMany({ userId: id });
-    await Project.deleteMany({ userId: id });
-    await Subscription.deleteMany({ userId: id });
-    res.status(200).json({ message: "User and associated data deleted" });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error deleting user", error: error.message });
-  }
-});
 
 module.exports = router;

@@ -34,6 +34,7 @@ import { ThemeToggle } from "../components/globalComponents/ThemeTogler";
 import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
 import { userData } from "../context/UserDetailContext";
 import { Helmet } from "react-helmet";
+import CustomAvatar from "../components/globalComponents/CustomAvatar";
 
 
 const WorkspacePage = () => {
@@ -250,18 +251,12 @@ const WorkspacePage = () => {
             {/* Header */}
             <div className="w-full h-18 flex justify-between items-center bg-white dark:bg-black border-b border-gray-200 dark:border-zinc-800 p-2 rounded-t-xl">
               <div className="flex items-center gap-2 text-gray-800 dark:text-white text-sm">
-                <Avatar
-                  src={userAvatar}
-                  name={!user?.name ? user?.email : user?.name}
-                  alt="User Avatar"
-                  size={40}
-                  className="h-10 w-10 rounded-full"
-                />
+              
+                <CustomAvatar user={!user?.name ? user?.email : user?.name} />
                 <p>{user?.name}</p>
               </div>
               <div className="flex text-gray-500 dark:text-gray-400 items-center gap-4">
-                <Pen size={18} />
-                <Menu size={18} />
+               
               </div>
             </div>
 
@@ -291,12 +286,8 @@ const WorkspacePage = () => {
                   >
                     <div className="flex-shrink-0">
                       {chat.role === "user" && (
-                        <Avatar
-                          src={userAvatar}
-                          name={!user?.name ? user?.email : user?.name}
-                          alt="User Avatar"
-                          size={40}
-                          className="h-10 w-10 rounded-full"
+                        <CustomAvatar
+                          user={!user?.name ? user?.email : user?.name}
                         />
                       )}
                     </div>

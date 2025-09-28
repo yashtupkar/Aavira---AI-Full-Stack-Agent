@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
-import Avatar from "boring-avatars";
+
 import UserUpdateModal from "../../components/AdminComponents/modals/UserUpdateModal";
 import UserDeleteModal from "../../components/AdminComponents/modals/UserDeleteModal";
 import { CSVLink } from "react-csv";
@@ -47,6 +47,7 @@ import UserBulkActionsModal from "../../components/AdminComponents/modals/UserBu
 import UserActivityLog from "../../components/AdminComponents/modals/UserActivityLog";
 import PlanUsageChart from "../../components/AdminComponents/PlanUsageChart";
 import UserGrowthChart from "../../components/AdminComponents/UserGrowthChart";
+import CustomAvatar from "../../components/globalComponents/CustomAvatar";
 
 const UserManagement = () => {
   // State management
@@ -618,15 +619,11 @@ const UserManagement = () => {
     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex justify-between items-start">
         <div className="flex items-center space-x-3">
-          {user.avatar ? (
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="w-12 h-12 rounded-full object-cover"
-            />
-          ) : (
-            <Avatar name={user.name} size={48} />
-          )}
+         {user?.name ? (
+                                 <CustomAvatar user={user?.name} />
+                               ) : (
+                                 <CustomAvatar user={user?.email} />
+                               )}
           <div>
             <h3 className="font-medium text-gray-900 dark:text-white">
               {user.name}
@@ -762,13 +759,6 @@ const UserManagement = () => {
         user={currentUser}
         onDelete={deleteUser}
       />
-
-      {/* <UserStatsModal
-        isOpen={isStatsModalOpen}
-        onClose={closeModal}
-        stats={stats}
-        users={allUsers}
-      /> */}
 
       <UserBulkActionsModal
         isOpen={isBulkActionsModalOpen}
@@ -1160,14 +1150,10 @@ const UserManagement = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
                             <div className="flex-shrink-0 h-10 w-10">
-                              {user.avatar ? (
-                                <img
-                                  className="h-10 w-10 rounded-full"
-                                  src={user.avatar}
-                                  alt={user.name}
-                                />
+                              {user?.name ? (
+                                <CustomAvatar user={user?.name} />
                               ) : (
-                                <Avatar name={user.name} size={40} />
+                                <CustomAvatar user={user?.email} />
                               )}
                             </div>
                             <div className="ml-4">

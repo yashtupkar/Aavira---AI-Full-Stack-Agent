@@ -26,7 +26,7 @@ const DeleteUserPopup = ({ isOpen, onClose }) => {
     setError("");
 
     try {
-      const response = await fetch(`${apiURL}/auth/delete-user/${user._id}`, {
+      const response = await fetch(`${apiURL}/api/delete-user/${user._id}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

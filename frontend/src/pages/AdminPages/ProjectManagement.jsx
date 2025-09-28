@@ -668,6 +668,7 @@ import axios from "axios";
 import { toast } from "react-hot-toast";
 import Avatar from "boring-avatars";
 import { useNavigate } from "react-router-dom";
+import CustomAvatar from "../../components/globalComponents/CustomAvatar";
 
 const ProjectManagement = () => {
   const [selectedProjects, setSelectedProjects] = useState([]);
@@ -1137,18 +1138,7 @@ const toggleSelectAll = () => {
                   Created By
                 </h3>
                 <div className="flex items-center space-x-3">
-                  <Avatar
-                    size={32}
-                    name={project.userId?.name || "Unknown User"}
-                    variant="marble"
-                    colors={[
-                      "#3b82f6",
-                      "#8b5cf6",
-                      "#06b6d4",
-                      "#10b981",
-                      "#f59e0b",
-                    ]}
-                  />
+                  <CustomAvatar user={project.userId?.name} />
                   <div>
                     <p className="text-sm font-medium text-zinc-900 dark:text-white">
                       {project.userId?.name || "Unknown User"}
@@ -1180,7 +1170,7 @@ const toggleSelectAll = () => {
               </button>
               <button
                 onClick={() => {
-                                handleSeeProject(project.sessionId);
+                  handleSeeProject(project.sessionId);
                   showToast("success", "navigating to project...");
                 }}
                 className="flex-1 inline-flex items-center justify-center px-4 py-2 bg-green-500 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
@@ -1596,18 +1586,8 @@ const toggleSelectAll = () => {
 
                   <div className="flex items-center justify-between pt-4 border-t border-zinc-100 dark:border-zinc-800">
                     <div className="flex items-center space-x-3">
-                      <Avatar
-                        size={32}
-                        name={project.userId?.name || "Unknown User"}
-                        variant="marble"
-                        colors={[
-                          "#3b82f6",
-                          "#8b5cf6",
-                          "#06b6d4",
-                          "#10b981",
-                          "#f59e0b",
-                        ]}
-                      />
+                      <CustomAvatar user={project.userId?.name} />
+
                       <div>
                         <p className="text-sm font-medium text-zinc-900 dark:text-white">
                           {project.userId?.name || "Unknown User"}
@@ -1732,18 +1712,8 @@ const toggleSelectAll = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-3">
-                          <Avatar
-                            size={32}
-                            name={project.userId?.name || "Unknown User"}
-                            variant="marble"
-                            colors={[
-                              "#3b82f6",
-                              "#8b5cf6",
-                              "#06b6d4",
-                              "#10b981",
-                              "#f59e0b",
-                            ]}
-                          />
+                          <CustomAvatar user={project.userId?.name} />
+
                           <div className="min-w-0 flex-1">
                             <div className="text-sm font-medium text-zinc-900 dark:text-white truncate">
                               {project.userId?.name || "Unknown User"}

@@ -55,7 +55,7 @@ const Hero = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showChatModal, setShowChatModal] = useState(false);
-  const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(true); 
+  const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(false); 
 
   const [placeholder, setPlaceholder] = useState("");
 

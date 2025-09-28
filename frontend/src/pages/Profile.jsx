@@ -116,7 +116,7 @@ const ProfileSettings = () => {
       setIsLoading(true);
 
       const response = await axios.put(
-        `${apiURL}/auth/update-user/${user._id}`,
+        `${apiURL}/api/update-user/${user._id}`,
         editData,
         {
           headers: {

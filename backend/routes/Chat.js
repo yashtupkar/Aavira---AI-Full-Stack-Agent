@@ -3,7 +3,6 @@ const Chat = require("../models/ChatSchema");
 const Project = require("../models/ProjectSchema");
 const { v4: uuidv4 } = require("uuid");
 const  generateCodeFromAI  = require("../services/ClaudeService");
-const generateCodeFromGemini = require("../services/geminiService");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");

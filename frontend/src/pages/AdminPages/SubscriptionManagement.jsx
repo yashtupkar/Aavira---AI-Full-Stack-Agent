@@ -22,11 +22,12 @@ import {
   RefreshCw,
   Gem
 } from 'lucide-react';
-import Avatar from 'boring-avatars';
+
 import UserGrowthChart from '../../components/AdminComponents/UserGrowthChart';
 import PlanUsageChart from '../../components/AdminComponents/PlanUsageChart';
 import SubscriptionUsageChart from '../../components/AdminComponents/SubscriptionUsageChart';
 import RevenueGrowthChart from '../../components/AdminComponents/RevenueGrowthChart';
+import CustomAvatar from '../../components/globalComponents/CustomAvatar';
 
 const SubscriptionManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -525,30 +526,27 @@ const SubscriptionManagement = () => {
                 <option value="Business">Business</option>
                 <option value="Enterprise">Enterprise</option>
               </select>
-             
             </div>
-            
-            <div className="flex gap-2 items-center flex-wrap">
-            <select
-              value={subscriptionsPerPage}
-              onChange={(e) => {
-                setSubscriptionsPerPage(e.target.value);
-              }}
-              className="px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
-            >
-              <option value="6">6</option>
-              <option value="12">12</option>
-              <option value="24">24</option>
-              <option value="48">48</option>
-              <option value="60">60</option>
-            </select>{" "}
-            <span className="text-sm dark:text-white">
-              of {filteredSubscriptions.length}
-            </span>
-          </div>
-          </div>
 
-         
+            <div className="flex gap-2 items-center flex-wrap">
+              <select
+                value={subscriptionsPerPage}
+                onChange={(e) => {
+                  setSubscriptionsPerPage(e.target.value);
+                }}
+                className="px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+              >
+                <option value="6">6</option>
+                <option value="12">12</option>
+                <option value="24">24</option>
+                <option value="48">48</option>
+                <option value="60">60</option>
+              </select>{" "}
+              <span className="text-sm dark:text-white">
+                of {filteredSubscriptions.length}
+              </span>
+            </div>
+          </div>
 
           <div className="flex items-center gap-3">
             <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
@@ -620,15 +618,12 @@ const SubscriptionManagement = () => {
                       onClick={() => setSelectedSubscription(subscription)}
                     >
                       <td className="py-4 px-4 flex items-center gap-2 text-sm">
-                        {subscription.avatar ? (
-                          <img
-                            className="h-10 w-10 rounded-full"
-                            src={subscription.avatar}
-                            alt={subscription.user}
-                          />
+                        {subscription?.user ? (
+                          <CustomAvatar user={subscription?.user} />
                         ) : (
-                          <Avatar name={subscription.user} size={40} />
+                          <CustomAvatar user={subscription?.email} />
                         )}
+
                         <div>
                           <p className="text-gray-900 dark:text-white font-medium">
                             {subscription.user}
@@ -749,14 +744,10 @@ const SubscriptionManagement = () => {
               >
                 <div className="p-4 border-b border-gray-200 dark:border-gray-600 flex justify-between items-start">
                   <div className="flex items-center gap-2">
-                    {subscription.avatar ? (
-                      <img
-                        className="h-10 w-10 rounded-full"
-                        src={subscription.avatar}
-                        alt={subscription.user}
-                      />
+                    {subscription?.user ? (
+                      <CustomAvatar user={subscription?.user} />
                     ) : (
-                      <Avatar name={subscription.user} size={40} />
+                      <CustomAvatar user={subscription?.email} />
                     )}
                     <div className="text-sm">
                       <h3 className="font-semibold text-gray-900 dark:text-white">

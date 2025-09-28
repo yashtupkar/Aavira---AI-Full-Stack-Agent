@@ -1,6 +1,7 @@
 import { FiMenu, FiSearch, FiBell, FiUser } from "react-icons/fi";
 import { ThemeToggle } from "../globalComponents/ThemeTogler";
 import { useSelector } from "react-redux";
+import { DropdownMenu } from "../globalComponents/Dropdown";
 
 const AdminNavbar = ({ toggleSidebar }) => {
   const { user } = useSelector((state) => state.auth);
@@ -33,22 +34,14 @@ const AdminNavbar = ({ toggleSidebar }) => {
 
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
-              {user?.avatar ? (
-                <img
-                  src={user?.avatar}
-                  alt={user?.name}
-                  className="w-full h-full rounded-full object-cover"
-                />
+              {user ? (
+                <DropdownMenu username={ user?.name} />
               ) : (
                 <FiUser className="text-zinc-600 dark:text-zinc-400" />
               )}
               
-              
-              <FiUser className="text-zinc-600 dark:text-zinc-400" />
             </div>
-            <span className="font-medium hidden md:inline text-zinc-700 dark:text-zinc-200">
-              {user?.name}
-            </span>
+            
           </div>
         </div>
       </div>

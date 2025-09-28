@@ -95,19 +95,15 @@ const VerifyEmail = () => {
     try {
       const { data } = await axios.post(`${apiURL}/auth/verify-account`, {
         userId,
-        otp, // Ensure `otp` is defined (probably from useState)
+        otp, 
       });
 
       
-        const isNewUser = JSON.parse(localStorage.getItem("isNewUser"));
+      
 
         if (data.success) {
           toast.success("Email Verified successfully.");
-          if (isNewUser) {
-            navigate("/profile-setup");
-          } else {
-            navigate("/");
-          }
+      navigate("/");
         }
    
     } catch (error) {

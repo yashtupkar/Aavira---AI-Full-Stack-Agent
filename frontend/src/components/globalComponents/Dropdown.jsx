@@ -21,7 +21,7 @@ import { ThemeToggle } from "./ThemeTogler";
 import { useAppTheme } from "../../context/AppThemeContext";
 import CustomAvatar from "./CustomAvatar";
 
-export function DropdownMenu({ username, avatar, userDetails }) {
+export function DropdownMenu({ username, userDetails }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLogout, setIsLogout] = useState(false);
   const [isSettingOpen, setIsSettingOpen] = useState(false);
