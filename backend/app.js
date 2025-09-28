@@ -19,6 +19,7 @@ const logRoute = require("./routes/logRoute");
 const webScraperRoute = require("./routes/webScraper");
 const contactRoute = require("./routes/contactRoute");
 
+
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
 

@@ -181,36 +181,38 @@ const Navbar = ({ scrollContainerRef }) => {
               </Link>
             </li>
           ))}
-          <motion.li
-            className="inline-block ml-4 font-semibold cursor-pointer"
-            animate={{
-              backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-            }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{
-              background:
-                "linear-gradient(-45deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6)",
-              backgroundSize: "400% 400%",
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-            onClick={() => {
-              // Check if we're on the home route
-              if (window.location.pathname === "/") {
-                handleScrollToWaitlist();
-              } else {
-                // Redirect to /join-waitlist from any other route
-                navigate("/join-waitlist");
-              }
-            }}
-          >
-            Join Waitlist!
-          </motion.li>
+          {user && (
+            <motion.li
+              className="inline-block ml-4 font-semibold cursor-pointer"
+              animate={{
+                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              style={{
+                background:
+                  "linear-gradient(-45deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6)",
+                backgroundSize: "400% 400%",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+              onClick={() => {
+                // Check if we're on the home route
+                if (window.location.pathname === "/") {
+                  handleScrollToWaitlist();
+                } else {
+                  // Redirect to /join-waitlist from any other route
+                  navigate("/join-waitlist");
+                }
+              }}
+            >
+              Join Waitlist!
+            </motion.li>
+          )}
         </ul>
 
         {/* Right Section */}

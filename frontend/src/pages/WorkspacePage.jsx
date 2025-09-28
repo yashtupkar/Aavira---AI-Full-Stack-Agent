@@ -34,7 +34,7 @@ import { ThemeToggle } from "../components/globalComponents/ThemeTogler";
 import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
 import { userData } from "../context/UserDetailContext";
 import { Helmet } from "react-helmet";
-import Layout from "../layout/layout";
+
 
 const WorkspacePage = () => {
   const { sessionId } = useParams();

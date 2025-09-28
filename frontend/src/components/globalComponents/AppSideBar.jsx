@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import Avatar from "react-avatar";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -23,6 +22,7 @@ import { userData } from "../../context/UserDetailContext";
 import { MessageSquareWarning } from "lucide-react";
 import Logo from "../globalComponents/Logo"
 import ReportIssueModal from "../modals/ReportIssueModal";
+import CustomAvatar from "./CustomAvatar";
 
 const AppSideBar = () => {
   const dispatch = useDispatch();
@@ -116,13 +116,14 @@ const AppSideBar = () => {
         onClose={() => setIsDeleteModalOpen(false)}
         projectId={selectedProjectId}
       />
-       {showReportModal && <ReportIssueModal onClose={() => setShowReportModal(false)} />}
+      {showReportModal && (
+        <ReportIssueModal onClose={() => setShowReportModal(false)} />
+      )}
 
       {user && (
         <div className="fixed top-0 left-0 h-screen w-16 hidden md:block group z-[100] md:z-50">
           <div className="w-16 h-full flex flex-col items-center justify-between bg-transparent dark:md:bg-black dark:md:border-gray-800 md:bg-white md:border-gray-200 md:backdrop-blur-xs md:border overflow-hidden">
             <div className="hidden md:block">
-            
               <div className="mt-3 hidden md:block">
                 <Logo />
               </div>
@@ -166,13 +167,9 @@ const AppSideBar = () => {
                 className="flex fixed top-1.5 left-0 md:static md:top-auto md:left-auto mobile-toggle-button flex-col mt-0 gap-2 md:gap-4 items-center bg-white dark:bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-500 dark:text-gray-400 mb-6"
               >
                 <span className="hidden md:block">
-                  <Avatar
-                    src={user?.avatar}
-                    alt="User Avatar"
-                    name={!user?.name ? user?.email : user?.name}
-                    size={35}
-                    className="rounded-full"
-                  />
+               
+
+                  <CustomAvatar user={user?.name} />
                 </span>
                 <PanelLeftOpen />
               </div>
@@ -190,8 +187,10 @@ const AppSideBar = () => {
                 onClick={() => navigate("/")}
                 className="flex p-4 cursor-pointer items-center gap-2"
               >
-                <Logo/>
-                <span className="text-4xl text-gray-900 font-bold dark:text-white">Devplex</span>
+                <Logo />
+                <span className="text-4xl text-gray-900 font-bold dark:text-white">
+                  Devplex
+                </span>
               </div>
 
               <div className="p-4">
@@ -214,7 +213,9 @@ const AppSideBar = () => {
                   <div className="space-y-4">
                     {todayProjects.length > 0 && (
                       <div className="space-y-2">
-                        <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">Today</h3>
+                        <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
+                          Today
+                        </h3>
                         {todayProjects.reverse().map((project) => (
                           <button
                             key={project._id}
@@ -310,18 +311,16 @@ const AppSideBar = () => {
                   }}
                   className="flex items-center gap-3 bg-gray-100 dark:bg-gray-900 px-3 py-2 rounded-lg cursor-pointer"
                 >
-                  <Avatar
-                    src={user?.avatar}
-                    name={!user?.name ? user?.email : user?.name}
-                    alt="User Avatar"
-                    size={35}
-                    className="h-10 w-10 rounded-full"
-                  />
+              
+
+                  <CustomAvatar user={user?.name} />
                   <div>
                     <div className="text-gray-800 dark:text-gray-200 truncate text-sm max-w-[180px]">
                       {user?.email}
                     </div>
-                    <div className="text-gray-500 dark:text-gray-400 text-xs">Free Plan</div>
+                    <div className="text-gray-500 dark:text-gray-400 text-xs">
+                      Free Plan
+                    </div>
                   </div>
                 </div>
               </div>

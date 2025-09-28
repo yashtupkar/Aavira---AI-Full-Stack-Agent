@@ -4,8 +4,6 @@ const UserSchema = new mongoose.Schema({
   googleId: { type: String, unique: true, sparse: true },
   name: { type: String },
   username: { type: String },
-  phone: { type: String },
-  bio: { type: String },
   email: { type: String, required: true, unique: true },
   password: { type: String },
   avatar: { type: String },
@@ -45,18 +43,8 @@ const UserSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
-  createdTasks: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Task",
-    },
-  ],
-  assignedTasks: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Task",
-    },
-  ],
+
+
 
 });
 

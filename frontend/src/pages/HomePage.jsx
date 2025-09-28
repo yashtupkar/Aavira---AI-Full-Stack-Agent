@@ -132,19 +132,19 @@ const Home = () => {
         <title>Devplex - AI Website Builder</title>
       </Helmet>
       <EmailVerifyAlert />
-   
+
       <div className={`bg-black h-full min-h-screen  `}>
         <UpgradePopup />
         <Hero />
         <Process />
         <Feature />
+       
 
         <Testimonials />
-        <JoinWaitlist  />
-        <CTAButton/>
-        <Footer/>
+        <JoinWaitlist />
+        <CTAButton />
+        <Footer />
 
-     
         {showChatModal && (
           <AnimatePresence>
             <motion.div
