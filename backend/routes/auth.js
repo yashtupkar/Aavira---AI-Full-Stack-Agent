@@ -478,11 +478,14 @@ router.post("/admin-signin", async (req, res) => {
   try {
     const { email } = req.body;
 
+    console.log("Admin signin attempt for email:", email);
+
     // Check if admin exists
     const admin = await User.findOne({
       email,
     });
     if (!admin || admin.role !== "admin") {
+      console.log("Admin not found or unauthorized:", email);
       return res.status(404).json({
         success: false,
         error: "Unauthorized access",
@@ -493,9 +496,14 @@ router.post("/admin-signin", async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
 
+    
+
     admin.verifyOtp = otp;
     admin.verifyOtpExpireAt = otpExpiry;
     await admin.save();
+    console.log("OTP saved to admin record");
+
+
 
     // Send OTP via Email
     const mailOptions = {
@@ -508,6 +516,7 @@ router.post("/admin-signin", async (req, res) => {
     };
 
     await transporter.sendMail(mailOptions);
+    console.log("OTP email sent to admin:", admin.email);
 
    const safeAdmin = admin.toObject();
    delete safeAdmin.password;
@@ -519,7 +528,9 @@ router.post("/admin-signin", async (req, res) => {
    delete safeAdmin.firstLogin;
    delete safeAdmin.isAccountVerified;
    delete safeAdmin.avatar;
-   delete safeAdmin.projects;
+    delete safeAdmin.projects;
+    
+    console.log("Admin signin process completed for:", email);
    
 
     res.json({
