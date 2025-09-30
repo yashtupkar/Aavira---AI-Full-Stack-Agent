@@ -44,6 +44,35 @@ const chatSchema = new mongoose.Schema({
       },
     },
   ],
+  metadata: {
+    status: {
+      type: String,
+      enum: ["starting","pending", "generating", "complete", "error"],
+      default: "starting",
+      index: true,
+    },
+    aiSuccess: {
+      type: Boolean,
+      default: null,
+    },
+    aiError: {
+      message: String,
+      code: String,
+      timestamp: Date,
+    },
+    startedAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    duration: {
+      type: Number, // milliseconds
+      default: null,
+    },
+  },
   createdAt: {
     type: Date,
     default: Date.now,

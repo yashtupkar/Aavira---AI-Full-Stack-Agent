@@ -84,223 +84,226 @@ const Hero = () => {
     }
   };
 
-    // const handleGenerate = async () => {
-    //   if (!user) {
-    //     navigate("/login");
-    //     return;
-    //   }
 
-    //   if (!prompt.trim()) {
-    //     setError("Please describe your idea.");
-    //     return;
-    //   }
 
-    //   // Developer mode OFF → always redirect to chatbot
-    //   if (!isDeveloperMode) {
-    //     setShowChatModal(true);
-    //     setTimeout(() => {
-    //       setShowChatModal(false);
-    //       navigate("/chatbot", { state: { prompt } });
-    //     }, 2000);
-    //     return;
-    //   }
+  // const handleGenerate = async () => {
+  //   if (!user) {
+  //     navigate("/login");
+  //     return;
+  //   }
 
-    //   // Developer mode ON → check for keywords
-    //   const devKeywords = [
-    //     "website",
-    //     "web app",
-    //     "web",
-    //     "ui",
-    //     "make",
-    //     "react",
-    //     "node",
-    //     "code",
-    //     "api",
-    //     "html",
-    //     "css",
-    //     "javascript",
-    //     "frontend",
-    //     "backend",
-    //     "database",
-    //     "project",
-    //     "developer",
-    //     "app",
-    //     "develop",
-    //     "create",
-    //   ];
+  //   // Redirect to waitlist if flag is true
+  //   if (redirectToJoinWaitlist) {
+  //     navigate("/join-waitlist");
+  //     return;
+  //   }
 
-    //   const isDevPrompt = devKeywords.some((keyword) =>
-    //     prompt.toLowerCase().includes(keyword)
-    //   );
+  //   if (!prompt.trim()) {
+  //     setError("Please describe your idea.");
+  //     return;
+  //   }
 
-    //   // If NOT a dev prompt → redirect to chatbot
-    //   if (!isDevPrompt) {
-    //     setShowChatModal(true);
-    //     setTimeout(() => {
-    //       setShowChatModal(false);
-    //       navigate("/chatbot", { state: { prompt } });
-    //     }, 2000);
-    //     return;
-    //   }
+  //   // Developer mode OFF → always redirect to chatbot
+  //   if (!isDeveloperMode) {
+  //     setShowChatModal(true);
+  //     setTimeout(() => {
+  //       setShowChatModal(false);
+  //       navigate("/chatbot", { state: { prompt } });
+  //     }, 2000);
+  //     return;
+  //   }
 
-    //   // Dev mode + matched keywords → generate code
-    //   setError("");
-    //   setLoading(true);
-    //   setProgress(0);
-    //   setStatus("loading");
-    //   setIsModalOpen(true);
+  //   // Developer mode ON → check for keywords
+  //   const devKeywords = [
+  //     "website",
+  //     "web app",
+  //     "web",
+  //     "ui",
+  //     "make",
+  //     "react",
+  //     "node",
+  //     "code",
+  //     "api",
+  //     "html",
+  //     "css",
+  //     "javascript",
+  //     "frontend",
+  //     "backend",
+  //     "database",
+  //     "project",
+  //     "developer",
+  //     "app",
+  //     "develop",
+  //     "create",
+  //   ];
 
-    //   try {
-    //     const response = await axios.post(
-    //       `${apiURL}/api/start-chat`,
-    //       { userId: user._id, prompt },
-    //       {
-    //     headers: {
-    //       'Authorization': `Bearer ${localStorage.getItem("token")}`, // Add this line
-    //       'Content-Type': 'application/json'
-    //     }
-    //   },
-    //       {
-    //         onDownloadProgress: (progressEvent) => {
-    //           const percentCompleted = Math.round(
-    //             (progressEvent.loaded * 100) / progressEvent.total
-    //           );
-    //           setProgress(percentCompleted);
-    //         },
-    //       }
-    //     );
+  //   const isDevPrompt = devKeywords.some((keyword) =>
+  //     prompt.toLowerCase().includes(keyword)
+  //   );
 
-    //     if (response.data.sessionId) {
-    //       setStatus("success");
-    //       setProgress(100);
-    //       setPrompt("");
+  //   // If NOT a dev prompt → redirect to chatbot
+  //   if (!isDevPrompt) {
+  //     setShowChatModal(true);
+  //     setTimeout(() => {
+  //       setShowChatModal(false);
+  //       navigate("/chatbot", { state: { prompt } });
+  //     }, 2000);
+  //     return;
+  //   }
 
-    //       setTimeout(() => {
-    //         setIsModalOpen(false);
-    //         navigate(`/workspace/${response.data.sessionId}`);
-    //       }, 1000);
-    //     } else {
-    //       throw new Error("Failed to start session.");
-    //     }
-    //   } catch (error) {
-    //     console.error("Error starting chat:", error);
-    //     setStatus("error");
-    //     setError("Something went wrong. Please try again.");
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
+  //   // Dev mode + matched keywords → generate code
+  //   setError("");
+  //   setLoading(true);
+  //   setProgress(0);
+  //   setStatus("loading");
+  //   setIsModalOpen(true);
 
-  const handleGenerate = async () => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
+  //   try {
+  //     const response = await axios.post(
+  //       `${apiURL}/api/start-chat`,
+  //       { userId: user._id, prompt },
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //           "Content-Type": "application/json",
+  //         },
+  //         onDownloadProgress: (progressEvent) => {
+  //           const percentCompleted = Math.round(
+  //             (progressEvent.loaded * 100) / progressEvent.total
+  //           );
+  //           setProgress(percentCompleted);
+  //         },
+  //       }
+  //     );
 
-    // Redirect to waitlist if flag is true
-    if (redirectToJoinWaitlist) {
-      navigate("/join-waitlist");
-      return;
-    }
+  //     if (response.data.sessionId) {
+  //       setStatus("success");
+  //       setProgress(100);
+  //       setPrompt("");
 
-    if (!prompt.trim()) {
-      setError("Please describe your idea.");
-      return;
-    }
+  //       setTimeout(() => {
+  //         setIsModalOpen(false);
+  //         navigate(`/workspace/${response.data.sessionId}`);
+  //       }, 1000);
+  //     } else {
+  //       throw new Error("Failed to start session.");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error starting chat:", error);
+  //     setStatus("error");
+  //     setError("Something went wrong. Please try again.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
-    // Developer mode OFF → always redirect to chatbot
-    if (!isDeveloperMode) {
-      setShowChatModal(true);
-      setTimeout(() => {
-        setShowChatModal(false);
-        navigate("/chatbot", { state: { prompt } });
-      }, 2000);
-      return;
-    }
+const handleGenerate = async () => {
+  if (!user) {
+    navigate("/login");
+    return;
+  }
 
-    // Developer mode ON → check for keywords
-    const devKeywords = [
-      "website",
-      "web app",
-      "web",
-      "ui",
-      "make",
-      "react",
-      "node",
-      "code",
-      "api",
-      "html",
-      "css",
-      "javascript",
-      "frontend",
-      "backend",
-      "database",
-      "project",
-      "developer",
-      "app",
-      "develop",
-      "create",
-    ];
+  // Redirect to waitlist if flag is true
+  if (redirectToJoinWaitlist) {
+    navigate("/join-waitlist");
+    return;
+  }
 
-    const isDevPrompt = devKeywords.some((keyword) =>
-      prompt.toLowerCase().includes(keyword)
+  if (!prompt.trim()) {
+    setError("Please describe your idea.");
+    return;
+  }
+
+  // Developer mode OFF → always redirect to chatbot
+  if (!isDeveloperMode) {
+    setShowChatModal(true);
+    setTimeout(() => {
+      setShowChatModal(false);
+      navigate("/chatbot", { state: { prompt } });
+    }, 2000);
+    return;
+  }
+
+  // Developer mode ON → check for keywords
+  const devKeywords = [
+    "website",
+    "web app",
+    "web",
+    "ui",
+    "make",
+    "react",
+    "node",
+    "code",
+    "api",
+    "html",
+    "css",
+    "javascript",
+    "frontend",
+    "backend",
+    "database",
+    "project",
+    "developer",
+    "app",
+    "develop",
+    "create",
+  ];
+
+  const isDevPrompt = devKeywords.some((keyword) =>
+    prompt.toLowerCase().includes(keyword)
+  );
+
+  // If NOT a dev prompt → redirect to chatbot
+  if (!isDevPrompt) {
+    setShowChatModal(true);
+    setTimeout(() => {
+      setShowChatModal(false);
+      navigate("/chatbot", { state: { prompt } });
+    }, 2000);
+    return;
+  }
+
+  // Dev mode + matched keywords → create session and redirect
+  setError("");
+  setLoading(true);
+  setStatus("loading");
+  setIsModalOpen(true);
+
+  try {
+    const response = await axios.post(
+      `${apiURL}/api/start-chat`,
+      { userId: user._id, prompt },
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+      }
     );
 
-    // If NOT a dev prompt → redirect to chatbot
-    if (!isDevPrompt) {
-      setShowChatModal(true);
-      setTimeout(() => {
-        setShowChatModal(false);
-        navigate("/chatbot", { state: { prompt } });
-      }, 2000);
-      return;
+    if (response.data.success && response.data.sessionId) {
+      setStatus("success");
+      setPrompt("");
+
+      // IMMEDIATE redirect - no delay
+      
+       setTimeout(() => {
+     setIsModalOpen(false);
+     navigate(`/workspace/${response.data.sessionId}`);
+       }, 2000);
+    } else {
+      throw new Error("Failed to create session.");
     }
-
-    // Dev mode + matched keywords → generate code
-    setError("");
-    setLoading(true);
-    setProgress(0);
-    setStatus("loading");
-    setIsModalOpen(true);
-
-    try {
-      const response = await axios.post(
-        `${apiURL}/api/start-chat`,
-        { userId: user._id, prompt },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-          onDownloadProgress: (progressEvent) => {
-            const percentCompleted = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setProgress(percentCompleted);
-          },
-        }
-      );
-
-      if (response.data.sessionId) {
-        setStatus("success");
-        setProgress(100);
-        setPrompt("");
-
-        setTimeout(() => {
-          setIsModalOpen(false);
-          navigate(`/workspace/${response.data.sessionId}`);
-        }, 1000);
-      } else {
-        throw new Error("Failed to start session.");
-      }
-    } catch (error) {
-      console.error("Error starting chat:", error);
-      setStatus("error");
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (error) {
+    console.error("Error creating session:", error);
+    setStatus("error");
+    setError(
+      error.response?.data?.error || "Something went wrong. Please try again."
+    );
+    setIsModalOpen(false);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     let timer;
@@ -798,12 +801,131 @@ const Hero = () => {
       </div>
 
       {isModalOpen && (
-        <WaitingScreen
-          isOpen={isModalOpen}
-          progress={progress}
-          status={status}
-          onClose={() => setIsModalOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-auto border border-gray-200 dark:border-gray-700 transform transition-all duration-300 scale-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Loading State */}
+            {status === "loading" && (
+              <div className="text-center space-y-6">
+                <div className="relative inline-block">
+                  <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-100 dark:border-blue-900 border-t-blue-500 mx-auto"></div>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="h-2 w-2 bg-blue-500 rounded-full animate-pulse"></div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Creating Workspace
+                  </h3>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm">
+                    Setting up your new workspace, please wait...
+                  </p>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                  <div className="bg-blue-500 h-1.5 rounded-full animate-pulse w-3/4"></div>
+                </div>
+              </div>
+            )}
+
+            {/* Error State */}
+            {status === "error" && (
+              <div className="text-center space-y-6">
+                <div className="relative">
+                  <div className="w-20 h-20 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <svg
+                      className="w-10 h-10 text-red-500"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <div className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                    <svg
+                      className="w-3 h-3 text-white"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Unable to Create Workspace
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                    {error}
+                  </p>
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => setIsModalOpen(false)}
+                    className="flex-1 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white py-3 px-4 rounded-xl font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => window.location.reload()} // or your retry function
+                    className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 px-4 rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-blue-500/25"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Success State - Auto Redirect */}
+            {status === "success" && (
+              <div className="text-center space-y-6">
+                <div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto">
+                  <svg
+                    className="w-10 h-10 text-green-500"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Workspace Created!
+                  </h3>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Redirecting to your workspace...
+                  </p>
+                </div>
+
+                {/* Auto-redirect progress indicator */}
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                  <div className="bg-green-500 h-1.5 rounded-full animate-pulse w-full transition-all duration-3000"></div>
+                </div>
+
+                <div className="flex items-center justify-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-green-500 border-t-transparent"></div>
+                  <span>Preparing your workspace...</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </>
   );
