@@ -8,6 +8,7 @@ const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
 const ChatResponse = require("../services/ChatAssistant");
 const { createLog } = require("../utils/activityLogger");
+const SessionSchema = require("../models/SessionSchema");
 
 
 const router = express.Router();
@@ -656,6 +657,26 @@ router.get("/stream-generation/:sessionId", async (req, res) => {
   }
 });
 
+router.get("/session/:sessionId", async (req, res) => {
+  try {
+    const sessionId = req.params.sessionId;
+    const session = await SessionSchema.findOne({ sessionId });
+    if (!session) {
+      return res.status(404).json({ error: "Session not found" });
+    }
+
+    const safeObject = session.toObject();
+    delete safeObject._id;
+    delete safeObject.__v;
+    delete safeObject.conversationHistory;
+
+    res.json(safeObject);
+  } catch (error) {
+    console.error("Error fetching session:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+
+});
 
 
 router.post("/enhance-chat", async (req, res) => {
@@ -831,7 +852,6 @@ router.post("/enhance-chat", async (req, res) => {
 router.get("/chats/:sessionId", async (req, res) => {
   try {
     const sessionId = req.params.sessionId;
-    console.log(`Fetching chat for sessionId: ${sessionId}`); // Debugging log
 
     const chat = await Chat.findOne({ sessionId });
     if (!chat) {

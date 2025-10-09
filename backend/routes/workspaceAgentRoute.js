@@ -46,8 +46,8 @@ router.get("/stream-workspace-agent/:sessionId", async (req, res) => {
       })}\n\n`
     );
 
-    // Call WorkspaceAgent and get the stream
-    const responseStream = await WorkspaceAgent(userInput);
+    // Call WorkspaceAgent with sessionId - THIS WAS THE BUG
+    const responseStream = await WorkspaceAgent(userInput, sessionId);
     let fullResponse = "";
 
     // Listen to the stream
@@ -73,10 +73,13 @@ router.get("/stream-workspace-agent/:sessionId", async (req, res) => {
 
     responseStream.on("end", async () => {
       try {
-        // Check if response contains "DONE" indicating completion
-        if (fullResponse.includes("DONE")) {
-          // Move to generating prompt stage
+        // Get the current flow state to check if we're ready to generate
+        const flowState = await WorkspaceAgent.getFlowState(sessionId);
+
+        if (flowState && flowState.stage === "generatingPrompt") {
+          // Save the acknowledgment message
           chat.messages.push({ role: "assistant", content: fullResponse });
+          await chat.save();
 
           res.write(
             `event: progress\ndata: ${JSON.stringify({
@@ -85,7 +88,7 @@ router.get("/stream-workspace-agent/:sessionId", async (req, res) => {
           );
 
           // Call WorkspaceAgent again to generate final prompt
-          const promptStream = await WorkspaceAgent("");
+          const promptStream = await WorkspaceAgent("", sessionId);
           let finalPrompt = "";
 
           promptStream.on("data", (chunk) => {
@@ -94,6 +97,13 @@ router.get("/stream-workspace-agent/:sessionId", async (req, res) => {
               const content = parsed.content;
               if (content) {
                 finalPrompt += content;
+
+                // Stream the prompt generation to frontend
+                res.write(
+                  `event: prompt\ndata: ${JSON.stringify({
+                    text: finalPrompt,
+                  })}\n\n`
+                );
               }
             } catch (err) {
               console.error("Error parsing prompt stream:", err);
@@ -103,6 +113,7 @@ router.get("/stream-workspace-agent/:sessionId", async (req, res) => {
           promptStream.on("end", async () => {
             // Save the final prompt
             chat.messages.push({ role: "assistant", content: finalPrompt });
+            chat.metadata.status = "completed";
             await chat.save();
 
             // Update project with the optimized prompt
@@ -182,6 +193,14 @@ router.post("/start", async (req, res) => {
   const { sessionId, userPrompt } = req.body;
 
   try {
+    // Validate required fields
+    if (!sessionId || !userPrompt) {
+      return res.status(400).json({
+        success: false,
+        error: "sessionId and userPrompt are required",
+      });
+    }
+
     // Create or get existing chat
     let chat = await Chat.findOne({ sessionId });
     if (!chat) {
@@ -216,6 +235,14 @@ router.post("/continue", async (req, res) => {
   const { sessionId, answer } = req.body;
 
   try {
+    // Validate required fields
+    if (!sessionId || !answer) {
+      return res.status(400).json({
+        success: false,
+        error: "sessionId and answer are required",
+      });
+    }
+
     const chat = await Chat.findOne({ sessionId });
     if (!chat) {
       return res.status(404).json({
@@ -235,6 +262,72 @@ router.post("/continue", async (req, res) => {
     });
   } catch (error) {
     console.error("Error continuing conversation:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// GET Route to get conversation history
+router.get("/history/:sessionId", async (req, res) => {
+  const { sessionId } = req.params;
+
+  try {
+    const history = await WorkspaceAgent.getHistory(sessionId);
+    res.json({
+      success: true,
+      history,
+    });
+  } catch (error) {
+    console.error("Error fetching history:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// DELETE Route to clear conversation
+router.delete("/clear/:sessionId", async (req, res) => {
+  const { sessionId } = req.params;
+
+  try {
+    const result = await WorkspaceAgent.clearHistory(sessionId);
+
+    // Also clear the chat messages if needed
+    const chat = await Chat.findOne({ sessionId });
+    if (chat) {
+      chat.messages = [];
+      chat.metadata.status = "pending";
+      await chat.save();
+    }
+
+    res.json(result);
+  } catch (error) {
+    console.error("Error clearing history:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// POST Route to regenerate last response
+router.post("/regenerate/:sessionId", async (req, res) => {
+  const { sessionId } = req.params;
+
+  try {
+    // This will trigger a new stream, so you'd typically call this
+    // and then connect to the SSE endpoint
+    res.json({
+      success: true,
+      message:
+        "Regeneration initiated. Connect to SSE endpoint to receive the response.",
+      sessionId,
+    });
+  } catch (error) {
+    console.error("Error regenerating response:", error);
     res.status(500).json({
       success: false,
       error: error.message,

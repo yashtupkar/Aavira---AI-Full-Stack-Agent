@@ -92,7 +92,7 @@ const ChatResponse = async (
   `;
 
   // Use consistent model for both streaming and non-streaming
-  const MODEL = "deepseek/deepseek-chat-v3.1:free";
+  const MODEL = "deepseek/deepseek-chat-v3-0324:free";
 
   const messages = [
     {
