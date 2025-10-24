@@ -46,6 +46,7 @@ import MyProjects from "./components/globalComponents/MyProjects";
 import ActivityLogs from "./pages/AdminPages/ActivityLog";
 import JoinWaitListPage from "./pages/JoinWaitListPage";
 import EnterpriseContact from "./pages/EnterpriseSalesForm";
+import AdminOpenrouterDashboard from "./pages/AdminPages/AdminOpenrouterDashboard";
 
 const App = () => {
   return (
@@ -89,6 +90,7 @@ const AppContent = () => {
         <Route path="/about" element={<AboutUs />} />
         <Route path="/profile" element={<ProfileSettings />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
+        <Route path="/chatbot/:sessionId" element={<ChatAssistant />} />
         <Route path="/join-us" element={<Joinus />} />
         <Route path="/verify-account" element={<VerifyEmail />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -109,6 +111,10 @@ const AppContent = () => {
           <Route path="subscriptions" element={<SubscriptionManagement />} />
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />
           <Route path="calender" element={<CalendarTimeline />} />
+          <Route
+            path="openrouter-dashboard"
+            element={<AdminOpenrouterDashboard />}
+          />
         </Route>
         <Route path="/faq" element={<FAQ />} />
         <Route path="/contact" element={<ContactForm />} />

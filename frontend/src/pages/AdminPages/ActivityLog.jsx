@@ -127,9 +127,9 @@ export default function ActivityLogs() {
   
 
   return (
-    <div className="h-[80vh] flex flex-col bg-gray-100 dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className=" flex flex-col  bg-zinc-50 dark:bg-zinc-900 p-4 md:p-6 lg:p-8 text-gray-900 dark:text-zinc-100 transition-colors duration-200">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between px-4 py-3 border-b border-gray-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2 md:space-y-0">
+      <div className="flex  flex-col md:flex-row md:items-center justify-between px-4 py-3 border-b border-gray-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2 md:space-y-0">
         <div className="flex items-center space-x-4">
           <h2 className="text-lg font-semibold">Activity Live Logs</h2>
         </div>
@@ -172,8 +172,6 @@ export default function ActivityLogs() {
             <option value="thisMonth">This Month</option>
             <option value="last2Months">Last 2 Months</option>
           </select>
-
- 
 
           <button
             onClick={() => setIsPaused((p) => !p)}
@@ -247,7 +245,7 @@ export default function ActivityLogs() {
 
       {/* Console area */}
       <div
-        className="flex-1 overflow-y-auto p-4 space-y-3"
+        className="flex-1 h-[70vh] min-h-[70vh] overflow-y-auto p-4 space-y-3"
         ref={containerRef}
         style={{
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, monospace",
@@ -298,46 +296,45 @@ export default function ActivityLogs() {
           let statusStyles = "";
           let statusTextStyles = "";
 
-      switch ((log.status || "").toLowerCase()) {
-        case "success":
-          statusStyles =
-            "border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20";
-          statusTextStyles = "text-green-700 dark:text-green-400";
-          break;
+          switch ((log.status || "").toLowerCase()) {
+            case "success":
+              statusStyles =
+                "border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20";
+              statusTextStyles = "text-green-700 dark:text-green-400";
+              break;
 
-        case "error":
-        case "failed":
-          statusStyles =
-            "border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20";
-          statusTextStyles = "text-red-700 dark:text-red-400";
-          break;
+            case "error":
+            case "failed":
+              statusStyles =
+                "border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20";
+              statusTextStyles = "text-red-700 dark:text-red-400";
+              break;
 
-        case "warning":
-          statusStyles =
-            "border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20";
-          statusTextStyles = "text-yellow-700 dark:text-yellow-400";
-          break;
+            case "warning":
+              statusStyles =
+                "border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20";
+              statusTextStyles = "text-yellow-700 dark:text-yellow-400";
+              break;
 
-        case "enterprise":
-          statusStyles =
-            "border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/20";
-          statusTextStyles = "text-purple-700 dark:text-purple-400";
-          break;
+            case "enterprise":
+              statusStyles =
+                "border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/20";
+              statusTextStyles = "text-purple-700 dark:text-purple-400";
+              break;
 
-        case "contact":
-          statusStyles =
-            "border-l-4 border-teal-500 bg-teal-50 dark:bg-teal-900/20";
-          statusTextStyles = "text-teal-700 dark:text-teal-400";
-          break;
+            case "contact":
+              statusStyles =
+                "border-l-4 border-teal-500 bg-teal-50 dark:bg-teal-900/20";
+              statusTextStyles = "text-teal-700 dark:text-teal-400";
+              break;
 
-        case "info":
-        default:
-          statusStyles =
-            "border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20";
-          statusTextStyles = "text-blue-700 dark:text-blue-400";
-          break;
-      }
-
+            case "info":
+            default:
+              statusStyles =
+                "border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20";
+              statusTextStyles = "text-blue-700 dark:text-blue-400";
+              break;
+          }
 
           return (
             <div

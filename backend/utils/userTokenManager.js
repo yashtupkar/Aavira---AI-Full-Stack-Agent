@@ -1,0 +1,135 @@
+const Subscription = require("../models/Subscription");
+
+
+const checkUserTokens = async (userId, requiredTokens = 0) => {
+  try {
+    if (!userId) {
+      return { success: true, subscription: null }; // Allow unauthenticated requests
+    }
+
+    // Find active subscription
+    const subscription = await Subscription.findOne({
+      userId: userId,
+      status: "active",
+    });
+
+    if (!subscription) {
+      return {
+        success: false,
+        error: {
+          status: 403,
+          message: "No active subscription found",
+        },
+      };
+    }
+
+    // Check if subscription has expired
+    if (subscription.expiresAt && new Date() > subscription.expiresAt) {
+      return {
+        success: false,
+        error: {
+          status: 403,
+          message: "Subscription has expired",
+        },
+      };
+    }
+
+    // Calculate remaining tokens
+    const remainingTokens =
+      subscription.tokensAllocated - subscription.tokensUsed;
+
+    // Check if user has sufficient tokens for the required operation
+    if (remainingTokens <= 0) {
+      return {
+        success: false,
+        error: {
+          status: 403,
+          message: "Token limit reached. Please upgrade your plan.",
+          data: {
+            tokensAllocated: subscription.tokensAllocated,
+            tokensUsed: subscription.tokensUsed,
+            remainingTokens: remainingTokens,
+          },
+        },
+      };
+    }
+
+    // Check if user has enough tokens for the specific operation
+    if (requiredTokens > 0 && remainingTokens < requiredTokens) {
+      return {
+        success: false,
+        error: {
+          status: 403,
+          message: `Insufficient tokens. This operation requires ${requiredTokens} tokens, but you only have ${remainingTokens} remaining.`,
+          data: {
+            requiredTokens,
+            remainingTokens,
+            tokensAllocated: subscription.tokensAllocated,
+            tokensUsed: subscription.tokensUsed,
+          },
+        },
+      };
+    }
+
+    return {
+      success: true,
+      subscription,
+      remainingTokens,
+    };
+  } catch (error) {
+    console.error("Token check error:", error);
+    return {
+      success: false,
+      error: {
+        status: 500,
+        message: "Error checking token availability",
+      },
+    };
+  }
+};
+
+
+const deductUserTokens = async (
+  userId,
+  subscription,
+  tokensUsed,
+  usageData = {}
+) => {
+  try {
+    if (!userId || !subscription || !tokensUsed) {
+      return { success: true }; // Skip for unauthenticated or invalid requests
+    }
+
+    // Update using MongoDB operations to avoid race conditions
+    const result = await Subscription.findByIdAndUpdate(
+      subscription._id,
+      {
+        $inc: {
+          tokensUsed: tokensUsed,
+          remainingTokens: -tokensUsed,
+        },
+      },
+      { new: true } // Return the updated document
+    );
+
+    console.log("✅ Tokens deducted:", {
+      userId,
+      tokensDeducted: tokensUsed,
+      previousTotal: subscription.tokensUsed,
+      newTotal: result.tokensUsed,
+      remainingTokens: result.remainingTokens,
+      model: usageData.model || "unknown",
+      timestamp: new Date().toISOString(),
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("❌ Error deducting tokens:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+module.exports = {
+  checkUserTokens,
+  deductUserTokens,
+};

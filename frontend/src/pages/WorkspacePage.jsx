@@ -35,6 +35,7 @@ import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
 import { userData } from "../context/UserDetailContext";
 import { Helmet } from "react-helmet";
 import CustomAvatar from "../components/globalComponents/CustomAvatar";
+import WebsitePreview from "../components/globalComponents/LiveWebsitePreview";
 
 
 const WorkspacePage = () => {
@@ -305,6 +306,8 @@ const WorkspacePage = () => {
                           {isExpanded ? "Show Less" : "Show More"}
                         </button>
                       )}
+
+                      {/* <WebsitePreview url="https://open.spotify.com/" /> */}
 
                       {/* File Updates */}
                       {chat.updates && chat.updates.length > 0 && (

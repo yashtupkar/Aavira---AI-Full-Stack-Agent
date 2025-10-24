@@ -1,4 +1,5 @@
 
+import axios from "axios";
 import {
   PlusCircle,
   Zap,
@@ -9,7 +10,7 @@ import {
   Sparkles,
   Diamond,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -17,6 +18,44 @@ const TokenCounter = () => {
   const [showPopup, setShowPopup] = useState(false);
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
+  const apiURL = import.meta.env.VITE_BASE_URL;
+  const [subscriptionDetails, setSubscriptionDetails] = useState(null);
+  const popupRef = useRef(null);
+
+  const fetchSubscription = async () => { 
+    try {
+      const response = await axios.post(
+        `${apiURL}/api/subscription/my-subscription`,
+        {
+          userId: user?._id,
+        }
+      );
+      setSubscriptionDetails(response.data.data);
+      console.log("Subscription Details:", response.data.data);
+
+      
+    } catch (error) {
+      console.error("Error fetching subscription details:", error);
+      setSubscriptionDetails(null);
+      
+    }
+  }
+  useEffect(() => {
+    fetchSubscription();
+  }, [user]);
+
+  // Close popup when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (popupRef.current && !popupRef.current.contains(event.target)) {
+        setShowPopup(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [popupRef]);
 
   // Define color schemes based on plan with proper dark mode classes
   const planColors = {
@@ -62,13 +101,13 @@ const TokenCounter = () => {
     },
   };
 
-  const currentPlan = user?.subscription?.plan || "free";
+  const currentPlan = subscriptionDetails?.plan || "free";
   const colors = planColors[currentPlan];
 
   // Calculate token usage and percentage
-  const tokensUsed = user?.subscription?.tokensUsed || 0;
+  const tokensUsed = subscriptionDetails?.tokensUsed || 0;
   const tokensAllocated =
-    user?.subscription?.tokensAllocated || (currentPlan === "free" ? 1000 : 0);
+    subscriptionDetails?.tokensAllocated || (currentPlan === "free" ? 1000 : 0);
   const availableTokens = tokensAllocated - tokensUsed;
   const usagePercentage = Math.min(100, (tokensUsed / tokensAllocated) * 100);
 
@@ -84,9 +123,9 @@ const TokenCounter = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={popupRef}>
       {/* Token Counter Button */}
-      {user && user.subscription && (
+      {user && subscriptionDetails && (
         <button
           onClick={() => setShowPopup(!showPopup)}
           className={`flex items-center gap-2 cursor-pointer ${colors.bg} px-3 py-1.5 text-sm rounded-full border ${colors.border} shadow-sm hover:shadow-md transition-all duration-200 group`}
@@ -126,7 +165,7 @@ const TokenCounter = () => {
 
       {/* Popup */}
       {showPopup && (
-        <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-zinc-900/80 backdrop-blur-sm rounded-xl shadow-xl border border-gray-200 dark:border-zinc-700 z-50 overflow-hidden">
           <div className="p-4">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -234,7 +273,7 @@ const TokenCounter = () => {
                     navigate("/pricing");
                     setShowPopup(false);
                   }}
-                  className={`w-full text-white py-2 px-4 rounded-md text-xs font-medium transition-all duration-200 flex items-center justify-center gap-2 ${colors.button} shadow-md hover:shadow-lg`}
+                  className={`w-full cursor-pointer text-white py-2 px-4 rounded-md text-xs font-medium transition-all duration-200 flex items-center justify-center gap-2 ${colors.button} shadow-md hover:shadow-lg`}
                 >
                   <Zap className="w-4 h-4" />
                   Upgrade Plan

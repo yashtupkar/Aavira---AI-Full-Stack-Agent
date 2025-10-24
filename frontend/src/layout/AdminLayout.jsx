@@ -57,7 +57,7 @@ const AdminLayout = ({ children }) => {
         <AdminNavbar toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Content area */}
-        <main className="p-6 overflow-y-auto">
+        <main className=" overflow-y-auto">
           <Outlet />
         </main>
       </div>

@@ -16,6 +16,7 @@ import { useGoogleLogin } from "@react-oauth/google";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import Logo from "../components/globalComponents/Logo";
 import { Helmet } from "react-helmet";
+import Galaxy from "../ReactBits/GalaxyBackground";
 
 // Replace this with your actual logo import
 
@@ -180,13 +181,15 @@ return (
     </Helmet>
     <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
       {/* Left side - Modern interactive showcase */}
-      <div className="hidden md:flex md:w-1/2 p-4">
-        <DevplexChatUI />
+      <div className="absolute w-full hidden md:block h-screen overflow-hidden z-0">
+        <div style={{ width: "100%", height: "100%", position: "relative" }}>
+          <Galaxy />
+        </div>
       </div>
 
       {/* Right side - Signup form */}
-      <div className="w-full h-screen md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
-        <div className="w-full max-w-sm">
+      <div className="w-full h-screen  flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
+        <div className="max-w-lg  rounded-2xl  overflow-hidden md:border border-zinc-900 md:backdrop-blur-sm md:px-10 py-4 mx-auto w-full">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -233,7 +236,7 @@ return (
             <button
               onClick={googleLogin}
               disabled={isSocialLoading}
-              className="flex text-sm cursor-pointer items-center justify-center w-full py-3 px-4 bg-gray-50 hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800 rounded-lg text-gray-800 dark:text-white transition-all duration-300 group border border-gray-200 dark:border-gray-800"
+              className="flex text-sm cursor-pointer items-center justify-center w-full py-3 px-4 bg-gray-50 hover:bg-gray-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 rounded-full text-gray-800 dark:text-white transition-all duration-300 group border border-gray-200 dark:border-zinc-700"
             >
               <FcGoogle className="mr-3 text-xl" />
               <span>Continue with Google</span>
@@ -269,8 +272,8 @@ return (
                 Email address
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="text-gray-400 dark:text-gray-500 h-5 w-5" />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Mail className="text-gray-400 dark:text-gray-400 h-4 w-4" />
                 </div>
                 <input
                   type="email"
@@ -278,7 +281,7 @@ return (
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-700 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 {validateEmail(email) && (
@@ -310,7 +313,7 @@ return (
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="text-gray-400 dark:text-gray-500 h-5 w-5" />
+                  <Lock className="text-gray-400 dark:text-gray-400 h-4 w-4" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -318,7 +321,7 @@ return (
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 bg-white dark:bg-gray-900 border text-sm border-gray-300 dark:border-gray-800 rounded-lg py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-700 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 <button
@@ -327,9 +330,9 @@ return (
                   className="cursor-pointer absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
                 >
                   {showPassword ? (
-                    <FiEyeOff className="h-5 w-5" />
+                    <FiEyeOff className="h-4 w-4" />
                   ) : (
-                    <FiEye className="h-5 w-5" />
+                    <FiEye className="h-4 w-4" />
                   )}
                 </button>
               </div>
@@ -387,7 +390,7 @@ return (
               disabled={isLoading}
               onMouseEnter={() => setIsHovered(true)}
               onMouseLeave={() => setIsHovered(false)}
-              className="w-full cursor-pointer bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-3 px-4 rounded-lg font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden"
+              className="w-full mt-4 cursor-pointer bg-indigo-500 text-white py-3 px-4 rounded-full font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden"
             >
               <span className="relative z-10 flex items-center justify-center">
                 {isLoading ? (

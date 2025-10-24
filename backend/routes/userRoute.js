@@ -4,6 +4,131 @@ const User = require("../models/User");
 const Chat = require("../models/ChatSchema");
 const Project = require("../models/ProjectSchema");
 const Subscription = require("../models/Subscription");
+const { sendEmail } = require("../config/emailSender");
+const { NEW_USER_WELCOME_TEMPLATE } = require("../config/emailTampletes");
+const bcrypt = require("bcryptjs");
+
+//Create New User (Admin only)
+router.post("/create-user", async (req, res) => {
+  try {
+    const { name, username, email, password, role, isAccountVerified } =
+      req.body;
+
+    // Check if user already exists
+    const existingUser = await User.findOne({
+      $or: [{ email: email.toLowerCase() }, { username: username }],
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message:
+          existingUser.email === email.toLowerCase()
+            ? "User with this email already exists"
+            : "Username already taken",
+      });
+    }
+
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and password are required fields",
+      });
+    }
+
+    // Validate password length
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters long",
+      });
+    }
+
+    // Hash password
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+    // Create new user
+    const newUser = new User({
+      name: name.trim(),
+      username: username?.trim() || undefined,
+      email: email.toLowerCase().trim(),
+      password: hashedPassword,
+      role: role || "user",
+      isAccountVerified: isAccountVerified || false,
+      firstLogin: true,
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
+        name
+      )}&background=random`,
+    });
+
+    await newUser.save();
+
+    // Create subscription for the new user
+    const subscription = new Subscription({
+      userId: newUser._id,
+      plan: "free",
+      tokensAllocated: 500000,
+      tokensUsed: 0,
+      remainingTokens: 500000,
+      subscribedAt: new Date(),
+      status: "active",
+    });
+
+    await subscription.save();
+
+    // Update user with subscription reference
+    newUser.subscription = subscription._id;
+    await newUser.save();
+
+    
+       await sendEmail(
+         email,
+         "Welcome to Our Platform - Account Created Successfully",
+         NEW_USER_WELCOME_TEMPLATE.replace("{{userName}}", name)
+           .replace(`{{userEmail}}`, email)
+           .replace("{{passWord}}", password)
+           .replace("{{accountType}}", role || "user")
+           .replace(
+             "{{verificationStatus}}",
+             isAccountVerified ? "Verified" : "Not Verified"
+           )
+       );
+   
+
+    // Populate the user to get subscription data
+    const populatedUser = await User.findById(newUser._id).populate(
+      "subscription"
+    );
+
+    // Remove sensitive data before sending response
+    const userResponse = populatedUser.toObject();
+    delete userResponse.password;
+    delete userResponse.verifyOtp;
+    delete userResponse.verifyOtpExpireAt;
+    delete userResponse.resetPassOtp;
+    delete userResponse.resetPassOtpExpireAt;
+    delete userResponse.createdTasks;
+    delete userResponse.assignedTasks;
+
+    // Send welcome email
+   
+
+    res.status(201).json({
+      success: true,
+      message: "User created successfully",
+      data: userResponse,
+    });
+  } catch (error) {
+    console.error("Create user error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error creating user",
+      error: error.message,
+    });
+  }
+});
 
 router.get("/fetch-all-users", async (req, res) => {
     try {

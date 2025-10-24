@@ -568,7 +568,7 @@ const ProcessStep = ({ step, index }) => {
 
 const Process = () => {
   return (
-    <div className="relative overflow-hidden bg-white dark:bg-gray-950 py-20 px-6 sm:px-6 lg:px-8">
+    <div className="relative overflow-hidden bg-white dark:bg-zinc-950 py-20 px-6 sm:px-6 lg:px-8">
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div

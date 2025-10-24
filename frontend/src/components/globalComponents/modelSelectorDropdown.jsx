@@ -1,0 +1,281 @@
+import { useState, useRef, useEffect } from "react";
+import { ChevronDown, Check, Lock, Crown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import UpgradePopup from "../modals/UpgradePopup";
+
+
+export default function ModelSelectorDropdown({
+  onModelSelect,
+  agent,
+  isFreeTier = false,
+  onUpgradeRequest,
+}) {
+  const [selectedModel, setSelectedModel] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const { user } = useSelector((state) => state.auth);
+
+  if (user?.subscription?.plan && user.subscription.plan == "free") {
+    isFreeTier = true;
+  }
+
+  const allModels = [
+    {
+      id: "anthropic/claude-3.7-sonnet",
+      name: "Claude Sonnet 3.7",
+      provider: "Anthropic",
+      description: "Powerful, large model for complex challenges",
+      logo: "/assets/AiProvidersIcons/claude.png",
+    },
+    {
+      id: "anthropic/claude-sonnet-4.5",
+      name: "Claude Sonnet 4.5",
+      provider: "Anthropic",
+      description: "Smartest model. Efficient for everyday use.",
+      isDefault: true,
+      logo: "/assets/AiProvidersIcons/claude.png",
+      badge: "Beta",
+    },
+    {
+      id: "anthropic/claude-sonnet-4",
+      name: "Claude Sonnet 4",
+      provider: "Anthropic",
+      description: "Balanced performance and speed",
+      logo: "/assets/AiProvidersIcons/claude.png",
+      badge: "Beta",
+    },
+    {
+      id: "openai/gpt-5",
+      name: "GPT-5",
+      provider: "OpenAI",
+      description: "Advanced reasoning and generation",
+      logo: "/assets/AiProvidersIcons/openaidark.png",
+    },
+    {
+      id: "google/gemini-2.5-pro",
+      name: "Gemini 2.5 Pro",
+      provider: "Google",
+      description: "Multimodal AI with strong capabilities",
+      logo: "/assets/AiProvidersIcons/gemini.png",
+    },
+    {
+      id: "perplexity/sonar",
+      name: "Perplexity Sonar",
+      provider: "Perplexity",
+      description: "Real-time search and answers",
+      logo: "/assets/AiProvidersIcons/perplexity.png",
+    },
+    {
+      id: "deepseek/deepseek-r1",
+      name: "DeepSeek R1",
+      provider: "DeepSeek",
+      description: "Efficient reasoning model",
+      logo: "/assets/AiProvidersIcons/deepseek.png",
+    },
+  ];
+
+  // Lock models depending on tier + agent type
+  const lockedModels =
+    agent === "code"
+      ? [
+          "google/gemini-2.5-pro",
+          "anthropic/claude-sonnet-4.5",
+          "anthropic/claude-sonnet-4",
+      ] // code locked
+      
+      : [
+          "anthropic/claude-sonnet-4.5",
+          "anthropic/claude-sonnet-4",
+          "anthropic/claude-3.7-sonnet",
+          "openai/gpt-5",
+          "google/gemini-2.5-pro",
+        ]; // chat locked
+
+  // Filter models based on agent type
+  const models =
+    agent === "code"
+      ? allModels.filter(
+          (model) =>
+            model.provider === "Anthropic" ||
+            model.provider === "OpenAI" ||
+            model.provider === "Google"
+        )
+      : allModels;
+
+  useEffect(() => {
+    let defaultModel = "anthropic/claude-3.7-sonnet";
+    if (agent === "chat") {
+      defaultModel = "deepseek/deepseek-r1";
+    } else if (agent === "code") {
+      defaultModel = "anthropic/claude-3.7-sonnet";
+    } else {
+      defaultModel = "perplexity/sonar";
+    }
+
+    if (defaultModel) {
+      setSelectedModel(defaultModel);
+
+      // Call parent once default model is set
+      if (onModelSelect) {
+        const modelData = allModels.find((m) => m.id === defaultModel);
+        onModelSelect(defaultModel, modelData);
+      }
+    }
+  }, [agent]);
+
+  const selectedModelData = allModels.find((m) => m.id === selectedModel);
+
+  const handleModelSelect = (modelId) => {
+    // If free tier and model is locked -> redirect to pricing
+     if (isFreeTier && lockedModels.includes(modelId)) {
+       if (onUpgradeRequest) onUpgradeRequest(); // ✅ trigger parent modal
+       return;
+     }
+    setSelectedModel(modelId);
+    setIsOpen(false);
+
+    if (onModelSelect) {
+      const modelData = allModels.find((m) => m.id === modelId);
+      onModelSelect(modelId, modelData);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <>
+     
+      <div
+        className="relative flex justify-center md:justify-start"
+        ref={dropdownRef}
+      >
+        {/* Trigger Button */}
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="appearance-none text-sm px-4 py-3 shadow-lg rounded-full
+                    text-gray-900 dark:text-zinc-300 font-medium
+                   bg-gray-50 dark:bg-zinc-800
+                   focus:outline-none
+                    transition-all cursor-pointer
+                   w-fit min-w-[60px] md:min-w-auto
+                   flex items-center justify-center gap-2"
+        >
+          {selectedModelData?.logo ? (
+            <img
+              src={selectedModelData.logo}
+              alt={selectedModelData.provider}
+              className="w-5 h-5 object-contain"
+            />
+          ) : null}
+          <span className="hidden md:block">{selectedModelData?.name}</span>
+          <ChevronDown
+            className={`w-4 h-4 transition-transform duration-200 ${
+              isOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {/* Dropdown Menu */}
+        {isOpen && (
+          <div
+            className="absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-90
+                      -translate-x-1/2 md:translate-x-0
+                     bg-white dark:bg-zinc-900
+                      border border-gray-200 dark:border-zinc-700
+                      rounded-xl shadow-xl
+                      overflow-hidden z-50
+                     animate-in fade-in slide-in-from-top-2 duration-200"
+          >
+            {/* Models List */}
+            <div className="max-h-[30vh] md:max-h-[400px] overflow-y-auto scrollbar-custom">
+              {models.map((model, index) => {
+                const isLocked = isFreeTier && lockedModels.includes(model.id);
+                return (
+                  <div key={model.id}>
+                    <button
+                      onClick={() => handleModelSelect(model.id)}
+                      className={`w-full md:px-4 cursor-pointer px-2 py-1 md:py-3 text-left
+                            hover:bg-gray-50 dark:hover:bg-zinc-800
+                            transition-colors duration-150
+                            flex items-start gap-3 group
+                            ${
+                              selectedModel === model.id
+                                ? "bg-blue-50 dark:bg-blue-900/20"
+                                : ""
+                            }
+                           `}
+                    >
+                      {/* Logo and Check Icon Container */}
+                      <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center relative">
+                        {/* Logo */}
+                        <img
+                          src={model.logo}
+                          alt={model.provider}
+                          className="w-10 h-10 object-contain"
+                        />
+
+                        {/* Check Icon Overlay */}
+                        {selectedModel === model.id && !isLocked && (
+                          <div className="absolute -top-1 -right-1 bg-blue-600 dark:bg-blue-400 rounded-full p-0.5">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Model Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold text-sm text-gray-900 dark:text-white">
+                            {model.name}
+                          </span>
+                          {model.badge && (
+                            <span
+                              className="text-xs text-orange-600 dark:text-orange-400
+                                      bg-orange-50 dark:bg-orange-900/30
+                                      px-2 py-0.5 rounded"
+                            >
+                              {model.badge}
+                            </span>
+                          )}
+                          {isLocked && (
+                            <span
+                              className="text-xs flex items-center gap-1 text-yellow-600 dark:text-yellow-400
+                                      bg-yellow-50 dark:bg-yellow-900/30
+                                      px-2 py-0.5 rounded"
+                            >
+                              <Crown size={14} />
+                              Premium
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                          {model.description}
+                        </p>
+                      </div>
+                    </button>
+
+                    {/* Divider after Anthropic models */}
+                    {index === 2 && (
+                      <div className="border-t border-gray-200 dark:border-zinc-700 my-1" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

@@ -98,23 +98,29 @@ router.delete("/delete/:subscriptionId", authMiddleware, async (req, res) => {
 });
 
 // Get user's subscription
-router.get("/my-subscription", authMiddleware, async (req, res) => {
+router.post("/my-subscription",  async (req, res) => {
   try {
-    const subscription = await Subscription.findOne({ userId: req.user._id });
+    const { userId } = req.body;
+    const subscription = await Subscription.findOne({
+      userId: userId,
+    });
+
     if (!subscription) {
       return res.status(404).json({
         success: false,
-        message: "Subscription not found"
+        message: "Subscription not found",
       });
     }
+
     res.json({
       success: true,
-      data: subscription
+      data: subscription,
     });
   } catch (error) {
+    console.error("Error fetching subscription:", error);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });

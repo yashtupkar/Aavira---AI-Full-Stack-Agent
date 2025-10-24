@@ -132,8 +132,8 @@ export function DropdownMenu({ username, userDetails }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-950 
-                         rounded-lg shadow-xl z-50 border border-gray-200 dark:border-gray-700 
+              className="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-900/80 backdrop-blur-sm 
+                         rounded-lg shadow-xl z-50 border border-gray-200 dark:border-zinc-700 
                          overflow-hidden origin-top-right"
               onMouseEnter={!isMobile ? handleMouseEnter : undefined}
               onMouseLeave={!isMobile ? handleMouseLeave : undefined}
@@ -208,7 +208,7 @@ export function DropdownMenu({ username, userDetails }) {
                 </motion.button>
 
                 {/* Dark Mode Toggle */}
-                <motion.div
+                {/* <motion.div
                   whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
                   whileTap={{ scale: 0.98 }}
                   className="flex items-center justify-between w-full px-4 py-2.5 text-sm 
@@ -228,7 +228,7 @@ export function DropdownMenu({ username, userDetails }) {
                   <div className="hidden" onClick={(e) => e.stopPropagation()}>
                     <ThemeToggle />
                   </div>
-                </motion.div>
+                </motion.div> */}
 
                 <div className="border-t border-gray-200 dark:border-gray-700 mx-3 my-1"></div>
 

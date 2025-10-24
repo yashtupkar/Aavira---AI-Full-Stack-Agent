@@ -1,6 +1,8 @@
 const express = require("express");
 const Chat = require("../models/ChatSchema");
 const Project = require("../models/ProjectSchema");
+const ChatSession = require("../models/ChatSessionSchema");
+const ChatMessage = require("../models/ChatMessageSchema");
 const { v4: uuidv4 } = require("uuid");
 const  generateCodeFromAI  = require("../services/ClaudeService");
 const mongoose = require("mongoose");
@@ -8,6 +10,8 @@ const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
 const ChatResponse = require("../services/ChatAssistant");
 const { createLog } = require("../utils/activityLogger");
+const { checkUserTokens, deductUserTokens } = require("../utils/userTokenManager");
+const fullStackGeneratorAgent = require("../services/FullStackService");
 
 
 const router = express.Router();
@@ -431,6 +435,219 @@ router.post("/start-chat", async (req, res) => {
   }
 });
 
+router.post("/generate", async (req, res) => {
+  try {
+    const { userId, prompt } = req.body;
+
+    // Validate input FIRST
+    if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
+      return res.status(400).json({
+        error: "Invalid prompt",
+        details: "Prompt must be a non-empty string",
+        code: "INVALID_PROMPT",
+      });
+    }
+
+    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID",
+        details: "Must provide a valid MongoDB ObjectId",
+        code: "INVALID_USER_ID",
+      });
+    }
+
+    // Find user AFTER validation
+    const ExistingUser = await User.findById(userId);
+    if (!ExistingUser) {
+      return res.status(404).json({
+        error: "User not found",
+        details: "No user exists with the provided ID",
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    // Now you can safely access user.username
+    await createLog({
+      userId: new mongoose.Types.ObjectId(userId),
+      username: ExistingUser.name,
+      activity: "GENERATION",
+      description: `User ${ExistingUser.name} with id:${userId} initiated a new generation request`,
+      status: "info",
+    });
+
+    const sessionId = uuidv4();
+
+    let aiResponse,
+      aiError = null;
+
+    try {
+      try {
+        aiResponse = await fullStackGeneratorAgent(prompt);
+
+        if (aiResponse && aiResponse.error) {
+          await createLog({
+            userId: new mongoose.Types.ObjectId(userId),
+            username: ExistingUser.name,
+            activity: "GENERATION",
+            description: `Error during AI generation: ${
+              aiResponse.details || aiResponse.error
+            }`,
+            status: "error",
+          });
+
+          if (
+            aiResponse.code === "HTTP_401" ||
+            (aiResponse.details && aiResponse.details.includes("401")) ||
+            aiResponse.apiErrorDetails?.error?.code === 401
+          ) {
+            console.log(
+              "Claude API authentication failed, falling back to Gemini:",
+              aiResponse.details
+            );
+            aiResponse = await generateCodeFromGemini(prompt);
+          } else {
+            const funcError = new Error(aiResponse.details || aiResponse.error);
+            funcError.code = aiResponse.code;
+            funcError.details = aiResponse;
+            throw funcError;
+          }
+        }
+      } catch (claudeError) {
+        if (
+          claudeError.response?.error?.code === 401 ||
+          claudeError.response?.status === 401 ||
+          claudeError.message?.includes("401") ||
+          claudeError.code === "HTTP_401"
+        ) {
+          console.log(
+            "Claude API authentication failed, falling back to Gemini:",
+            claudeError.response?.error?.message || claudeError.message
+          );
+          aiResponse = await generateCodeFromGemini(prompt);
+        } else {
+          throw claudeError;
+        }
+      }
+
+      if (!aiResponse || !aiResponse.files || !aiResponse.projectTitle) {
+        aiError = new Error("Incomplete AI response");
+        aiError.code = "AI_INCOMPLETE_RESPONSE";
+        throw aiError;
+      }
+    } catch (error) {
+      console.error("AI Service Error:", {
+        message: error.message,
+        stack: error.stack,
+        code: error.code || "UNKNOWN_AI_ERROR",
+        response: error.response?.error || error.response || error.details,
+      });
+      aiError = error;
+    }
+
+    const messages = [
+      { role: "user", content: prompt },
+      {
+        role: "assistant",
+        content: aiError ? `Error: ${aiError.message}` : aiResponse.response,
+        updates: aiError ? "No updates generated" : aiResponse.updates,
+      },
+    ];
+
+    const chatData = {
+      userId: new mongoose.Types.ObjectId(userId),
+      sessionId,
+      messages,
+      metadata: {
+        aiError: aiError
+          ? {
+              message: aiError.message,
+              code: aiError.code,
+              timestamp: new Date(),
+            }
+          : null,
+        aiSuccess: !aiError,
+      },
+    };
+
+    const [savedChat, savedProject] = await Promise.all([
+      Chat.create(chatData),
+      !aiError
+        ? Project.create({
+            sessionId,
+            userId: new mongoose.Types.ObjectId(userId),
+            response: aiResponse.response,
+            updates: aiResponse.updates,
+            projectTitle: aiResponse.projectTitle,
+            explanation: aiResponse.explanation || "No explanation provided",
+            files: Object.entries(aiResponse.files || {}).map(
+              ([filename, file]) => ({
+                filename,
+                code: file.code || "",
+              })
+            ),
+          })
+        : null,
+    ]);
+
+    await User.findByIdAndUpdate(
+      userId,
+      {
+        $push: {
+          chats: savedChat._id,
+          ...(savedProject && { projects: savedProject._id }),
+        },
+      },
+      { new: true }
+    );
+
+    await createLog({
+      userId,
+      username: ExistingUser.name,
+      activity: "GENERATION",
+      description: aiError
+        ? `Generation but failed with error: ${aiError.message}`
+        : `Generation successfully (Project: ${savedProject?.projectTitle})`,
+      status: aiError ? "error" : "success",
+      duration: aiResponse?.duration || undefined,
+    });
+
+    return res.status(201).json({
+      success: true,
+      sessionId: savedChat.sessionId,
+      messages: savedChat.messages.map(({ role, content, timestamp }) => ({
+        role,
+        content,
+        timestamp,
+      })),
+      createdAt: savedChat.createdAt,
+      status: aiError ? "partial_success" : "complete_success",
+      error: aiError
+        ? { message: aiError.message, code: aiError.code, retrySuggested: true }
+        : null,
+      project: savedProject
+        ? {
+            id: savedProject._id,
+            title: savedProject.projectTitle,
+            files: savedProject.files.map((file) => file.filename),
+          }
+        : null,
+    });
+  } catch (error) {
+    console.error("Chat Endpoint Error:", {
+      name: error.name,
+      message: error.message,
+      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
+    });
+
+    return res.status(error.name === "ValidationError" ? 400 : 500).json({
+      success: false,
+      error: "Internal server error",
+      details: error.message,
+      ...(process.env.NODE_ENV === "development" && { stack: error.stack }),
+    });
+  }
+});
+
 router.post("/enhance-chat", async (req, res) => {
   try {
     const { sessionId, prompt } = req.body;
@@ -604,7 +821,6 @@ router.post("/enhance-chat", async (req, res) => {
 router.get("/chats/:sessionId", async (req, res) => {
   try {
     const sessionId = req.params.sessionId;
-    console.log(`Fetching chat for sessionId: ${sessionId}`); // Debugging log
 
     const chat = await Chat.findOne({ sessionId });
     if (!chat) {
@@ -651,6 +867,132 @@ router.get("/projects/:sessionId", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+
+//update project code files
+router.put("/projects/:sessionId", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { files } = req.body;
+
+    // Validation
+    if (!files || !Array.isArray(files)) {
+      return res.status(400).json({
+        success: false,
+        message: "Files array is required",
+      });
+    }
+
+    // Validate each file
+    for (const file of files) {
+      if (!file.filename || typeof file.code !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Each file must have filename and code",
+        });
+      }
+    }
+
+    // Find the project
+    const project = await Project.findOne({ sessionId });
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    // Optional: Add authentication check
+    // if (project.userId.toString() !== req.user.id) {
+    //   return res.status(403).json({
+    //     success: false,
+    //     message: 'Not authorized to update this project',
+    //   });
+    // }
+
+    // Track changes for updates array
+    const updates = [];
+
+    // Process each incoming file
+    for (const newFile of files) {
+      const existingFileIndex = project.files.findIndex(
+        (f) => f.filename === newFile.filename
+      );
+
+      if (existingFileIndex !== -1) {
+        // File exists - check if code changed
+        const oldCode = project.files[existingFileIndex].code;
+
+        if (oldCode !== newFile.code) {
+          // Update existing file
+          project.files[existingFileIndex].code = newFile.code;
+
+          updates.push({
+            operation: "update",
+            file: newFile.filename,
+          });
+        }
+      } else {
+        // New file - add it
+        project.files.push({
+          filename: newFile.filename,
+          code: newFile.code,
+        });
+
+        updates.push({
+          operation: "create",
+          file: newFile.filename,
+        });
+      }
+    }
+
+    // Optional: Handle deleted files
+    // Check if any files in the project are not in the incoming files
+    const incomingFilenames = files.map((f) => f.filename);
+    const deletedFiles = project.files.filter(
+      (f) => !incomingFilenames.includes(f.filename)
+    );
+
+    for (const deletedFile of deletedFiles) {
+      updates.push({
+        operation: "delete",
+        file: deletedFile.filename,
+      });
+    }
+
+    // Remove deleted files from project
+    project.files = project.files.filter((f) =>
+      incomingFilenames.includes(f.filename)
+    );
+
+    // Add updates to project history
+    if (updates.length > 0) {
+      project.updates.push(...updates);
+    }
+
+    // Save the project
+    await project.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Project updated successfully",
+      data: {
+        sessionId: project.sessionId,
+        filesUpdated: updates.length,
+        updates: updates,
+        totalFiles: project.files.length,
+      },
+    });
+  } catch (error) {
+    console.error("Error updating project:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating project",
+      error: error.message,
+    });
+  }
+});
+
 
 router.get("/project/:id", async (req, res) => {
   try {
@@ -753,121 +1095,405 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
   }
 });
 
+// without chat Database
+// router.post("/chatResponse",  async (req, res) => {
+//   const { prompt, model, stream = false, userId } = req.body;
 
+//   // Validate input
+//   if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
+//     return res.status(400).json({ error: "Valid prompt is required" });
+//   }
+
+    // const estimatedTokensRequired = Math.ceil(prompt.length / 4) + 100; // Base + buffer for response
+
+    // // Check tokens for authenticated users with estimated requirement
+    // const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
+    // if (!tokenCheck.success) {
+    //   return res.status(tokenCheck.error.status).json(tokenCheck.error);
+    // }
+
+//   // Non-streaming response
+//   if (!stream) {
+//     try {
+//       const result = await ChatResponse(prompt, model, false, true);
+
+//       if (result.error) {
+//         return res
+//           .status(500)
+//           .json({ error: result.error, details: result.details });
+//       }
+
+//       return res.json({
+//         user: { role: "user", content: prompt },
+//         ai: { role: "assistant", content: result.response },
+//         usage: result.usage || null,
+//       });
+//     } catch (error) {
+//       console.error("Non-streaming chat error:", error);
+//       return res.status(500).json({ error: "Failed to generate response" });
+//     }
+//   }
+
+//   // Streaming response
+//   let streamResponse = null;
+//   let streamEnded = false;
+//   let usageData = null;
+
+//   try {
+//     // Set SSE headers
+//     res.setHeader("Content-Type", "text/event-stream");
+//     res.setHeader("Cache-Control", "no-cache");
+//     res.setHeader("Connection", "keep-alive");
+//     res.setHeader("Access-Control-Allow-Origin", "*");
+//     res.flushHeaders();
+
+//     streamResponse = await ChatResponse(prompt, model, true, true);
+
+//     streamResponse.on("data", (data) => {
+//       if (streamEnded) return;
+
+//       try {
+//         const parsed = JSON.parse(data.toString());
+
+//         if (parsed.type === "content" && parsed.content) {
+//           // Send content chunk
+//           res.write(
+//             `data: ${JSON.stringify({
+//               type: "content",
+//               content: parsed.content,
+//             })}\n\n`
+//           );
+//         } else if (parsed.type === "complete") {
+//           // Store usage data for final message
+//           usageData = parsed.usage;
+
+              // console.log("📊 STREAMING USAGE STATS:", {
+              //   model: usageData?.model || model,
+              //   prompt_tokens: usageData?.prompt_tokens || 0,
+              //   completion_tokens: usageData?.completion_tokens || 0,
+              //   total_tokens: usageData?.total_tokens || 0,
+              //   credit_cost: usageData?.credit_cost || 0,
+              //   timestamp: new Date().toISOString(),
+              //   user_prompt_length: prompt.length,
+              //   response_length: parsed.content?.length || 0,
+              // });
+          
+              //   if (usageData?.total_tokens) {
+              //     deductUserTokens(
+              //       userId,
+              //       tokenCheck.subscription,
+              //       usageData.total_tokens,
+              //       { model, usage: usageData }
+              //     );
+              //   }
+
+//           // Send completion signal with usage data
+//           res.write(
+//             `data: ${JSON.stringify({
+//               type: "complete",
+//               usage: usageData,
+//             })}\n\n`
+//           );
+//         }
+//       } catch (parseError) {
+//         console.error("Error parsing stream data:", parseError);
+//         res.write(
+//           `data: ${JSON.stringify({
+//             type: "error",
+//             error: "Parse error",
+//           })}\n\n`
+//         );
+//       }
+//     });
+
+//     streamResponse.on("end", () => {
+//       if (streamEnded) return;
+//       streamEnded = true;
+
+//       try {
+//         // Send final done message
+//         res.write(
+//           `data: ${JSON.stringify({
+//             type: "done",
+//             usage: usageData || null,
+//           })}\n\n`
+//         );
+//         res.end();
+//       } catch (error) {
+//         console.error("Error ending stream:", error);
+//         res.end();
+//       }
+//     });
+
+//     streamResponse.on("error", (err) => {
+//       if (streamEnded) return;
+//       streamEnded = true;
+
+//       console.error("Stream error:", err);
+//       res.write(
+//         `data: ${JSON.stringify({
+//           type: "error",
+//           error: "Stream error occurred",
+//         })}\n\n`
+//       );
+//       res.end();
+//     });
+
+//     // Handle client disconnect
+//     req.on("close", () => {
+//       if (streamResponse && typeof streamResponse.destroy === "function") {
+//         streamResponse.destroy();
+//       }
+//     });
+
+//     // Handle response close
+//     res.on("close", () => {
+//       if (streamResponse && typeof streamResponse.destroy === "function") {
+//         streamResponse.destroy();
+//       }
+//     });
+//   } catch (error) {
+//     console.error("Error setting up stream:", error);
+
+//     if (streamResponse && typeof streamResponse.destroy === "function") {
+//       streamResponse.destroy();
+//     }
+
+//     if (!res.headersSent) {
+//       return res.status(500).json({
+//         error: "Failed to initiate stream",
+//         details: error.message,
+//       });
+//     } else {
+//       res.write(
+//         `data: ${JSON.stringify({
+//           type: "error",
+//           error: "Failed to initiate stream",
+//         })}\n\n`
+//       );
+//       res.end();
+//     }
+//   }
+// });
+
+//with chat Database
 router.post("/chatResponse", async (req, res) => {
-  const { prompt, stream = false } = req.body;
+  const { prompt, model, stream = false, userId, sessionId } = req.body;
 
-  // Validate input
-  if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
-    return res.status(400).json({ error: "Valid prompt is required" });
+  if (!prompt || !model || !userId) {
+    return res.status(400).json({ error: "Missing required fields" });
   }
 
-  // Non-streaming response
-  if (!stream) {
-    try {
-      const result = await ChatResponse(prompt, false, true); // includeInHistory = true
+  // Ensure session exists or create one
+  let chatSession;
+  if (sessionId) {
+    chatSession = await ChatSession.findById(sessionId);
+  }
+  if (!chatSession) {
+    chatSession = await ChatSession.create({ userId ,title: `${prompt.substring(0,40)}` });
+  }
 
-      if (result.error) {
-        return res
-          .status(500)
-          .json({ error: result.error, details: result.details });
+      const estimatedTokensRequired = Math.ceil(prompt.length / 4) + 100; // Base + buffer for response
+
+      // Check tokens for authenticated users with estimated requirement
+      const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
+      if (!tokenCheck.success) {
+        return res.status(tokenCheck.error.status).json(tokenCheck.error);
       }
 
+  //for conversation history context for ai
+    let conversationHistory = [];
+    if (chatSession._id) {
+      conversationHistory = await ChatMessage.find({
+        sessionId: chatSession._id,
+      })
+        .sort({ createdAt: 1 }) // Oldest first to maintain conversation order
+        .select("role content -_id") // Only get role and content fields
+        .limit(20); // Limit to last 20 messages to avoid context overflow
+    }
+
+  // --- Non-streaming ---
+  if (!stream) {
+    try {
+      const result = await ChatResponse(
+        prompt,
+        model,
+        false,
+        true,
+        conversationHistory
+      );
+
+      if (result.error) {
+        return res.status(500).json({ error: result.error });
+      }
+
+      await ChatMessage.insertMany([
+        {
+          sessionId: chatSession._id,
+          userId,
+          model,
+          role: "user",
+          content: prompt,
+        },
+        {
+          sessionId: chatSession._id,
+          userId,
+          model,
+          role: "assistant",
+          content: result.response,
+          usage: result.usage || {},
+        },
+      ]);
+
+      chatSession.updatedAt = new Date();
+      await chatSession.save();
+
       return res.json({
+        sessionId: chatSession._id,
         user: { role: "user", content: prompt },
         ai: { role: "assistant", content: result.response },
+        usage: result.usage,
       });
     } catch (error) {
-      console.error("Non-streaming chat error:", error);
+      console.error("Chat error:", error);
       return res.status(500).json({ error: "Failed to generate response" });
     }
   }
 
-  // Streaming response
-  let streamResponse = null;
-  let streamEnded = false;
+  // --- Streaming ---
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  // Send sessionId immediately if this is a new session
+  if (!sessionId) {
+    res.write(
+      `data: ${JSON.stringify({
+        type: "session",
+        sessionId: chatSession._id,
+      })}\n\n`
+    );
+  }
+
+  let collectedResponse = "";
+  let usageData = null;
 
   try {
-    // Set SSE headers
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.flushHeaders();
+    const streamResponse = await ChatResponse(
+      prompt,
+      model,
+      true,
+      true,
+      conversationHistory
+    );
 
-    streamResponse = await ChatResponse(prompt, true, true); // includeInHistory = true
+    streamResponse.on("data", async (data) => {
+      const parsed = JSON.parse(data.toString());
+      if (parsed.type === "content") {
+        collectedResponse += parsed.content;
+        res.write(
+          `data: ${JSON.stringify({
+            type: "content",
+            content: parsed.content,
+          })}\n\n`
+        );
+      } else if (parsed.type === "complete") {
+        usageData = parsed.usage;
+                      console.log("📊 STREAMING USAGE STATS:", {
+                        model: usageData?.model || model,
+                        prompt_tokens: usageData?.prompt_tokens || 0,
+                        completion_tokens: usageData?.completion_tokens || 0,
+                        total_tokens: usageData?.total_tokens || 0,
+                        credit_cost: usageData?.credit_cost || 0,
+                        timestamp: new Date().toISOString(),
+                        user_prompt_length: prompt.length,
+                        response_length: parsed.content?.length || 0,
+                      });
 
-    streamResponse.on("data", (data) => {
-      if (streamEnded) return;
+                      if (usageData?.total_tokens) {
+                        deductUserTokens(
+                          userId,
+                          tokenCheck.subscription,
+                          usageData.total_tokens,
+                          { model, usage: usageData }
+                        );
+                      }
 
-      try {
-        // Data is already formatted as JSON string from the service
-        const parsed = JSON.parse(data.toString());
-        if (parsed.content) {
-          res.write(`data: ${JSON.stringify({ content: parsed.content })}\n\n`);
-        }
-      } catch (parseError) {
-        console.error("Error parsing stream data:", parseError);
-        res.write(`data: ${JSON.stringify({ error: "Parse error" })}\n\n`);
+        res.write(
+          `data: ${JSON.stringify({ type: "complete", usage: usageData })}\n\n`
+        );
       }
     });
 
-    streamResponse.on("end", () => {
-      if (streamEnded) return;
-      streamEnded = true;
+    streamResponse.on("end", async () => {
+      await ChatMessage.insertMany([
+        {
+          sessionId: chatSession._id,
+          userId,
+          model,
+          role: "user",
+          content: prompt,
+        },
+        {
+          sessionId: chatSession._id,
+          userId,
+          model,
+          role: "assistant",
+          content: collectedResponse,
+          usage: usageData || {},
+        },
+      ]);
 
-      try {
-        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-        res.end();
-      } catch (error) {
-        console.error("Error ending stream:", error);
-        res.end();
-      }
+      chatSession.updatedAt = new Date();
+      await chatSession.save();
+
+      res.write(`data: ${JSON.stringify({ type: "done" })}\n\n`);
+      res.end();
     });
 
     streamResponse.on("error", (err) => {
-      if (streamEnded) return;
-      streamEnded = true;
-
       console.error("Stream error:", err);
       res.write(
-        `data: ${JSON.stringify({ error: "Stream error occurred" })}\n\n`
+        `data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`
       );
       res.end();
     });
-
-    // Handle client disconnect
-    req.on("close", () => {
-      if (streamResponse && typeof streamResponse.destroy === "function") {
-        streamResponse.destroy();
-      }
-    });
-
-    // Handle response close
-    res.on("close", () => {
-      if (streamResponse && typeof streamResponse.destroy === "function") {
-        streamResponse.destroy();
-      }
-    });
-  } catch (error) {
-    console.error("Error setting up stream:", error);
-
-    if (streamResponse && typeof streamResponse.destroy === "function") {
-      streamResponse.destroy();
-    }
-
-    if (!res.headersSent) {
-      return res.status(500).json({ error: "Failed to initiate stream" });
-    } else {
-      res.write(
-        `data: ${JSON.stringify({ error: "Failed to initiate stream" })}\n\n`
-      );
-      res.end();
-    }
+  } catch (err) {
+    console.error("Stream setup failed:", err);
+    res.status(500).json({ error: "Stream initialization failed" });
   }
 });
 
-//get all projects
+// Add route to fetch session messages
+router.get("/chat-sessions/:sessionId", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const messages = await ChatMessage.find({ sessionId }).sort({
+      createdAt: 1,
+    });
+    res.json({ messages });
+  } catch (error) {
+    console.error("Failed to load session:", error);
+    res.status(500).json({ error: "Failed to load session" });
+  }
+});
+
+//fetch all chat sessions for user
+router.get("/chat-sessions/user/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const sessions = await ChatSession.find({ userId }).sort({
+      updatedAt: -1,
+    });
+    res.json({ sessions });
+  }
+  catch (error) {
+    console.error("Failed to load user sessions:", error);
+    res.status(500).json({ error: "Failed to load user sessions" });
+  }
+});
+
 router.get("/fetch-all-projects", async (req, res) => {
   try {
     const projects = await Project.find(

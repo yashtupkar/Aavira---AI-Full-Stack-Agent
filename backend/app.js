@@ -17,6 +17,8 @@ const waitingListRoute = require("./routes/waitingListRoute");
 const logRoute = require("./routes/logRoute");
 const webScraperRoute = require("./routes/webScraper");
 const contactRoute = require("./routes/contactRoute");
+const openrouterRoute = require("./routes/openrouterRoute");
+const webSearchRoute = require("./routes/webSearchRoute");
 
 
 const MongoStore = require("connect-mongo");
@@ -86,6 +88,8 @@ app.use("/api/activities", logRoute);
 app.use("/api/web", webScraperRoute);
 app.use("/api", contactRoute);
 app.use("/api/join-waiting-list", waitingListRoute);
+app.use("/api/openrouter", openrouterRoute);
+app.use("/api/web-search", webSearchRoute);
 
 
 

@@ -131,12 +131,6 @@ const Navbar = ({ scrollContainerRef }) => {
   const menuItems = [
     { name: "About", link: "/about", icon: <Info size={18} /> },
     { name: "Pricing", link: "/pricing", icon: <CreditCard size={18} /> },
-    {
-      name: "Chat",
-      link: "/chatbot",
-      icon: <MessageSquareQuote size={18} />,
-    },
-
     { name: "Contact", link: "/contact", icon: <Phone size={18} /> },
   ];
 
@@ -148,11 +142,11 @@ const Navbar = ({ scrollContainerRef }) => {
       transition={{ duration: 1.0, ease: "easeOut" }}
     >
       <nav
-        className={`w-[90%] md:w-[90%] lg:w-[70%] mx-auto rounded-full transition-all duration-300 
+        className={`w-[90%] md:w-[90%] lg:w-[60%] mx-auto rounded-full transition-all duration-300 
         py-2 px-4 sm:px-10 md:px-8 flex items-center justify-between 
           ${
             isScrolled
-              ? "py-2 md:py-3 bg-white dark:bg-zinc-800/60 backdrop-blur-lg border border-white/20 dark:border-gray-700/50 shadow-lg"
+              ? "py-2 md:py-3 bg-white dark:bg-zinc-800/60 backdrop-blur-sm border border-white/20 dark:border-gray-700 "
               : "bg-transparent border-transparent"
           }
           text-black dark:text-white`}
@@ -217,7 +211,7 @@ const Navbar = ({ scrollContainerRef }) => {
 
         {/* Right Section */}
         <div className="flex items-center gap-3">
-          <span className="hidden md:block"> {!user && <ThemeToggle />}</span>
+          {/* <span className="hidden md:block"> {!user && <ThemeToggle />}</span> */}
           {user ? (
             <>
               <span className="hidden md:block">
@@ -225,7 +219,7 @@ const Navbar = ({ scrollContainerRef }) => {
               </span>
 
               <div className="flex items-center gap-2">
-                <DropdownMenu username={user?.name} avatar={userAvatar} />
+                <DropdownMenu username={user?.name} />
               </div>
             </>
           ) : (
@@ -241,7 +235,7 @@ const Navbar = ({ scrollContainerRef }) => {
               </button>
               <button
                 onClick={() => navigate("/signup")}
-                className="bg-gradient-to-r from-green-500 cursor-pointer to-blue-500 flex gap-2 items-center hover:bg-blue-500 px-4 py-3 rounded-full text-md font-medium transition-all duration-200 text-white hover:shadow-lg hover:shadow-blue-500/20"
+                className="bg-indigo-500 cursor-pointer  flex gap-2 items-center hover:bg-indigo-600 px-4 py-2 rounded-full text-md font-medium transition-all duration-200 text-white hover:shadow-lg hover:shadow-blue-500/20"
               >
                 Join Waitlist
               </button>

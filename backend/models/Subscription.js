@@ -7,8 +7,9 @@ const subscriptionSchema = new mongoose.Schema({
     enum: ["free", "starter", "business", "enterprise"],
     default: "free",
   },
-  tokensAllocated: { type: Number, default: 1000 },
+  tokensAllocated: { type: Number, default: 500000 },
   tokensUsed: { type: Number, default: 0 },
+  remainingTokens: { type: Number, default: 500000 },
   billingCycle: {
     type: String,
     enum: ["monthly", "yearly"],

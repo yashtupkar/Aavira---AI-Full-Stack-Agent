@@ -1054,11 +1054,11 @@ const helpers = {
       ...data,
     };
 
-    if (level === "error") {
-      console.error(JSON.stringify(logData));
-    } else {
-      console.log(JSON.stringify(logData));
-    }
+    // if (level === "error") {
+    //   console.error(JSON.stringify(logData));
+    // } else {
+    //   console.log(JSON.stringify(logData));
+    // }
   },
 
   // Enhanced amount validation
