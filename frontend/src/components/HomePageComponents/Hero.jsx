@@ -957,6 +957,7 @@ import RotatingText from "../../ReactBits/RotatingText";
 import { FaSpotify } from "react-icons/fa6";
 import InfiniteScrollPrompts from "./InfiniteScrollPrompts";
 
+
 const Hero = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const navigate = useNavigate();
@@ -1065,54 +1066,235 @@ const Hero = () => {
     }
   };
 
+  // const handleGenerate = async () => {
+  //   if (!user) {
+  //     navigate("/login");
+  //     return;
+  //   }
+
+  //   if (activeTab === "chat") {
+  //     if (!prompt.trim()) {
+  //       setError("Please enter a message.");
+  //       return;
+  //     }
+
+  //     // Simply navigate to chatbot with the prompt
+  //     // The backend will automatically create a session when we call /api/chatResponse
+  //     navigate("/chatbot", {
+  //       state: {
+  //         prompt: prompt.trim(),
+  //         autoStart: true,
+  //         userId: user._id,
+  //       }
+  //     });
+  //     return;
+  //   }
+  //   if (redirectToJoinWaitlist) {
+  //     navigate("/join-waitlist");
+  //     return;
+  //   }
+
+  //   if (!prompt.trim()) {
+  //     setError("Please describe your idea.");
+  //     return;
+  //   }
+
+  //   // Check if developer mode is off or prompt doesn't match dev keywords
+  //   const isDevPrompt = devKeywords.some((keyword) =>
+  //     prompt.toLowerCase().includes(keyword)
+  //   );
+
+  //   if (!isDeveloperMode || !isDevPrompt) {
+  //     setShowChatModal(true);
+  //     setTimeout(() => {
+  //       setShowChatModal(false);
+  //       navigate("/chatbot", { state: { prompt } });
+  //     }, 2000);
+  //     return;
+  //   }
+
+  //   // Generate code
+  //   setError("");
+  //   setLoading(true);
+  //   setProgress(0);
+  //   setStatus("loading");
+  //   setIsModalOpen(true);
+
+  //   try {
+  //     const response = await axios.post(
+  //       `${apiURL}/api/generate`,
+  //       { userId: user._id, prompt },
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //           "Content-Type": "application/json",
+  //         },
+  //         onDownloadProgress: (progressEvent) => {
+  //           const percentCompleted = Math.round(
+  //             (progressEvent.loaded * 100) / progressEvent.total
+  //           );
+  //           setProgress(percentCompleted);
+  //         },
+  //       }
+  //     );
+
+  //     if (response.data.sessionId) {
+  //       setStatus("success");
+  //       setProgress(100);
+  //       setPrompt("");
+
+  //       setTimeout(() => {
+  //         setIsModalOpen(false);
+  //         navigate(`/workspace/${response.data.sessionId}`);
+  //       }, 1000);
+  //     } else {
+  //       throw new Error("Failed to start session.");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error starting chat:", error);
+  //     setStatus("error");
+  //     setError("Something went wrong. Please try again.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleGenerate = async () => {
     if (!user) {
       navigate("/login");
       return;
     }
 
-    if (activeTab === "chat") {
-      if (!prompt.trim()) {
-        setError("Please enter a message.");
+    // Common validation for prompts
+    if (!prompt.trim()) {
+      setError(getDefaultErrorMessage(activeTab));
+      return;
+    }
+
+    switch (activeTab) {
+      case "chat":
+        handleChatTab();
+        break;
+
+      case "builder":
+        handleBuilderTab();
+        break;
+
+      case "search":
+        handleSearchTab();
+        break;
+
+      case "cloner":
+        handleClonerTab();
+        break;
+
+      default:
+        console.warn(`Unknown tab: ${activeTab}`);
+        setError("Invalid tab selected.");
+        break;
+    }
+  };
+
+  // Helper functions for each tab
+  const handleChatTab = () => {
+    // Simply navigate to chatbot with the prompt
+    // The backend will automatically create a session when we call /api/chatResponse
+    navigate("/chatbot", {
+      state: {
+        prompt: prompt.trim(),
+        autoStart: true,
+        userId: user._id,
+        autoStart: true,
+      },
+    });
+  };
+
+
+
+  const handleSearchTab = () => {
+    // Add search-specific logic here
+    console.log("Search tab functionality");
+    // Example: navigate to search results page
+  navigate("/chatbot", {
+    state: {
+      prompt: prompt.trim(),
+      userId: user._id,
+      mode: "search",
+      autoStart: true, // Ensure this is set for search mode
+    },
+  });
+  };
+
+    const handleBuilderTab = () => {
+      if (redirectToJoinWaitlist) {
+        navigate("/join-waitlist");
         return;
       }
 
-      // Simply navigate to chatbot with the prompt
-      // The backend will automatically create a session when we call /api/chatResponse
-      navigate("/chatbot", {
-        state: {
-          prompt: prompt.trim(),
-          autoStart: true,
-          userId: user._id,
+      // Check if developer mode is off or prompt doesn't match dev keywords
+      const isDevPrompt = devKeywords.some((keyword) =>
+        prompt.toLowerCase().includes(keyword)
+      );
+
+      if (!isDeveloperMode || !isDevPrompt) {
+        setShowChatModal(true);
+        setTimeout(() => {
+          setShowChatModal(false);
+          navigate("/chatbot", { state: { prompt } });
+        }, 2000);
+        return;
+      }
+
+      // Generate code
+      generateCode();
+    };
+
+  const handleClonerTab = () => {
+    // Add cloner-specific logic here
+    console.log("Cloner tab functionality");
+       setError("");
+       setLoading(true);
+       setProgress(0);
+       setStatus("loading");
+       setIsModalOpen(true);
+
+    try {
+      const response = axios.post(`${apiURL}/api/web/scrape-and-clone`,
+        { model: selectedModel, url: prompt, userId: user._id },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
         }
-      });
-      return;
-    }
-    if (redirectToJoinWaitlist) {
-      navigate("/join-waitlist");
-      return;
-    }
+      );
+       
+      if (response.data.sessionId) {
+          setStatus("success");
+          setProgress(100);
+          setPrompt("");
 
-    if (!prompt.trim()) {
-      setError("Please describe your idea.");
-      return;
-    }
+          setTimeout(() => {
+            setIsModalOpen(false);
+            navigate(`/workspace/${response.data.sessionId}`);
+          }, 1000);
+        } else {
+          throw new Error("Failed to start session.");
+        }
 
-    // Check if developer mode is off or prompt doesn't match dev keywords
-    const isDevPrompt = devKeywords.some((keyword) =>
-      prompt.toLowerCase().includes(keyword)
-    );
 
-    if (!isDeveloperMode || !isDevPrompt) {
-      setShowChatModal(true);
-      setTimeout(() => {
-        setShowChatModal(false);
-        navigate("/chatbot", { state: { prompt } });
-      }, 2000);
-      return;
+
+
+      
+    } catch (error) {
+       console.error("Error starting chat:", error);
+       setStatus("error");
+       setError("Something went wrong. Please try again."); 
     }
 
-    // Generate code
+  };
+
+  const generateCode = async () => {
     setError("");
     setLoading(true);
     setProgress(0);
@@ -1156,6 +1338,18 @@ const Hero = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Helper function for error messages
+  const getDefaultErrorMessage = (tab) => {
+    const errorMessages = {
+      chat: "Please enter a message.",
+      builder: "Please describe your idea.",
+      search: "Please enter a search query.",
+      cloner: "Please enter a URL or repository to clone.",
+    };
+
+    return errorMessages[tab] || "Please provide input.";
   };
 
   const handleFileUpload = async (file) => {

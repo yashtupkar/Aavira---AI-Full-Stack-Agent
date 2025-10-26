@@ -210,7 +210,7 @@ const router = express.Router();
 
 // ✅ Route: Scrape & Clone Website
 router.post("/scrape-and-clone", async (req, res) => {
-  const { url, userId } = req.body;
+  const { url, userId, model } = req.body;
 
   if (!url) return res.status(400).json({ error: "URL is required" });
   if (!userId) return res.status(400).json({ error: "User ID is required" });
@@ -234,7 +234,7 @@ router.post("/scrape-and-clone", async (req, res) => {
 
     // Step 3: Process clone via AI (async after response)
     try {
-      cloneResult = await WebCloner(htmlContent, styles,screenshot, url);
+      cloneResult = await WebCloner(htmlContent, styles,screenshot, url, model);
     } catch (error) {
       console.error("AI processing error:", error);
       aiError = error;

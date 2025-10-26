@@ -395,7 +395,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
             `${apiURL}/api/chat-sessions/user/${user._id}`
           );
           setChatSessions(response.data.sessions || []);
-console.log("Fetched chat sessions:", response.data.sessions);
+
         } catch (error) {
           console.error("Failed to fetch chat sessions:", error);
         }

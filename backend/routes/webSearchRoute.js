@@ -1,22 +1,69 @@
 const express = require("express");
 const router = express.Router();
 const webSearchService = require("../services/WebSearchService");
+const { checkUserTokens, deductUserTokens } = require("../utils/userTokenManager");
+const ChatSession = require("../models/ChatSessionSchema");
+const ChatMessage = require("../models/ChatMessageSchema");
 
 const PERPLEXITY_API_KEY ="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";
 
-/**
- * Perform a web search
- */
+// router.post("/search", async (req, res) => {
+//   try {
+//     const { query, model, maxResults, searchDomainFilter } = req.body;
+
+//     if (!query) {
+//       return res.status(400).json({
+//         success: false,
+//         error: "Query parameter is required",
+//       });
+//     }
+
+//     const options = {
+//       model: model || "sonar",
+//       maxResults: maxResults || 5,
+//       includeImages: true,
+//       includeVideos: true,
+//       searchDomainFilter: searchDomainFilter,
+//     };
+
+//     const result = await webSearchService.search(
+//       PERPLEXITY_API_KEY,
+//       query,
+//       options
+//     );
+
+//     if (!result.success) {
+//       return res.status(result.statusCode || 500).json(result);
+//     }
+
+//     // Return in the format frontend expects
+//     res.json({
+//       success: true,
+//       data: {
+//         answer: result.results.answer,
+//         sources: result.rawResponse.citations,
+//         images: result.results.images || [],
+//         videos: result.results.videos || [],
+//         model: result.results.model,
+//         usage: result.results.usage,
+//         sessionId: req.body.sessionId,
+//       },
+//     });
+//   } catch (error) {
+//     console.error("WebSearch Route Error:", error);
+//     res.status(500).json({
+//       success: false,
+//       error: "Internal server error",
+//       message: error.message,
+//     });
+//   }
+// });
+
+
 router.post("/search", async (req, res) => {
   try {
-    const {
-      query,
-      model,
-      maxResults,
-      includeImages,
-      includeVideos,
-      searchDomainFilter,
-    } = req.body;
+    const { query, model, maxResults, searchDomainFilter, userId, sessionId } =
+      req.body;
 
     if (!query) {
       return res.status(400).json({
@@ -25,11 +72,37 @@ router.post("/search", async (req, res) => {
       });
     }
 
+    if (!userId) {
+      return res.status(400).json({
+        success: false,
+        error: "User ID is required",
+      });
+    }
+
+    // Ensure session exists or create one
+    let chatSession;
+    if (sessionId) {
+      chatSession = await ChatSession.findById(sessionId);
+    }
+    if (!chatSession) {
+      chatSession = await ChatSession.create({
+        userId,
+        title: `Search: ${query.substring(0, 40)}...`,
+      });
+    }
+
+    // Token check for authenticated users (if applicable)
+    const estimatedTokensRequired = Math.ceil(query.length / 4) + 200;
+    const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
+    if (!tokenCheck.success) {
+      return res.status(tokenCheck.error.status).json(tokenCheck.error);
+    }
+
     const options = {
       model: model || "sonar",
       maxResults: maxResults || 5,
-      includeImages: includeImages || false,
-      includeVideos: includeVideos || false,
+      includeImages: true,
+      includeVideos: true,
       searchDomainFilter: searchDomainFilter,
     };
 
@@ -43,9 +116,57 @@ router.post("/search", async (req, res) => {
       return res.status(result.statusCode || 500).json(result);
     }
 
+    // Store search query and results in database - simplified approach
+    await ChatMessage.insertMany([
+      {
+        sessionId: chatSession._id,
+        userId,
+        model: options.model, // Store search model
+        role: "user",
+        content: query, // Store query in content
+      },
+      {
+        sessionId: chatSession._id,
+        userId,
+        model: result.results.model, // Store answer model
+        role: "search",
+        content: result.results.answer || "Search completed", // Store answer in content
+        usage: result.results.usage || {},
+        searchData: {
+          sources: result.rawResponse.citations || [],
+          images: result.results.images || [],
+          videos: result.results.videos || [],
+          searchDomainFilter: searchDomainFilter,
+        },
+      },
+    ]);
+
+//     // Update session timestamp
+    chatSession.updatedAt = new Date();
+    await chatSession.save();
+
+//     // Deduct tokens if usage data is available
+    if (result.results.usage?.total_tokens) {
+      deductUserTokens(
+        userId,
+        tokenCheck.subscription,
+        result.results.usage.total_tokens,
+        { model: result.results.model, usage: result.results.usage }
+      );
+    }
+
+//     // Return in the format frontend expects
     res.json({
       success: true,
-      data: result,
+      data: {
+        answer: result.results.answer,
+        sources: result.rawResponse.citations,
+        images: result.results.images || [],
+        videos: result.results.videos || [],
+        model: result.results.model,
+        usage: result.results.usage,
+        sessionId: chatSession._id,
+      },
     });
   } catch (error) {
     console.error("WebSearch Route Error:", error);

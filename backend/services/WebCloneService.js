@@ -290,7 +290,7 @@ const axios = require("axios");
  * WebCloner Service
  * Converts scraped HTML/CSS into a working React project via OpenRouter AI.
  */
-const WebCloner = async (htmlContent, styles, screenshot, url) => {
+const WebCloner = async (htmlContent, styles, screenshot, url, model) => {
   const API_KEY = process.env.OPENROUTER_API_KEY;
 
   if (!API_KEY) {
@@ -475,7 +475,7 @@ Screenshot: ${screenshotInfo}
     const response = await axios.post(
       API_URL,
       {
-        model: "anthropic/claude-3.7-sonnet",
+        model: model || "anthropic/claude-3.7-sonnet",
         messages: [{ role: "user", content: CODE_GEN_PROMPT }],
         temperature: 0.7,
       },

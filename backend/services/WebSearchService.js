@@ -14,19 +14,26 @@ const createClient = (apiKey) => {
 /**
  * Format the API response into a structured format
  */
+/**
+ * Format the API response into a structured format
+ */
 const formatResults = (data) => {
   if (!data.choices || data.choices.length === 0) {
-    return { answer: "No results found.", sources: [] };
+    return { answer: "No results found.", sources: [], images: [], videos: [] };
   }
 
   const message = data.choices[0].message;
 
-  // Extract sources if available
+  // Extract sources, images, and videos
   const sources = extractSources(data);
+  const images = data.images || [];
+  const videos = data.videos || [];
 
   return {
     answer: message.content,
     sources: sources,
+    images: images,
+    videos: videos,
     model: data.model,
     usage: data.usage,
   };
@@ -38,33 +45,48 @@ const formatResults = (data) => {
 const extractSources = (data) => {
   const sources = [];
 
-  if (data.citations) {
-    return data.citations.map((citation) => ({
-      title: citation.title || "Unknown",
+  // Check if citations exist in the message
+  const message = data.choices[0]?.message;
+  
+  if (message?.citations && Array.isArray(message.citations)) {
+    return message.citations.map((citation, index) => ({
+      title: citation.title || citation.name || `Source ${index + 1}`,
       url: citation.url,
-      domain: citation.domain,
+      domain: citation.domain || (citation.url ? new URL(citation.url).hostname : 'Unknown'),
     }));
   }
 
-  // Alternative: Try to extract URLs from the content
-  const content = data.choices[0]?.message?.content || "";
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
-  const urls = content.match(urlRegex) || [];
+  // Check for citations at root level
+  if (data.citations && Array.isArray(data.citations)) {
+    return data.citations.map((citation, index) => ({
+      title: citation.title || citation.name || `Source ${index + 1}`,
+      url: citation.url,
+      domain: citation.domain || (citation.url ? new URL(citation.url).hostname : 'Unknown'),
+    }));
+  }
 
-  urls.forEach((url) => {
-    try {
-      const domain = new URL(url).hostname;
-      sources.push({
-        title: domain,
-        url: url,
-        domain: domain,
-      });
-    } catch (error) {
-      // Invalid URL, skip
+  // Fallback: Extract URLs from content
+  const content = message?.content || "";
+  const urlRegex = /\[(\d+)\]:\s*(https?:\/\/[^\s]+)|(?:^|\s)(https?:\/\/[^\s\)]+)/gm;
+  const matches = [...content.matchAll(urlRegex)];
+
+  matches.forEach((match, index) => {
+    const url = match[2] || match[3];
+    if (url) {
+      try {
+        const urlObj = new URL(url);
+        sources.push({
+          title: `Source ${index + 1}`,
+          url: url,
+          domain: urlObj.hostname,
+        });
+      } catch (error) {
+        // Invalid URL, skip
+      }
     }
   });
 
-  return sources;
+  return sources.length > 0 ? sources : [];
 };
 
 /**
@@ -77,8 +99,8 @@ const search = async (apiKey, query, options = {}) => {
     const {
       model = "sonar",
       maxResults = 5,
-      includeImages = false,
-      includeVideos = false,
+      includeImages = true,
+      includeVideos = true,
     } = options;
 
     const requestBody = {
