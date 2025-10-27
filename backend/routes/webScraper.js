@@ -209,6 +209,60 @@ const User = require("../models/User");
 const router = express.Router();
 
 // ✅ Route: Scrape & Clone Website
+// router.post("/scrape-and-clone", async (req, res) => {
+//   const { url, userId, model } = req.body;
+
+//   if (!url) return res.status(400).json({ error: "URL is required" });
+//   if (!userId) return res.status(400).json({ error: "User ID is required" });
+
+//   const sessionId = uuidv4();
+//   let aiError = null;
+//   let cloneResult = null;
+
+//   try {
+//     // Step 1: Scrape website
+//     const { htmlContent, styles, screenshot } = await scrapeWebsite(url);
+
+//     // Step 2: Send immediate success response
+//     res.json({
+//       success: true,
+//       htmlContent,
+//       styles,
+//       screenshot,
+//       message: "Website scraped successfully. Processing clone...",
+//     });
+
+//     // Step 3: Process clone via AI (async after response)
+//     try {
+//       cloneResult = await WebCloner(htmlContent, styles,screenshot, url, model);
+//     } catch (error) {
+//       console.error("AI processing error:", error);
+//       aiError = error;
+//     }
+
+//     // Step 4: Save data to DB
+//     await saveToDatabase({
+//       userId,
+//       sessionId,
+//       prompt: `Clone website: ${url}`,
+//       cloneResult,
+//       aiError,
+//     });
+//   } catch (error) {
+//     console.error("Scraping error:", error);
+
+//     if (!res.headersSent) {
+//       return res.status(500).json({
+//         error: "Failed to scrape the website",
+//         details:
+//           process.env.NODE_ENV === "development" ? error.message : undefined,
+//       });
+//     }
+
+//     console.error("Post-response error:", error);
+//   }
+// });
+
 router.post("/scrape-and-clone", async (req, res) => {
   const { url, userId, model } = req.body;
 
@@ -216,52 +270,54 @@ router.post("/scrape-and-clone", async (req, res) => {
   if (!userId) return res.status(400).json({ error: "User ID is required" });
 
   const sessionId = uuidv4();
-  let aiError = null;
-  let cloneResult = null;
 
   try {
     // Step 1: Scrape website
     const { htmlContent, styles, screenshot } = await scrapeWebsite(url);
+    console.log("✅ Website scraped successfully.");
 
-    // Step 2: Send immediate success response
-    res.json({
-      success: true,
+    // Step 2: AI cloning
+    console.log("⚙️ Starting AI cloning process...");
+    const cloneResult = await WebCloner(
       htmlContent,
       styles,
       screenshot,
-      message: "Website scraped successfully. Processing clone...",
-    });
+      url,
+      model
+    );
+    console.log("✅ AI cloning completed.");
 
-    // Step 3: Process clone via AI (async after response)
-    try {
-      cloneResult = await WebCloner(htmlContent, styles,screenshot, url, model);
-    } catch (error) {
-      console.error("AI processing error:", error);
-      aiError = error;
-    }
-
-    // Step 4: Save data to DB
+    // Step 3: Save to database
     await saveToDatabase({
       userId,
       sessionId,
       prompt: `Clone website: ${url}`,
       cloneResult,
-      aiError,
+      aiError: cloneResult.error || null,
+    });
+    console.log("💾 Cloning result saved to database.");
+
+    // Step 4: Send success response AFTER full process
+    res.json({
+      success: true,
+      message: "Website cloned successfully.",
+      url,
+      sessionId,
+      htmlContent,
+      styles,
+      screenshot,
+      cloneResult,
     });
   } catch (error) {
-    console.error("Scraping error:", error);
-
-    if (!res.headersSent) {
-      return res.status(500).json({
-        error: "Failed to scrape the website",
-        details:
-          process.env.NODE_ENV === "development" ? error.message : undefined,
-      });
-    }
-
-    console.error("Post-response error:", error);
+    console.error("❌ Error during scrape or clone:", error);
+    res.status(500).json({
+      error: "Failed to scrape or clone the website",
+      details:
+        process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
   }
 });
+
 
 // ✅ Helper: Save chat & project to database
 async function saveToDatabase({

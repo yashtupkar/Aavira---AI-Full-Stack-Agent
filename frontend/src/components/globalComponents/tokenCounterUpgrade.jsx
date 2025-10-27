@@ -31,7 +31,6 @@ const TokenCounter = () => {
         }
       );
       setSubscriptionDetails(response.data.data);
-      console.log("Subscription Details:", response.data.data);
 
       
     } catch (error) {

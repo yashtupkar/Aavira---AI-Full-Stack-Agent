@@ -1249,50 +1249,78 @@ const Hero = () => {
       generateCode();
     };
 
-  const handleClonerTab = () => {
-    // Add cloner-specific logic here
-    console.log("Cloner tab functionality");
-       setError("");
-       setLoading(true);
-       setProgress(0);
-       setStatus("loading");
-       setIsModalOpen(true);
+ const handleClonerTab = () => {
+   // Add cloner-specific logic here
+   console.log("Cloner tab functionality");
+   setError("");
+   setLoading(true);
+   setProgress(0);
+   setStatus("loading");
+   setIsModalOpen(true);
 
-    try {
-      const response = axios.post(`${apiURL}/api/web/scrape-and-clone`,
-        { model: selectedModel, url: prompt, userId: user._id },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-       
-      if (response.data.sessionId) {
-          setStatus("success");
-          setProgress(100);
-          setPrompt("");
+   // Simulate progress updates
+   const progressInterval = setInterval(() => {
+     setProgress((prev) => {
+       if (prev >= 90) {
+         clearInterval(progressInterval);
+         return 90;
+       }
+       return prev + 10;
+     });
+   }, 500);
 
-          setTimeout(() => {
-            setIsModalOpen(false);
-            navigate(`/workspace/${response.data.sessionId}`);
-          }, 1000);
-        } else {
-          throw new Error("Failed to start session.");
-        }
+   try {
+     axios
+       .post(
+         `${apiURL}/api/web/scrape-and-clone`,
+         {
+           url: prompt,
+           userId: user._id,
+           model: selectedModel,
+         },
+         {
+           headers: {
+             Authorization: `Bearer ${localStorage.getItem("token")}`,
+             "Content-Type": "application/json",
+           },
+         }
+       )
+       .then((response) => {
+         clearInterval(progressInterval);
 
+         if (response.data.success) {
+           setStatus("success");
+           setProgress(100);
+           setPrompt("");
 
-
-
-      
-    } catch (error) {
-       console.error("Error starting chat:", error);
-       setStatus("error");
-       setError("Something went wrong. Please try again."); 
-    }
-
-  };
+           // The backend returns immediate success for scraping
+           // AI processing happens async, so we navigate to workspace
+           // but the project data might still be processing
+           setTimeout(() => {
+             setIsModalOpen(false);
+             navigate(`/workspace/${response.data.sessionId}`);
+           }, 1000);
+         } else {
+           throw new Error(response.data.error || "Failed to start scraping");
+         }
+       })
+       .catch((error) => {
+         clearInterval(progressInterval);
+         console.error("Error starting cloner:", error);
+         setStatus("error");
+         setError(
+           error.response?.data?.error ||
+             error.response?.data?.details ||
+             "Something went wrong. Please try again."
+         );
+       });
+   } catch (error) {
+     clearInterval(progressInterval);
+     console.error("Unexpected error:", error);
+     setStatus("error");
+     setError("Something went wrong. Please try again.");
+   }
+ };
 
   const generateCode = async () => {
     setError("");
@@ -1303,7 +1331,7 @@ const Hero = () => {
 
     try {
       const response = await axios.post(
-        `${apiURL}/api/generate`,
+        `${apiURL}/api/start-chat`,
         { userId: user._id, prompt },
         {
           headers: {
