@@ -2038,6 +2038,8 @@ const Hero = () => {
           <HeroBottom />
         </motion.div>
 
+        
+
         {/* Glow Effects - lowest z-index */}
         <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-blue-500 rounded-full filter blur-[90px] opacity-10 dark:opacity-20 z-0"></div>
         <div className="absolute -top-20 -right-20 w-64 h-64 bg-purple-500 rounded-full filter blur-[90px] opacity-10 dark:opacity-20 z-0"></div>

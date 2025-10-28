@@ -12,6 +12,7 @@ const ChatResponse = require("../services/ChatAssistant");
 const { createLog } = require("../utils/activityLogger");
 const { checkUserTokens, deductUserTokens } = require("../utils/userTokenManager");
 const fullStackGeneratorAgent = require("../services/FullStackService");
+const FullStackGenerator = require("../services/FullStackGeneratorWithStreaming");
 
 
 const router = express.Router();
@@ -647,6 +648,48 @@ router.post("/generate", async (req, res) => {
     });
   }
 });
+
+//streaming code generator
+router.post("/generate-code/stream", async (req, res) => {
+  const { prompt } = req.body;
+
+  if (!prompt) {
+    return res.status(400).json({ error: "Prompt is required" });
+  }
+
+  // Set headers for SSE
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+
+  // Function to send SSE events
+  const sendEvent = (data) => {
+    res.write(`data: ${JSON.stringify(data)}\n\n`);
+  };
+
+  try {
+    // Send initial connection message
+    sendEvent({ type: "connected", message: "Stream started" });
+
+    // Call AI service with streaming callback
+    await FullStackGenerator(prompt, (streamData) => {
+      sendEvent(streamData);
+    });
+
+    // Send completion event
+    sendEvent({ type: "done", message: "Generation complete" });
+    res.end();
+  } catch (error) {
+    console.error("Error generating code:", error);
+    sendEvent({
+      type: "error",
+      message: error.message || "Failed to generate code",
+    });
+    res.end();
+  }
+});
+
 
 router.post("/enhance-chat", async (req, res) => {
   try {

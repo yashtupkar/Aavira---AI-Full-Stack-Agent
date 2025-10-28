@@ -47,6 +47,7 @@ import ActivityLogs from "./pages/AdminPages/ActivityLog";
 import JoinWaitListPage from "./pages/JoinWaitListPage";
 import EnterpriseContact from "./pages/EnterpriseSalesForm";
 import AdminOpenrouterDashboard from "./pages/AdminPages/AdminOpenrouterDashboard";
+import StreamingCodeGenerator from "./pages/StreamingCodeGemerator";
 
 const App = () => {
   return (
@@ -103,6 +104,9 @@ const AppContent = () => {
         <Route path="/checkout" element={<PaymentCheckoutPage />} />
         <Route path="/join-waitlist" element={<JoinWaitListPage />} />
         <Route path="/enterprise" element={<EnterpriseContact />} />
+
+        {/* For testing */}
+        <Route path="/generator" element={<StreamingCodeGenerator />}/>
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />
