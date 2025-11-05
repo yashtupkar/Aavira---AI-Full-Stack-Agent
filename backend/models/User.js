@@ -2,6 +2,9 @@ const mongoose = require("mongoose");
 
 const UserSchema = new mongoose.Schema({
   googleId: { type: String, unique: true, sparse: true },
+  githubId: { type: String, unique: true, sparse: true },
+  githubAccessToken: { type: String },
+  githubUsername: { type: String },
   name: { type: String },
   username: { type: String },
   email: { type: String, required: true, unique: true },

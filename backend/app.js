@@ -3,7 +3,7 @@ const connectDB = require("./Database/DB-connection");
 require("dotenv").config();
 const cors = require("cors");
 const session = require("express-session");
-const passport = require("passport");
+const passport = require("./config/passport");
 const authRoute = require("./routes/auth");
 const chatRoute = require("./routes/Chat");
 const deployRoute = require("./routes/deploy");
@@ -19,7 +19,6 @@ const webScraperRoute = require("./routes/webScraper");
 const contactRoute = require("./routes/contactRoute");
 const openrouterRoute = require("./routes/openrouterRoute");
 const webSearchRoute = require("./routes/webSearchRoute");
-
 
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
@@ -50,30 +49,50 @@ app.use(
     methods: "GET, POST, PUT, DELETE, OPTIONS",
     allowedHeaders:
       "Origin, X-Requested-With, Content-Type, Accept, Authorization",
-    exposedHeaders: ["X-Project-Title"], 
+    exposedHeaders: ["X-Project-Title"],
   })
 );
-
 
 app.use(
   session({
     secret: process.env.JWT_SECRET,
     resave: false,
     saveUninitialized: false,
+    name: "devplex.session",
     store: MongoStore.create({
       mongoUrl: process.env.MONGO_URI,
       collectionName: "sessions",
+      touchAfter: 24 * 3600, // lazy session update
+      autoRemove: "native",
     }),
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24, 
-      secure: true,
-      sameSite: "none",
+      maxAge: 1000 * 60 * 60 * 24,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     },
   })
 );
 
 app.use(passport.initialize());
 app.use(passport.session());
+
+// GitHub OAuth routes
+app.get(
+  "/auth/github",
+  passport.authenticate("github", { scope: ["user:email", "repo"] })
+);
+
+app.get(
+  "/auth/github/callback",
+  passport.authenticate("github", { failureRedirect: "/login" }),
+  (req, res) => {
+    // Redirect to frontend with token or session info
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    res.redirect(
+      `${frontendUrl}/auth/github/callback?success=true&userId=${req.user._id}`
+    );
+  }
+);
 
 app.use("/auth", authRoute);
 app.use("/api", chatRoute);
@@ -91,13 +110,9 @@ app.use("/api/join-waiting-list", waitingListRoute);
 app.use("/api/openrouter", openrouterRoute);
 app.use("/api/web-search", webSearchRoute);
 
-
-
-
 app.get("/", (req, res) => {
   res.send("Hello, Devplex-AI!");
 });
-
 
 app.post("/upload", upload.single("file"), (req, res) => {
   console.log("File Uploaded:", req.file); // Debugging

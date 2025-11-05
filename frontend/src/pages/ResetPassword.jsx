@@ -1,11 +1,11 @@
 import React, { useContext, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-
 import toast from "react-hot-toast";
 import axios from "axios";
-import { Eye, EyeOff, Lock } from "lucide-react";
-import DevplexChatUI from "../components/signUpComponent";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Helmet } from "react-helmet";
+import { AnimatePresence, motion } from "framer-motion";
+import { FiArrowRight } from "react-icons/fi";
 
 const ResetPassword = () => {
   const [email, setEmail] = useState("");
@@ -19,6 +19,7 @@ const ResetPassword = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [otpResendTime, setOtpResendTime] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const navigate = useNavigate();
 
   const inputRefs = useRef([]);
@@ -28,7 +29,7 @@ const ResetPassword = () => {
     message: "",
     isStrong: false,
   });
-    
+
   const apiURL = import.meta.env.VITE_BASE_URL;
 
   // Password strength checker
@@ -141,17 +142,14 @@ const ResetPassword = () => {
     setError("");
 
     try {
-      const { data } = await axios.post(
-        `${apiURL}/auth/send-reset-pass-otp`,
-        {
-          email,
-        }
-      );
+      const { data } = await axios.post(`${apiURL}/auth/send-reset-pass-otp`, {
+        email,
+      });
 
       if (data.success) {
         toast.success(data.message);
         setIsEmailSent(true);
-        setOtpResendTime(30); 
+        setOtpResendTime(30);
 
         setOtpValues(Array(6).fill(""));
         inputRefs.current[0]?.focus();
@@ -197,14 +195,11 @@ const ResetPassword = () => {
     setError("");
 
     try {
-      const { data } = await axios.post(
-        `${apiURL}/auth/reset-password`,
-        {
-          email,
-          otp,
-          newPassword,
-        }
-      );
+      const { data } = await axios.post(`${apiURL}/auth/reset-password`, {
+        email,
+        otp,
+        newPassword,
+      });
 
       if (data.success) {
         toast.success(data.message);
@@ -221,387 +216,498 @@ const ResetPassword = () => {
     }
   };
 
- return (
-   <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white overflow-hidden relative">
-     <Helmet>
-       <title>Reset Password - Devplex</title>
-     </Helmet>
-     <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
-       {/* Left side - Modern interactive showcase */}
-       <div className="hidden md:flex md:w-1/2 p-4">
-         <DevplexChatUI />
-       </div>
+  return (
+    <div className="flex min-h-screen overflow-hidden bg-white dark:bg-black">
+      <Helmet>
+        <title>Reset Password - Devplex</title>
+      </Helmet>
+      <div className="w-full p-6 md:p-12 lg:p-12 overflow-hidden flex flex-col justify-center">
+        <div className="max-w-lg rounded-2xl overflow-hidden bg-black md:backdrop-blur-sm md:px-10 py-4 mx-auto w-full">
+          {/* Email Form */}
+          {!isEmailSent ? (
+            <>
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="mb-8 text-center"
+              >
+                <h1 className="text-xl md:text-3xl text-gray-900 dark:text-white mb-1">
+                  Reset Password
+                </h1>
+                <p className="text-xl text-gray-500 dark:text-gray-400">
+                  Enter your registered email address
+                </p>
+              </motion.div>
 
-       {/* Right side - Verification form */}
-       <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
-         <div className="w-full max-w-md bg-white dark:bg-black rounded-2xl  overflow-hidden ">
-           {/* Email Form */}
-           {!isEmailSent ? (
-             <form onSubmit={handleSendOtp} className="p-8 space-y-6">
-               <div className="text-center">
-                 <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
-                   Reset Password
-                 </h1>
-                 <p className="text-gray-600 dark:text-gray-400 text-sm">
-                   Enter your registered email address
-                 </p>
-               </div>
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6 p-3 text-sm text-red-600 dark:text-red-400 bg-red-100/70 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                  >
+                    {error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-               <div className="space-y-2">
-                 <label
-                   htmlFor="email"
-                   className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                 >
-                   Email Address
-                 </label>
-                 <input
-                   id="email"
-                   type="email"
-                   placeholder="your@email.com"
-                   value={email}
-                   onChange={(e) => setEmail(e.target.value)}
-                   required
-                   className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                 />
-               </div>
+              <AnimatePresence>
+                {success && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6 p-3 text-sm text-green-600 dark:text-green-400 bg-green-100/70 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+                  >
+                    {success}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-               {error && (
-                 <p className="text-red-600 dark:text-red-400 text-sm text-center">
-                   {error}
-                 </p>
-               )}
-               {success && (
-                 <p className="text-green-600 dark:text-green-400 text-sm text-center">
-                   {success}
-                 </p>
-               )}
+              <motion.form
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                onSubmit={handleSendOtp}
+                className="space-y-5"
+              >
+                <div className="group">
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                      <Mail className="text-gray-400 dark:text-gray-400 h-4 w-4" />
+                    </div>
+                    <input
+                      id="email"
+                      type="email"
+                      placeholder="your@email.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-800 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300"
+                    />
+                  </div>
+                </div>
 
-               <button
-                 type="submit"
-                 disabled={isLoading || !email}
-                 className={`w-full py-3 px-4 rounded-lg font-medium transition-all duration-200 ${
-                   !isLoading && email
-                     ? "bg-blue-600 hover:bg-blue-700 text-white shadow-md"
-                     : "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-                 }`}
-               >
-                 {isLoading ? (
-                   <span className="flex items-center justify-center">
-                     <svg
-                       className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                       xmlns="http://www.w3.org/2000/svg"
-                       fill="none"
-                       viewBox="0 0 24 24"
-                     >
-                       <circle
-                         className="opacity-25"
-                         cx="12"
-                         cy="12"
-                         r="10"
-                         stroke="currentColor"
-                         strokeWidth="4"
-                       ></circle>
-                       <path
-                         className="opacity-75"
-                         fill="currentColor"
-                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                       ></path>
-                     </svg>
-                     Sending...
-                   </span>
-                 ) : (
-                   "Send OTP"
-                 )}
-               </button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  type="submit"
+                  disabled={isLoading || !email}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
+                  className="w-full cursor-pointer bg-indigo-500 text-white py-3 px-4 rounded-full font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="relative z-10 flex items-center justify-center">
+                    {isLoading ? (
+                      <>
+                        <svg
+                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        Send Verification Code
+                        <FiArrowRight className="ml-2 transition-transform duration-300 transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </span>
+                  {isHovered && !isLoading && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 25 }}
+                      transition={{ duration: 0.6 }}
+                      className="absolute inset-0 bg-white opacity-10 rounded-full"
+                    />
+                  )}
+                </motion.button>
 
-               <div className="text-center pt-2">
-                 <button
-                   type="button"
-                   onClick={() => navigate("/login")}
-                   className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium transition-colors"
-                 >
-                   Back to Login
-                 </button>
-               </div>
-             </form>
-           ) : !isOtpSubmitted ? (
-             <form onSubmit={handleVerifyOtp} className="p-8 space-y-6">
-               <div className="text-center">
-                 <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
-                   Verify OTP
-                 </h1>
-                 <p className="text-gray-600 dark:text-gray-400 text-sm">
-                   Enter the 6-digit code sent to {email}
-                 </p>
-               </div>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.7 }}
+                  className="text-center text-sm pt-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate("/login")}
+                    className="cursor-pointer text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium transition-colors"
+                  >
+                    Back to Login
+                  </button>
+                </motion.div>
+              </motion.form>
+            </>
+          ) : !isOtpSubmitted ? (
+            <>
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="mb-8 text-center"
+              >
+                <h1 className="text-xl md:text-3xl text-gray-900 dark:text-white mb-1">
+                  Verify OTP
+                </h1>
+                <p className="text-xl text-gray-500 dark:text-gray-400">
+                  Enter the 6-digit code sent to {email}
+                </p>
+              </motion.div>
 
-               <div className="space-y-4">
-                 <div
-                   className="flex justify-center space-x-3"
-                   onPaste={handlePaste}
-                 >
-                   {[...Array(6)].map((_, index) => (
-                     <input
-                       key={index}
-                       type="text"
-                       inputMode="numeric"
-                       pattern="[0-9]*"
-                       maxLength={1}
-                       value={otpValues[index]}
-                       onChange={(e) => handleInput(e, index)}
-                       onKeyDown={(e) => handleKeyDown(e, index)}
-                       ref={(el) => (inputRefs.current[index] = el)}
-                       className="w-12 h-12 text-center text-2xl font-medium border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2a2a2a] text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                       autoFocus={index === 0}
-                     />
-                   ))}
-                 </div>
-                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 text-center">
-                   {otp.length}/6 digits entered
-                 </p>
-               </div>
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6 p-3 text-sm text-red-600 dark:text-red-400 bg-red-100/70 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                  >
+                    {error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-               {error && (
-                 <p className="text-red-600 dark:text-red-400 text-sm text-center">
-                   {error}
-                 </p>
-               )}
-               {success && (
-                 <p className="text-green-600 dark:text-green-400 text-sm text-center">
-                   {success}
-                 </p>
-               )}
+              <AnimatePresence>
+                {success && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6 p-3 text-sm text-green-600 dark:text-green-400 bg-green-100/70 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+                  >
+                    {success}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-               <button
-                 type="submit"
-                 disabled={isLoading || otp.length !== 6}
-                 className={`w-full py-3 px-4 rounded-lg font-medium transition-all duration-200 ${
-                   !isLoading && otp.length === 6
-                     ? "bg-blue-600 hover:bg-blue-700 text-white shadow-md"
-                     : "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-                 }`}
-               >
-                 {isLoading ? (
-                   <span className="flex items-center justify-center">
-                     <svg
-                       className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                       xmlns="http://www.w3.org/2000/svg"
-                       fill="none"
-                       viewBox="0 0 24 24"
-                     >
-                       <circle
-                         className="opacity-25"
-                         cx="12"
-                         cy="12"
-                         r="10"
-                         stroke="currentColor"
-                         strokeWidth="4"
-                       ></circle>
-                       <path
-                         className="opacity-75"
-                         fill="currentColor"
-                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                       ></path>
-                     </svg>
-                     Verifying...
-                   </span>
-                 ) : (
-                   "Verify OTP"
-                 )}
-               </button>
+              <motion.form
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                onSubmit={handleVerifyOtp}
+                className="space-y-5"
+              >
+                <div className="space-y-4">
+                  <div
+                    className="flex justify-center space-x-3"
+                    onPaste={handlePaste}
+                  >
+                    {[...Array(6)].map((_, index) => (
+                      <input
+                        key={index}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={1}
+                        value={otpValues[index]}
+                        onChange={(e) => handleInput(e, index)}
+                        onKeyDown={(e) => handleKeyDown(e, index)}
+                        ref={(el) => (inputRefs.current[index] = el)}
+                        className="w-12 h-12 text-center text-2xl font-medium border border-gray-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-900 dark:text-white rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"
+                        autoFocus={index === 0}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 text-center">
+                    {otp.length}/6 digits entered
+                  </p>
+                </div>
 
-               <div className="flex justify-between pt-2">
-                 <button
-                   type="button"
-                   onClick={() => {
-                     setIsEmailSent(false);
-                     setOtpValues(Array(6).fill(""));
-                   }}
-                   className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium transition-colors"
-                 >
-                   Use different email
-                 </button>
-                 <button
-                   type="button"
-                   onClick={otpResendTime === 0 ? handleSendOtp : undefined}
-                   disabled={otpResendTime > 0}
-                   className={`text-sm font-medium transition-colors ${
-                     otpResendTime > 0
-                       ? "text-gray-400 dark:text-gray-500 cursor-not-allowed"
-                       : "text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                   }`}
-                 >
-                   {otpResendTime > 0
-                     ? `Resend OTP in ${otpResendTime}s`
-                     : "Resend OTP"}
-                 </button>
-               </div>
-             </form>
-           ) : (
-             <form onSubmit={handleResetPassword} className="p-8 space-y-6">
-               <div className="text-center">
-                 <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
-                   New Password
-                 </h1>
-                 <p className="text-gray-600 dark:text-gray-400 text-sm">
-                   Set a new password for your account
-                 </p>
-               </div>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  type="submit"
+                  disabled={isLoading || otp.length !== 6}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
+                  className="w-full cursor-pointer bg-indigo-500 text-white py-3 px-4 rounded-full font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="relative z-10 flex items-center justify-center">
+                    {isLoading ? (
+                      <>
+                        <svg
+                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        Verify & Continue
+                        <FiArrowRight className="ml-2 transition-transform duration-300 transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </span>
+                  {isHovered && !isLoading && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 25 }}
+                      transition={{ duration: 0.6 }}
+                      className="absolute inset-0 bg-white opacity-10 rounded-full"
+                    />
+                  )}
+                </motion.button>
 
-               <div className="space-y-4">
-                 <div>
-                   <label
-                     htmlFor="password"
-                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                   >
-                     New Password
-                   </label>
-                   <div className="relative">
-                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                       <Lock className="text-gray-500 h-5 w-5" />
-                     </div>
-                     <input
-                       type={showPassword ? "text" : "password"}
-                       id="password"
-                       name="password"
-                       onChange={(e) => setNewPassword(e.target.value)}
-                       value={newPassword}
-                       className="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2a2a2a] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                       placeholder="••••••••"
-                     />
-                     <button
-                       type="button"
-                       className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                       onClick={() => setShowPassword(!showPassword)}
-                     >
-                       {showPassword ? (
-                         <EyeOff className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 h-5 w-5" />
-                       ) : (
-                         <Eye className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 h-5 w-5" />
-                       )}
-                     </button>
-                   </div>
+                <div className="flex justify-between pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEmailSent(false);
+                      setOtpValues(Array(6).fill(""));
+                    }}
+                    className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium transition-colors cursor-pointer"
+                  >
+                    Use different email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={otpResendTime === 0 ? handleSendOtp : undefined}
+                    disabled={otpResendTime > 0}
+                    className={`text-sm font-medium transition-colors cursor-pointer ${
+                      otpResendTime > 0
+                        ? "text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                        : "text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                    }`}
+                  >
+                    {otpResendTime > 0
+                      ? `Resend code in ${otpResendTime}s`
+                      : "Resend code"}
+                  </button>
+                </div>
+              </motion.form>
+            </>
+          ) : (
+            <>
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="mb-8 text-center"
+              >
+                <h1 className="text-xl md:text-3xl text-gray-900 dark:text-white mb-1">
+                  New Password
+                </h1>
+                <p className="text-xl text-gray-500 dark:text-gray-400">
+                  Set a new password for your account
+                </p>
+              </motion.div>
 
-                   {newPassword && (
-                     <div className="flex flex-col items-center justify-center gap-2">
-                       <div className="mt-2 w-full grid grid-cols-3 gap-2 items-center">
-                         <div
-                           className={`h-2 rounded-full ${
-                             passwordStrength.strength === "Weak"
-                               ? "bg-red-500"
-                               : passwordStrength.strength === "Medium"
-                               ? "bg-yellow-500"
-                               : "bg-green-500"
-                           }`}
-                         ></div>
-                         <div
-                           className={`h-2 rounded-full ${
-                             passwordStrength.strength === "Medium"
-                               ? "bg-yellow-500"
-                               : passwordStrength.strength === "Strong"
-                               ? "bg-green-500"
-                               : "bg-gray-300 dark:bg-gray-700"
-                           }`}
-                         ></div>
-                         <div
-                           className={`h-2 rounded-full ${
-                             passwordStrength.strength === "Strong"
-                               ? "bg-green-500"
-                               : "bg-gray-300 dark:bg-gray-700"
-                           }`}
-                         ></div>
-                       </div>
-                       <span
-                         className={`text-sm text-center w-full ${
-                           passwordStrength.strength === "Weak"
-                             ? "text-red-500 dark:text-red-400"
-                             : passwordStrength.strength === "Medium"
-                             ? "text-yellow-500 dark:text-yellow-400"
-                             : "text-green-500 dark:text-green-400"
-                         }`}
-                       >
-                         {passwordStrength.message}
-                       </span>
-                     </div>
-                   )}
-                 </div>
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6 p-3 text-sm text-red-600 dark:text-red-400 bg-red-100/70 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                  >
+                    {error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                 <div>
-                   <label
-                     htmlFor="confirmPassword"
-                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                   >
-                     Confirm Password
-                   </label>
-                   <input
-                     id="confirmPassword"
-                     type="password"
-                     placeholder="Confirm your password"
-                     value={confirmPassword}
-                     onChange={(e) => setConfirmPassword(e.target.value)}
-                     required
-                     minLength="8"
-                     className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-[#2a2a2a] text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                   />
-                 </div>
-               </div>
+              <AnimatePresence>
+                {success && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6 p-3 text-sm text-green-600 dark:text-green-400 bg-green-100/70 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+                  >
+                    {success}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-               {error && (
-                 <p className="text-red-600 dark:text-red-400 text-sm text-center">
-                   {error}
-                 </p>
-               )}
-               {success && (
-                 <p className="text-green-600 dark:text-green-400 text-sm text-center">
-                   {success}
-                 </p>
-               )}
+              <motion.form
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                onSubmit={handleResetPassword}
+                className="space-y-5"
+              >
+                <div className="space-y-4">
+                  <div>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <Lock className="text-gray-400 dark:text-gray-400 h-4 w-4" />
+                      </div>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        id="password"
+                        name="password"
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        value={newPassword}
+                        className="pl-10 w-full bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-800 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-12"
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        className="absolute inset-y-0 right-0 pr-4 flex items-center"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="text-gray-400 dark:text-gray-400 h-4 w-4" />
+                        ) : (
+                          <Eye className="text-gray-400 dark:text-gray-400 h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
 
-               <button
-                 type="submit"
-                 disabled={isLoading || !newPassword || !confirmPassword}
-                 className={`w-full py-3 px-4 rounded-lg font-medium transition-all duration-200 ${
-                   !isLoading && newPassword && confirmPassword
-                     ? "bg-blue-600 hover:bg-blue-700 text-white shadow-md"
-                     : "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-                 }`}
-               >
-                 {isLoading ? (
-                   <span className="flex items-center justify-center">
-                     <svg
-                       className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                       xmlns="http://www.w3.org/2000/svg"
-                       fill="none"
-                       viewBox="0 0 24 24"
-                     >
-                       <circle
-                         className="opacity-25"
-                         cx="12"
-                         cy="12"
-                         r="10"
-                         stroke="currentColor"
-                         strokeWidth="4"
-                       ></circle>
-                       <path
-                         className="opacity-75"
-                         fill="currentColor"
-                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                       ></path>
-                     </svg>
-                     Resetting...
-                   </span>
-                 ) : (
-                   "Reset Password"
-                 )}
-               </button>
-             </form>
-           )}
-         </div>
-       </div>
-     </div>
-   </div>
- );
-  
+                    {newPassword && (
+                      <div className="flex flex-col items-center justify-center gap-2 mt-2">
+                        <div className="w-full grid grid-cols-3 gap-2 items-center">
+                          <div
+                            className={`h-2 rounded-full ${
+                              passwordStrength.strength === "Weak"
+                                ? "bg-red-500"
+                                : passwordStrength.strength === "Medium"
+                                ? "bg-yellow-500"
+                                : "bg-green-500"
+                            }`}
+                          ></div>
+                          <div
+                            className={`h-2 rounded-full ${
+                              passwordStrength.strength === "Medium"
+                                ? "bg-yellow-500"
+                                : passwordStrength.strength === "Strong"
+                                ? "bg-green-500"
+                                : "bg-gray-300 dark:bg-gray-700"
+                            }`}
+                          ></div>
+                          <div
+                            className={`h-2 rounded-full ${
+                              passwordStrength.strength === "Strong"
+                                ? "bg-green-500"
+                                : "bg-gray-300 dark:bg-gray-700"
+                            }`}
+                          ></div>
+                        </div>
+                        <span
+                          className={`text-sm text-center w-full ${
+                            passwordStrength.strength === "Weak"
+                              ? "text-red-500 dark:text-red-400"
+                              : passwordStrength.strength === "Medium"
+                              ? "text-yellow-500 dark:text-yellow-400"
+                              : "text-green-500 dark:text-green-400"
+                          }`}
+                        >
+                          {passwordStrength.message}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <Lock className="text-gray-400 dark:text-gray-400 h-4 w-4" />
+                      </div>
+                      <input
+                        id="confirmPassword"
+                        type="password"
+                        placeholder="Confirm your password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        minLength="8"
+                        className="pl-10 w-full bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-800 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  type="submit"
+                  disabled={isLoading || !newPassword || !confirmPassword}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
+                  className="w-full cursor-pointer bg-indigo-500 text-white py-3 px-4 rounded-full font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="relative z-10 flex items-center justify-center">
+                    {isLoading ? (
+                      <>
+                        <svg
+                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        Resetting...
+                      </>
+                    ) : (
+                      <>
+                        Reset Password
+                        <FiArrowRight className="ml-2 transition-transform duration-300 transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </span>
+                  {isHovered && !isLoading && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 25 }}
+                      transition={{ duration: 0.6 }}
+                      className="absolute inset-0 bg-white opacity-10 rounded-full"
+                    />
+                  )}
+                </motion.button>
+              </motion.form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default ResetPassword;

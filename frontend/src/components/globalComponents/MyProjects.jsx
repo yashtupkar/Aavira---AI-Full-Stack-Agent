@@ -303,6 +303,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
+import Footer from "./Footer";
 
 import Layout from "../../layout/layout";
 
@@ -353,95 +354,159 @@ export default function MyProjects() {
       !isToday(chat.messages[chat.messages.length - 1]?.timestamp)
   );
 
+  // Skeleton component
+  const Skeleton = ({ className }) => (
+    <div
+      className={`animate-pulse bg-zinc-200 dark:bg-zinc-700 rounded ${className}`}
+    />
+  );
+
   return (
     <Layout>
-      <div className="w-full max-w-5xl mx-auto pt-30 p-6 bg-transparent rounded-lg">
-        <div className="space-y-6">
-          {/* Page Heading */}
-          <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800">
-            <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-              My Projects
-            </h1>
-            <p className="text-zinc-600 dark:text-zinc-400 mt-2">
-              Manage and access all your generated React projects
-            </p>
+      <div className="min-h-screen pt-20 bg-white dark:bg-black dark:text-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+          {/* Header */}
+          <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
+                My Projects
+              </h1>
+              <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base">
+                Manage and access all your generated React projects
+              </p>
+            </div>
           </div>
+          
+          <hr className="border-gray-300 dark:border-gray-700 mb-6" />
 
           {isLoading ? (
-            <div className="flex justify-center items-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
+            <div className="space-y-6">
+              {/* Recent Projects Skeleton */}
+              <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
+                <div className="space-y-4">
+                  <Skeleton className="h-6 w-40" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[...Array(6)].map((_, index) => (
+                      <div
+                        key={index}
+                        className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 p-4"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="w-10 h-10 rounded-lg" />
+                            <div className="flex flex-col gap-2">
+                              <Skeleton className="h-4 w-32" />
+                              <Skeleton className="h-3 w-20" />
+                            </div>
+                          </div>
+                          <Skeleton className="w-6 h-6 rounded" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Older Projects Skeleton */}
+              <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
+                <div className="space-y-4">
+                  <Skeleton className="h-6 w-36" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[...Array(6)].map((_, index) => (
+                      <div
+                        key={index}
+                        className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 p-4"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="w-10 h-10 rounded-lg" />
+                            <div className="flex flex-col gap-2">
+                              <Skeleton className="h-4 w-32" />
+                              <Skeleton className="h-3 w-20" />
+                            </div>
+                          </div>
+                          <Skeleton className="w-6 h-6 rounded" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           ) : (
             <>
               {todayChats.length === 0 && olderChats.length === 0 ? (
-                <div className="flex flex-col items-center justify-center min-h-[400px] p-6 text-center">
-                  {/* Icon with subtle animation */}
-                  <div className="relative mb-6">
-                    <div className="absolute inset-0 bg-blue-100 dark:bg-blue-900/20 rounded-full animate-pulse"></div>
-                    <MessageSquareWarning
-                      size={48}
-                      className="relative text-blue-500 dark:text-blue-400 mb-2 transform hover:scale-110 transition-transform duration-200"
-                    />
-                  </div>
-
-                  {/* Text content */}
-                  <h3 className="text-xl font-semibold text-zinc-800 dark:text-zinc-200 mb-2">
-                    No Projects Generated Yet
-                  </h3>
-                  <p className="text-zinc-500 dark:text-zinc-400 mb-8 max-w-md">
-                    Start by creating your first React project. Generate
-                    beautiful, functional code with AI assistance.
-                  </p>
-
-                  {/* Generate Button */}
-                  <button
-                    onClick={() => navigate("/")}
-                    className="group relative inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900"
-                  >
-                    {/* Sparkle icon */}
-                    <svg
-                      className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-200"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
+                <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm">
+                  <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
+                    {/* Icon with subtle animation */}
+                    <div className="relative mb-6">
+                      <div className="absolute inset-0 bg-blue-100 dark:bg-blue-900/20 rounded-full animate-pulse"></div>
+                      <MessageSquareWarning
+                        size={48}
+                        className="relative text-blue-500 dark:text-blue-400 mb-2 transform hover:scale-110 transition-transform duration-200"
                       />
-                    </svg>
-                    Generate First Project
-                    {/* Hover effect background */}
-                    <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg"></span>
-                  </button>
+                    </div>
 
-                  {/* Tips section */}
-                  <div className="mt-8 p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-200 dark:border-zinc-700">
-                    <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2 font-medium">
-                      💡 Pro Tip:
+                    {/* Text content */}
+                    <h3 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">
+                      No Projects Generated Yet
+                    </h3>
+                    <p className="text-zinc-600 dark:text-zinc-400 mb-8 max-w-md">
+                      Start by creating your first React project. Generate
+                      beautiful, functional code with AI assistance.
                     </p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-500">
-                      Describe your project in detail for better results.
-                      Include features, styling preferences, and any specific
-                      requirements.
-                    </p>
+
+                    {/* Generate Button */}
+                    <button
+                      onClick={() => navigate("/")}
+                      className="group relative inline-flex items-center justify-center px-6 py-3 bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white hover:bg-zinc-800 dark:hover:bg-zinc-100 font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900"
+                    >
+                      {/* Sparkle icon */}
+                      <svg
+                        className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-200"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
+                      </svg>
+                      Generate First Project
+                      {/* Hover effect background */}
+                      <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg"></span>
+                    </button>
+
+                    {/* Tips section */}
+                    <div className="mt-8 p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-200 dark:border-zinc-700">
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2 font-medium">
+                        💡 Pro Tip:
+                      </p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        Describe your project in detail for better results.
+                        Include features, styling preferences, and any specific
+                        requirements.
+                      </p>
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-8">
+                <div className="space-y-6">
                   {todayChats.length > 0 && (
-                    <div className="space-y-4">
-                      <h3 className="text-zinc-600 dark:text-zinc-400 px-2 text-sm font-medium uppercase tracking-wide">
-                        Recent Projects
-                      </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {todayChats.reverse().map((chat) => (
-                          <div
-                            key={chat._id}
-                            className="w-full rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-700 shadow-sm hover:shadow-md"
-                          >
+                    <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                          Recent Projects
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {todayChats.reverse().map((chat) => (
+                            <div
+                              key={chat._id}
+                              className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-700 shadow-sm hover:shadow-md"
+                            >
                             <button
                               onClick={() =>
                                 navigate(`/workspace/${chat.sessionId}`)
@@ -456,19 +521,19 @@ export default function MyProjects() {
                                   />
                                 </div>
                                 <div className="flex flex-col items-start">
-                                  <span className="font-medium text-zinc-800 dark:text-zinc-200 text-sm truncate max-w-[140px]">
+                                  <span className="font-medium text-zinc-900 dark:text-white text-sm truncate max-w-[140px]">
                                     {chat.messages.find(
                                       (msg) => msg.role === "user"
                                     )?.content || "New Chat"}
                                   </span>
-                                  <span className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                  <span className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                                     Today
                                   </span>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
                                 <button
-                                  className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-700"
+                                  className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     /* Add your options menu logic here */
@@ -499,28 +564,30 @@ export default function MyProjects() {
                             </button>
                           </div>
                         ))}
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {olderChats.length > 0 && (
-                    <div className="space-y-4">
-                      <h3 className="text-zinc-600 dark:text-zinc-400 px-2 text-sm font-medium uppercase tracking-wide">
-                        Older Projects
-                      </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {olderChats.reverse().map((chat) => {
-                          const lastMessageDate = new Date(
-                            chat.messages[chat.messages.length - 1]?.timestamp
-                          );
-                          const formattedDate =
-                            lastMessageDate.toLocaleDateString();
+                    <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                          Older Projects
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {olderChats.reverse().map((chat) => {
+                            const lastMessageDate = new Date(
+                              chat.messages[chat.messages.length - 1]?.timestamp
+                            );
+                            const formattedDate =
+                              lastMessageDate.toLocaleDateString();
 
-                          return (
-                            <div
-                              key={chat._id}
-                              className="w-full rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-700 shadow-sm hover:shadow-md"
-                            >
+                            return (
+                              <div
+                                key={chat._id}
+                                className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-700 shadow-sm hover:shadow-md"
+                              >
                               <button
                                 onClick={() =>
                                   navigate(`/workspace/${chat.sessionId}`)
@@ -535,19 +602,19 @@ export default function MyProjects() {
                                     />
                                   </div>
                                   <div className="flex flex-col items-start">
-                                    <span className="font-medium text-zinc-800 dark:text-zinc-200 text-sm truncate max-w-[180px]">
+                                    <span className="font-medium text-zinc-900 dark:text-white text-sm truncate max-w-[180px]">
                                       {chat.messages.find(
                                         (msg) => msg.role === "user"
                                       )?.content || "New Chat"}
                                     </span>
-                                    <span className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                    <span className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                                       {formattedDate}
                                     </span>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <button
-                                    className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-700"
+                                    className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       /* Add your options menu logic here */
@@ -579,6 +646,7 @@ export default function MyProjects() {
                             </div>
                           );
                         })}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -587,6 +655,7 @@ export default function MyProjects() {
             </>
           )}
         </div>
+        <Footer />
       </div>
     </Layout>
   );

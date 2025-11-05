@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const FileSchema = new mongoose.Schema({
   filename: { type: String, required: true },
@@ -8,19 +8,22 @@ const FileSchema = new mongoose.Schema({
 const ProjectSchema = new mongoose.Schema({
   sessionId: { type: String, required: true, unique: true },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  response: { type: String, required: true },
-  updates: [{
-    operation: {
-      type: String,
-      required: true,
+  response: { type: String, default: "" },
+  updates: [
+    {
+      operation: {
+        type: String,
+        required: true,
+      },
+      file: {
+        type: String,
+        required: true,
+      },
     },
-    file: {
-       type: String, required: true ,
-  
-    }
-  }],
-  projectTitle: { type: String, required: true },
-  explanation: { type: String, required: true },
+  ],
+  projectTitle: { type: String, default: "" },
+  explanation: { type: String, default: "" },
+  setupInstructions: { type: String, default: "" },
   files: [FileSchema], // Store generated files
   createdAt: { type: Date, default: Date.now },
 });

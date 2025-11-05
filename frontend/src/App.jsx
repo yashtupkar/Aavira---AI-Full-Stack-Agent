@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
@@ -60,6 +61,7 @@ const App = () => {
 const AppContent = () => {
   const [userDetails, setUserDetails] = useState("");
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (window.gtag) {
@@ -74,7 +76,7 @@ const AppContent = () => {
   return (
     <>
       <Toaster />
-      {isWorkspacePage && <AppSideBar />}
+       <AppSideBar />
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -82,6 +84,7 @@ const AppContent = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
+        <Route path="/auth/github/callback" element={<AuthSuccess />} />
         <Route path="/workspace/:sessionId" element={<WorkspacePage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/report-abuse" element={<ReportAbuse />} />
@@ -104,9 +107,8 @@ const AppContent = () => {
         <Route path="/checkout" element={<PaymentCheckoutPage />} />
         <Route path="/join-waitlist" element={<JoinWaitListPage />} />
         <Route path="/enterprise" element={<EnterpriseContact />} />
-
         {/* For testing */}
-        <Route path="/generator" element={<StreamingCodeGenerator />}/>
+        <Route path="/generator" element={<StreamingCodeGenerator />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />

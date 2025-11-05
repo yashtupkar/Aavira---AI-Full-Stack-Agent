@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import axios from "axios";
 import { setUser } from "../../redux/authSlice"; // Import Redux action
 import { Loader2 } from "lucide-react"; // Import spinner icon
 
@@ -14,6 +15,56 @@ const AuthSuccess = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const isGithubCallback = window.location.pathname.includes("/auth/github/callback");
+    
+    // Handle GitHub OAuth callback
+    if (isGithubCallback) {
+      const success = params.get("success");
+      const userId = params.get("userId");
+      
+      if (success === "true" && userId) {
+        // Call backend to get user data and token
+        const apiURL = import.meta.env.VITE_BASE_URL;
+        axios.post(`${apiURL}/auth/github-login`, { userId })
+          .then((response) => {
+            if (response.data.token && response.data.user) {
+              const { user, token } = response.data;
+              setUserData(user);
+              
+              // Store in localStorage
+              localStorage.setItem("token", token);
+              localStorage.setItem("user", JSON.stringify(user));
+              localStorage.setItem("userId", user._id);
+              
+              // Dispatch to Redux
+              dispatch(setUser({ user, token }));
+              
+              console.log("GitHub authentication successful");
+              
+              // Redirect to home
+              setTimeout(() => {
+                setLoading(false);
+                navigate("/", { replace: true });
+              }, 1500);
+            } else {
+              throw new Error("Invalid response from server");
+            }
+          })
+          .catch((err) => {
+            console.error("GitHub authentication error:", err);
+            setError("GitHub authentication failed. Please try again.");
+            setLoading(false);
+            setTimeout(() => navigate("/login", { replace: true }), 2000);
+          });
+      } else {
+        setError("GitHub authentication failed. Redirecting to login...");
+        setLoading(false);
+        setTimeout(() => navigate("/login", { replace: true }), 2000);
+      }
+      return;
+    }
+    
+    // Handle regular OAuth callback (Google, etc.)
     const token = params.get("token");
     const userId = params.get("userId");
     const name = params.get("name")

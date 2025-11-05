@@ -36,7 +36,6 @@
 // import ModelSelectorDropdown from "../components/globalComponents/modelSelectorDropdown";
 // import { motion } from "framer-motion";
 
-
 // export default function ChatAssistant() {
 //   const location = useLocation();
 //   const { prompt } = location.state || {};
@@ -1260,7 +1259,7 @@
 //   const [showSidebar, setShowSidebar] = useState(false);
 //   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
 //   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
-  
+
 //   const [selectedModel, setSelectedModel] = useState("openai/gpt-5");
 //   const [htmlPreview, setHtmlPreview] = useState({
 //     isOpen: false,
@@ -1495,7 +1494,7 @@
 //         method: "POST",
 //         headers: {
 //           "Content-Type": "application/json",
-        
+
 //          },
 //         body: JSON.stringify({
 //           prompt: userPrompt,
@@ -2295,7 +2294,6 @@
 //   );
 // }
 
-
 // import { useState, useRef, useEffect } from "react";
 // import {
 //   SendHorizontal,
@@ -2336,8 +2334,6 @@
 // import UpgradePopup from "../components/modals/UpgradePopup";
 // import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
 // import { DropdownMenu } from "../components/globalComponents/Dropdown";
-
-
 
 // export default function ChatAssistant() {
 //   const location = useLocation();
@@ -2480,10 +2476,10 @@
 //   // }, [prompt]);
 // useEffect(() => {
 //   const { state } = location;
-  
+
 //   if (state?.prompt && state?.autoStart && !promptHandled.current) {
 //     promptHandled.current = true;
-    
+
 //     // Use setTimeout to ensure component is fully mounted
 //     setTimeout(() => {
 //       console.log("Auto-starting chat with prompt:", state.prompt);
@@ -3001,7 +2997,7 @@
 // //     abortControllerRef.current = null;
 // //   }
 //   // };
-  
+
 //   // Update fetchAIResponse to handle session creation properly
 // const fetchAIResponse = async (userPrompt) => {
 //   try {
@@ -3084,7 +3080,7 @@
 
 //           if (trimmedLine.startsWith("data: ")) {
 //             const dataString = trimmedLine.slice(6).trim();
-            
+
 //             if (!dataString || dataString === "[DONE]") continue;
 
 //             try {
@@ -3136,7 +3132,7 @@
 //                       : msg
 //                   )
 //                 );
-                
+
 //                 // Load the session messages to ensure consistency
 //                 if (newSessionId) {
 //                   loadSessionMessages(newSessionId);
@@ -3186,7 +3182,7 @@
 //     abortControllerRef.current = null;
 //   }
 //   };
-  
+
 //   // Add this useEffect to reset promptHandled when component unmounts or location changes
 // useEffect(() => {
 //   return () => {
@@ -3198,7 +3194,7 @@
 // useEffect(() => {
 //   promptHandled.current = false;
 // }, [sessionId]);
-  
+
 // // const handleUserMessage = async (userMessage) => {
 // //   if (!userMessage.trim()) return;
 
@@ -3227,13 +3223,13 @@
 //   if (abortControllerRef.current) {
 //     abortControllerRef.current.abort();
 //   }
-  
+
 //   setShouldAutoScroll(true);
 //   setError(null);
 
 //   await fetchAIResponse(userMessage);
 //   };
-  
+
 //  const handleSend = () => {
 //   if (!user) {
 //     navigate("/login");
@@ -3244,7 +3240,7 @@
 
 //   const userMessage = input.trim();
 //   setInput("");
-  
+
 //   // Clear input immediately to prevent double sending
 //   setTimeout(() => {
 //     handleUserMessage(userMessage);
@@ -3979,7 +3975,6 @@
 //   );
 // }
 
-
 // import { useState, useRef, useEffect } from "react";
 // import {
 //   SendHorizontal,
@@ -4297,7 +4292,7 @@
 //   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 //   <title>HTML Preview</title>
 //   <style>
-//     body { 
+//     body {
 //       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 //       line-height: 1.6;
 //       padding: 20px;
@@ -4305,12 +4300,12 @@
 //       margin: 0 auto;
 //       background-color: #f8f9fa;
 //     }
-//     .container { 
-//       max-width: 1200px; 
-//       margin: 0 auto; 
+//     .container {
+//       max-width: 1200px;
+//       margin: 0 auto;
 //     }
-//     a, button { 
-//       pointer-events: auto !important; 
+//     a, button {
+//       pointer-events: auto !important;
 //     }
 //   </style>
 // </head>
@@ -4585,8 +4580,6 @@
 
 // //     if (data.success && data.data) {
 // //       const result = data.data.results.results;
-
-   
 
 // //       setMessages((prev) =>
 // //         prev.map((msg) =>
@@ -5827,15 +5820,12 @@
 //     inputRef.current?.focus();
 //   }, []);
 
-
-
-
 // useEffect(() => {
 //   const { state } = location;
 
 //   if (state?.prompt && state?.autoStart && !promptHandled.current) {
 //     promptHandled.current = true;
-    
+
 //     // Store values before clearing state
 //     const prompt = state.prompt;
 //     const mode = state.mode;
@@ -5865,8 +5855,6 @@
 //       abortControllerRef.current?.abort();
 //     };
 //   }, []);
-
-
 
 //   // Message action handlers
 //   const handleCopy = (text) => {
@@ -5924,7 +5912,7 @@
 //   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 //   <title>HTML Preview</title>
 //   <style>
-//     body { 
+//     body {
 //       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 //       line-height: 1.6;
 //       padding: 20px;
@@ -5932,9 +5920,9 @@
 //       margin: 0 auto;
 //       background-color: #f8f9fa;
 //     }
-//     .container { 
-//       max-width: 1200px; 
-//       margin: 0 auto; 
+//     .container {
+//       max-width: 1200px;
+//       margin: 0 auto;
 //     }
 //   </style>
 // </head>
@@ -7135,7 +7123,6 @@
 //     </>
 //   );
 // }
-
 
 import { useState, useRef, useEffect } from "react";
 import {

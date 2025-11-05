@@ -1,5 +1,35 @@
 export default {
   DEFAULT_FILE: {
+    "index.js": {
+      code: `import React from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './App.css';
+
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(<App />);`,
+    },
+    "App.jsx": {
+      code: `import React from 'react';
+
+function App() {
+  return (
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          Welcome to Devplex
+        </h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          Your project is being generated...
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default App;`,
+    },
     "/public/index.html": {
       code: `<!DOCTYPE html>
 <html lang="en">
@@ -13,7 +43,7 @@ export default {
   </body>
 </html>`,
     },
-    
+
     "/App.css": {
       code: `@tailwind base;
 @tailwind components;

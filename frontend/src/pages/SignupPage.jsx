@@ -1,25 +1,17 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { IoLogoGithub } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { AnimatePresence, motion } from "framer-motion";
-
-
+import { useGoogleLogin } from "@react-oauth/google";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../redux/authSlice";
 import { FcGoogle } from "react-icons/fc";
-import { FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
-import { FaCode, FaUsers, FaRocket } from "react-icons/fa";
-import DevplexChatUI from "../components/signUpComponent";
-import { useGoogleLogin } from "@react-oauth/google";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi";
+import { Lock, Mail } from "lucide-react";
 import Logo from "../components/globalComponents/Logo";
 import { Helmet } from "react-helmet";
 import Galaxy from "../ReactBits/GalaxyBackground";
-
-// Replace this with your actual logo import
-
 
 const SignupPage = ({ onClose = () => {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -28,9 +20,7 @@ const SignupPage = ({ onClose = () => {} }) => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
- const [isHovered, setIsHovered] = useState(false);
-
- 
+  const [isHovered, setIsHovered] = useState(false);
 
   const [passwordStrength, setPasswordStrength] = useState({
     strength: "",
@@ -89,10 +79,7 @@ const SignupPage = ({ onClose = () => {} }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-
   const apiURL = import.meta.env.VITE_BASE_URL;
-
-
 
   const validateEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -116,13 +103,13 @@ const SignupPage = ({ onClose = () => {} }) => {
         password,
       });
 
-      const { token, user } = response.data; 
+      const { token, user } = response.data;
 
       toast.success("Registration successful! OTP sent to your email.");
       localStorage.setItem("user", JSON.stringify(user)); // Store user info
       localStorage.setItem("token", token); // Store auth token
       localStorage.setItem("isNewUser", "true");
-   dispatch(setUser({ user, token }));
+      dispatch(setUser({ user, token }));
       onClose();
       navigate("/verify-account");
     } catch (error) {
@@ -139,7 +126,6 @@ const SignupPage = ({ onClose = () => {} }) => {
       setIsLoading(false);
     }
   };
-  
 
   const googleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
@@ -174,22 +160,20 @@ const SignupPage = ({ onClose = () => {} }) => {
       toast.error("Google login failed. Please try again.");
     },
   });
-return (
-  <div className="min-h-screen  bg-white dark:bg-gray-950 text-gray-900 dark:text-white overflow-hidden relative">
-    <Helmet>
-      <title>User Sign Up - Devplex</title>
-    </Helmet>
-    <div className="relative z-10 flex flex-col md:flex-row min-h-screen">
-      {/* Left side - Modern interactive showcase */}
-      <div className="absolute w-full hidden md:block h-screen overflow-hidden z-0">
-        <div style={{ width: "100%", height: "100%", position: "relative" }}>
-          <Galaxy />
-        </div>
-      </div>
+  return (
+    <div className="flex min-h-screen overflow-hidden bg-white dark:bg-black">
+      <Helmet>
+        <title>User Sign Up - Devplex</title>
+      </Helmet>
 
-      {/* Right side - Signup form */}
-      <div className="w-full h-screen  flex flex-col bg-white dark:bg-black items-center justify-center p-6 md:p-6 lg:p-16">
-        <div className="max-w-lg  rounded-2xl  overflow-hidden md:border border-zinc-900 md:backdrop-blur-sm md:px-10 py-4 mx-auto w-full">
+      {/* <div className="absolute w-full hidden md:block h-screen overflow-hidden z-0">
+           <div style={{ width: "100%", height: "100%", position: "relative" }}>
+             <Galaxy />
+           </div>
+         </div> */}
+      {/* Left side - Signup form */}
+      <div className="w-full   p-6 md:p-12 lg:p-12 overflow-hidden flex flex-col justify-center">
+        <div className="max-w-lg  rounded-2xl  overflow-hidden  bg-black md:backdrop-blur-sm md:px-10 py-4 mx-auto w-full">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -206,11 +190,11 @@ return (
               <Logo />
             </div>
 
-            <h1 className="text-xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            <h1 className="text-xl md:text-3xl  text-gray-900 dark:text-white mb-1">
               Create your account
             </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Join Devplex and unlock powerful development tools
+            <p className="text-xl text-gray-500 dark:text-gray-400">
+              From idea to deployment, in minutes
             </p>
           </motion.div>
 
@@ -220,7 +204,7 @@ return (
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mb-6 p-3 text-sm text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                className="mb-6 p-3 text-sm text-red-600 dark:text-red-400 bg-red-100/70 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
               >
                 {error}
               </motion.div>
@@ -236,7 +220,7 @@ return (
             <button
               onClick={googleLogin}
               disabled={isSocialLoading}
-              className="flex text-sm cursor-pointer items-center justify-center w-full py-3 px-4 bg-gray-50 hover:bg-gray-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 rounded-full text-gray-800 dark:text-white transition-all duration-300 group border border-gray-200 dark:border-zinc-700"
+              className="flex text-sm cursor-pointer items-center justify-center w-full py-3 px-4 bg-gray-50 hover:bg-gray-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 rounded-full text-gray-800 dark:text-white transition-all duration-300 group border border-gray-200 dark:border-zinc-800"
             >
               <FcGoogle className="mr-3 text-xl" />
               <span>Continue with Google</span>
@@ -250,11 +234,11 @@ return (
             transition={{ delay: 0.3 }}
             className="flex items-center my-6"
           >
-            <div className="flex-grow border-t border-gray-300 dark:border-gray-800"></div>
-            <span className="mx-4 text-gray-500 text-sm font-medium">
+            <div className="flex-grow border-t border-gray-300 dark:border-zinc-800"></div>
+            <span className="mx-4 text-gray-400 dark:text-zinc-500 text-sm font-medium">
               OR CONTINUE WITH EMAIL
             </span>
-            <div className="flex-grow border-t border-gray-300 dark:border-gray-800"></div>
+            <div className="flex-grow border-t border-gray-300 dark:border-zinc-800"></div>
           </motion.div>
 
           <motion.form
@@ -265,12 +249,6 @@ return (
             className="space-y-5"
           >
             <div className="group">
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
-              >
-                Email address
-              </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Mail className="text-gray-400 dark:text-gray-400 h-4 w-4" />
@@ -281,7 +259,7 @@ return (
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-700 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-800 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 {validateEmail(email) && (
@@ -305,12 +283,6 @@ return (
             </div>
 
             <div className="group">
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1"
-              >
-                Password
-              </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Lock className="text-gray-400 dark:text-gray-400 h-4 w-4" />
@@ -321,7 +293,7 @@ return (
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-700 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
+                  className="w-full pl-10 bg-white dark:bg-zinc-900 border text-sm border-gray-300 dark:border-zinc-800 rounded-full py-3 px-4 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-300 pr-10"
                   required
                 />
                 <button
@@ -390,7 +362,7 @@ return (
               disabled={isLoading}
               onMouseEnter={() => setIsHovered(true)}
               onMouseLeave={() => setIsHovered(false)}
-              className="w-full mt-4 cursor-pointer bg-indigo-500 text-white py-3 px-4 rounded-full font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden"
+              className="w-full cursor-pointer bg-indigo-500 text-white py-3 px-4 rounded-full font-medium transition-all duration-300 shadow-lg hover:shadow-blue-500/20 relative overflow-hidden"
             >
               <span className="relative z-10 flex items-center justify-center">
                 {isLoading ? (
@@ -439,9 +411,9 @@ return (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7 }}
-            className="text-center text-sm mt-2"
+            className="text-center text-sm mt-2 flex flex-col items-center space-y-2"
           >
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-gray-500 dark:text-gray-400">
               Already have an account?{" "}
               <button
                 onClick={() => navigate("/login")}
@@ -454,8 +426,7 @@ return (
         </div>
       </div>
     </div>
-  </div>
-);
+  );
 };
 
 export default SignupPage;

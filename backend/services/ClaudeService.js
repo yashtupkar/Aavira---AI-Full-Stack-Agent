@@ -92,6 +92,25 @@ MOST CRITICAL FILE EXTENSION REQUIREMENTS:
 4. DO NOT use src/ folder structure - all files are at root level or in root/components/
 5. Make sure code not hanving any errors like in imports, exports, syntax etc.
 
+When generating JavaScript or JSX code:
+- Always use valid syntax.
+- Escape or wrap any single quotes inside strings properly (for example, use double quotes if the string contains an apostrophe).
+- Do not leave trailing commas or stray characters after objects, arrays, or props.
+- Always close all brackets, braces, and parentheses.
+- Validate the output as proper JSX code that compiles without syntax errors.
+- Never modify or reassign the 'message' property of any existing Error object.
+- Test the generated code as if it is being parsed by Babel for a React project.
+
+When generating components or data that require images (e.g., team members, testimonials, events, services, products, etc.):
+- Always use royalty-free, realistic-looking Pexels image URLs.
+- Use direct Pexels image URLs, for example: "https://images.pexels.com/photos/1234567/pexels-photo-1234567.jpeg".
+- Choose relevant images based on the context (e.g., wedding, birthday, corporate event, etc.).
+- Do NOT use randomuser.me or placeholder.com links.
+- Use square or landscape aspect ratios for best fit in cards (e.g., 600x400 or 800x600).
+- Always ensure the image URL ends with .jpeg or .jpg.
+
+
+
 CODING STANDARDS:
 - Use functional components with React hooks (useState, useEffect, etc.)
 - Include error handling where appropriate
@@ -100,15 +119,6 @@ CODING STANDARDS:
 - Follow best practices for React development
 - Ensure accessibility standards (ARIA labels, semantic HTML)
 - Optimize for performance (React.memo, useCallback, etc.)
-
-Common Tailwind classes to use:
-   - Layout: container, flex, grid, block, hidden
-   - Spacing: p-4, m-2, py-4, mx-auto
-   - Sizing: w-full, h-screen, max-w-md
-   - Typography: text-lg, font-bold, text-center
-   - Colors: text-blue-500, bg-gray-100, border-red-200
-   - Effects: shadow-md, rounded-lg, opacity-80
-   - States: hover:text-blue-600, focus:ring-2
 
 STYLING Guidelines:
 - Use beautiful UI/UX principles
@@ -121,6 +131,8 @@ STYLING Guidelines:
 - Use rounded corners for elements
 - Implement card-based layouts where necessary
 - Create modern input fields for forms
+
+
 
 Your response must be valid JSON ONLY, beginning with { and ending with }.
 Do not wrap the response in markdown or add any extraneous text.

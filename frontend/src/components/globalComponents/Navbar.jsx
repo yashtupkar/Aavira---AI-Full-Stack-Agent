@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import {
   X,
@@ -81,52 +80,46 @@ const Navbar = ({ scrollContainerRef }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
- useEffect(() => {
-   const scrollContainer = scrollContainerRef.current;
+  useEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
 
-   if (!scrollContainer) return;
+    if (!scrollContainer) return;
 
-   const handleScroll = () => {
-     // 3. Check the scrollTop of the container, not window.scrollY
-     setIsScrolled(scrollContainer.scrollTop > 10);
-   };
+    const handleScroll = () => {
+      // 3. Check the scrollTop of the container, not window.scrollY
+      setIsScrolled(scrollContainer.scrollTop > 10);
+    };
 
-   // 4. Add the event listener to the specific container
-   scrollContainer.addEventListener("scroll", handleScroll);
+    // 4. Add the event listener to the specific container
+    scrollContainer.addEventListener("scroll", handleScroll);
 
-   // 5. Clean up by removing the listener from the same container
-   return () => scrollContainer.removeEventListener("scroll", handleScroll);
- }, [scrollContainerRef]);
+    // 5. Clean up by removing the listener from the same container
+    return () => scrollContainer.removeEventListener("scroll", handleScroll);
+  }, [scrollContainerRef]);
 
-  const handleLogout = async() => {
+  const handleLogout = async () => {
     localStorage.clear();
     try {
-
-
       dispatch(logout());
       const response = await axios.post(`${apiURL}/auth/logout`, { user });
       if (response.data.success) {
         toast.success("Sign Out Successfully");
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 1000);
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 1000);
       }
-      
-      
     } catch (error) {
       console.error("Logout error:", error);
       toast.error("Error during logout. Please try again.");
-      
     }
-  
   };
 
-    const handleScrollToWaitlist = () => {
-      const section = document.getElementById("waitlist");
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" });
-      }
-    };
+  const handleScrollToWaitlist = () => {
+    const section = document.getElementById("waitlist");
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   const menuItems = [
     { name: "About", link: "/about", icon: <Info size={18} /> },
@@ -136,93 +129,70 @@ const Navbar = ({ scrollContainerRef }) => {
 
   return (
     <motion.div
-      className="fixed top-2 left-0 right-0 z-50"
+      className="fixed top-0 left-0 right-0 z-50"
       initial={{ y: -50, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 1.0, ease: "easeOut" }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
     >
       <nav
-        className={`w-[90%] md:w-[90%] lg:w-[60%] mx-auto rounded-full transition-all duration-300 
-        py-2 px-4 sm:px-10 md:px-8 flex items-center justify-between 
+        className={`transition-all duration-300 ease-out
+        ${
+          user
+            ? "w-full px-2 sm:px-4 md:px-6 py-3 md:py-4"
+            : "w-[90%] md:w-[90%] lg:w-[60%] mx-auto rounded-full py-2 px-4 sm:px-10 md:px-8"
+        }
+        flex items-center ${user ? "justify-end" : "justify-between"}
           ${
-            isScrolled
-              ? "py-2 md:py-3 bg-white dark:bg-zinc-800/60 backdrop-blur-sm border border-white/20 dark:border-gray-700 "
+            !user && isScrolled
+              ? "bg-white dark:bg-zinc-900/60 backdrop-blur-sm border border-white/20 dark:border-gray-800"
               : "bg-transparent border-transparent"
           }
           text-black dark:text-white`}
       >
         {/* Logo + Desktop Nav */}
-
-        <div
-          onClick={() => navigate("/")}
-          className="cursor-pointer  flex gap-2 items-center hover:opacity-80 transition-opacity"
-        >
-          <Logo />
-          <h1 className="text-xl md:text-2xl ">Devplex</h1>
-        </div>
-
-        <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
-          {menuItems.map((item, index) => (
-            <li key={index} className="relative group">
-              <Link
-                to={item.link}
-                className="flex  items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
-              >
-                <span className="relative">
-                  {item.name}
-                  <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 rounded-full group-hover:w-full"></span>
-                </span>
-              </Link>
-            </li>
-          ))}
-          {user && (
-            <motion.li
-              className="inline-block ml-4 font-semibold cursor-pointer"
-              animate={{
-                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{
-                background:
-                  "linear-gradient(-45deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6)",
-                backgroundSize: "400% 400%",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-              onClick={() => {
-                // Check if we're on the home route
-                if (window.location.pathname === "/") {
-                  handleScrollToWaitlist();
-                } else {
-                  // Redirect to /join-waitlist from any other route
-                  navigate("/join-waitlist");
-                }
-              }}
+        {!user && (
+          <>
+            <div
+              onClick={() => navigate("/")}
+              className="cursor-pointer flex gap-2 items-center hover:opacity-80 transition-all duration-200"
             >
-              Join Waitlist!
-            </motion.li>
-          )}
-        </ul>
+              <Logo />
+              <h1 className="text-xl md:text-2xl">Devplex</h1>
+            </div>
+
+            <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
+              {menuItems.map((item, index) => (
+                <li key={index} className="relative group">
+                  <Link
+                    to={item.link}
+                    className="flex items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
+                  >
+                    <span className="relative">
+                      {item.name}
+                      <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 rounded-full group-hover:w-full"></span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {/* Right Section */}
-        <div className="flex items-center gap-3">
-          {/* <span className="hidden md:block"> {!user && <ThemeToggle />}</span> */}
-          {user ? (
-            <>
-              <span className="hidden md:block">
-                <TokenCounter />
-              </span>
-
-              <div className="flex items-center gap-2">
-                <DropdownMenu username={user?.name} />
-              </div>
-            </>
-          ) : (
+        {user ? (
+          <motion.div
+            className="flex items-center gap-2 sm:gap-3 w-full justify-end pr-2 sm:pr-4"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <div className="flex items-center gap-2 sm:gap-3">
+              <TokenCounter />
+              <DropdownMenu username={user?.name} />
+            </div>
+          </motion.div>
+        ) : (
+          <div className="flex items-center gap-3">
             <div className="hidden md:flex items-center gap-3">
               <button
                 onClick={() => navigate("/login")}
@@ -240,21 +210,21 @@ const Navbar = ({ scrollContainerRef }) => {
                 Join Waitlist
               </button>
             </div>
-          )}
 
-          {/* Mobile Section */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="flex gap-1 items-center">
-              <button
-                className="menu-button  w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 dark:bg-white bg-black dark:text-gray-600 text-white transition-colors"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-label="Toggle menu"
-              >
-                {isOpen ? <X size={24} /> : <TbMenuDeep size={24} />}
-              </button>
+            {/* Mobile Section */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <div className="flex gap-1 items-center">
+                <button
+                  className="menu-button  w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 dark:bg-white bg-black dark:text-gray-600 text-white transition-colors"
+                  onClick={() => setIsOpen(!isOpen)}
+                  aria-label="Toggle menu"
+                >
+                  {isOpen ? <X size={24} /> : <TbMenuDeep size={24} />}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {isOpen && (
           <div
@@ -265,17 +235,18 @@ const Navbar = ({ scrollContainerRef }) => {
     bg-white dark:bg-zinc-900 `}
           >
             <ul className="flex flex-col border border-zinc-200 dark:border-zinc-800 rounded-lg p-2 text-gray-800 dark:text-gray-200 text-sm">
-              {menuItems.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    to={item.link}
-                    className="block px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
+              {!user &&
+                menuItems.map((item, index) => (
+                  <li key={index}>
+                    <Link
+                      to={item.link}
+                      className="block px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
 
               {user ? (
                 <>

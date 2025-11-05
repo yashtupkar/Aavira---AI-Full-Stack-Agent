@@ -49,6 +49,7 @@ import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
 import NewFooter from "../components/HomePageComponents/Footer";
 import BottomNav from "../components/globalComponents/BottomNavigation";
+import ProjectSlider from "../components/HomePageComponents/ProjectSlider";
 const Home = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -135,11 +136,12 @@ const Home = () => {
 
       <div className={`bg-black h-full min-h-screen  `}>
         <UpgradePopup />
+
         <Hero />
         <Process />
         <Feature />
-       
-
+        <ProjectSlider />
+     
         <Testimonials />
         <JoinWaitlist />
         <CTAButton />

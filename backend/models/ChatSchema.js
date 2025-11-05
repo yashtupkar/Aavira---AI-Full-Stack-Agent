@@ -36,8 +36,17 @@ const chatSchema = new mongoose.Schema({
               return this.role === "assistant";
             },
           },
+          status: { type: String }, // pending, in-progress, complete
         },
       ],
+      title: { type: String },
+      explanation: { type: String },
+      model: { type: String },
+      usage: {
+        prompt_tokens: { type: Number },
+        completion_tokens: { type: Number },
+        total_tokens: { type: Number },
+      },
       timestamp: {
         type: Date,
         default: Date.now,
@@ -47,6 +56,15 @@ const chatSchema = new mongoose.Schema({
   createdAt: {
     type: Date,
     default: Date.now,
+  },
+  metadata: {
+    model: { type: String },
+    streaming: { type: Boolean, default: false },
+    aiSuccess: { type: Boolean, default: false },
+    error: { type: String },
+    tokensUsed: { type: Number },
+    promptTokens: { type: Number },
+    completionTokens: { type: Number },
   },
 });
 

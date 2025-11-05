@@ -4,16 +4,20 @@ const Project = require("../models/ProjectSchema");
 const ChatSession = require("../models/ChatSessionSchema");
 const ChatMessage = require("../models/ChatMessageSchema");
 const { v4: uuidv4 } = require("uuid");
-const  generateCodeFromAI  = require("../services/ClaudeService");
+const generateCodeFromAI = require("../services/ClaudeService");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
 const ChatResponse = require("../services/ChatAssistant");
 const { createLog } = require("../utils/activityLogger");
-const { checkUserTokens, deductUserTokens } = require("../utils/userTokenManager");
+const {
+  checkUserTokens,
+  deductUserTokens,
+} = require("../utils/userTokenManager");
 const fullStackGeneratorAgent = require("../services/FullStackService");
 const FullStackGenerator = require("../services/FullStackGeneratorWithStreaming");
-
+const UnifiedAgent = require("../services/UnifiedAgentService");
+const { scrapeWebsite } = require("../webScrapper/scraper");
 
 const router = express.Router();
 
@@ -46,12 +50,11 @@ const router = express.Router();
 //         code: "INVALID_USER_ID",
 //       });
 //     }
-   
+
 // const sessionId = uuidv4();
-    
+
 //     let aiResponse,
 //       aiError = null;
-
 
 // try {
 //   try {
@@ -649,47 +652,826 @@ router.post("/generate", async (req, res) => {
   }
 });
 
-//streaming code generator
+// Create session for full stack generation with streaming
+router.post("/create-fullstack-session", async (req, res) => {
+  try {
+    const { userId, prompt, model = "anthropic/claude-sonnet-4.5" } = req.body;
+
+    // Validate input
+    if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
+      return res.status(400).json({
+        error: "Invalid prompt",
+        details: "Prompt must be a non-empty string",
+        code: "INVALID_PROMPT",
+      });
+    }
+
+    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID",
+        details: "Must provide a valid MongoDB ObjectId",
+        code: "INVALID_USER_ID",
+      });
+    }
+
+    // Find user
+    const existingUser = await User.findById(userId);
+    if (!existingUser) {
+      return res.status(404).json({
+        error: "User not found",
+        details: "No user exists with the provided ID",
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    // Create sessionId
+    const sessionId = uuidv4();
+
+    // Note: We do NOT create ChatSession for workspace code generation
+    // Only Chat and Project models are used for workspace sessions
+
+    // Create initial Chat record with user message
+    const chatData = {
+      userId: new mongoose.Types.ObjectId(userId),
+      sessionId,
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      metadata: {
+        model,
+        streaming: true,
+        aiSuccess: false,
+      },
+    };
+
+    const savedChat = await Chat.create(chatData);
+
+    // Create initial empty Project record
+    const projectData = {
+      sessionId,
+      userId: new mongoose.Types.ObjectId(userId),
+      response: "",
+      updates: [],
+      projectTitle: "",
+      explanation: "",
+      files: [],
+    };
+
+    const savedProject = await Project.create(projectData);
+
+    // Update user references
+    await User.findByIdAndUpdate(
+      userId,
+      {
+        $push: {
+          chats: savedChat._id,
+          projects: savedProject._id,
+        },
+      },
+      { new: true }
+    );
+
+    // Log activity
+    await createLog({
+      userId: new mongoose.Types.ObjectId(userId),
+      username: existingUser.name,
+      activity: "GENERATION",
+      description: `User ${existingUser.name} created fullstack session for streaming generation`,
+      status: "info",
+    });
+
+    return res.status(201).json({
+      success: true,
+      sessionId,
+      model,
+      chatId: savedChat._id,
+      projectId: savedProject._id,
+    });
+  } catch (error) {
+    console.error("Error creating fullstack session:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Internal server error",
+      details: error.message,
+    });
+  }
+});
+
+// Helper function to update project incrementally during streaming
+async function updateProjectIncremental(sessionId, data) {
+  try {
+    // Get existing project once
+    const existingProject = await Project.findOne({ sessionId });
+    const updateOperation = {};
+    const setOperation = {};
+
+    if (data.projectTitle) {
+      setOperation.projectTitle = data.projectTitle;
+    }
+
+    if (data.explanation) {
+      setOperation.explanation = data.explanation;
+    }
+
+    if (data.setupInstructions) {
+      setOperation.setupInstructions = data.setupInstructions;
+    }
+
+    if (data.response) {
+      setOperation.response = data.response;
+    }
+
+    // Handle files
+    if (data.files && Object.keys(data.files).length > 0) {
+      // Convert files object to array format
+      const filesArray = Object.entries(data.files).map(([filename, code]) => ({
+        filename,
+        code: typeof code === "string" ? code : code.code || "",
+      }));
+
+      if (existingProject) {
+        // Merge new files or update existing ones
+        const mergedFiles = [...(existingProject.files || [])];
+        filesArray.forEach((newFile) => {
+          const existingIndex = mergedFiles.findIndex(
+            (f) => f.filename === newFile.filename
+          );
+          if (existingIndex >= 0) {
+            mergedFiles[existingIndex] = newFile;
+          } else {
+            mergedFiles.push(newFile);
+          }
+        });
+        setOperation.files = mergedFiles;
+      } else {
+        setOperation.files = filesArray;
+      }
+    }
+
+    // Handle updates
+    if (
+      data.updates &&
+      Array.isArray(data.updates) &&
+      data.updates.length > 0
+    ) {
+      if (existingProject) {
+        const existingUpdates = existingProject.updates || [];
+        // Merge new updates, avoiding duplicates
+        const newUpdates = data.updates.filter(
+          (newUpdate) =>
+            !existingUpdates.some(
+              (existing) =>
+                existing.operation === newUpdate.operation &&
+                existing.file === newUpdate.file
+            )
+        );
+        if (newUpdates.length > 0) {
+          updateOperation.$push = {
+            updates: { $each: newUpdates },
+          };
+        }
+      } else {
+        setOperation.updates = data.updates;
+      }
+    }
+
+    // Combine set and update operations
+    const finalUpdate = { ...updateOperation };
+    if (Object.keys(setOperation).length > 0) {
+      finalUpdate.$set = setOperation;
+    }
+
+    await Project.findOneAndUpdate({ sessionId }, finalUpdate, {
+      upsert: false,
+      new: true,
+    });
+  } catch (error) {
+    console.error("Error updating project incrementally:", error);
+    throw error;
+  }
+}
+
+//streaming code generator with database integration
 router.post("/generate-code/stream", async (req, res) => {
-  const { prompt } = req.body;
+  const {
+    sessionId,
+    prompt,
+    userId,
+    model = "anthropic/claude-sonnet-4.5",
+  } = req.body;
 
   if (!prompt) {
     return res.status(400).json({ error: "Prompt is required" });
   }
 
-  // Set headers for SSE
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
-  res.setHeader("Connection", "keep-alive");
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (!sessionId) {
+    return res.status(400).json({ error: "SessionId is required" });
+  }
 
-  // Function to send SSE events
-  const sendEvent = (data) => {
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
-  };
+  if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+    return res.status(400).json({ error: "Valid userId is required" });
+  }
 
+  // Check user tokens before generation
   try {
+    const tokenCheck = await checkUserTokens(userId, 0); // Check if user has any tokens
+    if (!tokenCheck.success) {
+      return res.status(tokenCheck.error?.status || 403).json({
+        error: tokenCheck.error?.message || "Token check failed",
+        data: tokenCheck.error?.data,
+      });
+    }
+
+    // Set headers for SSE
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+
+    // Function to send SSE events
+    const sendEvent = (data) => {
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    };
+
     // Send initial connection message
     sendEvent({ type: "connected", message: "Stream started" });
 
-    // Call AI service with streaming callback
-    await FullStackGenerator(prompt, (streamData) => {
-      sendEvent(streamData);
-    });
+    // Store subscription for token deduction later
+    const userSubscription = tokenCheck.subscription;
+    let finalUsageData = null;
 
-    // Send completion event
-    sendEvent({ type: "done", message: "Generation complete" });
-    res.end();
+    // Track streaming data for database updates
+    let streamedData = {
+      response: "",
+      updates: [],
+      projectTitle: "",
+      explanation: "",
+      files: {},
+      setupInstructions: "",
+    };
+
+    try {
+      // Call AI service with streaming callback and database update callback
+      await FullStackGenerator(
+      prompt,
+      model,
+      (streamData) => {
+        // Send SSE event to client
+        sendEvent(streamData);
+
+        // Update local tracking
+        if (streamData.type === "intro") {
+          streamedData.response += streamData.content + "\n";
+        } else if (streamData.type === "title") {
+          streamedData.projectTitle = streamData.content;
+        } else if (streamData.type === "explanation") {
+          streamedData.explanation = streamData.content;
+        } else if (streamData.type === "setup") {
+          streamedData.setupInstructions = streamData.content;
+        } else if (streamData.type === "update") {
+          streamedData.updates.push({
+            operation: streamData.operation || "creating",
+            file: streamData.file || "",
+          });
+        } else if (streamData.type === "file_complete") {
+          streamedData.files[streamData.file] = streamData.code;
+        }
+
+        // Update database incrementally (debounced or batched)
+        if (
+          streamData.type === "file_complete" ||
+          streamData.type === "title" ||
+          streamData.type === "explanation" ||
+          streamData.type === "setup"
+        ) {
+          // Update database asynchronously (don't block streaming)
+          updateProjectIncremental(sessionId, {
+            projectTitle: streamedData.projectTitle,
+            explanation: streamedData.explanation,
+            setupInstructions: streamedData.setupInstructions,
+            files: streamedData.files,
+            updates: streamedData.updates,
+            response: streamedData.response,
+          }).catch((err) => {
+            console.error("Error updating project in database:", err);
+          });
+        }
+      },
+      async (finalData) => {
+        // Final database update with complete data
+        try {
+          // Capture usage data for token deduction
+          if (finalData.usage) {
+            finalUsageData = finalData.usage;
+          }
+
+          await updateProjectIncremental(sessionId, finalData);
+
+          // Update Chat with assistant message including model and tokens
+          const chatMessage = {
+            role: "assistant",
+            content: finalData.response || "Code generation completed",
+            updates: finalData.updates || [],
+            model: model,
+            usage: finalData.usage || null,
+          };
+
+          await Chat.findOneAndUpdate(
+            { sessionId },
+            {
+              $push: { messages: chatMessage },
+              $set: {
+                "metadata.aiSuccess": true,
+                "metadata.model": model,
+                ...(finalData.usage && {
+                  "metadata.tokensUsed": finalData.usage.total_tokens || 0,
+                  "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
+                  "metadata.completionTokens": finalData.usage.completion_tokens || 0,
+                }),
+              },
+            },
+            { new: true }
+          );
+
+          // Deduct tokens after completion
+          if (finalData.usage && finalData.usage.total_tokens && userSubscription) {
+            await deductUserTokens(
+              userId,
+              userSubscription,
+              finalData.usage.total_tokens,
+              {
+                model: model,
+                usage: finalData.usage,
+                sessionId: sessionId,
+              }
+            );
+          }
+        } catch (error) {
+          console.error("Error in final database update:", error);
+        }
+      }
+    );
+
+      // Send completion event with usage data if available
+      sendEvent({ 
+        type: "done", 
+        message: "Generation complete",
+        usage: finalUsageData || null
+      });
+      res.end();
+    } catch (innerError) {
+      console.error("Error in streaming:", innerError);
+      if (!res.headersSent) {
+        sendEvent({
+          type: "error",
+          message: innerError.message || "Stream error occurred",
+        });
+        res.end();
+      }
+    }
   } catch (error) {
     console.error("Error generating code:", error);
+    // Check if headers are already sent before trying to send error
+    if (!res.headersSent) {
+      return res.status(500).json({
+        error: error.message || "Failed to generate code",
+      });
+    }
     sendEvent({
       type: "error",
       message: error.message || "Failed to generate code",
     });
     res.end();
+    
+    // Update database with error state
+    try {
+      await Chat.findOneAndUpdate(
+        { sessionId },
+        {
+          $push: {
+            messages: {
+              role: "assistant",
+              content: `Error: ${error.message}`,
+            },
+          },
+          $set: {
+            "metadata.aiSuccess": false,
+            "metadata.error": error.message,
+          },
+        },
+        { new: true }
+      );
+    } catch (dbError) {
+      console.error("Error updating database with error:", dbError);
+    }
+
+    res.end();
   }
 });
 
+// Unified Agent endpoint - handles generation, enhancement, iterative updates, and web cloning
+router.post("/unified-agent", async (req, res) => {
+  const {
+    sessionId,
+    prompt,
+    userId,
+    model = "anthropic/claude-sonnet-4.5",
+  } = req.body;
+
+  if (!prompt) {
+    return res.status(400).json({ error: "Prompt is required" });
+  }
+
+  if (!sessionId) {
+    return res.status(400).json({ error: "SessionId is required" });
+  }
+
+  if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+    return res.status(400).json({ error: "Valid userId is required" });
+  }
+
+  // Check user tokens before processing
+  try {
+    const tokenCheck = await checkUserTokens(userId, 0);
+    if (!tokenCheck.success) {
+      return res.status(tokenCheck.error?.status || 403).json({
+        error: tokenCheck.error?.message || "Token check failed",
+        data: tokenCheck.error?.data,
+      });
+    }
+
+    // Set headers for SSE
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+
+    // Function to send SSE events
+    const sendEvent = (data) => {
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    };
+
+    // Send initial connection message
+    sendEvent({ type: "connected", message: "Unified agent stream started" });
+
+    // Store subscription for token deduction later
+    const userSubscription = tokenCheck.subscription;
+    let finalUsageData = null;
+
+    // Check if prompt contains a URL (web cloning mode)
+    const urlPattern = /https?:\/\/[^\s]+/i;
+    let extractedUrl = null;
+    let webScrapeData = null;
+
+    if (urlPattern.test(prompt)) {
+      // Extract URL from prompt
+      const urlMatch = prompt.match(urlPattern);
+      extractedUrl = urlMatch ? urlMatch[0] : null;
+
+      if (extractedUrl) {
+        try {
+          // Stream scraping status
+          sendEvent({ 
+            type: "status", 
+            message: "Scraping website...",
+            stage: "scraping"
+          });
+
+          // Scrape the website
+          const scrapedData = await scrapeWebsite(extractedUrl);
+          
+          webScrapeData = {
+            htmlContent: scrapedData.htmlContent || scrapedData.html || "",
+            styles: scrapedData.styles || "",
+            screenshot: scrapedData.screenshot || null,
+            url: extractedUrl,
+          };
+
+          // Stream scraping success
+          sendEvent({ 
+            type: "status", 
+            message: "Website scraped successfully. Starting AI conversion...",
+            stage: "converting"
+          });
+        } catch (scrapeError) {
+          console.error("Error scraping website:", scrapeError);
+          sendEvent({
+            type: "error",
+            message: `Failed to scrape website: ${scrapeError.message}`,
+          });
+          res.end();
+          return;
+        }
+      }
+    }
+
+    // Fetch project and chat history for context
+    const [project, chat] = await Promise.all([
+      Project.findOne({ sessionId }).lean(),
+      Chat.findOne({ sessionId }).lean(),
+    ]);
+
+    // Prepare conversation history
+    let conversationHistory = [];
+    if (chat && chat.messages && chat.messages.length > 0) {
+      conversationHistory = chat.messages.map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+        updates: msg.updates || [],
+        timestamp: msg.timestamp || new Date(),
+      }));
+    }
+
+    // Add user message to conversation history temporarily (will be saved later)
+    conversationHistory.push({
+      role: "user",
+      content: prompt,
+      timestamp: new Date(),
+    });
+
+    // Track streaming data for database updates
+    let streamedData = {
+      response: "",
+      updates: [],
+      projectTitle: "",
+      explanation: "",
+      files: {},
+      setupInstructions: "",
+      operationMode: null,
+    };
+
+    try {
+      // Call Unified Agent with streaming callback
+      await UnifiedAgent({
+        userPrompt: prompt,
+        project: project,
+        conversationHistory: conversationHistory.slice(0, -1), // Exclude current message
+        model: model,
+        webScrapeData: webScrapeData, // Pass scraped data for web cloning mode
+        onStream: (streamData) => {
+          // Send SSE event to client
+          sendEvent(streamData);
+
+          // Update local tracking
+          if (streamData.type === "intro" || streamData.type === "intro_chunk") {
+            if (streamData.content) {
+              streamedData.response = streamData.content;
+            } else if (streamData.chunk) {
+              streamedData.response = (streamedData.response || "") + streamData.chunk;
+            }
+          } else if (streamData.type === "title" || streamData.type === "title_chunk") {
+            if (streamData.content) {
+              streamedData.projectTitle = streamData.content;
+            } else if (streamData.chunk) {
+              streamedData.projectTitle = (streamedData.projectTitle || "") + streamData.chunk;
+            }
+          } else if (streamData.type === "explanation" || streamData.type === "explanation_chunk") {
+            if (streamData.content) {
+              streamedData.explanation = streamData.content;
+            } else if (streamData.chunk) {
+              streamedData.explanation = (streamedData.explanation || "") + streamData.chunk;
+            }
+          } else if (streamData.type === "setup" || streamData.type === "setup_chunk") {
+            if (streamData.content) {
+              streamedData.setupInstructions = streamData.content;
+            } else if (streamData.chunk) {
+              streamedData.setupInstructions = (streamedData.setupInstructions || "") + streamData.chunk;
+            }
+          } else if (streamData.type === "update") {
+            streamedData.updates.push({
+              operation: streamData.operation || "updating",
+              file: streamData.file || "",
+            });
+          } else if (streamData.type === "file_complete") {
+            streamedData.files[streamData.file] = streamData.code;
+          } else if (streamData.data && streamedData.operationMode === null) {
+            streamedData.operationMode = streamData.data.operationMode;
+          }
+
+          // Update database incrementally (debounced)
+          if (
+            streamData.type === "file_complete" ||
+            streamData.type === "title" ||
+            streamData.type === "explanation" ||
+            streamData.type === "setup"
+          ) {
+            // Update database asynchronously (don't block streaming)
+            updateProjectIncremental(sessionId, {
+              projectTitle: streamedData.projectTitle,
+              explanation: streamedData.explanation,
+              setupInstructions: streamedData.setupInstructions,
+              files: streamedData.files,
+              updates: streamedData.updates,
+              response: streamedData.response,
+            }).catch((err) => {
+              console.error("Error updating project in database:", err);
+            });
+          }
+        },
+        onFinal: async (finalData) => {
+          // Final database update with complete data
+          try {
+            // Capture usage data for token deduction
+            if (finalData.usage) {
+              finalUsageData = finalData.usage;
+            }
+
+            // Update project
+            await updateProjectIncremental(sessionId, {
+              projectTitle: finalData.projectTitle || streamedData.projectTitle,
+              explanation: finalData.explanation || streamedData.explanation,
+              setupInstructions: finalData.setupInstructions || streamedData.setupInstructions,
+              files: finalData.files || streamedData.files,
+              updates: finalData.updates || streamedData.updates,
+              response: finalData.response || streamedData.response,
+            });
+
+            // Build full assistant content: intro + explanation
+            const introText = finalData.response || streamedData.response || "";
+            const explanationText = finalData.explanation || streamedData.explanation || "";
+            const fullContent = explanationText
+              ? `${introText}\n\n${explanationText}`
+              : introText || "Processing completed";
+
+            // Update or create Chat with user and assistant messages
+            const chatMessage = {
+              role: "assistant",
+              content: fullContent,
+              explanation: explanationText || undefined,
+              updates: finalData.updates || streamedData.updates || [],
+              model: model,
+              usage: finalData.usage || null,
+              timestamp: new Date(),
+            };
+
+            // Check if chat exists
+            const existingChat = await Chat.findOne({ sessionId });
+            
+            // Check if user message is already the last message (to avoid duplicates)
+            const lastMessage = existingChat?.messages?.[existingChat.messages.length - 1];
+            const isUserMessageAlreadyAdded = lastMessage?.role === "user" && lastMessage?.content === prompt;
+            
+            if (existingChat) {
+              // Update existing chat - add user message only if not already added, and assistant response
+              const messagesToAdd = [];
+              if (!isUserMessageAlreadyAdded) {
+                messagesToAdd.push({ role: "user", content: prompt, timestamp: new Date() });
+              }
+              messagesToAdd.push(chatMessage);
+              
+              await Chat.findOneAndUpdate(
+                { sessionId },
+                {
+                  $push: {
+                    messages: {
+                      $each: messagesToAdd,
+                    },
+                  },
+                  $set: {
+                    "metadata.aiSuccess": true,
+                    "metadata.model": model,
+                    ...(finalData.usage && {
+                      "metadata.tokensUsed": finalData.usage.total_tokens || 0,
+                      "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
+                      "metadata.completionTokens": finalData.usage.completion_tokens || 0,
+                    }),
+                  },
+                },
+                { new: true }
+              );
+            } else {
+              // Create new chat
+              await Chat.create({
+                userId: new mongoose.Types.ObjectId(userId),
+                sessionId: sessionId,
+                messages: [
+                  { role: "user", content: prompt, timestamp: new Date() },
+                  chatMessage,
+                ],
+                metadata: {
+                  model: model,
+                  aiSuccess: true,
+                  ...(finalData.usage && {
+                    tokensUsed: finalData.usage.total_tokens || 0,
+                    promptTokens: finalData.usage.prompt_tokens || 0,
+                    completionTokens: finalData.usage.completion_tokens || 0,
+                  }),
+                },
+              });
+            }
+
+            // Ensure project exists
+            let projectDoc = await Project.findOne({ sessionId });
+            if (!projectDoc) {
+              projectDoc = await Project.create({
+                sessionId: sessionId,
+                userId: new mongoose.Types.ObjectId(userId),
+                response: finalData.response || streamedData.response || "",
+                updates: finalData.updates || streamedData.updates || [],
+                projectTitle: finalData.projectTitle || streamedData.projectTitle || "",
+                explanation: finalData.explanation || streamedData.explanation || "",
+                setupInstructions: finalData.setupInstructions || streamedData.setupInstructions || "",
+                files: Object.entries(finalData.files || streamedData.files || {}).map(
+                  ([filename, code]) => ({
+                    filename,
+                    code: typeof code === "string" ? code : code.code || "",
+                  })
+                ),
+              });
+
+              // Update user with project reference
+              await User.findByIdAndUpdate(
+                userId,
+                {
+                  $push: { projects: projectDoc._id },
+                  $set: { lastActivity: new Date() },
+                },
+                { new: true }
+              );
+            }
+
+            // Deduct tokens after completion
+            if (finalData.usage && finalData.usage.total_tokens && userSubscription) {
+              await deductUserTokens(
+                userId,
+                userSubscription,
+                finalData.usage.total_tokens,
+                {
+                  model: model,
+                  usage: finalData.usage,
+                  sessionId: sessionId,
+                }
+              );
+            }
+          } catch (error) {
+            console.error("Error in final database update:", error);
+          }
+        },
+      });
+
+      // Send completion event with usage data if available
+      sendEvent({
+        type: "done",
+        message: "Unified agent processing complete",
+        usage: finalUsageData || null,
+      });
+      res.end();
+    } catch (innerError) {
+      console.error("Error in unified agent streaming:", innerError);
+      if (!res.headersSent) {
+        sendEvent({
+          type: "error",
+          message: innerError.message || "Stream error occurred",
+        });
+        res.end();
+      }
+    }
+  } catch (error) {
+    console.error("Error in unified agent:", error);
+    // Check if headers are already sent before trying to send error
+    if (!res.headersSent) {
+      return res.status(500).json({
+        error: error.message || "Failed to process request",
+      });
+    }
+    sendEvent({
+      type: "error",
+      message: error.message || "Failed to process request",
+    });
+    res.end();
+
+    // Update database with error state
+    try {
+      const existingChat = await Chat.findOne({ sessionId });
+      if (existingChat) {
+        await Chat.findOneAndUpdate(
+          { sessionId },
+          {
+            $push: {
+              messages: {
+                role: "assistant",
+                content: `Error: ${error.message}`,
+                timestamp: new Date(),
+              },
+            },
+            $set: {
+              "metadata.aiSuccess": false,
+              "metadata.error": error.message,
+            },
+          },
+          { new: true }
+        );
+      }
+    } catch (dbError) {
+      console.error("Error updating database with error:", dbError);
+    }
+
+    res.end();
+  }
+});
 
 router.post("/enhance-chat", async (req, res) => {
   try {
@@ -1036,7 +1818,6 @@ router.put("/projects/:sessionId", async (req, res) => {
   }
 });
 
-
 router.get("/project/:id", async (req, res) => {
   try {
     const id = req.params.id;
@@ -1059,7 +1840,6 @@ router.get("/project/:id", async (req, res) => {
 //     const id = req.params.id;
 
 //     const project = await Project.deleteOne({ _id: id });
-    
 
 //     if (!project) {
 //       return res.status(404).json({ error: "Project not found" });
@@ -1109,10 +1889,8 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
   try {
     const { sessionId } = req.params;
 
-
     // Select only necessary fields for security
     const project = await Project.findOne({ sessionId });
-   
 
     if (!project) {
       return res.status(404).json({
@@ -1124,7 +1902,7 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
     // Format the response data
     const responseData = {
       success: true,
-      project
+      project,
     };
 
     res.status(200).json(responseData);
@@ -1147,13 +1925,13 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
 //     return res.status(400).json({ error: "Valid prompt is required" });
 //   }
 
-    // const estimatedTokensRequired = Math.ceil(prompt.length / 4) + 100; // Base + buffer for response
+// const estimatedTokensRequired = Math.ceil(prompt.length / 4) + 100; // Base + buffer for response
 
-    // // Check tokens for authenticated users with estimated requirement
-    // const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
-    // if (!tokenCheck.success) {
-    //   return res.status(tokenCheck.error.status).json(tokenCheck.error);
-    // }
+// // Check tokens for authenticated users with estimated requirement
+// const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
+// if (!tokenCheck.success) {
+//   return res.status(tokenCheck.error.status).json(tokenCheck.error);
+// }
 
 //   // Non-streaming response
 //   if (!stream) {
@@ -1210,25 +1988,25 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
 //           // Store usage data for final message
 //           usageData = parsed.usage;
 
-              // console.log("📊 STREAMING USAGE STATS:", {
-              //   model: usageData?.model || model,
-              //   prompt_tokens: usageData?.prompt_tokens || 0,
-              //   completion_tokens: usageData?.completion_tokens || 0,
-              //   total_tokens: usageData?.total_tokens || 0,
-              //   credit_cost: usageData?.credit_cost || 0,
-              //   timestamp: new Date().toISOString(),
-              //   user_prompt_length: prompt.length,
-              //   response_length: parsed.content?.length || 0,
-              // });
-          
-              //   if (usageData?.total_tokens) {
-              //     deductUserTokens(
-              //       userId,
-              //       tokenCheck.subscription,
-              //       usageData.total_tokens,
-              //       { model, usage: usageData }
-              //     );
-              //   }
+// console.log("📊 STREAMING USAGE STATS:", {
+//   model: usageData?.model || model,
+//   prompt_tokens: usageData?.prompt_tokens || 0,
+//   completion_tokens: usageData?.completion_tokens || 0,
+//   total_tokens: usageData?.total_tokens || 0,
+//   credit_cost: usageData?.credit_cost || 0,
+//   timestamp: new Date().toISOString(),
+//   user_prompt_length: prompt.length,
+//   response_length: parsed.content?.length || 0,
+// });
+
+//   if (usageData?.total_tokens) {
+//     deductUserTokens(
+//       userId,
+//       tokenCheck.subscription,
+//       usageData.total_tokens,
+//       { model, usage: usageData }
+//     );
+//   }
 
 //           // Send completion signal with usage data
 //           res.write(
@@ -1333,27 +2111,30 @@ router.post("/chatResponse", async (req, res) => {
     chatSession = await ChatSession.findById(sessionId);
   }
   if (!chatSession) {
-    chatSession = await ChatSession.create({ userId ,title: `${prompt.substring(0,40)}` });
+    chatSession = await ChatSession.create({
+      userId,
+      title: `${prompt.substring(0, 40)}`,
+    });
   }
 
-      const estimatedTokensRequired = Math.ceil(prompt.length / 4) + 100; // Base + buffer for response
+  const estimatedTokensRequired = Math.ceil(prompt.length / 4) + 100; // Base + buffer for response
 
-      // Check tokens for authenticated users with estimated requirement
-      const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
-      if (!tokenCheck.success) {
-        return res.status(tokenCheck.error.status).json(tokenCheck.error);
-      }
+  // Check tokens for authenticated users with estimated requirement
+  const tokenCheck = await checkUserTokens(userId, estimatedTokensRequired);
+  if (!tokenCheck.success) {
+    return res.status(tokenCheck.error.status).json(tokenCheck.error);
+  }
 
   //for conversation history context for ai
-    let conversationHistory = [];
-    if (chatSession._id) {
-      conversationHistory = await ChatMessage.find({
-        sessionId: chatSession._id,
-      })
-        .sort({ createdAt: 1 }) // Oldest first to maintain conversation order
-        .select("role content -_id") // Only get role and content fields
-        .limit(20); // Limit to last 20 messages to avoid context overflow
-    }
+  let conversationHistory = [];
+  if (chatSession._id) {
+    conversationHistory = await ChatMessage.find({
+      sessionId: chatSession._id,
+    })
+      .sort({ createdAt: 1 }) // Oldest first to maintain conversation order
+      .select("role content -_id") // Only get role and content fields
+      .limit(20); // Limit to last 20 messages to avoid context overflow
+  }
 
   // --- Non-streaming ---
   if (!stream) {
@@ -1443,25 +2224,25 @@ router.post("/chatResponse", async (req, res) => {
         );
       } else if (parsed.type === "complete") {
         usageData = parsed.usage;
-                      console.log("📊 STREAMING USAGE STATS:", {
-                        model: usageData?.model || model,
-                        prompt_tokens: usageData?.prompt_tokens || 0,
-                        completion_tokens: usageData?.completion_tokens || 0,
-                        total_tokens: usageData?.total_tokens || 0,
-                        credit_cost: usageData?.credit_cost || 0,
-                        timestamp: new Date().toISOString(),
-                        user_prompt_length: prompt.length,
-                        response_length: parsed.content?.length || 0,
-                      });
+        console.log("📊 STREAMING USAGE STATS:", {
+          model: usageData?.model || model,
+          prompt_tokens: usageData?.prompt_tokens || 0,
+          completion_tokens: usageData?.completion_tokens || 0,
+          total_tokens: usageData?.total_tokens || 0,
+          credit_cost: usageData?.credit_cost || 0,
+          timestamp: new Date().toISOString(),
+          user_prompt_length: prompt.length,
+          response_length: parsed.content?.length || 0,
+        });
 
-                      if (usageData?.total_tokens) {
-                        deductUserTokens(
-                          userId,
-                          tokenCheck.subscription,
-                          usageData.total_tokens,
-                          { model, usage: usageData }
-                        );
-                      }
+        if (usageData?.total_tokens) {
+          deductUserTokens(
+            userId,
+            tokenCheck.subscription,
+            usageData.total_tokens,
+            { model, usage: usageData }
+          );
+        }
 
         res.write(
           `data: ${JSON.stringify({ type: "complete", usage: usageData })}\n\n`
@@ -1530,8 +2311,7 @@ router.get("/chat-sessions/user/:userId", async (req, res) => {
       updatedAt: -1,
     });
     res.json({ sessions });
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Failed to load user sessions:", error);
     res.status(500).json({ error: "Failed to load user sessions" });
   }

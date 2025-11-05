@@ -36,7 +36,6 @@
 //   Zap,
 // } from "lucide-react";
 
-
 // import toast from "react-hot-toast";
 // import HeroBottom from "./heroBottom";
 // import { v4 as uuidv4 } from "uuid";
@@ -61,7 +60,6 @@
 //   const [isModalOpen, setIsModalOpen] = useState(false);
 //   const [showChatModal, setShowChatModal] = useState(false);
 //   const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(false);
-   
 
 //   const [isAdvancedSettingPannelOpen, setIsAdvancedSettingPannelOpen] = useState(false);
 //     const [budget, setBudget] = useState(10);
@@ -71,7 +69,7 @@
 //   const [selectedModel, setSelectedModel] = useState(
 //     "anthropic/claude-3.7-sonnet"
 //   );
-  
+
 //    const templates = [
 //      "Full Stack Template",
 //      "Basic Template",
@@ -85,7 +83,6 @@
 //      // Use the model ID as needed
 //    };
 
- 
 //   const navigate = useNavigate();
 
 //   const { user } = useSelector((state) => state.auth);
@@ -339,7 +336,7 @@
 
 //     return () => clearTimeout(timer);
 //   }, [error, success]);
-  
+
 //   useEffect(() => {
 //     let timer;
 //     if (error || success) {
@@ -654,7 +651,7 @@
 //                   ease: "easeInOut",
 //                 }}
 //                 className={`p-3 text-sm shadow-lg transition-all cursor-pointer rounded-full flex items-center gap-2
- 
+
 //     ${
 //       isPromptEnhancing
 //         ? "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white"
@@ -914,9 +911,6 @@
 
 // export default Hero;
 
-
-
-
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -957,7 +951,6 @@ import RotatingText from "../../ReactBits/RotatingText";
 import { FaSpotify } from "react-icons/fa6";
 import InfiniteScrollPrompts from "./InfiniteScrollPrompts";
 
-
 const Hero = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const navigate = useNavigate();
@@ -974,58 +967,60 @@ const Hero = () => {
   const [status, setStatus] = useState("idle");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
-  
   // UI state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [showLimitExceedAlert, setShowLimitExceedAlert] = useState(false);
-  const [isAdvancedSettingPannelOpen, setIsAdvancedSettingPannelOpen] = useState(false);
+  const [isAdvancedSettingPannelOpen, setIsAdvancedSettingPannelOpen] =
+    useState(false);
   const [placeholder, setPlaceholder] = useState("");
-  
+
   // File upload state
   const [uploadedFileUrl, setUploadedFileUrl] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // Settings state
   const [isDeveloperMode, setIsDeveloperMode] = useState(true);
-  const [selectedTemplate, setSelectedTemplate] = useState("Full Stack Template");
+  const [selectedTemplate, setSelectedTemplate] = useState(
+    "Full Stack Template"
+  );
   const [selectedModel, setSelectedModel] = useState(null);
   const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(false);
 
   //active tab state
   const [activeTab, setActiveTab] = useState("builder");
 
-   const tabs = [
-     {
-       id: "builder",
-       label: "Builder",
-       icon: <Codesandbox size={18} />,
-       tooltip:
-         "Build with AI: Create stunning websites using intelligent design suggestions",
-     },
-     {
-       id: "search",
-       label: "Search",
-       icon: <TextSearch size={18} />,
-       tooltip:
-         "AI Search: Find anything instantly with smart content discovery",
-     },
-     {
-       id: "cloner",
-       label: "Cloner",
-       icon: <CopyCheck size={18} />,
-       tooltip:
-         "Website Cloner - Import and replicate any website from URL with AI enhancement",
-     },
-     {
-       id: "chat",
-       label: "Chat",
-       icon: <MessagesSquare size={18} />,
-       tooltip:
-         "AI Expert: Debug code, fix issues, and get instant answers to any web development question",
-     },
-   ];
+  const tabs = [
+    {
+      id: "builder",
+      label: "Builder",
+      icon: <Codesandbox size={18} />,
+      tooltip:
+        "Build with AI: Create stunning websites using intelligent design suggestions",
+    },
+    {
+      id: "search",
+      label: "Search",
+      icon: <TextSearch size={18} />,
+      tooltip:
+        "AI Search: Find anything instantly with smart content discovery",
+    },
+    {
+      id: "cloner",
+      label: "Cloner",
+      icon: <CopyCheck size={18} />,
+      tooltip:
+        "Website Cloner - Import and replicate any website from URL with AI enhancement",
+    },
+    {
+      id: "chat",
+      label: "Chat",
+      icon: <MessagesSquare size={18} />,
+      tooltip:
+        "AI Expert: Debug code, fix issues, and get instant answers to any web development question",
+    },
+  ];
 
   const templates = [
     "Full Stack Template",
@@ -1035,9 +1030,26 @@ const Hero = () => {
   ];
 
   const devKeywords = [
-    "website", "web app", "web", "ui", "make", "react", "node", "code",
-    "api", "html", "css", "javascript", "frontend", "backend", "database",
-    "project", "developer", "app", "develop", "create",
+    "website",
+    "web app",
+    "web",
+    "ui",
+    "make",
+    "react",
+    "node",
+    "code",
+    "api",
+    "html",
+    "css",
+    "javascript",
+    "frontend",
+    "backend",
+    "database",
+    "project",
+    "developer",
+    "app",
+    "develop",
+    "create",
   ];
 
   // Handlers
@@ -1051,7 +1063,7 @@ const Hero = () => {
       const response = await axios.post(`${apiURL}/api/prompt/enhance-prompt`, {
         prompt,
       });
-      
+
       if (response.data.enhancedPrompt) {
         setPrompt(response.data.enhancedPrompt);
         toast.success("Prompt enhanced!");
@@ -1204,165 +1216,166 @@ const Hero = () => {
         prompt: prompt.trim(),
         autoStart: true,
         userId: user._id,
-        autoStart: true,
       },
     });
   };
-
-
 
   const handleSearchTab = () => {
     // Add search-specific logic here
     console.log("Search tab functionality");
     // Example: navigate to search results page
-  navigate("/chatbot", {
-    state: {
-      prompt: prompt.trim(),
-      userId: user._id,
-      mode: "search",
-      autoStart: true, // Ensure this is set for search mode
-    },
-  });
+    navigate("/chatbot", {
+      state: {
+        prompt: prompt.trim(),
+        userId: user._id,
+        mode: "search",
+        autoStart: true, // Ensure this is set for search mode
+      },
+    });
   };
 
-    const handleBuilderTab = () => {
-      if (redirectToJoinWaitlist) {
-        navigate("/join-waitlist");
-        return;
-      }
+  const handleBuilderTab = () => {
+    if (redirectToJoinWaitlist) {
+      navigate("/join-waitlist");
+      return;
+    }
 
-      // Check if developer mode is off or prompt doesn't match dev keywords
-      const isDevPrompt = devKeywords.some((keyword) =>
-        prompt.toLowerCase().includes(keyword)
-      );
+    // Check if developer mode is off or prompt doesn't match dev keywords
+    const isDevPrompt = devKeywords.some((keyword) =>
+      prompt.toLowerCase().includes(keyword)
+    );
 
-      if (!isDeveloperMode || !isDevPrompt) {
-        setShowChatModal(true);
-        setTimeout(() => {
-          setShowChatModal(false);
-          navigate("/chatbot", { state: { prompt } });
-        }, 2000);
-        return;
-      }
+    if (!isDeveloperMode || !isDevPrompt) {
+      setShowChatModal(true);
+      setTimeout(() => {
+        setShowChatModal(false);
+        navigate("/chatbot", { state: { prompt } });
+      }, 2000);
+      return;
+    }
 
-      // Generate code
-      generateCode();
-    };
+    // Generate code
+    generateCode();
+  };
 
- const handleClonerTab = () => {
-   // Add cloner-specific logic here
-   console.log("Cloner tab functionality");
-   setError("");
-   setLoading(true);
-   setProgress(0);
-   setStatus("loading");
-   setIsModalOpen(true);
-
-   // Simulate progress updates
-   const progressInterval = setInterval(() => {
-     setProgress((prev) => {
-       if (prev >= 90) {
-         clearInterval(progressInterval);
-         return 90;
-       }
-       return prev + 10;
-     });
-   }, 500);
-
-   try {
-     axios
-       .post(
-         `${apiURL}/api/web/scrape-and-clone`,
-         {
-           url: prompt,
-           userId: user._id,
-           model: selectedModel,
-         },
-         {
-           headers: {
-             Authorization: `Bearer ${localStorage.getItem("token")}`,
-             "Content-Type": "application/json",
-           },
-         }
-       )
-       .then((response) => {
-         clearInterval(progressInterval);
-
-         if (response.data.success) {
-           setStatus("success");
-           setProgress(100);
-           setPrompt("");
-
-           // The backend returns immediate success for scraping
-           // AI processing happens async, so we navigate to workspace
-           // but the project data might still be processing
-           setTimeout(() => {
-             setIsModalOpen(false);
-             navigate(`/workspace/${response.data.sessionId}`);
-           }, 1000);
-         } else {
-           throw new Error(response.data.error || "Failed to start scraping");
-         }
-       })
-       .catch((error) => {
-         clearInterval(progressInterval);
-         console.error("Error starting cloner:", error);
-         setStatus("error");
-         setError(
-           error.response?.data?.error ||
-             error.response?.data?.details ||
-             "Something went wrong. Please try again."
-         );
-       });
-   } catch (error) {
-     clearInterval(progressInterval);
-     console.error("Unexpected error:", error);
-     setStatus("error");
-     setError("Something went wrong. Please try again.");
-   }
- };
-
-  const generateCode = async () => {
+  const handleClonerTab = () => {
+    // Add cloner-specific logic here
+    console.log("Cloner tab functionality");
     setError("");
     setLoading(true);
     setProgress(0);
     setStatus("loading");
     setIsModalOpen(true);
 
+    // Simulate progress updates
+    const progressInterval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 90) {
+          clearInterval(progressInterval);
+          return 90;
+        }
+        return prev + 10;
+      });
+    }, 500);
+
+    try {
+      axios
+        .post(
+          `${apiURL}/api/web/scrape-and-clone`,
+          {
+            url: prompt,
+            userId: user._id,
+            model: selectedModel,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+          }
+        )
+        .then((response) => {
+          clearInterval(progressInterval);
+
+          if (response.data.success) {
+            setStatus("success");
+            setProgress(100);
+            setPrompt("");
+
+            // The backend returns immediate success for scraping
+            // AI processing happens async, so we navigate to workspace
+            // but the project data might still be processing
+            setTimeout(() => {
+              setIsModalOpen(false);
+              navigate(`/workspace/${response.data.sessionId}`);
+            }, 1000);
+          } else {
+            throw new Error(response.data.error || "Failed to start scraping");
+          }
+        })
+        .catch((error) => {
+          clearInterval(progressInterval);
+          console.error("Error starting cloner:", error);
+          setStatus("error");
+          setError(
+            error.response?.data?.error ||
+              error.response?.data?.details ||
+              "Something went wrong. Please try again."
+          );
+        });
+    } catch (error) {
+      clearInterval(progressInterval);
+      console.error("Unexpected error:", error);
+      setStatus("error");
+      setError("Something went wrong. Please try again.");
+    }
+  };
+
+  const generateCode = async () => {
+    setError("");
+    setLoading(true);
+
+    // Get selected model or use default for code generation
+    const modelToUse = selectedModel || "anthropic/claude-3.7-sonnet";
+
     try {
       const response = await axios.post(
-        `${apiURL}/api/start-chat`,
-        { userId: user._id, prompt },
+        `${apiURL}/api/create-fullstack-session`,
+        {
+          userId: user._id,
+          prompt,
+          model: modelToUse,
+        },
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
             "Content-Type": "application/json",
           },
-          onDownloadProgress: (progressEvent) => {
-            const percentCompleted = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setProgress(percentCompleted);
-          },
         }
       );
 
       if (response.data.sessionId) {
-        setStatus("success");
-        setProgress(100);
+        const currentPrompt = prompt;
         setPrompt("");
 
-        setTimeout(() => {
-          setIsModalOpen(false);
-          navigate(`/workspace/${response.data.sessionId}`);
-        }, 1000);
+        // Redirect immediately without showing waiting screen
+        navigate(`/workspace/${response.data.sessionId}`, {
+          state: {
+            prompt: currentPrompt,
+            model: modelToUse,
+            autoGenerate: true,
+          },
+        });
       } else {
-        throw new Error("Failed to start session.");
+        throw new Error("Failed to create session.");
       }
     } catch (error) {
-      console.error("Error starting chat:", error);
-      setStatus("error");
-      setError("Something went wrong. Please try again.");
+      console.error("Error creating session:", error);
+      setError(
+        error.response?.data?.error ||
+          error.response?.data?.details ||
+          "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -1434,7 +1447,7 @@ const Hero = () => {
   // Effects
   useEffect(() => {
     if (!error && !success) return;
-    
+
     const timer = setTimeout(() => {
       setError(null);
       setSuccess(null);
@@ -1480,80 +1493,81 @@ const Hero = () => {
   }, []);
 
   // Infinit Prompts Scroller
-    const promptExamples = [
-      {
-        icon: SiNetflix,
-        colors: "text-red-500",
-        hoverGradient: "from-red-500/10 to-red-500/10",
-        text: "Clone Netflix",
-        prompt: "https://netflix.com/in/",
-        onClick: () => {
-          setActiveTab("cloner");
-          handlePromptExample("https://netflix.com/in/");
-        },
+  const promptExamples = [
+    {
+      icon: SiNetflix,
+      colors: "text-red-500",
+      hoverGradient: "from-red-500/10 to-red-500/10",
+      text: "Clone Netflix",
+      prompt: "https://netflix.com/in/",
+      onClick: () => {
+        setActiveTab("cloner");
+        handlePromptExample("https://netflix.com/in/");
       },
-      {
-        icon: LayoutList,
-        colors: "text-teal-500 ",
-        hoverGradient: "from-green-500/10 to-teal-500/10",
-        text: "Develop a SaaS platform to manage tasks",
-        prompt:
-          "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard.",
-        onClick: () => {
-          setActiveTab("builder");
-          handlePromptExample("Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard."
-          );
-        },
+    },
+    {
+      icon: LayoutList,
+      colors: "text-teal-500 ",
+      hoverGradient: "from-green-500/10 to-teal-500/10",
+      text: "Develop a SaaS platform to manage tasks",
+      prompt:
+        "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard.",
+      onClick: () => {
+        setActiveTab("builder");
+        handlePromptExample(
+          "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard."
+        );
       },
-      {
-        icon: FaSpotify,
-        colors: "text-green-500",
-        hoverGradient: "from-green-500/10 to-green-500/10",
-        text: "Clone Spotify",
-        prompt: "https://open.spotify.com",
-        onClick: () => {
-          setActiveTab("cloner");
-          handlePromptExample("https://open.spotify.com");
-        },
+    },
+    {
+      icon: FaSpotify,
+      colors: "text-green-500",
+      hoverGradient: "from-green-500/10 to-green-500/10",
+      text: "Clone Spotify",
+      prompt: "https://open.spotify.com",
+      onClick: () => {
+        setActiveTab("cloner");
+        handlePromptExample("https://open.spotify.com");
       },
-      {
-        icon: BicepsFlexed,
-        colors: "text-orange-500",
-        hoverGradient: "from-orange-500/10 to-red-500/10",
-        text: "Create fitness app to track workouts",
-        prompt:
-          "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables.",
-        onClick: () => {
-          setActiveTab("builder");
-          handlePromptExample(
-            "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables."
-          );
-        },
+    },
+    {
+      icon: BicepsFlexed,
+      colors: "text-orange-500",
+      hoverGradient: "from-orange-500/10 to-red-500/10",
+      text: "Create fitness app to track workouts",
+      prompt:
+        "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables.",
+      onClick: () => {
+        setActiveTab("builder");
+        handlePromptExample(
+          "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables."
+        );
       },
-      // Add more prompts as needed
-      {
-        icon: SiAmazon,
-        colors: "text-orange-500",
-        hoverGradient: "from-orange-500/10 to-orange-500/10",
-        text: "Clone Amazon",
-        prompt: "https://amazon.com",
-        onClick: () => {
-          setActiveTab("cloner");
-          handlePromptExample("https://amazon.com");
-        },
+    },
+    // Add more prompts as needed
+    {
+      icon: SiAmazon,
+      colors: "text-orange-500",
+      hoverGradient: "from-orange-500/10 to-orange-500/10",
+      text: "Clone Amazon",
+      prompt: "https://amazon.com",
+      onClick: () => {
+        setActiveTab("cloner");
+        handlePromptExample("https://amazon.com");
       },
-      {
-        icon: SiYoutube,
-        colors: "text-red-600",
-        hoverGradient: "from-red-600/10 to-red-600/10",
-        text: "Clone YouTube",
-        prompt: "https://youtube.com",
-        onClick: () => {
-          setActiveTab("cloner");
-          handlePromptExample("https://youtube.com");
-        },
+    },
+    {
+      icon: SiYoutube,
+      colors: "text-red-600",
+      hoverGradient: "from-red-600/10 to-red-600/10",
+      text: "Clone YouTube",
+      prompt: "https://youtube.com",
+      onClick: () => {
+        setActiveTab("cloner");
+        handlePromptExample("https://youtube.com");
       },
-    ];
+    },
+  ];
 
   return (
     <>
@@ -1842,7 +1856,13 @@ const Hero = () => {
             {/* Textarea */}
             <textarea
               type="text"
-              placeholder={activeTab === "chat" ? `Ask anything to Devplex...`: activeTab === "search" ? `Search anything...`: `Ask Devplex to create ${placeholder}`}
+              placeholder={
+                activeTab === "chat"
+                  ? `Ask anything to Devplex...`
+                  : activeTab === "search"
+                  ? `Search anything...`
+                  : `Ask Devplex to create ${placeholder}`
+              }
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => {
@@ -1885,25 +1905,34 @@ const Hero = () => {
                 </div>
 
                 <ModelSelectorDropdown
-                  agent={activeTab === "chat" ? "chat" :activeTab === "search"? "search": "code"}
+                  agent={
+                    activeTab === "chat"
+                      ? "chat"
+                      : activeTab === "search"
+                      ? "search"
+                      : "code"
+                  }
                   onModelSelect={handleModelSelect}
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
                 />
               </div>
 
               <div className="flex gap-2 items-center">
-                  {/* Enhance Button with Tooltip */}
-                  {activeTab === "chat" || activeTab === "search" ? "" :  <div className="relative group">
-                  <motion.div
-                    whileHover={prompt ? { scale: 1.05 } : {}}
-                    onClick={prompt ? enhancePrompt : undefined}
-                    animate={isPromptEnhancing ? { scale: [1, 1.3, 1] } : {}}
-                    transition={{
-                      duration: 1,
-                      repeat: isPromptEnhancing ? Infinity : 0,
-                      ease: "easeInOut",
-                    }}
-                    className={`p-3 text-sm shadow-lg transition-all rounded-full flex items-center gap-2
+                {/* Enhance Button with Tooltip */}
+                {activeTab === "chat" || activeTab === "search" ? (
+                  ""
+                ) : (
+                  <div className="relative group">
+                    <motion.div
+                      whileHover={prompt ? { scale: 1.05 } : {}}
+                      onClick={prompt ? enhancePrompt : undefined}
+                      animate={isPromptEnhancing ? { scale: [1, 1.3, 1] } : {}}
+                      transition={{
+                        duration: 1,
+                        repeat: isPromptEnhancing ? Infinity : 0,
+                        ease: "easeInOut",
+                      }}
+                      className={`p-3 text-sm shadow-lg transition-all rounded-full flex items-center gap-2
                 ${
                   !prompt
                     ? "bg-transparent text-gray-400 shadow-none"
@@ -1911,37 +1940,37 @@ const Hero = () => {
                     ? "bg-gradient-to-r from-indigo-500 cursor-pointer via-purple-500 to-pink-500 text-white"
                     : "bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 cursor-pointer dark:hover:bg-zinc-700/50 hover:rotate-12"
                 }`}
-                  >
-                    {isPromptEnhancing ? (
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{
-                          duration: 1,
-                          repeat: Infinity,
-                          ease: "linear",
-                        }}
-                      >
-                        <Loader2 size={18} className="text-white" />
-                      </motion.div>
-                    ) : (
-                      <WandSparkles
-                        size={18}
-                        className={`${
-                          !prompt
-                            ? "text-gray-400"
-                            : "text-gray-600 dark:text-zinc-300"
-                        }`}
-                      />
-                    )}
-                  </motion.div>
-                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                    {isPromptEnhancing
-                      ? "Enhancing prompt..."
-                      : "Enhance prompt"}
-                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
+                    >
+                      {isPromptEnhancing ? (
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{
+                            duration: 1,
+                            repeat: Infinity,
+                            ease: "linear",
+                          }}
+                        >
+                          <Loader2 size={18} className="text-white" />
+                        </motion.div>
+                      ) : (
+                        <WandSparkles
+                          size={18}
+                          className={`${
+                            !prompt
+                              ? "text-gray-400"
+                              : "text-gray-600 dark:text-zinc-300"
+                          }`}
+                        />
+                      )}
+                    </motion.div>
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
+                      {isPromptEnhancing
+                        ? "Enhancing prompt..."
+                        : "Enhance prompt"}
+                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
+                    </div>
                   </div>
-                </div>}
-               
+                )}
 
                 {/* Settings Button with Tooltip */}
                 <div className="relative group">
@@ -2038,8 +2067,6 @@ const Hero = () => {
           <HeroBottom />
         </motion.div>
 
-        
-
         {/* Glow Effects - lowest z-index */}
         <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-blue-500 rounded-full filter blur-[90px] opacity-10 dark:opacity-20 z-0"></div>
         <div className="absolute -top-20 -right-20 w-64 h-64 bg-purple-500 rounded-full filter blur-[90px] opacity-10 dark:opacity-20 z-0"></div>
@@ -2057,6 +2084,5 @@ const Hero = () => {
     </>
   );
 };
-
 
 export default Hero;

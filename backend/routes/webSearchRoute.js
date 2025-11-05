@@ -1,11 +1,15 @@
 const express = require("express");
 const router = express.Router();
 const webSearchService = require("../services/WebSearchService");
-const { checkUserTokens, deductUserTokens } = require("../utils/userTokenManager");
+const {
+  checkUserTokens,
+  deductUserTokens,
+} = require("../utils/userTokenManager");
 const ChatSession = require("../models/ChatSessionSchema");
 const ChatMessage = require("../models/ChatMessageSchema");
 
-const PERPLEXITY_API_KEY ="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";
+const PERPLEXITY_API_KEY =
+  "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";
 
 // router.post("/search", async (req, res) => {
 //   try {
@@ -58,7 +62,6 @@ const PERPLEXITY_API_KEY ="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
 //     });
 //   }
 // });
-
 
 router.post("/search", async (req, res) => {
   try {
@@ -141,11 +144,11 @@ router.post("/search", async (req, res) => {
       },
     ]);
 
-//     // Update session timestamp
+    //     // Update session timestamp
     chatSession.updatedAt = new Date();
     await chatSession.save();
 
-//     // Deduct tokens if usage data is available
+    //     // Deduct tokens if usage data is available
     if (result.results.usage?.total_tokens) {
       deductUserTokens(
         userId,
@@ -155,7 +158,7 @@ router.post("/search", async (req, res) => {
       );
     }
 
-//     // Return in the format frontend expects
+    //     // Return in the format frontend expects
     res.json({
       success: true,
       data: {

@@ -32,10 +32,10 @@
 //   useEffect(() => {
 //     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 //     setIsDarkMode(mediaQuery.matches);
-    
+
 //     const handler = (e) => setIsDarkMode(e.matches);
 //     mediaQuery.addEventListener('change', handler);
-    
+
 //     return () => mediaQuery.removeEventListener('change', handler);
 //   }, []);
 
@@ -436,7 +436,7 @@
 //   };
 
 //   const [lastError, setLastError] = useState(null);
-  
+
 //   const lastErrorRef = useRef(null);
 
 // const handleSandpackError = useCallback(
@@ -454,7 +454,6 @@
 //   },
 //   [onError] // Only onError as dependency
 // );
-
 
 //   // Custom file explorer component to handle file selection
 //   const CustomFileExplorer = () => {
@@ -626,7 +625,6 @@
 
 // export default CodeEditor;
 
-
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   SandpackProvider,
@@ -650,7 +648,13 @@ import {
 import Lookup from "../../Data/Lookup";
 import { useAppTheme } from "../context/AppThemeContext";
 
-const CodeEditor = ({ sessionId, refetch, onError }) => {
+const CodeEditor = ({
+  sessionId,
+  refetch,
+  onError,
+  currentGeneratingFile,
+  isStreaming,
+}) => {
   const [activeTab, setActiveTab] = useState("code");
   const [files, setFiles] = useState(Lookup?.DEFAULT_FILE);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -659,7 +663,7 @@ const CodeEditor = ({ sessionId, refetch, onError }) => {
   const { isDarkTheme } = useAppTheme();
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [sandpackError, setSandpackError] = useState(null);
-  const [activeFile, setActiveFile] = useState("/App.js");
+  const [activeFile, setActiveFile] = useState("App.jsx");
   const [saveStatus, setSaveStatus] = useState("saved"); // 'saved', 'saving', 'unsaved'
   const [lastSavedTime, setLastSavedTime] = useState(null);
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -701,8 +705,10 @@ const CodeEditor = ({ sessionId, refetch, onError }) => {
       }
 
       if (responseFiles.length === 0) {
+        // Keep DEFAULT_FILE which should have entry point
         setFiles(Lookup.DEFAULT_FILE);
-        setError("No files found in this project.");
+        setActiveFile("/index.js");
+        setError("No files found in this project. Waiting for generation...");
         return;
       }
 
@@ -723,12 +729,36 @@ const CodeEditor = ({ sessionId, refetch, onError }) => {
         };
       }
 
+      // Ensure entry file exists for Sandpack
       const mergedFiles = { ...Lookup.DEFAULT_FILE, ...formattedFiles };
 
+      // If no entry file exists, ensure index.js is present
+      if (
+        !mergedFiles["/index.js"] &&
+        Object.keys(formattedFiles).length === 0
+      ) {
+        // Keep DEFAULT_FILE which should have index.js
+      }
+
       setFiles(mergedFiles);
-      setTimeout(() => {
-        setActiveTab("preview");
-      }, 2000);
+
+      // Set active file - prioritize currently generating file, then entry file
+      if (currentGeneratingFile && mergedFiles[currentGeneratingFile]) {
+        setActiveFile(currentGeneratingFile);
+      } else if (mergedFiles["/index.js"]) {
+        setActiveFile("/index.js");
+      } else if (mergedFiles["/App.jsx"]) {
+        setActiveFile("/App.jsx");
+      } else if (Object.keys(mergedFiles).length > 0) {
+        setActiveFile(Object.keys(mergedFiles)[0]);
+      }
+
+      // Only switch to preview tab if streaming is complete
+      if (!isStreaming) {
+        setTimeout(() => {
+          setActiveTab("preview");
+        }, 2000);
+      }
     } catch (err) {
       console.error("Fetch error:", err);
       setError(
@@ -810,10 +840,38 @@ const CodeEditor = ({ sessionId, refetch, onError }) => {
 
   useEffect(() => {
     if (refetch) {
-      fetchProjectFiles();
-      setActiveTab("code");
+      // Small delay to prevent flickering during rapid updates
+      const timeoutId = setTimeout(() => {
+        fetchProjectFiles();
+        setActiveTab("code");
+      }, 100);
+      return () => clearTimeout(timeoutId);
     }
   }, [refetch, fetchProjectFiles]);
+
+  // Update active file when currentGeneratingFile changes
+  useEffect(() => {
+    if (currentGeneratingFile) {
+      // Ensure the file path has leading slash
+      const filePath = currentGeneratingFile.startsWith("/")
+        ? currentGeneratingFile
+        : `/${currentGeneratingFile}`;
+
+      // Set active file immediately if it exists, otherwise wait for it
+      // Also handle files without leading slash
+      const normalizedPath = filePath;
+      const altPath = filePath.startsWith("/") ? filePath.slice(1) : filePath;
+
+      if (files[normalizedPath]) {
+        setActiveFile(normalizedPath);
+      } else if (files[altPath]) {
+        setActiveFile(altPath);
+      } else {
+        // Set it anyway so it becomes active when file is added
+        setActiveFile(normalizedPath);
+      }
+    }
+  }, [currentGeneratingFile, files]);
 
   const [isSmallScreen, setIsSmallScreen] = useState(false);
 

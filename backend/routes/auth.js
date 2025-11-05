@@ -14,8 +14,6 @@
 // const Subscription = require("../models/Subscription.js");
 // const { createLog } = require("../utils/activityLogger.js");
 
-
-
 // const router = express.Router();
 
 // //google login
@@ -496,14 +494,10 @@
 //     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 //     const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
 
-    
-
 //     admin.verifyOtp = otp;
 //     admin.verifyOtpExpireAt = otpExpiry;
 //     await admin.save();
 //     console.log("OTP saved to admin record");
-
-
 
 //     // Send OTP via Email
 //     const mailOptions = {
@@ -529,9 +523,8 @@
 //    delete safeAdmin.isAccountVerified;
 //    delete safeAdmin.avatar;
 //     delete safeAdmin.projects;
-    
+
 //     console.log("Admin signin process completed for:", email);
-   
 
 //     res.json({
 //       success: true,
@@ -610,7 +603,6 @@
 //     delete safeAdmin.isAccountVerified;
 //     delete safeAdmin.avatar;
 //     delete safeAdmin.projects;
-    
 
 //     res.json({
 //       success: true,
@@ -699,13 +691,7 @@
 //   }
 // });
 
-
-
-
-
 // module.exports = router;
-
-
 
 const express = require("express");
 const jwt = require("jsonwebtoken");
@@ -788,7 +774,7 @@ router.post("/google-login", async (req, res) => {
 
     // Create JWT
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
+      expiresIn: "7d",
     });
 
     // Log success
@@ -819,6 +805,103 @@ router.post("/google-login", async (req, res) => {
     });
 
     res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GitHub login endpoint - called after OAuth callback
+router.post("/github-login", async (req, res) => {
+  const { userId } = req.body;
+
+  try {
+    if (!userId) {
+      return res.status(400).json({ error: "User ID is required" });
+    }
+
+    const user = await User.findById(userId).populate("subscription");
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    if (!user.githubAccessToken) {
+      return res.status(400).json({ error: "GitHub account not linked" });
+    }
+
+    // Ensure subscription exists
+    if (!user.subscription) {
+      const subscription = new Subscription({
+        userId: user._id,
+        plan: "free",
+        tokensAllocated: 500000,
+        tokensUsed: 0,
+        subscribedAt: new Date(),
+        status: "active",
+      });
+
+      await subscription.save();
+      user.subscription = subscription._id;
+      await user.save();
+    }
+
+    // Create JWT
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    // Log success
+    await createLog({
+      userId: user._id,
+      username: user.username || user.name || user.email,
+      activity: "LOGIN",
+      description: `${
+        user.username || user.name || user.email
+      } logged in via GitHub`,
+      status: "success",
+    });
+
+    // Remove sensitive data before sending
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.githubAccessToken;
+    delete safeUser.verifyOtp;
+    delete safeUser.resetPassOtp;
+
+    res.status(200).json({
+      message: "Login successful",
+      user: safeUser,
+      token,
+    });
+  } catch (error) {
+    console.error("GitHub login error:", error);
+
+    await createLog({
+      userId: userId || null,
+      username: userId || "unknown",
+      activity: "LOGIN",
+      description: `GitHub login failed: ${error.message}`,
+      status: "failed",
+    });
+
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Check GitHub authentication status
+router.get("/github/status", authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json({
+      isConnected: !!user.githubAccessToken,
+      githubUsername: user.githubUsername || null,
+    });
+  } catch (error) {
+    console.error("Error checking GitHub status:", error);
+    res.status(500).json({ error: "Server error" });
   }
 });
 
@@ -1091,7 +1174,7 @@ router.post("/sign-in", async (req, res) => {
 
     // ✅ create JWT
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
+      expiresIn: "7d",
     });
 
     // ✅ set cookie

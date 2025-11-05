@@ -1,9 +1,8 @@
 
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, X, Zap, Check, FileArchive, Loader2, CheckCircle } from "lucide-react";
+import { Download, X, Check, FileArchive, Loader2, CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 
 const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
@@ -83,7 +82,6 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
     }
   }, [isOpen, sessionId]);
 
-  const navigate = useNavigate();
   if (!isOpen) return null;
 
  return (

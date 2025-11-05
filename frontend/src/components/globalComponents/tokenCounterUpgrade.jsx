@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import {
   PlusCircle,
@@ -9,6 +8,7 @@ import {
   Crown,
   Sparkles,
   Diamond,
+  RefreshCw,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -16,32 +16,60 @@ import { useNavigate } from "react-router-dom";
 
 const TokenCounter = () => {
   const [showPopup, setShowPopup] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const apiURL = import.meta.env.VITE_BASE_URL;
   const [subscriptionDetails, setSubscriptionDetails] = useState(null);
   const popupRef = useRef(null);
 
-  const fetchSubscription = async () => { 
+  const fetchSubscription = async (isRefresh = false) => {
     try {
-      const response = await axios.post(
+      const token = localStorage.getItem("token");
+
+      if (!token || !user?._id) {
+        setSubscriptionDetails(null);
+        setIsLoading(false);
+        return;
+      }
+
+      if (isRefresh) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoading(true);
+      }
+
+      const response = await axios.get(
         `${apiURL}/api/subscription/my-subscription`,
         {
-          userId: user?._id,
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
-      setSubscriptionDetails(response.data.data);
 
-      
+      if (response.data && response.data.success) {
+        setSubscriptionDetails(response.data.data);
+      } else {
+        setSubscriptionDetails(null);
+      }
     } catch (error) {
       console.error("Error fetching subscription details:", error);
       setSubscriptionDetails(null);
-      
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
     }
-  }
+  };
+
   useEffect(() => {
-    fetchSubscription();
-  }, [user]);
+    if (user?._id) {
+      fetchSubscription();
+    } else {
+      setIsLoading(false);
+    }
+  }, [user?._id]);
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -100,15 +128,35 @@ const TokenCounter = () => {
     },
   };
 
-  const currentPlan = subscriptionDetails?.plan || "free";
-  const colors = planColors[currentPlan];
+  // Normalize plan name and handle common misspellings
+  const rawPlan = subscriptionDetails?.plan || "free";
+  const planName = rawPlan.toLowerCase();
+  // Handle common typos
+  const currentPlan =
+    planName === "buisness" || planName === "busines" ? "business" : planName;
+  const colors = planColors[currentPlan] || planColors.free;
+
+  // Debug: Log plan details to console (remove in production)
+  if (process.env.NODE_ENV === "development") {
+    console.log("Plan Debug:", {
+      rawPlan,
+      planName,
+      currentPlan,
+      hasColors: !!colors,
+      hasIcon: currentPlan === "business",
+    });
+  }
 
   // Calculate token usage and percentage
   const tokensUsed = subscriptionDetails?.tokensUsed || 0;
   const tokensAllocated =
-    subscriptionDetails?.tokensAllocated || (currentPlan === "free" ? 1000 : 0);
-  const availableTokens = tokensAllocated - tokensUsed;
-  const usagePercentage = Math.min(100, (tokensUsed / tokensAllocated) * 100);
+    subscriptionDetails?.tokensAllocated ||
+    (currentPlan === "free" ? 500000 : 0);
+  const availableTokens = Math.max(0, tokensAllocated - tokensUsed);
+  const usagePercentage =
+    tokensAllocated > 0
+      ? Math.min(100, (tokensUsed / tokensAllocated) * 100)
+      : 0;
 
   // Format large numbers with K/M suffix
   const formatTokens = (num) => {
@@ -121,46 +169,66 @@ const TokenCounter = () => {
     return num;
   };
 
+  // Don't render if no user
+  if (!user) {
+    return null;
+  }
+
   return (
     <div className="relative" ref={popupRef}>
       {/* Token Counter Button */}
-      {user && subscriptionDetails && (
-        <button
-          onClick={() => setShowPopup(!showPopup)}
-          className={`flex items-center gap-2 cursor-pointer ${colors.bg} px-3 py-1.5 text-sm rounded-full border ${colors.border} shadow-sm hover:shadow-md transition-all duration-200 group`}
-        >
-          <div className="flex items-center gap-2">
-            <div className={`p-1.5 rounded-full ${colors.iconBg} shadow-sm`}>
-              {currentPlan === "free" && (
-                <Coins className={`w-4 h-4 ${colors.icon}`} />
-              )}
-              {currentPlan === "starter" && (
-                <Zap className={`w-4 h-4 ${colors.icon}`} />
-              )}
-              {currentPlan === "business" && (
-                <Diamond className={`w-4 h-4 ${colors.icon}`} />
-              )}
-              {currentPlan === "enterprise" && (
-                <Crown className={`w-4 h-4 ${colors.icon}`} />
-              )}
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
-                {formatTokens(availableTokens)}
+      <button
+        onClick={() => setShowPopup(!showPopup)}
+        disabled={isLoading}
+        className={`flex items-center gap-2 cursor-pointer ${
+          colors.bg
+        } px-3 py-1.5 text-sm rounded-full border ${
+          colors.border
+        } shadow-sm hover:shadow-md transition-all duration-200 group ${
+          isLoading ? "opacity-75 cursor-not-allowed" : ""
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <div className={`p-1.5 rounded-full ${colors.iconBg} shadow-sm`}>
+            {isLoading ? (
+              <Loader2 className={`w-4 h-4 ${colors.icon} animate-spin`} />
+            ) : (
+              <>
+                {currentPlan === "free" && (
+                  <Coins className={`w-4 h-4 ${colors.icon}`} />
+                )}
+                {currentPlan === "starter" && (
+                  <Zap className={`w-4 h-4 ${colors.icon}`} />
+                )}
+                {currentPlan === "business" && (
+                  <Diamond className={`w-4 h-4 ${colors.icon}`} />
+                )}
+                {currentPlan === "enterprise" && (
+                  <Crown className={`w-4 h-4 ${colors.icon}`} />
+                )}
+              </>
+            )}
+          </div>
+          <div className="text-left">
+            <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
+              {isLoading ? "..." : formatTokens(availableTokens)}
+              {!isLoading && (
                 <span className="text-[10px] ml-0.5 text-gray-500 dark:text-gray-400">
                   left
                 </span>
-              </p>
-              <p
-                className={`text-[10px] font-semibold capitalize truncate max-w-[60px] ${colors.text}`}
-              >
-                {currentPlan}
-              </p>
-            </div>
+              )}
+            </p>
+            <p
+              className={`text-[10px] font-semibold capitalize truncate max-w-[60px] ${colors.text}`}
+            >
+              {isLoading ? "Loading" : currentPlan}
+            </p>
           </div>
+        </div>
+        {!isLoading && (
           <PlusCircle className={`w-4 h-4 ${colors.text} transition-opacity`} />
-        </button>
-      )}
+        )}
+      </button>
 
       {/* Popup */}
       {showPopup && (
@@ -191,24 +259,41 @@ const TokenCounter = () => {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setShowPopup(false)}
-                className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                <svg
-                  className="w-4 h-4 text-gray-500 dark:text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fetchSubscription(true);
+                  }}
+                  disabled={isRefreshing}
+                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Refresh"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
+                  <RefreshCw
+                    className={`w-4 h-4 text-gray-500 dark:text-gray-400 ${
+                      isRefreshing ? "animate-spin" : ""
+                    }`}
                   />
-                </svg>
-              </button>
+                </button>
+                <button
+                  onClick={() => setShowPopup(false)}
+                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4 text-gray-500 dark:text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             {/* Usage Progress Bar */}
@@ -222,6 +307,11 @@ const TokenCounter = () => {
                   className={`h-2 rounded-full ${colors.progress} transition-all duration-300`}
                   style={{ width: `${usagePercentage}%` }}
                 ></div>
+              </div>
+              <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 text-center">
+                {availableTokens > 0
+                  ? `${formatTokens(availableTokens)} remaining`
+                  : "No tokens remaining"}
               </div>
             </div>
 
