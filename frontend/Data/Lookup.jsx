@@ -93,6 +93,7 @@ export default config;`,
     // UI/UX libraries
     "lucide-react": "latest",
     "framer-motion": "^10.16.4",
+     "react-icons": "^5.0.1",   
 
     // Backend/API integrations
     "@supabase/supabase-js": "^2.39.0",
