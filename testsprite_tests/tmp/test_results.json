@@ -1,0 +1,16 @@
+[
+  {
+    "projectId": "741cb79f-eea8-4539-8751-91963e742f2f",
+    "testId": "6a890043-f7db-4d09-a77b-9bf79519eb65",
+    "userId": "e4083418-d031-7071-3837-d639c157cc15",
+    "title": "devplex-backend-test-plan-DevplexAi Backend API Test Plan",
+    "description": "Comprehensive test plan for DevplexAi backend API endpoints",
+    "code": "# Error generating test code for devplex-backend-test-plan\nprint('Test code generation failed')\nassert False, 'Test code generation failed'",
+    "testStatus": "FAILED",
+    "testError": "Traceback (most recent call last):\n  File \"/var/task/handler.py\", line 258, in run_with_retry\n    exec(code, exec_env)\n  File \"<string>\", line 3, in <module>\nAssertionError: Test code generation failed\n",
+    "testType": "BACKEND",
+    "createFrom": "mcp",
+    "created": "2025-11-04T05:45:52.528Z",
+    "modified": "2025-11-04T05:45:55.976Z"
+  }
+]

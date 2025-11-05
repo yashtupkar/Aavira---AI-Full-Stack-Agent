@@ -1,0 +1,401 @@
+{
+  "tech_stack": [
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "Mongoose",
+    "Passport.js",
+    "JWT",
+    "OpenRouter API",
+    "Perplexity API",
+    "Cloudinary",
+    "Firebase Admin",
+    "Redis",
+    "PhonePe SDK",
+    "Puppeteer",
+    "Axios"
+  ],
+  "features": [
+    {
+      "name": "Authentication",
+      "description": "User authentication with email/password and OAuth (Google, GitHub)",
+      "files": [
+        "backend/routes/auth.js",
+        "backend/config/passport.js"
+      ],
+      "api_doc": {
+        "openapi": "3.0.0",
+        "info": {
+          "title": "Authentication API",
+          "version": "1.0.0"
+        },
+        "paths": {
+          "/api/auth/register": {
+            "post": {
+              "summary": "Register new user",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "email": {"type": "string"},
+                        "password": {"type": "string"},
+                        "name": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/auth/login": {
+            "post": {
+              "summary": "User login"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Chat & Code Generation",
+      "description": "AI-powered chat and code generation using OpenRouter API",
+      "files": [
+        "backend/routes/Chat.js",
+        "backend/services/ClaudeService.js",
+        "backend/services/FullStackService.js",
+        "backend/services/FullStackGeneratorWithStreaming.js",
+        "backend/services/UnifiedAgentService.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/chat/unified-agent": {
+            "post": {
+              "summary": "Unified agent for code generation, enhancement, and web cloning",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "sessionId": {"type": "string"},
+                        "prompt": {"type": "string"},
+                        "userId": {"type": "string"},
+                        "model": {"type": "string", "default": "anthropic/claude-sonnet-4.5"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Web Search",
+      "description": "Web search functionality using Perplexity API",
+      "files": [
+        "backend/routes/webSearchRoute.js",
+        "backend/services/WebSearchService.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/web-search/search": {
+            "post": {
+              "summary": "Perform web search",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "query": {"type": "string"},
+                        "model": {"type": "string"},
+                        "maxResults": {"type": "number"},
+                        "sessionId": {"type": "string"}
+                      },
+                      "required": ["query"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Web Scraping & Cloning",
+      "description": "Scrape websites and clone them using AI",
+      "files": [
+        "backend/routes/webScraper.js",
+        "backend/services/WebCloneService.js",
+        "backend/webScrapper/scraper.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/web-scraper/scrape-and-clone": {
+            "post": {
+              "summary": "Scrape and clone a website",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "url": {"type": "string"},
+                        "userId": {"type": "string"},
+                        "model": {"type": "string"}
+                      },
+                      "required": ["url", "userId"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Payment Processing",
+      "description": "Payment processing using PhonePe payment gateway",
+      "files": [
+        "backend/routes/paymentRoute.js",
+        "backend/models/Order.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/payments/create": {
+            "post": {
+              "summary": "Create payment order"
+            }
+          },
+          "/api/payments/status/:merchantOrderId": {
+            "get": {
+              "summary": "Check payment status"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Subscription Management",
+      "description": "User subscription and plan management",
+      "files": [
+        "backend/routes/subscriptionRoute.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/subscription": {
+            "get": {
+              "summary": "Get user subscriptions"
+            },
+            "post": {
+              "summary": "Create subscription"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "User Management",
+      "description": "User profile and token management",
+      "files": [
+        "backend/routes/userRoute.js",
+        "backend/utils/userTokenManager.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/users": {
+            "get": {
+              "summary": "Get user profile"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Project Management",
+      "description": "Project CRUD operations and deployment",
+      "files": [
+        "backend/routes/deploy.js",
+        "backend/routes/exportRoute.js",
+        "backend/models/ProjectSchema.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/deploy/:sessionId": {
+            "post": {
+              "summary": "Deploy project to Netlify"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Contact Form",
+      "description": "Contact form and enterprise contact submission",
+      "files": [
+        "backend/routes/contactRoute.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/contact/contact": {
+            "post": {
+              "summary": "Submit contact form",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "name": {"type": "string"},
+                        "email": {"type": "string"},
+                        "phone": {"type": "string"},
+                        "subject": {"type": "string"},
+                        "message": {"type": "string"}
+                      },
+                      "required": ["name", "email", "message"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/contact/enterprise-contact": {
+            "post": {
+              "summary": "Submit enterprise contact form"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Prompt Enhancement",
+      "description": "AI-powered prompt enhancement service",
+      "files": [
+        "backend/routes/promptEnhancerRoute.js",
+        "backend/services/promptEnhancer.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/prompt-enhancer/enhance-prompt": {
+            "post": {
+              "summary": "Enhance user prompt",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "prompt": {"type": "string"}
+                      },
+                      "required": ["prompt"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenRouter Management",
+      "description": "OpenRouter API credits and activities monitoring",
+      "files": [
+        "backend/routes/openrouterRoute.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/openrouter/credits": {
+            "get": {
+              "summary": "Get OpenRouter credits balance"
+            }
+          },
+          "/api/openrouter/activities": {
+            "get": {
+              "summary": "Get OpenRouter activities"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Waiting List",
+      "description": "Waitlist management for new features",
+      "files": [
+        "backend/routes/waitingListRoute.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/waiting-list/add-new": {
+            "post": {
+              "summary": "Add email to waiting list",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "email": {"type": "string"}
+                      },
+                      "required": ["email"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Activity Logging",
+      "description": "System activity logging and monitoring",
+      "files": [
+        "backend/routes/logRoute.js",
+        "backend/utils/activityLogger.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/logs/logs": {
+            "get": {
+              "summary": "Get all activity logs"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API Management",
+      "description": "API key and endpoint management",
+      "files": [
+        "backend/routes/apiRoute.js"
+      ],
+      "api_doc": {
+        "paths": {
+          "/api/add-api": {
+            "post": {
+              "summary": "Add new API"
+            }
+          },
+          "/api/all-apis": {
+            "get": {
+              "summary": "Get all APIs"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

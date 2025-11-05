@@ -1,0 +1,177 @@
+[
+  {
+    "id": "devplex-backend-test-plan",
+    "title": "DevplexAi Backend API Test Plan",
+    "description": "Comprehensive test plan for DevplexAi backend API endpoints",
+    "testCases": [
+      {
+        "test_id": "TC-AUTH-001",
+        "test_name": "User Registration - Valid Data",
+        "endpoint": "POST /api/auth/register",
+        "description": "Test user registration with valid email, password, and name",
+        "priority": "high",
+        "requirement": "Authentication"
+      },
+      {
+        "test_id": "TC-AUTH-002",
+        "test_name": "User Registration - Missing Fields",
+        "endpoint": "POST /api/auth/register",
+        "description": "Test user registration with missing required fields",
+        "priority": "high",
+        "requirement": "Authentication"
+      },
+      {
+        "test_id": "TC-AUTH-003",
+        "test_name": "User Login - Valid Credentials",
+        "endpoint": "POST /api/auth/login",
+        "description": "Test user login with valid email and password",
+        "priority": "high",
+        "requirement": "Authentication"
+      },
+      {
+        "test_id": "TC-AUTH-004",
+        "test_name": "User Login - Invalid Credentials",
+        "endpoint": "POST /api/auth/login",
+        "description": "Test user login with invalid credentials",
+        "priority": "high",
+        "requirement": "Authentication"
+      },
+      {
+        "test_id": "TC-CHAT-001",
+        "test_name": "Unified Agent - Valid Request",
+        "endpoint": "POST /api/chat/unified-agent",
+        "description": "Test unified agent endpoint with valid sessionId, prompt, and userId",
+        "priority": "high",
+        "requirement": "Chat & Code Generation"
+      },
+      {
+        "test_id": "TC-CHAT-002",
+        "test_name": "Unified Agent - Missing Prompt",
+        "endpoint": "POST /api/chat/unified-agent",
+        "description": "Test unified agent endpoint with missing prompt field",
+        "priority": "high",
+        "requirement": "Chat & Code Generation"
+      },
+      {
+        "test_id": "TC-SEARCH-001",
+        "test_name": "Web Search - Valid Query",
+        "endpoint": "POST /api/web-search/search",
+        "description": "Test web search with valid query parameter",
+        "priority": "high",
+        "requirement": "Web Search"
+      },
+      {
+        "test_id": "TC-SEARCH-002",
+        "test_name": "Web Search - Missing Query",
+        "endpoint": "POST /api/web-search/search",
+        "description": "Test web search without query parameter",
+        "priority": "high",
+        "requirement": "Web Search"
+      },
+      {
+        "test_id": "TC-SCRAPE-001",
+        "test_name": "Scrape and Clone - Valid URL",
+        "endpoint": "POST /api/web-scraper/scrape-and-clone",
+        "description": "Test scraping and cloning with valid URL and userId",
+        "priority": "high",
+        "requirement": "Web Scraping & Cloning"
+      },
+      {
+        "test_id": "TC-SCRAPE-002",
+        "test_name": "Scrape and Clone - Missing URL",
+        "endpoint": "POST /api/web-scraper/scrape-and-clone",
+        "description": "Test scraping endpoint without URL parameter",
+        "priority": "high",
+        "requirement": "Web Scraping & Cloning"
+      },
+      {
+        "test_id": "TC-PAY-001",
+        "test_name": "Create Payment Order",
+        "endpoint": "POST /api/payments/create",
+        "description": "Test creating a payment order with valid data",
+        "priority": "high",
+        "requirement": "Payment Processing"
+      },
+      {
+        "test_id": "TC-PAY-002",
+        "test_name": "Check Payment Status",
+        "endpoint": "GET /api/payments/status/:merchantOrderId",
+        "description": "Test checking payment status with valid merchantOrderId",
+        "priority": "high",
+        "requirement": "Payment Processing"
+      },
+      {
+        "test_id": "TC-SUB-001",
+        "test_name": "Get User Subscriptions",
+        "endpoint": "GET /api/subscription",
+        "description": "Test retrieving user subscriptions",
+        "priority": "high",
+        "requirement": "Subscription Management"
+      },
+      {
+        "test_id": "TC-USER-001",
+        "test_name": "Get User Profile",
+        "endpoint": "GET /api/users",
+        "description": "Test retrieving user profile information",
+        "priority": "high",
+        "requirement": "User Management"
+      },
+      {
+        "test_id": "TC-PROJ-001",
+        "test_name": "Deploy Project",
+        "endpoint": "POST /api/deploy/:sessionId",
+        "description": "Test deploying a project to Netlify",
+        "priority": "high",
+        "requirement": "Project Management"
+      },
+      {
+        "test_id": "TC-CONTACT-001",
+        "test_name": "Submit Contact Form - Valid Data",
+        "endpoint": "POST /api/contact/contact",
+        "description": "Test submitting contact form with all required fields",
+        "priority": "high",
+        "requirement": "Contact Form"
+      },
+      {
+        "test_id": "TC-PROMPT-001",
+        "test_name": "Enhance Prompt - Valid Input",
+        "endpoint": "POST /api/prompt-enhancer/enhance-prompt",
+        "description": "Test prompt enhancement with valid prompt",
+        "priority": "medium",
+        "requirement": "Prompt Enhancement"
+      },
+      {
+        "test_id": "TC-WAIT-001",
+        "test_name": "Add to Waiting List - Valid Email",
+        "endpoint": "POST /api/waiting-list/add-new",
+        "description": "Test adding email to waiting list",
+        "priority": "medium",
+        "requirement": "Waiting List"
+      },
+      {
+        "test_id": "TC-LOG-001",
+        "test_name": "Get All Logs",
+        "endpoint": "GET /api/logs/logs",
+        "description": "Test retrieving all activity logs",
+        "priority": "low",
+        "requirement": "Activity Logging"
+      },
+      {
+        "test_id": "TC-API-001",
+        "test_name": "Get All APIs",
+        "endpoint": "GET /api/all-apis",
+        "description": "Test retrieving all APIs",
+        "priority": "medium",
+        "requirement": "API Management"
+      },
+      {
+        "test_id": "TC-HEALTH-001",
+        "test_name": "Root Endpoint",
+        "endpoint": "GET /",
+        "description": "Test root endpoint returns Hello message",
+        "priority": "low",
+        "requirement": "Server Health"
+      }
+    ]
+  }
+]
