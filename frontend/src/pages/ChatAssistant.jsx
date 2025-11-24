@@ -7139,6 +7139,7 @@ import {
   Share2,
   CircleFadingPlus,
   Globe,
+  AlertTriangle,
 } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -8078,6 +8079,35 @@ export default function ChatAssistant() {
       });
 
       if (!response.ok) {
+        if (response.status === 429) {
+          let limitMessage = "Too many requests. Please wait before trying again.";
+
+          try {
+            const data = await response.json();
+            if (data?.message) {
+              limitMessage = data.message;
+            }
+          } catch (parseError) {
+            console.warn("Failed to parse 429 response:", parseError);
+          }
+
+          setIsTyping(false);
+          setError(limitMessage);
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === tempAiMessageId
+                ? {
+                    ...msg,
+                    content: limitMessage,
+                    streaming: false,
+                    isError: true,
+                  }
+                : msg
+            )
+          );
+          return;
+        }
+
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
@@ -8518,6 +8548,23 @@ export default function ChatAssistant() {
               <DropdownMenu username={user?.name} />
             </div>
           </div>
+
+        {error && (
+          <div className="mb-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 shadow-sm dark:border-orange-900/40 dark:bg-orange-900/30 dark:text-orange-200">
+            <div className="flex items-start gap-3">
+              <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+              <p className="flex-1 leading-relaxed">{error}</p>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                className="rounded-full p-1 text-orange-700/80 transition-colors hover:text-orange-900 dark:text-orange-300 dark:hover:text-orange-100"
+                aria-label="Dismiss warning"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        )}
 
           {/* Messages Area */}
           <main

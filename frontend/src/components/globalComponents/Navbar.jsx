@@ -32,7 +32,7 @@ import { TbMenuDeep } from "react-icons/tb";
 import { motion } from "framer-motion";
 import axios from "axios";
 
-const Navbar = ({ scrollContainerRef }) => {
+const Navbar = ({ scrollContainerRef, workspaceNavButtons }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const menuRef = useRef(null);

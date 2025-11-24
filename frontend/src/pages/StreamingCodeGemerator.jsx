@@ -1767,6 +1767,10 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 export default function StreamingCodeGenerator() {
   const [prompt, setPrompt] = useState("");
@@ -2402,9 +2406,109 @@ export default function StreamingCodeGenerator() {
                   )}
                 </div>
                 {explanation && (
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    {explanation}
-                  </p>
+                  <div className="prose prose-sm dark:prose-invert max-w-none text-slate-300">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        code: ({
+                          node,
+                          inline,
+                          className,
+                          children,
+                          ...props
+                        }) => {
+                          const match = /language-(\w+)/.exec(
+                            className || ""
+                          );
+                          const language = match ? match[1] : "";
+                          const code = String(children).replace(/\n$/, "");
+
+                          if (inline) {
+                            return (
+                              <code
+                                className="bg-slate-700/50 px-1.5 py-0.5 rounded text-sm font-mono text-slate-200"
+                                {...props}
+                              >
+                                {children}
+                              </code>
+                            );
+                          }
+
+                          return (
+                            <div className="my-4 rounded-lg overflow-hidden border border-slate-600 max-w-full">
+                              <div className="flex items-center justify-between px-4 py-2 bg-slate-700/50 border-b border-slate-600">
+                                <span className="text-xs font-mono text-slate-400">
+                                  {language || "code"}
+                                </span>
+                              </div>
+                              <div className="overflow-x-auto">
+                                <SyntaxHighlighter
+                                  language={language}
+                                  style={vscDarkPlus}
+                                  customStyle={{
+                                    margin: 0,
+                                    padding: "1rem",
+                                    borderRadius: 0,
+                                    background: "#1e1e1e",
+                                    fontSize: "0.85rem",
+                                    maxWidth: "100%",
+                                  }}
+                                  wrapLongLines={true}
+                                  wrapLines={true}
+                                >
+                                  {code}
+                                </SyntaxHighlighter>
+                              </div>
+                            </div>
+                          );
+                        },
+                        p: ({ node, ...props }) => (
+                          <p
+                            className="mb-2 text-slate-300 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
+                            {...props}
+                          />
+                        ),
+                        ul: ({ node, ...props }) => (
+                          <ul
+                            className="list-disc pl-6 mb-2 space-y-1 text-slate-300"
+                            {...props}
+                          />
+                        ),
+                        ol: ({ node, ...props }) => (
+                          <ol
+                            className="list-decimal pl-6 mb-2 space-y-1 text-slate-300"
+                            {...props}
+                          />
+                        ),
+                        strong: ({ node, ...props }) => (
+                          <strong
+                            className="font-semibold text-slate-100"
+                            {...props}
+                          />
+                        ),
+                        h1: ({ node, ...props }) => (
+                          <h1
+                            className="text-2xl font-bold mb-3 mt-4 text-slate-100"
+                            {...props}
+                          />
+                        ),
+                        h2: ({ node, ...props }) => (
+                          <h2
+                            className="text-xl font-bold mb-2 mt-3 text-slate-100"
+                            {...props}
+                          />
+                        ),
+                        h3: ({ node, ...props }) => (
+                          <h3
+                            className="text-lg font-semibold mb-2 mt-2 text-slate-100"
+                            {...props}
+                          />
+                        ),
+                      }}
+                    >
+                      {explanation}
+                    </ReactMarkdown>
+                  </div>
                 )}
               </div>
             )}

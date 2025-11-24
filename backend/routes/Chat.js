@@ -654,8 +654,15 @@ router.post("/generate", async (req, res) => {
 
 // Create session for full stack generation with streaming
 router.post("/create-fullstack-session", async (req, res) => {
+  console.log("✅ create-fullstack-session route hit!");
   try {
-    const { userId, prompt, model = "anthropic/claude-sonnet-4.5" } = req.body;
+    const {
+      userId,
+      prompt,
+      model = "anthropic/claude-sonnet-4.5",
+      templateType = "frontend",
+      supabaseConfig = null,
+    } = req.body;
 
     // Validate input
     if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
@@ -718,6 +725,14 @@ router.post("/create-fullstack-session", async (req, res) => {
       projectTitle: "",
       explanation: "",
       files: [],
+      templateType: templateType || "frontend",
+      supabaseConfig: supabaseConfig
+        ? {
+            url: supabaseConfig.url || "",
+            anonKey: supabaseConfig.anonKey || "",
+            configured: supabaseConfig.configured || false,
+          }
+        : { url: "", anonKey: "", configured: false },
     };
 
     const savedProject = await Project.create(projectData);
@@ -916,110 +931,137 @@ router.post("/generate-code/stream", async (req, res) => {
     try {
       // Call AI service with streaming callback and database update callback
       await FullStackGenerator(
-      prompt,
-      model,
-      (streamData) => {
-        // Send SSE event to client
-        sendEvent(streamData);
+        prompt,
+        model,
+        (streamData) => {
+          // Send SSE event to client
+          sendEvent(streamData);
 
-        // Update local tracking
-        if (streamData.type === "intro") {
-          streamedData.response += streamData.content + "\n";
-        } else if (streamData.type === "title") {
-          streamedData.projectTitle = streamData.content;
-        } else if (streamData.type === "explanation") {
-          streamedData.explanation = streamData.content;
-        } else if (streamData.type === "setup") {
-          streamedData.setupInstructions = streamData.content;
-        } else if (streamData.type === "update") {
-          streamedData.updates.push({
-            operation: streamData.operation || "creating",
-            file: streamData.file || "",
-          });
-        } else if (streamData.type === "file_complete") {
-          streamedData.files[streamData.file] = streamData.code;
-        }
-
-        // Update database incrementally (debounced or batched)
-        if (
-          streamData.type === "file_complete" ||
-          streamData.type === "title" ||
-          streamData.type === "explanation" ||
-          streamData.type === "setup"
-        ) {
-          // Update database asynchronously (don't block streaming)
-          updateProjectIncremental(sessionId, {
-            projectTitle: streamedData.projectTitle,
-            explanation: streamedData.explanation,
-            setupInstructions: streamedData.setupInstructions,
-            files: streamedData.files,
-            updates: streamedData.updates,
-            response: streamedData.response,
-          }).catch((err) => {
-            console.error("Error updating project in database:", err);
-          });
-        }
-      },
-      async (finalData) => {
-        // Final database update with complete data
-        try {
-          // Capture usage data for token deduction
-          if (finalData.usage) {
-            finalUsageData = finalData.usage;
+          // Update local tracking
+          if (streamData.type === "intro") {
+            streamedData.response += streamData.content + "\n";
+          } else if (streamData.type === "title") {
+            streamedData.projectTitle = streamData.content;
+          } else if (streamData.type === "explanation") {
+            streamedData.explanation = streamData.content;
+          } else if (streamData.type === "setup") {
+            streamedData.setupInstructions = streamData.content;
+          } else if (streamData.type === "update") {
+            streamedData.updates.push({
+              operation: streamData.operation || "creating",
+              file: streamData.file || "",
+            });
+          } else if (streamData.type === "file_complete") {
+            streamedData.files[streamData.file] = streamData.code;
           }
 
-          await updateProjectIncremental(sessionId, finalData);
+          // Update database incrementally (debounced or batched)
+          if (
+            streamData.type === "file_complete" ||
+            streamData.type === "title" ||
+            streamData.type === "explanation" ||
+            streamData.type === "setup"
+          ) {
+            // Update database asynchronously (don't block streaming)
+            updateProjectIncremental(sessionId, {
+              projectTitle: streamedData.projectTitle,
+              explanation: streamedData.explanation,
+              setupInstructions: streamedData.setupInstructions,
+              files: streamedData.files,
+              updates: streamedData.updates,
+              response: streamedData.response,
+            }).catch((err) => {
+              console.error("Error updating project in database:", err);
+            });
+          }
+        },
+        async (finalData) => {
+          // Final database update with complete data
+          try {
+            // Capture usage data for token deduction
+            if (finalData.usage) {
+              finalUsageData = finalData.usage;
+            }
 
-          // Update Chat with assistant message including model and tokens
-          const chatMessage = {
-            role: "assistant",
-            content: finalData.response || "Code generation completed",
-            updates: finalData.updates || [],
-            model: model,
-            usage: finalData.usage || null,
-          };
+            await updateProjectIncremental(sessionId, finalData);
 
-          await Chat.findOneAndUpdate(
-            { sessionId },
-            {
-              $push: { messages: chatMessage },
-              $set: {
-                "metadata.aiSuccess": true,
-                "metadata.model": model,
-                ...(finalData.usage && {
-                  "metadata.tokensUsed": finalData.usage.total_tokens || 0,
-                  "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
-                  "metadata.completionTokens": finalData.usage.completion_tokens || 0,
-                }),
-              },
-            },
-            { new: true }
-          );
+            // Build content with title if available
+            const introText = finalData.response || "";
+            const titleText = finalData.projectTitle || "";
+            const explanationText = finalData.explanation || "";
 
-          // Deduct tokens after completion
-          if (finalData.usage && finalData.usage.total_tokens && userSubscription) {
-            await deductUserTokens(
-              userId,
-              userSubscription,
-              finalData.usage.total_tokens,
+            let fullContent = introText;
+            if (titleText) {
+              fullContent += fullContent
+                ? `\n\n## ${titleText}`
+                : `## ${titleText}`;
+            }
+            if (explanationText) {
+              fullContent += fullContent
+                ? `\n\n${explanationText}`
+                : explanationText;
+            }
+            if (!fullContent) {
+              fullContent = "Code generation completed";
+            }
+
+            // Update Chat with assistant message including model and tokens
+            const chatMessage = {
+              role: "assistant",
+              content: fullContent,
+              title: titleText || undefined,
+              explanation: explanationText || undefined,
+              updates: finalData.updates || [],
+              model: model,
+              usage: finalData.usage || null,
+            };
+
+            await Chat.findOneAndUpdate(
+              { sessionId },
               {
-                model: model,
-                usage: finalData.usage,
-                sessionId: sessionId,
-              }
+                $push: { messages: chatMessage },
+                $set: {
+                  "metadata.aiSuccess": true,
+                  "metadata.model": model,
+                  ...(finalData.usage && {
+                    "metadata.tokensUsed": finalData.usage.total_tokens || 0,
+                    "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
+                    "metadata.completionTokens":
+                      finalData.usage.completion_tokens || 0,
+                  }),
+                },
+              },
+              { new: true }
             );
+
+            // Deduct tokens after completion
+            if (
+              finalData.usage &&
+              finalData.usage.total_tokens &&
+              userSubscription
+            ) {
+              await deductUserTokens(
+                userId,
+                userSubscription,
+                finalData.usage.total_tokens,
+                {
+                  model: model,
+                  usage: finalData.usage,
+                  sessionId: sessionId,
+                }
+              );
+            }
+          } catch (error) {
+            console.error("Error in final database update:", error);
           }
-        } catch (error) {
-          console.error("Error in final database update:", error);
         }
-      }
-    );
+      );
 
       // Send completion event with usage data if available
-      sendEvent({ 
-        type: "done", 
+      sendEvent({
+        type: "done",
         message: "Generation complete",
-        usage: finalUsageData || null
+        usage: finalUsageData || null,
       });
       res.end();
     } catch (innerError) {
@@ -1045,7 +1087,7 @@ router.post("/generate-code/stream", async (req, res) => {
       message: error.message || "Failed to generate code",
     });
     res.end();
-    
+
     // Update database with error state
     try {
       await Chat.findOneAndUpdate(
@@ -1079,6 +1121,8 @@ router.post("/unified-agent", async (req, res) => {
     prompt,
     userId,
     model = "anthropic/claude-sonnet-4.5",
+    templateType = "frontend",
+    supabaseConfig = null,
   } = req.body;
 
   if (!prompt) {
@@ -1134,15 +1178,15 @@ router.post("/unified-agent", async (req, res) => {
       if (extractedUrl) {
         try {
           // Stream scraping status
-          sendEvent({ 
-            type: "status", 
+          sendEvent({
+            type: "status",
             message: "Scraping website...",
-            stage: "scraping"
+            stage: "scraping",
           });
 
           // Scrape the website
           const scrapedData = await scrapeWebsite(extractedUrl);
-          
+
           webScrapeData = {
             htmlContent: scrapedData.htmlContent || scrapedData.html || "",
             styles: scrapedData.styles || "",
@@ -1151,10 +1195,10 @@ router.post("/unified-agent", async (req, res) => {
           };
 
           // Stream scraping success
-          sendEvent({ 
-            type: "status", 
+          sendEvent({
+            type: "status",
             message: "Website scraped successfully. Starting AI conversion...",
-            stage: "converting"
+            stage: "converting",
           });
         } catch (scrapeError) {
           console.error("Error scraping website:", scrapeError);
@@ -1208,37 +1252,56 @@ router.post("/unified-agent", async (req, res) => {
       await UnifiedAgent({
         userPrompt: prompt,
         project: project,
+        templateType: templateType,
         conversationHistory: conversationHistory.slice(0, -1), // Exclude current message
         model: model,
         webScrapeData: webScrapeData, // Pass scraped data for web cloning mode
+        userId: userId,
+        sessionId: sessionId,
         onStream: (streamData) => {
           // Send SSE event to client
           sendEvent(streamData);
 
           // Update local tracking
-          if (streamData.type === "intro" || streamData.type === "intro_chunk") {
+          if (
+            streamData.type === "intro" ||
+            streamData.type === "intro_chunk"
+          ) {
             if (streamData.content) {
               streamedData.response = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.response = (streamedData.response || "") + streamData.chunk;
+              streamedData.response =
+                (streamedData.response || "") + streamData.chunk;
             }
-          } else if (streamData.type === "title" || streamData.type === "title_chunk") {
+          } else if (
+            streamData.type === "title" ||
+            streamData.type === "title_chunk"
+          ) {
             if (streamData.content) {
               streamedData.projectTitle = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.projectTitle = (streamedData.projectTitle || "") + streamData.chunk;
+              streamedData.projectTitle =
+                (streamedData.projectTitle || "") + streamData.chunk;
             }
-          } else if (streamData.type === "explanation" || streamData.type === "explanation_chunk") {
+          } else if (
+            streamData.type === "explanation" ||
+            streamData.type === "explanation_chunk"
+          ) {
             if (streamData.content) {
               streamedData.explanation = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.explanation = (streamedData.explanation || "") + streamData.chunk;
+              streamedData.explanation =
+                (streamedData.explanation || "") + streamData.chunk;
             }
-          } else if (streamData.type === "setup" || streamData.type === "setup_chunk") {
+          } else if (
+            streamData.type === "setup" ||
+            streamData.type === "setup_chunk"
+          ) {
             if (streamData.content) {
               streamedData.setupInstructions = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.setupInstructions = (streamedData.setupInstructions || "") + streamData.chunk;
+              streamedData.setupInstructions =
+                (streamedData.setupInstructions || "") + streamData.chunk;
             }
           } else if (streamData.type === "update") {
             streamedData.updates.push({
@@ -1283,23 +1346,41 @@ router.post("/unified-agent", async (req, res) => {
             await updateProjectIncremental(sessionId, {
               projectTitle: finalData.projectTitle || streamedData.projectTitle,
               explanation: finalData.explanation || streamedData.explanation,
-              setupInstructions: finalData.setupInstructions || streamedData.setupInstructions,
+              setupInstructions:
+                finalData.setupInstructions || streamedData.setupInstructions,
               files: finalData.files || streamedData.files,
               updates: finalData.updates || streamedData.updates,
               response: finalData.response || streamedData.response,
             });
 
-            // Build full assistant content: intro + explanation
+            // Build full assistant content: intro + title + explanation
             const introText = finalData.response || streamedData.response || "";
-            const explanationText = finalData.explanation || streamedData.explanation || "";
-            const fullContent = explanationText
-              ? `${introText}\n\n${explanationText}`
-              : introText || "Processing completed";
+            const titleText =
+              finalData.projectTitle || streamedData.projectTitle || "";
+            const explanationText =
+              finalData.explanation || streamedData.explanation || "";
+
+            // Build content with title if available (title is already in content from streaming, but ensure it's there)
+            let fullContent = introText;
+            if (titleText) {
+              fullContent += fullContent
+                ? `\n\n## ${titleText}`
+                : `## ${titleText}`;
+            }
+            if (explanationText) {
+              fullContent += fullContent
+                ? `\n\n${explanationText}`
+                : explanationText;
+            }
+            if (!fullContent) {
+              fullContent = "Processing completed";
+            }
 
             // Update or create Chat with user and assistant messages
             const chatMessage = {
               role: "assistant",
               content: fullContent,
+              title: titleText || undefined,
               explanation: explanationText || undefined,
               updates: finalData.updates || streamedData.updates || [],
               model: model,
@@ -1309,19 +1390,25 @@ router.post("/unified-agent", async (req, res) => {
 
             // Check if chat exists
             const existingChat = await Chat.findOne({ sessionId });
-            
+
             // Check if user message is already the last message (to avoid duplicates)
-            const lastMessage = existingChat?.messages?.[existingChat.messages.length - 1];
-            const isUserMessageAlreadyAdded = lastMessage?.role === "user" && lastMessage?.content === prompt;
-            
+            const lastMessage =
+              existingChat?.messages?.[existingChat.messages.length - 1];
+            const isUserMessageAlreadyAdded =
+              lastMessage?.role === "user" && lastMessage?.content === prompt;
+
             if (existingChat) {
               // Update existing chat - add user message only if not already added, and assistant response
               const messagesToAdd = [];
               if (!isUserMessageAlreadyAdded) {
-                messagesToAdd.push({ role: "user", content: prompt, timestamp: new Date() });
+                messagesToAdd.push({
+                  role: "user",
+                  content: prompt,
+                  timestamp: new Date(),
+                });
               }
               messagesToAdd.push(chatMessage);
-              
+
               await Chat.findOneAndUpdate(
                 { sessionId },
                 {
@@ -1335,8 +1422,10 @@ router.post("/unified-agent", async (req, res) => {
                     "metadata.model": model,
                     ...(finalData.usage && {
                       "metadata.tokensUsed": finalData.usage.total_tokens || 0,
-                      "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
-                      "metadata.completionTokens": finalData.usage.completion_tokens || 0,
+                      "metadata.promptTokens":
+                        finalData.usage.prompt_tokens || 0,
+                      "metadata.completionTokens":
+                        finalData.usage.completion_tokens || 0,
                     }),
                   },
                 },
@@ -1371,15 +1460,28 @@ router.post("/unified-agent", async (req, res) => {
                 userId: new mongoose.Types.ObjectId(userId),
                 response: finalData.response || streamedData.response || "",
                 updates: finalData.updates || streamedData.updates || [],
-                projectTitle: finalData.projectTitle || streamedData.projectTitle || "",
-                explanation: finalData.explanation || streamedData.explanation || "",
-                setupInstructions: finalData.setupInstructions || streamedData.setupInstructions || "",
-                files: Object.entries(finalData.files || streamedData.files || {}).map(
-                  ([filename, code]) => ({
-                    filename,
-                    code: typeof code === "string" ? code : code.code || "",
-                  })
-                ),
+                projectTitle:
+                  finalData.projectTitle || streamedData.projectTitle || "",
+                explanation:
+                  finalData.explanation || streamedData.explanation || "",
+                setupInstructions:
+                  finalData.setupInstructions ||
+                  streamedData.setupInstructions ||
+                  "",
+                templateType: templateType || "frontend",
+                supabaseConfig: supabaseConfig
+                  ? {
+                      url: supabaseConfig.url || "",
+                      anonKey: supabaseConfig.anonKey || "",
+                      configured: supabaseConfig.configured || false,
+                    }
+                  : { url: "", anonKey: "", configured: false },
+                files: Object.entries(
+                  finalData.files || streamedData.files || {}
+                ).map(([filename, code]) => ({
+                  filename,
+                  code: typeof code === "string" ? code : code.code || "",
+                })),
               });
 
               // Update user with project reference
@@ -1394,7 +1496,11 @@ router.post("/unified-agent", async (req, res) => {
             }
 
             // Deduct tokens after completion
-            if (finalData.usage && finalData.usage.total_tokens && userSubscription) {
+            if (
+              finalData.usage &&
+              finalData.usage.total_tokens &&
+              userSubscription
+            ) {
               await deductUserTokens(
                 userId,
                 userSubscription,
@@ -1661,15 +1767,74 @@ router.get("/chats/:sessionId", async (req, res) => {
 
 router.get("/chatHistory/:id", async (req, res) => {
   try {
-    const userId = req.params.id; // Fetch userId from request parameters
+    const userId = req.params.id;
+    const limit = parseInt(req.query.limit) || 100;
 
-    const chats = await Chat.find({ userId }); // Fetch all chats matching the userId
+    // Optimized: Fetch chats with minimal fields, then process messages efficiently
+    const chats = await Chat.find({ userId })
+      .select(
+        "_id sessionId createdAt updatedAt messages.role messages.content messages.timestamp"
+      )
+      .sort({ updatedAt: -1 })
+      .limit(limit)
+      .lean();
 
     if (!chats.length) {
       return res.status(404).json({ error: "No chats found for this user" });
     }
 
-    res.json(chats);
+    // Process chats to include only first user message and last message
+    const optimizedChats = chats.map((chat) => {
+      if (!chat.messages || chat.messages.length === 0) {
+        return {
+          _id: chat._id,
+          sessionId: chat.sessionId,
+          createdAt: chat.createdAt,
+          updatedAt: chat.updatedAt,
+          messages: [],
+        };
+      }
+
+      // Find first user message for title
+      const firstUserMessage = chat.messages.find((msg) => msg.role === "user");
+
+      // Get last message for timestamp
+      const lastMessage = chat.messages[chat.messages.length - 1];
+
+      // Build messages array with only what we need
+      const messages = [];
+      if (firstUserMessage) {
+        messages.push({
+          role: firstUserMessage.role,
+          content: firstUserMessage.content,
+          timestamp: firstUserMessage.timestamp,
+        });
+      }
+
+      // Add last message if it's different from first user message
+      if (
+        lastMessage &&
+        (!firstUserMessage ||
+          lastMessage.timestamp?.toString() !==
+            firstUserMessage.timestamp?.toString())
+      ) {
+        messages.push({
+          role: lastMessage.role,
+          content: lastMessage.content,
+          timestamp: lastMessage.timestamp,
+        });
+      }
+
+      return {
+        _id: chat._id,
+        sessionId: chat.sessionId,
+        createdAt: chat.createdAt,
+        updatedAt: chat.updatedAt,
+        messages,
+      };
+    });
+
+    res.json(optimizedChats);
   } catch (error) {
     console.error("Error fetching chat history:", error);
     res.status(500).json({ error: "Internal Server Error" });
@@ -1686,7 +1851,15 @@ router.get("/projects/:sessionId", async (req, res) => {
       return res.status(404).json({ error: "Project not found" });
     }
 
-    res.json({ files: project.files });
+    res.json({
+      files: project.files,
+      templateType: project.templateType || "frontend",
+      supabaseConfig: project.supabaseConfig || {
+        url: "",
+        anonKey: "",
+        configured: false,
+      },
+    });
   } catch (error) {
     console.error("Error fetching project files:", error);
     res.status(500).json({ error: "Internal Server Error" });
@@ -1697,23 +1870,25 @@ router.get("/projects/:sessionId", async (req, res) => {
 router.put("/projects/:sessionId", async (req, res) => {
   try {
     const { sessionId } = req.params;
-    const { files } = req.body;
+    const { files, templateType, supabaseConfig } = req.body;
 
-    // Validation
-    if (!files || !Array.isArray(files)) {
+    // Validation - files is optional if only updating config
+    if (files !== undefined && (!Array.isArray(files))) {
       return res.status(400).json({
         success: false,
-        message: "Files array is required",
+        message: "Files must be an array if provided",
       });
     }
 
-    // Validate each file
-    for (const file of files) {
-      if (!file.filename || typeof file.code !== "string") {
-        return res.status(400).json({
-          success: false,
-          message: "Each file must have filename and code",
-        });
+    // Validate each file (only if files array is provided)
+    if (files && Array.isArray(files)) {
+      for (const file of files) {
+        if (!file.filename || typeof file.code !== "string") {
+          return res.status(400).json({
+            success: false,
+            message: "Each file must have filename and code",
+          });
+        }
       }
     }
 
@@ -1738,61 +1913,76 @@ router.put("/projects/:sessionId", async (req, res) => {
     // Track changes for updates array
     const updates = [];
 
-    // Process each incoming file
-    for (const newFile of files) {
-      const existingFileIndex = project.files.findIndex(
-        (f) => f.filename === newFile.filename
-      );
+    // Process each incoming file (only if files array is provided)
+    if (files && Array.isArray(files) && files.length > 0) {
+      for (const newFile of files) {
+        const existingFileIndex = project.files.findIndex(
+          (f) => f.filename === newFile.filename
+        );
 
-      if (existingFileIndex !== -1) {
-        // File exists - check if code changed
-        const oldCode = project.files[existingFileIndex].code;
+        if (existingFileIndex !== -1) {
+          // File exists - check if code changed
+          const oldCode = project.files[existingFileIndex].code;
 
-        if (oldCode !== newFile.code) {
-          // Update existing file
-          project.files[existingFileIndex].code = newFile.code;
+          if (oldCode !== newFile.code) {
+            // Update existing file
+            project.files[existingFileIndex].code = newFile.code;
+
+            updates.push({
+              operation: "update",
+              file: newFile.filename,
+            });
+          }
+        } else {
+          // New file - add it
+          project.files.push({
+            filename: newFile.filename,
+            code: newFile.code,
+          });
 
           updates.push({
-            operation: "update",
+            operation: "create",
             file: newFile.filename,
           });
         }
-      } else {
-        // New file - add it
-        project.files.push({
-          filename: newFile.filename,
-          code: newFile.code,
-        });
-
-        updates.push({
-          operation: "create",
-          file: newFile.filename,
-        });
       }
     }
 
-    // Optional: Handle deleted files
-    // Check if any files in the project are not in the incoming files
-    const incomingFilenames = files.map((f) => f.filename);
-    const deletedFiles = project.files.filter(
-      (f) => !incomingFilenames.includes(f.filename)
-    );
-
-    for (const deletedFile of deletedFiles) {
-      updates.push({
-        operation: "delete",
-        file: deletedFile.filename,
-      });
+    // Update templateType and supabaseConfig if provided
+    if (templateType) {
+      project.templateType = templateType;
+    }
+    if (supabaseConfig) {
+      project.supabaseConfig = {
+        url: supabaseConfig.url || "",
+        anonKey: supabaseConfig.anonKey || "",
+        configured: supabaseConfig.configured || false,
+      };
     }
 
-    // Remove deleted files from project
-    project.files = project.files.filter((f) =>
-      incomingFilenames.includes(f.filename)
-    );
+    // Optional: Handle deleted files (only if files array was provided)
+    if (files && Array.isArray(files) && files.length > 0) {
+      const incomingFilenames = files.map((f) => f.filename);
+      const deletedFiles = project.files.filter(
+        (f) => !incomingFilenames.includes(f.filename)
+      );
 
-    // Add updates to project history
-    if (updates.length > 0) {
-      project.updates.push(...updates);
+      for (const deletedFile of deletedFiles) {
+        updates.push({
+          operation: "delete",
+          file: deletedFile.filename,
+        });
+      }
+
+      // Remove deleted files from project
+      project.files = project.files.filter((f) =>
+        incomingFilenames.includes(f.filename)
+      );
+
+      // Add updates to project history
+      if (updates.length > 0) {
+        project.updates.push(...updates);
+      }
     }
 
     // Save the project
@@ -1806,6 +1996,8 @@ router.put("/projects/:sessionId", async (req, res) => {
         filesUpdated: updates.length,
         updates: updates,
         totalFiles: project.files.length,
+        templateType: project.templateType,
+        supabaseConfig: project.supabaseConfig,
       },
     });
   } catch (error) {
@@ -2144,7 +2336,9 @@ router.post("/chatResponse", async (req, res) => {
         model,
         false,
         true,
-        conversationHistory
+        conversationHistory,
+        userId,
+        chatSession._id.toString()
       );
 
       if (result.error) {
@@ -2209,7 +2403,9 @@ router.post("/chatResponse", async (req, res) => {
       model,
       true,
       true,
-      conversationHistory
+      conversationHistory,
+      userId,
+      chatSession._id.toString()
     );
 
     streamResponse.on("data", async (data) => {

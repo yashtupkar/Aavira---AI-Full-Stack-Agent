@@ -19,12 +19,18 @@ const webScraperRoute = require("./routes/webScraper");
 const contactRoute = require("./routes/contactRoute");
 const openrouterRoute = require("./routes/openrouterRoute");
 const webSearchRoute = require("./routes/webSearchRoute");
+const adminTokenUsageRoute = require("./routes/adminTokenUsage");
+const collaboratorsRoute = require("./routes/collaboratorsRoute");
 
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
 
 const app = express();
 connectDB();
+
+// Initialize OpenRouter pricing cache
+const { initializePricing } = require("./config/openrouterPricing");
+initializePricing();
 
 app.use(express.json());
 
@@ -34,6 +40,7 @@ const allowedOrigins = [
   "https://devplex.in",
   "http://localhost:5173",
   "http://localhost:5174",
+  "http://localhost:5176",
 ];
 
 app.use(
@@ -87,7 +94,7 @@ app.get(
   passport.authenticate("github", { failureRedirect: "/login" }),
   (req, res) => {
     // Redirect to frontend with token or session info
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5174";
     res.redirect(
       `${frontendUrl}/auth/github/callback?success=true&userId=${req.user._id}`
     );
@@ -109,14 +116,14 @@ app.use("/api", contactRoute);
 app.use("/api/join-waiting-list", waitingListRoute);
 app.use("/api/openrouter", openrouterRoute);
 app.use("/api/web-search", webSearchRoute);
+app.use("/api/admin", adminTokenUsageRoute);
+app.use("/api", collaboratorsRoute);
 
 app.get("/", (req, res) => {
   res.send("Hello, Devplex-AI!");
 });
 
 app.post("/upload", upload.single("file"), (req, res) => {
-  console.log("File Uploaded:", req.file); // Debugging
-
   if (!req.file) {
     return res.status(400).json({ error: "No file uploaded" });
   }
@@ -131,5 +138,5 @@ app.post("/upload", upload.single("file"), (req, res) => {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server running at ${PORT}`);
+  // Server started
 });

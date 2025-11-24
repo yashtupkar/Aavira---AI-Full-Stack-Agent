@@ -23,6 +23,22 @@ export default function ModelSelectorDropdown({
 
   const allModels = [
     {
+      id: "openai/gpt-5.1-codex",
+      name: "GPT-5.1 Codex",
+      provider: "OpenAI",
+      description: "Advanced coding and generation",
+      logo: "/assets/AiProvidersIcons/openaidark.png",
+      badge: "New",
+    },
+    {
+      id: "google/gemini-3-pro-preview",
+      name: "Gemini 3 Pro Preview",
+      provider: "Google",
+      description: "Multimodal AI with strong capabilities",
+      logo: "/assets/AiProvidersIcons/gemini.png",
+      badge: "New",
+    },
+    {
       id: "anthropic/claude-3.7-sonnet",
       name: "Claude Sonnet 3.7",
       provider: "Anthropic",
@@ -82,7 +98,9 @@ export default function ModelSelectorDropdown({
       ? [
           "google/gemini-2.5-pro",
           "anthropic/claude-sonnet-4.5",
-          "anthropic/claude-sonnet-4",
+        "anthropic/claude-sonnet-4",
+        "openai/gpt-5.1-codex",
+        "google/gemini-3-pro-preview",
       ] // code locked
       
       : [
@@ -90,7 +108,9 @@ export default function ModelSelectorDropdown({
           "anthropic/claude-sonnet-4",
           "anthropic/claude-3.7-sonnet",
           "openai/gpt-5",
-          "google/gemini-2.5-pro",
+        "google/gemini-2.5-pro",
+        "openai/gpt-5.1-codex",
+        "google/gemini-3-pro-preview",
         ]; // chat locked
 
   // Filter models based on agent type

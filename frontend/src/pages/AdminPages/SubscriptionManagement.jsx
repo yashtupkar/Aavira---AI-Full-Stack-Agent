@@ -48,29 +48,67 @@ const SubscriptionManagement = () => {
     try {
       setIsRefreshing(true);
       setError(null);
-      const response = await axios.get(`${apiURL}/api/subscription/all`);
-      const subscriptionData = response.data?.subscriptions || response.data?.data || response.data || [];
-      console.log(subscriptionData);
-      const formattedData = subscriptionData.map((sub) => ({
-        id: sub._id || sub.id,
-        user: sub.userId?.name || sub.userName || "Unknown User",
-        email: sub.userId?.email || sub.userEmail || "No Email",
-        avatar: sub.userId?.avatar || Avatar.name(sub.user),
-        tokensAllocated: sub.tokensAllocated || 0,
-        tokensUsed: sub.tokensUsed || 0,
-        plan: sub.plan || "Basic",
-        status: sub.status || "Inactive",
-        amount: parseFloat(sub.amount || 0),
-        billingCycle: sub.billingCycle || "Monthly",
-        nextBilling: sub.nextBilling || new Date().toISOString().split("T")[0],
-        subscribedAt: sub.subscribedAt,
-        paymentMethod: sub.paymentMethod || "unknown",
-        lastPayment: sub.lastPayment || null,
-       
-      }));
+      setLoading(true);
+      
+      const token = localStorage.getItem("token");
+      const config = token ? {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      } : {};
+      
+      const response = await axios.get(`${apiURL}/api/subscription/all`, config);
+      
+      // Handle different response structures
+      let subscriptionData = [];
+      if (response.data) {
+        if (Array.isArray(response.data)) {
+          subscriptionData = response.data;
+        } else if (response.data.subscriptions && Array.isArray(response.data.subscriptions)) {
+          subscriptionData = response.data.subscriptions;
+        } else if (response.data.data && Array.isArray(response.data.data)) {
+          subscriptionData = response.data.data;
+        } else if (response.data.success && Array.isArray(response.data.data)) {
+          subscriptionData = response.data.data;
+        }
+      }
+      
+      console.log("Subscription data received:", subscriptionData);
+      
+      const formattedData = subscriptionData.map((sub) => {
+        const userId = sub.userId;
+        const userName = userId?.name || sub.userName || "Unknown User";
+        const userEmail = userId?.email || sub.userEmail || "No Email";
+        const userAvatar = userId?.avatar || null;
+        
+        // Ensure tokensAllocated is at least 1 to avoid division by zero
+        const tokensAllocated = sub.tokensAllocated || 1;
+        const tokensUsed = sub.tokensUsed || 0;
+        
+        return {
+          id: sub._id || sub.id,
+          user: userName,
+          email: userEmail,
+          avatar: userAvatar,
+          tokensAllocated: tokensAllocated,
+          tokensUsed: tokensUsed,
+          plan: sub.plan || "free",
+          status: sub.status || "active",
+          amount: parseFloat(sub.amount || 0),
+          billingCycle: sub.billingCycle || "monthly",
+          nextBilling: sub.nextBilling || sub.expiresAt || new Date().toISOString().split("T")[0],
+          subscribedAt: sub.subscribedAt || new Date().toISOString(),
+          paymentMethod: sub.paymentMethod || "unknown",
+          lastPayment: sub.lastPayment || null,
+        };
+      });
+      
       setSubscriptions(formattedData);
+      setError(null);
     } catch (err) {
-      setError('Failed to fetch subscriptions. ' + err.message);
+      console.error("Error fetching subscriptions:", err);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to fetch subscriptions';
+      setError(`Failed to fetch subscriptions: ${errorMessage}`);
       setSubscriptions([]);
     } finally {
       setIsRefreshing(false);
@@ -84,10 +122,25 @@ const SubscriptionManagement = () => {
 
   const handleUpdateSubscription = async (subscriptionId, updates) => {
     try {
-      await axios.put(`${apiURL}/api/subscription/update/${subscriptionId}`, updates);
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setError('Authentication required. Please log in.');
+        return;
+      }
+      
+      await axios.put(
+        `${apiURL}/api/subscription/update/${subscriptionId}`,
+        updates,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       fetchSubscriptions(); // Refresh the list
     } catch (err) {
-      setError('Failed to update subscription. ' + err.message);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to update subscription';
+      setError(`Failed to update subscription: ${errorMessage}`);
     }
   };
 
@@ -95,10 +148,21 @@ const SubscriptionManagement = () => {
     if (!window.confirm('Are you sure you want to delete this subscription?')) return;
     
     try {
-      await axios.delete(`${apiURL}/api/subscription/delete/${subscriptionId}`);
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setError('Authentication required. Please log in.');
+        return;
+      }
+      
+      await axios.delete(`${apiURL}/api/subscription/delete/${subscriptionId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       fetchSubscriptions(); // Refresh the list
     } catch (err) {
-      setError('Failed to delete subscription. ' + err.message);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to delete subscription';
+      setError(`Failed to delete subscription: ${errorMessage}`);
     }
   };
 
@@ -149,7 +213,7 @@ const SubscriptionManagement = () => {
     
       const userPlan = sub?.plan || "free";
 
-    const matchesStatus = filterStatus === 'All' || sub.status === filterStatus;
+    const matchesStatus = filterStatus === 'All' || sub.status?.toLowerCase() === filterStatus.toLowerCase();
     const matchesPlan =
       filterPlan === "All" || userPlan === filterPlan.toLowerCase();
     return matchesSearch && matchesStatus && matchesPlan;
@@ -237,6 +301,32 @@ const SubscriptionManagement = () => {
     return string.charAt(0).toUpperCase() + string.slice(1);
   };
 
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return "N/A";
+      return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch (error) {
+      return "N/A";
+    }
+  };
+
+  const formatDateShort = (dateString) => {
+    if (!dateString) return "N/A";
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return "N/A";
+      return date.toLocaleDateString();
+    } catch (error) {
+      return "N/A";
+    }
+  };
+
   const getPaymentMethodIcon = (method) => {
     switch (method) {
       case 'visa':
@@ -255,16 +345,22 @@ const SubscriptionManagement = () => {
   const currentSubscriptions = loading ? mockSubscriptions : (subscriptions || []);
 
   const totalRevenue = currentSubscriptions
-    .filter(sub => sub?.status === 'Active' || sub?.status === 'Past Due')
+    .filter(sub => {
+      const status = sub?.status?.toLowerCase();
+      return status === 'active' || status === 'past due';
+    })
     .reduce((sum, sub) => sum + (sub?.amount || 0), 0);
 
   const mrr = currentSubscriptions
-    .filter(sub => sub?.status === 'Active' || sub?.status === 'Past Due')
-    .reduce((sum, sub) => sum + (sub?.billingCycle === 'Monthly' ? (sub?.amount || 0) : (sub?.amount || 0) / 12), 0);
+    .filter(sub => {
+      const status = sub?.status?.toLowerCase();
+      return status === 'active' || status === 'past due';
+    })
+    .reduce((sum, sub) => sum + (sub?.billingCycle?.toLowerCase() === 'monthly' ? (sub?.amount || 0) : (sub?.amount || 0) / 12), 0);
 
-  const activeSubscriptions = currentSubscriptions.filter(sub => sub?.status === 'Active').length;
+  const activeSubscriptions = currentSubscriptions.filter(sub => sub?.status?.toLowerCase() === 'active').length;
   const totalSubs = currentSubscriptions.length || 1; // Prevent division by zero
-  const churnRate = (currentSubscriptions.filter(sub => sub?.status === 'Cancelled').length / totalSubs * 100).toFixed(1);
+  const churnRate = (currentSubscriptions.filter(sub => sub?.status?.toLowerCase() === 'cancelled').length / totalSubs * 100).toFixed(1);
 
   const statusDistribution = currentSubscriptions.reduce((acc, sub) => {
     if (sub?.status) {
@@ -671,34 +767,25 @@ const SubscriptionManagement = () => {
                             {getPaymentMethodIcon(subscription.paymentMethod)}
                           </span>
                           <span className="text-gray-500 dark:text-gray-400 text-sm">
-                            {subscription.lastPayment
-                              ? new Date(
-                                  subscription.lastPayment
-                                ).toLocaleDateString()
-                              : "N/A"}
+                            {formatDateShort(subscription.lastPayment)}
                           </span>
                         </div>
                       </td>
                       <td className="py-4 px-4 text-gray-500 text-sm  dark:text-white">
-                        {new Date(subscription.subscribedAt).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          }
-                        )}
+                        {formatDate(subscription.subscribedAt)}
                       </td>
                       <td className="py-4 px-4">
                         <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                           <div
                             className={`h-2 rounded-full ${
+                              subscription.tokensAllocated > 0 &&
                               (subscription.tokensUsed /
                                 subscription.tokensAllocated) *
                                 100 >
                               90
                                 ? "bg-red-500"
-                                : (subscription.tokensUsed /
+                                : subscription.tokensAllocated > 0 &&
+                                  (subscription.tokensUsed /
                                     subscription.tokensAllocated) *
                                     100 >
                                   70
@@ -707,19 +794,26 @@ const SubscriptionManagement = () => {
                             }`}
                             style={{
                               width: `${
-                                (subscription.tokensUsed /
-                                  subscription.tokensAllocated) *
-                                100
+                                subscription.tokensAllocated > 0
+                                  ? Math.min(
+                                      100,
+                                      (subscription.tokensUsed /
+                                        subscription.tokensAllocated) *
+                                        100
+                                    )
+                                  : 0
                               }%`,
                             }}
                           ></div>
                         </div>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          {(
-                            (subscription.tokensUsed /
-                              subscription.tokensAllocated) *
-                            100
-                          ).toFixed(1)}
+                          {subscription.tokensAllocated > 0
+                            ? (
+                                (subscription.tokensUsed /
+                                  subscription.tokensAllocated) *
+                                100
+                              ).toFixed(1)
+                            : 0}
                           % utilized
                         </p>
                       </td>
@@ -792,14 +886,7 @@ const SubscriptionManagement = () => {
                         Next Billing
                       </p>
                       <p className="text-sm text-gray-900 dark:text-white">
-                        {new Date(subscription.subscribedAt).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          }
-                        )}
+                        {formatDate(subscription.nextBilling)}
                       </p>
                     </div>
 
@@ -808,37 +895,44 @@ const SubscriptionManagement = () => {
                         Usage
                       </p>
                       <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${
-                              (subscription.tokensUsed /
-                                subscription.tokensAllocated) *
-                                100 >
-                              90
-                                ? "bg-red-500"
-                                : (subscription.tokensUsed /
-                                    subscription.tokensAllocated) *
-                                    100 >
-                                  70
-                                ? "bg-yellow-500"
-                                : "bg-green-500"
-                            }`}
-                            style={{
-                              width: `${
+                        <div
+                          className={`h-2 rounded-full ${
+                            subscription.tokensAllocated > 0 &&
+                            (subscription.tokensUsed /
+                              subscription.tokensAllocated) *
+                              100 >
+                            90
+                              ? "bg-red-500"
+                              : subscription.tokensAllocated > 0 &&
                                 (subscription.tokensUsed /
                                   subscription.tokensAllocated) *
-                                100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
+                                  100 >
+                                70
+                              ? "bg-yellow-500"
+                              : "bg-green-500"
+                          }`}
+                          style={{
+                            width: `${
+                              subscription.tokensAllocated > 0
+                                ? Math.min(
+                                    100,
+                                    (subscription.tokensUsed /
+                                      subscription.tokensAllocated) *
+                                      100
+                                  )
+                                : 0
+                            }%`,
+                          }}
+                        ></div>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        {(
-                          (subscription.tokensUsed /
-                            subscription.tokensAllocated) *
-                          100
-                        ).toFixed(1)}
+                        {subscription.tokensAllocated > 0
+                          ? (
+                              (subscription.tokensUsed /
+                                subscription.tokensAllocated) *
+                              100
+                            ).toFixed(1)
+                          : 0}
                         % utilized
                       </p>
                     </div>
@@ -864,7 +958,9 @@ const SubscriptionManagement = () => {
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Showing{" "}
             <span className="font-medium">
-              {(currentPage - 1) * subscriptions + 1}
+              {filteredSubscriptions.length > 0
+                ? (currentPage - 1) * subscriptionsPerPage + 1
+                : 0}
             </span>{" "}
             to{" "}
             <span className="font-medium">
@@ -983,9 +1079,7 @@ const SubscriptionManagement = () => {
                           Start Date
                         </span>
                         <span className="text-gray-900 dark:text-white font-medium">
-                          {new Date(
-                            selectedSubscription.subscribedAt
-                          ).toLocaleDateString()}
+                          {formatDateShort(selectedSubscription.subscribedAt)}
                         </span>
                       </div>
                     </div>
@@ -1010,9 +1104,7 @@ const SubscriptionManagement = () => {
                           Next Billing Date
                         </span>
                         <span className="text-gray-900 dark:text-white font-medium">
-                          {new Date(
-                            selectedSubscription.nextBilling
-                          ).toLocaleDateString()}
+                          {formatDateShort(selectedSubscription.nextBilling)}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -1020,11 +1112,7 @@ const SubscriptionManagement = () => {
                           Last Payment
                         </span>
                         <span className="text-gray-900 dark:text-white font-medium">
-                          {selectedSubscription.lastPayment
-                            ? new Date(
-                                selectedSubscription.lastPayment
-                              ).toLocaleDateString()
-                            : "N/A"}
+                          {formatDateShort(selectedSubscription.lastPayment)}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -1059,36 +1147,43 @@ const SubscriptionManagement = () => {
                         </span>
                       </div>
                       <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${
-                              (selectedSubscription.tokensUsed /
-                                selectedSubscription.tokensAllocated) *
-                                100 >
-                              90
-                                ? "bg-red-500"
-                                : (selectedSubscription.tokensUsed /
-                                    selectedSubscription.tokensAllocated) *
-                                    100 >
-                                  70
-                                ? "bg-yellow-500"
-                                : "bg-green-500"
-                            }`}
-                            style={{
-                              width: `${
+                        <div
+                          className={`h-2 rounded-full ${
+                            selectedSubscription.tokensAllocated > 0 &&
+                            (selectedSubscription.tokensUsed /
+                              selectedSubscription.tokensAllocated) *
+                              100 >
+                            90
+                              ? "bg-red-500"
+                              : selectedSubscription.tokensAllocated > 0 &&
+                                (selectedSubscription.tokensUsed /
+                                  selectedSubscription.tokensAllocated) *
+                                  100 >
+                                70
+                              ? "bg-yellow-500"
+                              : "bg-green-500"
+                          }`}
+                          style={{
+                            width: `${
+                              selectedSubscription.tokensAllocated > 0
+                                ? Math.min(
+                                    100,
+                                    (selectedSubscription.tokensUsed /
+                                      selectedSubscription.tokensAllocated) *
+                                      100
+                                  )
+                                : 0
+                            }%`,
+                          }}
+                        ></div>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          {selectedSubscription.tokensAllocated > 0
+                            ? (
                                 (selectedSubscription.tokensUsed /
                                   selectedSubscription.tokensAllocated) *
                                 100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          {(
-                            (selectedSubscription.tokensUsed /
-                              selectedSubscription.tokensAllocated) *
-                            100
-                          ).toFixed(1)}
+                              ).toFixed(1)
+                            : 0}
                           % utilized
                         </p>
                       </div>

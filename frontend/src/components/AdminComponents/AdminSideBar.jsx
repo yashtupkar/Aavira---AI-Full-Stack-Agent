@@ -6,7 +6,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
-import { Activity, CreditCard, Key, Shuffle, Users } from "lucide-react";
+import { Activity, CreditCard, Key, Shuffle, Users, Coins } from "lucide-react";
 import Logo from "../../components/globalComponents/Logo";
 
 const AdminSidebar = ({ isOpen, toggleSidebar }) => {
@@ -71,6 +71,12 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       icon: Shuffle,
       text: "Openrouter",
       gradient: "from-violet-500 to-fuchsia-500",
+    },
+    {
+      to: "/admin/token-usage",
+      icon: Coins,
+      text: "Token Usage",
+      gradient: "from-amber-500 to-orange-500",
     },
   ];
 

@@ -943,6 +943,7 @@ import {
 import HeroBottom from "./heroBottom";
 import WaitingScreen from "../WaitingScreen";
 import ModelSelectorDropdown from "../globalComponents/modelSelectorDropdown";
+import TemplateSelector from "../globalComponents/TemplateSelector";
 import AdvancedsettingPanel from "../modals/AdvancedSettingPannel";
 import UpgradePopup from "../modals/UpgradePopup";
 import Galaxy from "../../ReactBits/GalaxyBackground";
@@ -982,9 +983,7 @@ const Hero = () => {
 
   // Settings state
   const [isDeveloperMode, setIsDeveloperMode] = useState(true);
-  const [selectedTemplate, setSelectedTemplate] = useState(
-    "Full Stack Template"
-  );
+  const [selectedTemplate, setSelectedTemplate] = useState("frontend");
   const [selectedModel, setSelectedModel] = useState(null);
   const [redirectToJoinWaitlist, setRedirectToJoinWaitlist] = useState(false);
 
@@ -1055,6 +1054,10 @@ const Hero = () => {
   // Handlers
   const handleModelSelect = (modelId) => {
     setSelectedModel(modelId);
+  };
+
+  const handleTemplateSelect = (templateId) => {
+    setSelectedTemplate(templateId);
   };
 
   const enhancePrompt = async () => {
@@ -1258,76 +1261,59 @@ const Hero = () => {
     generateCode();
   };
 
-  const handleClonerTab = () => {
-    // Add cloner-specific logic here
-    console.log("Cloner tab functionality");
+  const handleClonerTab = async () => {
     setError("");
     setLoading(true);
-    setProgress(0);
-    setStatus("loading");
-    setIsModalOpen(true);
 
-    // Simulate progress updates
-    const progressInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 90) {
-          clearInterval(progressInterval);
-          return 90;
-        }
-        return prev + 10;
-      });
-    }, 500);
+    const urlToClone = prompt?.trim();
+    if (!urlToClone) {
+      setError(getDefaultErrorMessage("cloner"));
+      setLoading(false);
+      return;
+    }
+
+    const modelToUse = selectedModel || "anthropic/claude-3.7-sonnet";
 
     try {
-      axios
-        .post(
-          `${apiURL}/api/web/scrape-and-clone`,
-          {
-            url: prompt,
-            userId: user._id,
-            model: selectedModel,
+      const response = await axios.post(
+        `${apiURL}/api/web/create-clone-session`,
+        {
+          userId: user._id,
+          url: urlToClone,
+          model: modelToUse,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
           },
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-          }
-        )
-        .then((response) => {
-          clearInterval(progressInterval);
+        }
+      );
 
-          if (response.data.success) {
-            setStatus("success");
-            setProgress(100);
-            setPrompt("");
-
-            // The backend returns immediate success for scraping
-            // AI processing happens async, so we navigate to workspace
-            // but the project data might still be processing
-            setTimeout(() => {
-              setIsModalOpen(false);
-              navigate(`/workspace/${response.data.sessionId}`);
-            }, 1000);
-          } else {
-            throw new Error(response.data.error || "Failed to start scraping");
-          }
-        })
-        .catch((error) => {
-          clearInterval(progressInterval);
-          console.error("Error starting cloner:", error);
-          setStatus("error");
-          setError(
-            error.response?.data?.error ||
-              error.response?.data?.details ||
-              "Something went wrong. Please try again."
-          );
+      if (response.data.sessionId) {
+        setPrompt("");
+        navigate(`/workspace/${response.data.sessionId}`, {
+          state: {
+            autoGenerate: true,
+            generationMode: "web-cloner",
+            prompt: `Clone website: ${urlToClone}`,
+            url: urlToClone,
+            model: modelToUse,
+          },
         });
+      } else {
+        throw new Error("Failed to create clone session.");
+      }
     } catch (error) {
-      clearInterval(progressInterval);
-      console.error("Unexpected error:", error);
-      setStatus("error");
-      setError("Something went wrong. Please try again.");
+      console.error("Error creating clone session:", error);
+      setError(
+        error.response?.data?.error ||
+          error.response?.data?.details ||
+          error.message ||
+          "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -1345,6 +1331,7 @@ const Hero = () => {
           userId: user._id,
           prompt,
           model: modelToUse,
+          templateType: selectedTemplate || "frontend",
         },
         {
           headers: {
@@ -1364,6 +1351,8 @@ const Hero = () => {
             prompt: currentPrompt,
             model: modelToUse,
             autoGenerate: true,
+            generationMode: "builder",
+            templateType: selectedTemplate || "frontend",
           },
         });
       } else {
@@ -1753,6 +1742,12 @@ const Hero = () => {
             {/* Action Buttons */}
             <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
               <div className="flex gap-2">
+                {activeTab === "builder" && (
+                  <TemplateSelector
+                    selectedTemplate={selectedTemplate}
+                    onTemplateSelect={handleTemplateSelect}
+                  />
+                )}
                 <ModelSelectorDropdown
                   agent={activeTab === "chat" ? "chat" : "code"}
                   onModelSelect={handleModelSelect}
@@ -1904,6 +1899,12 @@ const Hero = () => {
                   </div>
                 </div>
 
+                {activeTab === "builder" && (
+                  <TemplateSelector
+                    selectedTemplate={selectedTemplate}
+                    onTemplateSelect={handleTemplateSelect}
+                  />
+                )}
                 <ModelSelectorDropdown
                   agent={
                     activeTab === "chat"
@@ -2068,8 +2069,6 @@ const Hero = () => {
         </motion.div>
 
         {/* Glow Effects - lowest z-index */}
-        <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-blue-500 rounded-full filter blur-[90px] opacity-10 dark:opacity-20 z-0"></div>
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-purple-500 rounded-full filter blur-[90px] opacity-10 dark:opacity-20 z-0"></div>
       </div>
 
       {/* Waiting Screen Modal */}

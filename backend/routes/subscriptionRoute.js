@@ -15,15 +15,22 @@ router.get("/all", async (req, res) => {
     //   });
     // }
 
-    const subscriptions = await Subscription.find().populate("userId", "name email avatar");
+    const subscriptions = await Subscription.find()
+      .populate("userId", "name email avatar")
+      .sort({ subscribedAt: -1 }); // Sort by most recent first
+    
+    // Return empty array if no subscriptions found
     res.json({
       success: true,
-      data: subscriptions
+      data: subscriptions || [],
+      count: subscriptions?.length || 0,
     });
   } catch (error) {
+    console.error("Error fetching subscriptions:", error);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message || "Failed to fetch subscriptions",
+      data: [],
     });
   }
 });
@@ -34,7 +41,7 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
     if (req.user.role !== "admin") {
       return res.status(403).json({
         success: false,
-        message: "Access denied. Admin only."
+        message: "Access denied. Admin only.",
       });
     }
 
@@ -44,7 +51,7 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
     if (!subscription) {
       return res.status(404).json({
         success: false,
-        message: "Subscription not found"
+        message: "Subscription not found",
       });
     }
 
@@ -57,12 +64,12 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
     res.json({
       success: true,
       message: "Subscription updated successfully",
-      data: subscription
+      data: subscription,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -73,27 +80,29 @@ router.delete("/delete/:subscriptionId", authMiddleware, async (req, res) => {
     if (req.user.role !== "admin") {
       return res.status(403).json({
         success: false,
-        message: "Access denied. Admin only."
+        message: "Access denied. Admin only.",
       });
     }
 
-    const subscription = await Subscription.findByIdAndDelete(req.params.subscriptionId);
+    const subscription = await Subscription.findByIdAndDelete(
+      req.params.subscriptionId
+    );
 
     if (!subscription) {
       return res.status(404).json({
         success: false,
-        message: "Subscription not found"
+        message: "Subscription not found",
       });
     }
 
     res.json({
       success: true,
-      message: "Subscription deleted successfully"
+      message: "Subscription deleted successfully",
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -103,28 +112,28 @@ router.get("/my-subscription", authMiddleware, async (req, res) => {
   try {
     // Try multiple possible fields from JWT
     const userId = req.user.id || req.user._id || req.user.userId;
-    console.log("Fetching subscription for user:", userId);
-    console.log("Request user object:", JSON.stringify(req.user, null, 2));
-    
+
     if (!userId) {
-      console.error("User ID not found in token. Available fields:", Object.keys(req.user || {}));
+      console.error(
+        "User ID not found in token. Available fields:",
+        Object.keys(req.user || {})
+      );
       return res.status(401).json({
         success: false,
         message: "User ID not found in token",
         debug: {
           userObject: req.user,
-          availableFields: Object.keys(req.user || {})
-        }
+          availableFields: Object.keys(req.user || {}),
+        },
       });
     }
-    
+
     let subscription = await Subscription.findOne({
       userId: userId,
     });
 
     // If no subscription exists, create a default free subscription
     if (!subscription) {
-      console.log("No subscription found, creating default free subscription for user:", userId);
       subscription = new Subscription({
         userId: userId,
         plan: "free",
@@ -138,11 +147,11 @@ router.get("/my-subscription", authMiddleware, async (req, res) => {
         expiresAt: null, // Free plan doesn't expire
       });
       await subscription.save();
-      console.log("Default subscription created successfully");
     }
 
     // Calculate remaining tokens
-    const remainingTokens = subscription.tokensAllocated - subscription.tokensUsed;
+    const remainingTokens =
+      subscription.tokensAllocated - subscription.tokensUsed;
 
     res.json({
       success: true,
@@ -165,11 +174,11 @@ router.post("/update-plan", authMiddleware, async (req, res) => {
   try {
     const { plan } = req.body;
     const userId = req.user.id || req.user._id;
-    
+
     if (!plan) {
       return res.status(400).json({
         success: false,
-        message: "Plan is required"
+        message: "Plan is required",
       });
     }
 
@@ -177,7 +186,7 @@ router.post("/update-plan", authMiddleware, async (req, res) => {
     if (!validPlans.includes(plan)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid plan type"
+        message: "Invalid plan type",
       });
     }
 
@@ -199,12 +208,12 @@ router.post("/update-plan", authMiddleware, async (req, res) => {
     res.json({
       success: true,
       message: "Subscription updated successfully",
-      data: subscription
+      data: subscription,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -217,7 +226,7 @@ router.post("/cancel", authMiddleware, async (req, res) => {
     if (!subscription) {
       return res.status(404).json({
         success: false,
-        message: "Subscription not found"
+        message: "Subscription not found",
       });
     }
 
@@ -227,12 +236,12 @@ router.post("/cancel", authMiddleware, async (req, res) => {
     res.json({
       success: true,
       message: "Subscription cancelled successfully",
-      data: subscription
+      data: subscription,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -245,7 +254,7 @@ router.get("/token-usage", authMiddleware, async (req, res) => {
     if (!subscription) {
       return res.status(404).json({
         success: false,
-        message: "Subscription not found"
+        message: "Subscription not found",
       });
     }
 
@@ -254,13 +263,14 @@ router.get("/token-usage", authMiddleware, async (req, res) => {
       data: {
         tokensUsed: subscription.tokensUsed,
         tokensAllocated: subscription.tokensAllocated,
-        usagePercentage: (subscription.tokensUsed / subscription.tokensAllocated) * 100
-      }
+        usagePercentage:
+          (subscription.tokensUsed / subscription.tokensAllocated) * 100,
+      },
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -270,18 +280,20 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
     const limit = parseInt(req.query.limit) || 20;
-    
+
     // Fetch only COMPLETED orders for payment history
     const orders = await Order.find({
       userId: userId,
-      status: "COMPLETED"
+      status: "COMPLETED",
     })
       .sort({ createdAt: -1 })
       .limit(limit)
-      .select("-paymentRequest -paymentResponse -callbackResponse -ipAddress -userAgent");
+      .select(
+        "-paymentRequest -paymentResponse -callbackResponse -ipAddress -userAgent"
+      );
 
     // Format orders for frontend (return amount in paise for frontend to format)
-    const paymentHistory = orders.map(order => ({
+    const paymentHistory = orders.map((order) => ({
       id: order._id,
       plan: order.planName,
       date: order.completedAt || order.createdAt,
@@ -289,19 +301,20 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
       status: "Paid",
       merchantOrderId: order.merchantOrderId,
       transactionId: order.transactionId,
-      billingCycle: order.planDuration.label || `${order.planDuration.months} Months`
+      billingCycle:
+        order.planDuration.label || `${order.planDuration.months} Months`,
     }));
 
     res.json({
       success: true,
       data: paymentHistory,
-      count: paymentHistory.length
+      count: paymentHistory.length,
     });
   } catch (error) {
     console.error("Error fetching payment history:", error);
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 });

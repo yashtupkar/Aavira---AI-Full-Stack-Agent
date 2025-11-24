@@ -167,7 +167,6 @@
 //                 className="flex fixed top-1.5 left-0 md:static md:top-auto md:left-auto mobile-toggle-button flex-col mt-0 gap-2 md:gap-4 items-center bg-white dark:bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-500 dark:text-gray-400 mb-6"
 //               >
 //                 <span className="hidden md:block">
-               
 
 //                   <CustomAvatar user={user?.name} />
 //                 </span>
@@ -311,7 +310,6 @@
 //                   }}
 //                   className="flex items-center gap-3 bg-gray-100 dark:bg-gray-900 px-3 py-2 rounded-lg cursor-pointer"
 //                 >
-              
 
 //                   <CustomAvatar user={user?.name} />
 //                   <div>
@@ -334,8 +332,7 @@
 
 // export default AppSideBar;
 
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -364,11 +361,22 @@ import ReportIssueModal from "../modals/ReportIssueModal";
 import CustomAvatar from "./CustomAvatar";
 import { TbMessage } from "react-icons/tb";
 
+// Helper function to check if date is today (pure function, no component dependencies)
+const isToday = (date) => {
+  if (!date) return false;
+  const today = new Date();
+  const chatDate = new Date(date);
+  return (
+    today.getDate() === chatDate.getDate() &&
+    today.getMonth() === chatDate.getMonth() &&
+    today.getFullYear() === chatDate.getFullYear()
+  );
+};
+
 const AppSideBar = ({ defaultTab = "projects" }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
-  const [chatHistory, setChatHistory] = useState([]);
   const [chatSessions, setChatSessions] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSettingOpen, setIsSettingOpen] = useState(false);
@@ -378,15 +386,20 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
   const [activeTab, setActiveTab] = useState(defaultTab);
 
   const { userDetails } = userData();
-   const apiURL = import.meta.env.VITE_BASE_URL;
+  const apiURL = import.meta.env.VITE_BASE_URL;
 
-  useEffect(() => {
-    if (userDetails?.projects) {
-      setChatHistory(userDetails.projects);
-    }
-  }, [userDetails]);
+  // Get projects directly from userDetails - no need for separate state
+  const projects = useMemo(() => {
+    if (!userDetails?.projects) return [];
 
-  // Fetch chat sessions
+    return [...userDetails.projects].sort((a, b) => {
+      const dateA = new Date(a.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || 0).getTime();
+      return dateB - dateA;
+    });
+  }, [userDetails?.projects]);
+
+  // Fetch chat sessions - only when user changes, not on every render
   useEffect(() => {
     const fetchChatSessions = async () => {
       if (user?._id) {
@@ -395,17 +408,14 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
             `${apiURL}/api/chat-sessions/user/${user._id}`
           );
           setChatSessions(response.data.sessions || []);
-
         } catch (error) {
           console.error("Failed to fetch chat sessions:", error);
         }
       }
     };
 
-   
-      fetchChatSessions();
-    
-  }, [user]);
+    fetchChatSessions();
+  }, [user?._id, apiURL]);
 
   const handleOpenPopup = () => {
     setIsSettingOpen(true);
@@ -419,31 +429,27 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
     setShowReportModal(true);
   };
 
-  const isToday = (date) => {
-    const today = new Date();
-    const chatDate = new Date(date);
-    return (
-      today.getDate() === chatDate.getDate() &&
-      today.getMonth() === chatDate.getMonth() &&
-      today.getFullYear() === chatDate.getFullYear()
+  // Memoize filtered projects to avoid recalculating on every render
+  const { todayProjects, olderProjects } = useMemo(() => {
+    const today = projects.filter(
+      (project) => project.createdAt && isToday(project.createdAt)
     );
-  };
+    const older = projects.filter(
+      (project) => project.createdAt && !isToday(project.createdAt)
+    );
+    return { todayProjects: today, olderProjects: older };
+  }, [projects]);
 
-  const todayProjects = chatHistory.filter(
-    (project) => project.createdAt && isToday(project.createdAt)
-  );
-
-  const olderProjects = chatHistory.filter(
-    (project) => project.createdAt && !isToday(project.createdAt)
-  );
-
-  const todayChats = chatSessions.filter(
-    (session) => session.updatedAt && isToday(session.updatedAt)
-  );
-
-  const olderChats = chatSessions.filter(
-    (session) => session.updatedAt && !isToday(session.updatedAt)
-  );
+  // Memoize filtered chat sessions
+  const { todayChats, olderChats } = useMemo(() => {
+    const today = chatSessions.filter(
+      (session) => session.updatedAt && isToday(session.updatedAt)
+    );
+    const older = chatSessions.filter(
+      (session) => session.updatedAt && !isToday(session.updatedAt)
+    );
+    return { todayChats: today, olderChats: older };
+  }, [chatSessions]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -616,7 +622,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
                           <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
                             Today
                           </h3>
-                          {todayProjects.reverse().map((project) => (
+                          {todayProjects.map((project) => (
                             <button
                               key={project._id}
                               onClick={() => {
@@ -639,7 +645,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
                           <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
                             Last 30 days
                           </h3>
-                          {olderProjects.reverse().map((project) => (
+                          {olderProjects.map((project) => (
                             <button
                               key={project._id}
                               className="w-full flex items-center justify-between rounded-lg bg-gray-100 dark:bg-zinc-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"

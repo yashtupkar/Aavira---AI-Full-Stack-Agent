@@ -41,12 +41,7 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
         `${apiURL}/api/deploy/netlify/${sessionId}`
       );
 
-      // In a real implementation, you would get the URL from the response
-      setDeploymentUrl(
-        `https://${projectData?.projectTitle
-          ?.toLowerCase()
-          .replace(/\s+/g, "-")}.netlify.app`
-      );
+      setDeploymentUrl(response?.data?.siteUrl || "");
 
       setDeployComplete(true);
       toast.success("Project deployed to Netlify successfully");

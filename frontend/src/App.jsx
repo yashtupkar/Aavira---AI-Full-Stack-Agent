@@ -48,7 +48,9 @@ import ActivityLogs from "./pages/AdminPages/ActivityLog";
 import JoinWaitListPage from "./pages/JoinWaitListPage";
 import EnterpriseContact from "./pages/EnterpriseSalesForm";
 import AdminOpenrouterDashboard from "./pages/AdminPages/AdminOpenrouterDashboard";
+import TokenUsageManagement from "./pages/AdminPages/TokenUsageManagement";
 import StreamingCodeGenerator from "./pages/StreamingCodeGemerator";
+import InviteAccept from "./pages/InviteAccept";
 
 const App = () => {
   return (
@@ -73,10 +75,21 @@ const AppContent = () => {
 
   const isWorkspacePage = location.pathname.startsWith("/workspace/");
 
+  // Routes where AppSideBar should NOT be shown
+  const hideSidebarRoutes = [
+    "/login",
+    "/signup",
+    "/admin-login",
+    "/reset-password",
+    "/verify-account",
+  ];
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  const shouldShowSidebar = !hideSidebarRoutes.includes(location.pathname) && !isAdminRoute;
+
   return (
     <>
       <Toaster />
-       <AppSideBar />
+    
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -87,6 +100,7 @@ const AppContent = () => {
         <Route path="/auth/github/callback" element={<AuthSuccess />} />
         <Route path="/workspace/:sessionId" element={<WorkspacePage />} />
         <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/invite/accept" element={<InviteAccept />} />
         <Route path="/report-abuse" element={<ReportAbuse />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-conditions" element={<TermsConditions />} />
@@ -120,6 +134,10 @@ const AppContent = () => {
           <Route
             path="openrouter-dashboard"
             element={<AdminOpenrouterDashboard />}
+          />
+          <Route
+            path="token-usage"
+            element={<TokenUsageManagement />}
           />
         </Route>
         <Route path="/faq" element={<FAQ />} />

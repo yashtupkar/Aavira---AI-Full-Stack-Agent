@@ -750,13 +750,16 @@
 
 const axios = require("axios");
 const { PassThrough } = require("stream");
+const { logUsageFromStream } = require("./TokenManagementService");
 
 const ChatResponse = async (
   userPrompt,
   model,
   stream = false,
   includeInHistory = true,
-  conversationHistory = [] // Add conversationHistory parameter
+  conversationHistory = [], // Add conversationHistory parameter
+  userId = null, // Add userId parameter
+  sessionId = null // Add sessionId parameter
 ) => {
   const API_KEY = process.env.OPENROUTER_API_KEY;
 
@@ -854,7 +857,10 @@ PRIVACY:
         baseRequestConfig,
         axiosConfig,
         currentConversationHistory,
-        includeInHistory
+        includeInHistory,
+        userId,
+        sessionId,
+        model
       );
     } else {
       return await handleNonStreamingResponse(
@@ -862,7 +868,10 @@ PRIVACY:
         baseRequestConfig,
         axiosConfig,
         currentConversationHistory,
-        includeInHistory
+        includeInHistory,
+        userId,
+        sessionId,
+        model
       );
     }
   } catch (error) {
@@ -896,7 +905,10 @@ async function handleStreamingResponse(
   requestConfig,
   axiosConfig,
   conversationHistory,
-  includeInHistory
+  includeInHistory,
+  userId = null,
+  sessionId = null,
+  model = null
 ) {
   const responseStream = new PassThrough();
   let fullResponse = "";
@@ -1006,6 +1018,21 @@ async function handleStreamingResponse(
         requestConfig.model
       );
 
+      // Log token usage asynchronously
+      if (usageData && userId) {
+        logUsageFromStream(usageData, {
+          userId: userId,
+          model: requestConfig.model || model,
+          projectId: null,
+          sessionId: sessionId,
+          requestType: "chat",
+          endpoint: "ChatAssistant",
+          metadata: {
+            streamed: true,
+          },
+        });
+      }
+
       // Send final message with usage data
       const finalMessage = {
         type: "complete",
@@ -1037,7 +1064,10 @@ async function handleNonStreamingResponse(
   requestConfig,
   axiosConfig,
   conversationHistory,
-  includeInHistory
+  includeInHistory,
+  userId = null,
+  sessionId = null,
+  model = null
 ) {
   const response = await axios.post(apiUrl, requestConfig, axiosConfig);
   const responseData = response.data;
@@ -1061,6 +1091,21 @@ async function handleNonStreamingResponse(
 
   // Calculate credit cost
   const creditCost = calculateCreditCost(usage, requestConfig.model);
+
+  // Log token usage asynchronously
+  if (usage && userId && (usage.prompt_tokens || usage.completion_tokens)) {
+    logUsageFromStream(usage, {
+      userId: userId,
+      model: requestConfig.model || model,
+      projectId: null,
+      sessionId: sessionId,
+      requestType: "chat",
+      endpoint: "ChatAssistant",
+      metadata: {
+        streamed: false,
+      },
+    });
+  }
 
   return {
     success: true,

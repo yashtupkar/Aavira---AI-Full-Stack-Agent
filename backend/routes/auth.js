@@ -1261,12 +1261,9 @@ router.post("/admin-signin", async (req, res) => {
   try {
     const { email } = req.body;
 
-    console.log("Admin signin attempt for email:", email);
-
     // Check if admin exists
     const admin = await User.findOne({ email });
     if (!admin || admin.role !== "admin") {
-      console.log("Admin not found or unauthorized:", email);
       return res.status(404).json({
         success: false,
         error: "Unauthorized access",
@@ -1280,7 +1277,6 @@ router.post("/admin-signin", async (req, res) => {
     admin.verifyOtp = otp;
     admin.verifyOtpExpireAt = otpExpiry;
     await admin.save();
-    console.log("OTP saved to admin record");
 
     // Send OTP via Brevo API
     await sendEmail(
@@ -1290,7 +1286,6 @@ router.post("/admin-signin", async (req, res) => {
         .replace("{{email}}", admin.email)
         .replace("{{expiry}}", "10 minutes")
     );
-    console.log("OTP email sent to admin:", admin.email);
 
     const safeAdmin = admin.toObject();
     delete safeAdmin.password;
@@ -1303,8 +1298,6 @@ router.post("/admin-signin", async (req, res) => {
     delete safeAdmin.isAccountVerified;
     delete safeAdmin.avatar;
     delete safeAdmin.projects;
-
-    console.log("Admin signin process completed for:", email);
 
     res.json({
       success: true,
@@ -1457,9 +1450,17 @@ router.get("/user/:id", async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
+    // Optimize project population - only fetch fields needed for sidebar
     const user = await User.findById(id)
       .populate("subscription")
-      .populate("projects");
+      .populate({
+        path: "projects",
+        select: "_id sessionId projectTitle createdAt", // Only fetch essential fields
+        options: {
+          sort: { createdAt: -1 }, // Sort by newest first
+          limit: 50, // Limit to 50 most recent projects
+        },
+      });
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });

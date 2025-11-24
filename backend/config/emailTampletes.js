@@ -236,6 +236,43 @@ const EMAIL_VERIFY_TEMPLATE = `
 </html>
 `;
 
+// Simple collaborator invitation template (reuses design tokens from other templates)
+const COLLAB_INVITE_TEMPLATE = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevPlex Invitation</title>
+  <style>
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin:0; padding:0; background:#F8F9FA; color:#111827; }
+    .wrapper { max-width:600px; margin:24px auto; background:#fff; border:1px solid #E5E7EB; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+    .header { padding:24px; border-bottom:1px solid #E5E7EB; }
+    .content { padding:24px; }
+    .btn { display:inline-block; background:#4F46E5; color:#ffffff !important; padding:12px 18px; border-radius:8px; text-decoration:none; font-weight:600; }
+    .muted { color:#6B7280; font-size:14px; }
+    .footer { padding:20px 24px; background:#FAFBFC; font-size:12px; color:#6B7280; border-top:1px solid #E5E7EB; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <img src="https://devplex.in/assets/DevplexLogo.png" alt="DevPlex" style="height:40px; border-radius:8px" />
+    </div>
+    <div class="content">
+      <h2 style="margin:0 0 8px">You're invited to collaborate</h2>
+      <p class="muted" style="margin:0 0 16px">{{inviterName}} invited <strong>{{inviteeEmail}}</strong> to join <strong>{{projectTitle}}</strong> as a <strong>{{role}}</strong>.</p>
+      <p style="margin:0 0 16px">Click the button below to accept the invitation. It will expire in {{expiresIn}}.</p>
+      <p style="margin:0 0 20px "><a class="btn" href="{{acceptUrl}}">Accept invitation</a></p>
+      <p class="muted">If you weren't expecting this invitation, you can ignore this email.</p>
+    </div>
+    <div class="footer">
+      Need help? Contact <a href="mailto:support@devplex.com">support@devplex.com</a>
+    </div>
+  </div>
+</body>
+</html>`;
+
 const PASSWORD_RESET_TEMPLATE = `
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -1284,4 +1321,5 @@ module.exports = {
   ADMIN_VERIFY_TEMPLATE,
   JOIN_WAITING_LIST_TEMPLATE,
   NEW_USER_WELCOME_TEMPLATE,
+  COLLAB_INVITE_TEMPLATE,
 };

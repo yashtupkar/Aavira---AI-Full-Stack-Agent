@@ -1,4 +1,3 @@
-import axios from "axios";
 import {
   PlusCircle,
   Zap,
@@ -10,66 +9,27 @@ import {
   Diamond,
   RefreshCw,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { userData } from "../../context/UserDetailContext";
 
 const TokenCounter = () => {
   const [showPopup, setShowPopup] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
-  const apiURL = import.meta.env.VITE_BASE_URL;
-  const [subscriptionDetails, setSubscriptionDetails] = useState(null);
+  const { userDetails, refetchUser } = userData();
   const popupRef = useRef(null);
 
-  const fetchSubscription = async (isRefresh = false) => {
-    try {
-      const token = localStorage.getItem("token");
+  // Loading state: only while user is present but userDetails not yet loaded
+  const isLoading = !!user && !userDetails;
 
-      if (!token || !user?._id) {
-        setSubscriptionDetails(null);
-        setIsLoading(false);
-        return;
-      }
-
-      if (isRefresh) {
-        setIsRefreshing(true);
-      } else {
-        setIsLoading(true);
-      }
-
-      const response = await axios.get(
-        `${apiURL}/api/subscription/my-subscription`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.data && response.data.success) {
-        setSubscriptionDetails(response.data.data);
-      } else {
-        setSubscriptionDetails(null);
-      }
-    } catch (error) {
-      console.error("Error fetching subscription details:", error);
-      setSubscriptionDetails(null);
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    if (user?._id) {
-      fetchSubscription();
-    } else {
-      setIsLoading(false);
-    }
-  }, [user?._id]);
+  // Use memoized subscription from user context to avoid re-renders
+  // Use the same logic as Dropdown.jsx - check both userDetails and user
+  const subscriptionDetails = useMemo(() => {
+    return userDetails?.subscription || user?.subscription || null;
+  }, [userDetails?.subscription, user?.subscription]);
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -136,29 +96,19 @@ const TokenCounter = () => {
     planName === "buisness" || planName === "busines" ? "business" : planName;
   const colors = planColors[currentPlan] || planColors.free;
 
-  // Debug: Log plan details to console (remove in production)
-  if (process.env.NODE_ENV === "development") {
-    console.log("Plan Debug:", {
-      rawPlan,
-      planName,
-      currentPlan,
-      hasColors: !!colors,
-      hasIcon: currentPlan === "business",
-    });
-  }
-
-  // Calculate token usage and percentage
+  // Calculate token usage and percentage - use the same logic as Dropdown.jsx
   const tokensUsed = subscriptionDetails?.tokensUsed || 0;
-  const tokensAllocated =
-    subscriptionDetails?.tokensAllocated ||
-    (currentPlan === "free" ? 500000 : 0);
-  const availableTokens = Math.max(0, tokensAllocated - tokensUsed);
+  const tokensAllocated = subscriptionDetails?.tokensAllocated || 500000;
+  // Prefer remainingTokens field if available, otherwise calculate
+  const remainingTokens =
+    subscriptionDetails?.remainingTokens ?? tokensAllocated - tokensUsed;
+  const availableTokens = Math.max(0, remainingTokens);
   const usagePercentage =
     tokensAllocated > 0
       ? Math.min(100, (tokensUsed / tokensAllocated) * 100)
       : 0;
 
-  // Format large numbers with K/M suffix
+  // Format large numbers with K/M suffix - use the same logic as Dropdown.jsx
   const formatTokens = (num) => {
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + "M";
@@ -166,7 +116,7 @@ const TokenCounter = () => {
     if (num >= 1000) {
       return (num / 1000).toFixed(1) + "K";
     }
-    return num;
+    return num?.toString() || "0";
   };
 
   // Don't render if no user
@@ -261,9 +211,15 @@ const TokenCounter = () => {
               </div>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation();
-                    fetchSubscription(true);
+                    if (!refetchUser) return;
+                    try {
+                      setIsRefreshing(true);
+                      await refetchUser();
+                    } finally {
+                      setIsRefreshing(false);
+                    }
                   }}
                   disabled={isRefreshing}
                   className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -347,7 +303,7 @@ const TokenCounter = () => {
             {currentPlan !== "enterprise" && (
               <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex items-start gap-2 mb-3">
-                  <Gem className="w-4 h-4 mt-0.5 text-purple-500 dark:text-purple-400 flex-shrink-0" />
+                  <Gem className="w-4 h-4 mt-0.5 text-purple-500 dark:text-purple-400 shrink-0" />
                   <p className="text-xs text-gray-600 dark:text-gray-300">
                     {currentPlan === "free"
                       ? "Upgrade to Starter for more tokens and premium features!"

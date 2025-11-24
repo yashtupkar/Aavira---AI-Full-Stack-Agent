@@ -1,6 +1,5 @@
 const Subscription = require("../models/Subscription");
 
-
 const checkUserTokens = async (userId, requiredTokens = 0) => {
   try {
     if (!userId) {
@@ -88,7 +87,6 @@ const checkUserTokens = async (userId, requiredTokens = 0) => {
   }
 };
 
-
 const deductUserTokens = async (
   userId,
   subscription,
@@ -111,16 +109,6 @@ const deductUserTokens = async (
       },
       { new: true } // Return the updated document
     );
-
-    console.log("✅ Tokens deducted:", {
-      userId,
-      tokensDeducted: tokensUsed,
-      previousTotal: subscription.tokensUsed,
-      newTotal: result.tokensUsed,
-      remainingTokens: result.remainingTokens,
-      model: usageData.model || "unknown",
-      timestamp: new Date().toISOString(),
-    });
 
     return { success: true };
   } catch (error) {

@@ -2,6 +2,7 @@ import React from "react";
 
 const CustomAvatar = ({
   user,
+  src,
   size = "small",
   showStatus = false,
   isOnline = false,
@@ -22,26 +23,40 @@ const CustomAvatar = ({
   };
 
   // Color gradients based on initial
+  // Soft, simple colors for avatars - 26 unique colors for A-Z
   const getColorClasses = () => {
     const initial = getInitial();
-    const colors = [
-      "bg-gradient-to-br from-purple-500 to-indigo-600",
-      "bg-gradient-to-br from-pink-500 to-rose-500",
-      "bg-gradient-to-br from-blue-400 to-cyan-400",
-      "bg-gradient-to-br from-green-400 to-emerald-500",
-      "bg-gradient-to-br from-red-400 to-orange-500",
-      "bg-gradient-to-br from-cyan-300 to-blue-400",
-      "bg-gradient-to-br from-purple-400 to-pink-400",
-      "bg-gradient-to-br from-teal-400 to-green-500",
-      "bg-gradient-to-br from-orange-400 to-amber-500",
-      "bg-gradient-to-br from-indigo-400 to-purple-500",
-      "bg-gradient-to-br from-violet-500 to-purple-600",
-      "bg-gradient-to-br from-blue-500 to-cyan-500",
-    ];
+    const colorMap = {
+      A: "bg-blue-400",
+      B: "bg-green-400",
+      C: "bg-purple-400",
+      D: "bg-pink-400",
+      E: "bg-indigo-400",
+      F: "bg-teal-400",
+      G: "bg-orange-400",
+      H: "bg-cyan-400",
+      I: "bg-rose-400",
+      J: "bg-lime-400",
+      K: "bg-violet-400",
+      L: "bg-amber-400",
+      M: "bg-sky-400",
+      N: "bg-emerald-400",
+      O: "bg-fuchsia-400",
+      P: "bg-yellow-400",
+      Q: "bg-red-400",
+      R: "bg-blue-500",
+      S: "bg-green-500",
+      T: "bg-purple-500",
+      U: "bg-pink-500",
+      V: "bg-indigo-500",
+      W: "bg-teal-500",
+      X: "bg-slate-400",
+      Y: "bg-orange-500",
+      Z: "bg-cyan-500",
+      "?": "bg-gray-400",
+    };
 
-    // Consistent color based on character code
-    const charCode = initial.charCodeAt(0);
-    return colors[charCode % colors.length] || colors[0];
+    return colorMap[initial] || colorMap["?"];
   };
 
   // Size classes
@@ -75,18 +90,42 @@ const CustomAvatar = ({
   const sizeClasses = getSizeClasses();
   const statusSize = getStatusSize();
 
+  // Prefer provided src, else user's avatar field, else no image
+  const imageSrc =
+    src || (typeof user === "object" && user?.avatar ? user.avatar : null);
+  const altText =
+    typeof user === "object"
+      ? user?.name || user?.email || "User"
+      : typeof user === "string"
+      ? user
+      : "User";
+
   return (
     <div
       className={`
         relative inline-flex items-center justify-center 
-        rounded-xl text-white font-semibold uppercase 
+        rounded-full text-white font-semibold uppercase 
         shadow-lg hover:shadow-xl transition-all duration-300 
-        hover:-translate-y-0.5 cursor-pointer
-        ${colorClasses} ${sizeClasses} ${className}
+        hover:-translate-y-0.5 cursor-pointer overflow-hidden
+        ${
+          imageSrc ? "bg-transparent" : colorClasses
+        } ${sizeClasses} ${className}
       `}
       onClick={onClick}
     >
-      <span className="select-none">{initial}</span>
+      {imageSrc ? (
+        <img
+          src={imageSrc}
+          alt={altText}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            // Fallback to initials if image fails to load
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      ) : (
+        <span className="select-none">{initial}</span>
+      )}
 
       {showStatus && (
         <span
