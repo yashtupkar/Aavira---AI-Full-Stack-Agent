@@ -22,6 +22,7 @@ import Footer from "./Footer";
 import Layout from "../../layout/layout";
 import { userData } from "../../context/UserDetailContext";
 import DeleteProjectModal from "../modals/DeleteModal";
+import CustomAvatar from "./CustomAvatar";
 
 // Helper function to check if date is today (pure function)
 const isToday = (date) => {
@@ -35,7 +36,7 @@ const isToday = (date) => {
   );
 };
 
-const ProjectCard = ({ project, onClick, index, viewMode, onDelete }) => {
+const ProjectCard = ({ project, onClick, index, viewMode, onDelete, isShared }) => {
   const formattedDate = new Date(project.createdAt || 0).toLocaleDateString(
     "en-US",
     {
@@ -79,8 +80,10 @@ const ProjectCard = ({ project, onClick, index, viewMode, onDelete }) => {
         className="group relative flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all hover:border-blue-500/30 hover:shadow-md dark:border-white/5 dark:bg-white/5 dark:hover:bg-white/10"
       >
         <div className="flex items-center gap-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-            <FolderOpen size={20} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 overflow-hidden">
+         
+              <FolderOpen size={20} />
+            
           </div>
           <div>
             <h3 className="font-medium text-gray-900 dark:text-white">
@@ -103,6 +106,69 @@ const ProjectCard = ({ project, onClick, index, viewMode, onDelete }) => {
             </span>
           </div>
           
+          {!isShared && (
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={handleMenuClick}
+                className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                <MoreVertical size={18} />
+              </button>
+              
+              <AnimatePresence>
+                {showMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: 5 }}
+                    className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900"
+                  >
+                    <button
+                      onClick={handleDeleteClick}
+                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
+                    >
+                      <Trash2 size={14} />
+                      Delete
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.05 }}
+      whileHover={{ y: -5, scale: 1.02 }}
+      onClick={onClick}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl dark:bg-white/5 dark:backdrop-blur-md dark:hover:bg-white/10 ${
+        isShared 
+          ? "border-purple-200 hover:border-purple-500/30 hover:shadow-purple-500/10 dark:border-purple-500/20" 
+          : "border-gray-200 hover:border-blue-500/30 hover:shadow-blue-500/10 dark:border-white/10"
+      }`}
+    >
+      <div className={`absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${
+        isShared 
+          ? "bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5" 
+          : "bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5"
+      }`} />
+      
+      <div className="relative z-10 mb-4 flex items-start justify-between">
+        <div className={`flex h-12 w-12 items-center justify-center rounded-xl ring-1 transition-all duration-300 group-hover:scale-110 dark:ring-white/10 ${
+          isShared
+            ? "bg-purple-50 text-purple-600 ring-purple-100 group-hover:bg-purple-100 dark:bg-purple-500/10 dark:text-purple-400 dark:group-hover:from-purple-500/20 dark:group-hover:to-pink-500/20 dark:group-hover:text-purple-300"
+            : "bg-blue-50 text-blue-600 ring-blue-100 group-hover:bg-blue-100 dark:bg-gradient-to-br dark:from-blue-500/10 dark:to-purple-500/10 dark:text-blue-400 dark:group-hover:from-blue-500/20 dark:group-hover:to-purple-500/20 dark:group-hover:text-blue-300"
+        }`}>
+          <FolderOpen size={24} />
+        </div>
+        
+        {!isShared && (
           <div className="relative" ref={menuRef}>
             <button
               onClick={handleMenuClick}
@@ -130,54 +196,7 @@ const ProjectCard = ({ project, onClick, index, viewMode, onDelete }) => {
               )}
             </AnimatePresence>
           </div>
-        </div>
-      </motion.div>
-    );
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.05 }}
-      whileHover={{ y: -5, scale: 1.02 }}
-      onClick={onClick}
-      className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/10 dark:border-white/10 dark:bg-white/5 dark:backdrop-blur-md dark:hover:bg-white/10"
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-      
-      <div className="relative z-10 mb-4 flex items-start justify-between">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-100 dark:bg-gradient-to-br dark:from-blue-500/10 dark:to-purple-500/10 dark:text-blue-400 dark:ring-white/10 dark:group-hover:from-blue-500/20 dark:group-hover:to-purple-500/20 dark:group-hover:text-blue-300">
-          <FolderOpen size={24} />
-        </div>
-        
-        <div className="relative" ref={menuRef}>
-          <button
-            onClick={handleMenuClick}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-white"
-          >
-            <MoreVertical size={18} />
-          </button>
-          
-          <AnimatePresence>
-            {showMenu && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 5 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 5 }}
-                className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900"
-              >
-                <button
-                  onClick={handleDeleteClick}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
-                >
-                  <Trash2 size={14} />
-                  Delete
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        )}
       </div>
 
       <div className="relative z-10 mb-4">
@@ -192,14 +211,29 @@ const ProjectCard = ({ project, onClick, index, viewMode, onDelete }) => {
 
       <div className="relative z-10 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-white/5">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
-            <Code2 size={10} />
-            <span>React</span>
-          </div>
-          <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
-            <Terminal size={10} />
-            <span>Node</span>
-          </div>
+          {isShared && project.collaborators?.length > 0 ? (
+            <div className="flex items-center -space-x-2">
+              {project.collaborators.map((collab, i) => (
+                <CustomAvatar
+                  key={collab._id || i}
+                  user={collab.userId}
+                  size="small"
+                  className="ring-2 ring-white dark:ring-zinc-900"
+                />
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
+                <Code2 size={10} />
+                <span>React</span>
+              </div>
+              <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
+                <Terminal size={10} />
+                <span>Node</span>
+              </div>
+            </>
+          )}
         </div>
         
         <div className="rounded-full border border-gray-200 bg-gray-50 p-1.5 text-gray-400 transition-all duration-300 group-hover:border-blue-200 group-hover:bg-blue-50 group-hover:text-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:group-hover:border-blue-500/30 dark:group-hover:bg-blue-500/10 dark:group-hover:text-blue-300">
@@ -305,23 +339,51 @@ export default function MyProjects() {
       const dateB = new Date(b.createdAt || 0).getTime();
       return dateB - dateA;
     });
+    
   }, [userDetails?.projects]);
 
-  const filteredProjects = useMemo(() => {
-    return projects.filter(project => 
+  const { ownedProjects, sharedProjects } = useMemo(() => {
+    const owned = [];
+    const shared = [];
+    
+    projects.forEach(project => {
+      // Check ownership
+      // project.userId is now populated object
+      const ownerId = project.userId?._id || project.userId; // Handle populated or not
+      const isOwner = String(ownerId) === String(user?._id);
+      
+      if (isOwner) {
+        owned.push(project);
+      } else {
+        shared.push(project);
+      }
+    });
+    console.log(shared);
+    
+    return { ownedProjects: owned, sharedProjects: shared };
+  }, [projects, user?._id]);
+
+  const filteredOwnedProjects = useMemo(() => {
+    return ownedProjects.filter(project => 
       (project.projectTitle || "Untitled Project").toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [projects, searchQuery]);
+  }, [ownedProjects, searchQuery]);
+
+  const filteredSharedProjects = useMemo(() => {
+    return sharedProjects.filter(project => 
+      (project.projectTitle || "Untitled Project").toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [sharedProjects, searchQuery]);
 
   const { todayProjects, olderProjects } = useMemo(() => {
-    const today = filteredProjects.filter(
+    const today = filteredOwnedProjects.filter(
       (project) => project.createdAt && isToday(project.createdAt)
     );
-    const older = filteredProjects.filter(
+    const older = filteredOwnedProjects.filter(
       (project) => project.createdAt && !isToday(project.createdAt)
     );
     return { todayProjects: today, olderProjects: older };
-  }, [filteredProjects]);
+  }, [filteredOwnedProjects]);
 
   const handleDeleteProject = (projectId) => {
     setProjectToDelete(projectId);
@@ -460,7 +522,7 @@ export default function MyProjects() {
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              {filteredProjects.length === 0 ? (
+              {filteredOwnedProjects.length === 0 && filteredSharedProjects.length === 0 ? (
                 <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 dark:border-zinc-700">
                   <div className="mb-4 rounded-full bg-gray-100 p-4 dark:bg-zinc-800">
                     <Search className="h-8 w-8 text-gray-400 dark:text-zinc-500" />
@@ -469,6 +531,29 @@ export default function MyProjects() {
                 </div>
               ) : (
                 <div className="space-y-12">
+                  {filteredSharedProjects.length > 0 && (
+                    <section>
+                      <div className="mb-4 flex items-center gap-2">
+                        <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
+                        <h2 className="text-sm font-medium uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+                          Shared with me
+                        </h2>
+                      </div>
+                      <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
+                        {filteredSharedProjects.map((project, index) => (
+                          <ProjectCard
+                            key={project._id || project.sessionId}
+                            project={project}
+                            index={index}
+                            viewMode={viewMode}
+                            onClick={() => navigate(`/workspace/${project.sessionId}`)}
+                            onDelete={handleDeleteProject}
+                            isShared={true}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  )}
                   {todayProjects.length > 0 && (
                     <section>
                       <div className="mb-4 flex items-center gap-2">

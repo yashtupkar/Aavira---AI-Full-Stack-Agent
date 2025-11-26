@@ -69,6 +69,14 @@ export const UserProvider = ({ children }) => {
     return true;
   };
 
+  const collaboratedProjectsEqual = (proj1, proj2) => {
+    if (!proj1 && !proj2) return true;
+    if (!proj1 || !proj2) return false;
+    if (proj1.length !== proj2.length) return false;
+    // Simple length check for now, can be more detailed if needed
+    return JSON.stringify(proj1) === JSON.stringify(proj2);
+  };
+
   const fetchUser = async () => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) return;

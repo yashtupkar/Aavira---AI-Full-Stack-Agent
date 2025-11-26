@@ -853,9 +853,8 @@ router.post("/github-login", async (req, res) => {
       userId: user._id,
       username: user.username || user.name || user.email,
       activity: "LOGIN",
-      description: `${
-        user.username || user.name || user.email
-      } logged in via GitHub`,
+      description: `${user.username || user.name || user.email
+        } logged in via GitHub`,
       status: "success",
     });
 
@@ -1163,9 +1162,8 @@ router.post("/sign-in", async (req, res) => {
           userId: user._id,
           username: user.username || user.email,
           activity: "LOGIN",
-          description: `${
-            user.username || user.email
-          } failed to login (invalid credentials)`,
+          description: `${user.username || user.email
+            } failed to login (invalid credentials)`,
           status: "failed",
         });
       }
@@ -1229,9 +1227,8 @@ router.post("/sign-in", async (req, res) => {
           userId: failedUser._id,
           username: failedUser.username || failedUser.email,
           activity: "LOGIN",
-          description: `${
-            failedUser.username || failedUser.email
-          } login attempt failed due to server error`,
+          description: `${failedUser.username || failedUser.email
+            } login attempt failed due to server error`,
           status: "failed",
         });
       }
@@ -1450,12 +1447,23 @@ router.get("/user/:id", async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
+
     // Optimize project population - only fetch fields needed for sidebar
     const user = await User.findById(id)
       .populate("subscription")
       .populate({
         path: "projects",
-        select: "_id sessionId projectTitle createdAt", // Only fetch essential fields
+        select: "_id sessionId projectTitle createdAt userId collaborators", // Include collaborators
+        populate: [
+          {
+            path: "userId",
+            select: "name avatar email" // Populate owner details
+          },
+          {
+            path: "collaborators.userId",
+            select: "name avatar email" // Populate collaborator details
+          }
+        ],
         options: {
           sort: { createdAt: -1 }, // Sort by newest first
           limit: 50, // Limit to 50 most recent projects
