@@ -1,300 +1,27 @@
-// import { useState, useEffect } from "react";
-// import { Folder, ChevronRight, ChevronDown, MessageSquareWarning, MessageSquare } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
-// import { useSelector } from "react-redux";
-// import axios from "axios";
-
-// import Layout from "../../layout/layout"
-
-// export default function MyProjects() {
-//       const navigate = useNavigate();
-//       const { user } = useSelector((state) => state.auth);
-//       const [chatHistory, setChatHistory] = useState([]);
-//       const apiURL = import.meta.env.VITE_BASE_URL;
-//       const [isLoading, setIsLoading] = useState(true);
-
-//       useEffect(() => {
-//         if (user?._id) {
-//           const fetchAllChats = async () => {
-//             try {
-//               const response = await axios.get(
-//                 `${apiURL}/api/chatHistory/${user._id}`
-//               );
-//                 setChatHistory(response.data);
-//                 setIsLoading(false);
-//             } catch (error) {
-//               console.error("Error fetching chat history:", error);
-//             }
-//           };
-//           fetchAllChats();
-//         }
-//       }, [user, apiURL]);
-
-//       const isToday = (date) => {
-//         const today = new Date();
-//         const chatDate = new Date(date);
-//         return (
-//           today.getDate() === chatDate.getDate() &&
-//           today.getMonth() === chatDate.getMonth() &&
-//           today.getFullYear() === chatDate.getFullYear()
-//         );
-//       };
-
-//       const todayChats = chatHistory.filter(
-//         (chat) =>
-//           chat.messages?.length > 0 &&
-//           isToday(chat.messages[chat.messages.length - 1]?.timestamp)
-//       );
-
-//       const olderChats = chatHistory.filter(
-//         (chat) =>
-//           chat.messages?.length > 0 &&
-//           !isToday(chat.messages[chat.messages.length - 1]?.timestamp)
-//       );
-
-//   // Sample project data
-
-//   return (
-//     <Layout>
-//       <div className="w-full max-w-5xl mx-auto pt-20 p-6 bg-transparent rounded-lg shadow dark:shadow-gray-800/20">
-//         <div className="space-y-3">
-//           {isLoading ? (
-//             <div className="flex justify-center items-center py-20">
-//               <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
-//             </div>
-//           ) : (
-//             <>
-//               {todayChats.length === 0 && olderChats.length === 0 ? (
-//                 <div className="flex flex-col items-center justify-center min-h-[400px] p-6 text-center">
-//                   {/* Icon with subtle animation */}
-//                   <div className="relative mb-6">
-//                     <div className="absolute inset-0 bg-blue-100 dark:bg-blue-900/20 rounded-full animate-pulse"></div>
-//                     <MessageSquareWarning
-//                       size={48}
-//                       className="relative text-blue-500 dark:text-blue-400 mb-2 transform hover:scale-110 transition-transform duration-200"
-//                     />
-//                   </div>
-
-//                   {/* Text content */}
-//                   <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">
-//                     No Projects Generated Yet
-//                   </h3>
-//                   <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md">
-//                     Start by creating your first React project. Generate
-//                     beautiful, functional code with AI assistance.
-//                   </p>
-
-//                   {/* Generate Button */}
-//                   <button
-//                     onClick={navigate("/")} // Your generate function
-//                     className="group relative inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
-//                   >
-//                     {/* Sparkle icon */}
-//                     <svg
-//                       className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-200"
-//                       fill="none"
-//                       stroke="currentColor"
-//                       viewBox="0 0 24 24"
-//                     >
-//                       <path
-//                         strokeLinecap="round"
-//                         strokeLinejoin="round"
-//                         strokeWidth={2}
-//                         d="M13 10V3L4 14h7v7l9-11h-7z"
-//                       />
-//                     </svg>
-//                     Generate First Project
-//                     {/* Hover effect background */}
-//                     <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg"></span>
-//                   </button>
-
-//                   {/* Tips section */}
-//                   <div className="mt-8 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
-//                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 font-medium">
-//                       💡 Pro Tip:
-//                     </p>
-//                     <p className="text-xs text-gray-500 dark:text-gray-500">
-//                       Describe your project in detail for better results.
-//                       Include features, styling preferences, and any specific
-//                       requirements.
-//                     </p>
-//                   </div>
-//                 </div>
-//               ) : (
-//                 <div className="space-y-4">
-//                   {todayChats.length > 0 && (
-//                     <div className="space-y-2">
-//                       <h3 className="text-gray-500 dark:text-gray-400 px-2">
-//                         Recent Projects
-//                       </h3>
-//                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-//                         {todayChats.reverse().map((chat) => (
-//                           <div
-//                             key={chat._id}
-//                             className="w-full rounded-lg bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors border border-gray-200 dark:border-gray-700 shadow-md"
-//                           >
-//                             <button
-//                               onClick={() => {
-//                                 navigate(`/workspace/${chat.sessionId}`);
-//                                 setIsSidebarOpen(false);
-//                               }}
-//                               className="w-full cursor-pointer flex items-center justify-between p-3"
-//                             >
-//                               <div className="flex items-center gap-3">
-//                                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900">
-//                                   <Folder
-//                                     size={18}
-//                                     className="text-blue-600 dark:text-blue-400"
-//                                   />
-//                                 </div>
-//                                 <div className="flex flex-col items-start">
-//                                   <span className="font-medium text-gray-800 dark:text-gray-200 text-sm truncate max-w-[160px]">
-//                                     {chat.messages.find(
-//                                       (msg) => msg.role === "user"
-//                                     )?.content || "New Chat"}
-//                                   </span>
-//                                   <span className="text-xs text-gray-500 dark:text-gray-400">
-//                                     Chat • {new Date().toLocaleDateString()}
-//                                   </span>
-//                                 </div>
-//                               </div>
-//                               <div className="flex items-center gap-2">
-//                                 <div className="flex -space-x-2">
-//                                   <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-600 border-2 border-white dark:border-gray-800 flex items-center justify-center text-xs text-gray-700 dark:text-gray-300">
-//                                     U
-//                                   </div>
-//                                 </div>
-//                                 <button
-//                                   className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-//                                   onClick={(e) => {
-//                                     e.stopPropagation();
-//                                     /* Add your options menu logic here */
-//                                   }}
-//                                 >
-//                                   <svg
-//                                     width="16"
-//                                     height="16"
-//                                     viewBox="0 0 16 16"
-//                                     fill="none"
-//                                     xmlns="http://www.w3.org/2000/svg"
-//                                   >
-//                                     <path
-//                                       d="M8 3C8.55228 3 9 2.55228 9 2C9 1.44772 8.55228 1 8 1C7.44772 1 7 1.44772 7 2C7 2.55228 7.44772 3 8 3Z"
-//                                       fill="currentColor"
-//                                     />
-//                                     <path
-//                                       d="M8 9C8.55228 9 9 8.55228 9 8C9 7.44772 8.55228 7 8 7C7.44772 7 7 7.44772 7 8C7 8.55228 7.44772 9 8 9Z"
-//                                       fill="currentColor"
-//                                     />
-//                                     <path
-//                                       d="M8 15C8.55228 15 9 14.5523 9 14C9 13.4477 8.55228 13 8 13C7.44772 13 7 13.4477 7 14C7 14.5523 7.44772 15 8 15Z"
-//                                       fill="currentColor"
-//                                     />
-//                                   </svg>
-//                                 </button>
-//                               </div>
-//                             </button>
-//                           </div>
-//                         ))}
-//                       </div>
-//                     </div>
-//                   )}
-
-//                   {olderChats.length > 0 && (
-//                     <div className="space-y-2">
-//                       <h3 className="text-gray-500 dark:text-gray-400 px-2">
-//                         Last 30 days
-//                       </h3>
-//                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-//                         {olderChats.reverse().map((chat) => (
-//                           <div
-//                             key={chat._id}
-//                             className="w-full rounded-lg bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors border border-gray-200 dark:border-gray-700 shadow-md"
-//                           >
-//                             <button
-//                               onClick={() => {
-//                                 navigate(`/workspace/${chat.sessionId}`);
-//                                 setIsSidebarOpen(false);
-//                               }}
-//                               className="w-full cursor-pointer flex items-center justify-between p-3"
-//                             >
-//                               <div className="flex items-center gap-3">
-//                                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900">
-//                                   <Folder
-//                                     size={18}
-//                                     className="text-blue-600 dark:text-blue-400"
-//                                   />
-//                                 </div>
-//                                 <div className="flex flex-col items-start">
-//                                   <span className="font-medium text-gray-800 dark:text-gray-200 text-sm truncate max-w-[160px]">
-//                                     {chat.messages.find(
-//                                       (msg) => msg.role === "user"
-//                                     )?.content || "New Chat"}
-//                                   </span>
-//                                   <span className="text-xs text-gray-500 dark:text-gray-400">
-//                                     Chat • {new Date().toLocaleDateString()}
-//                                   </span>
-//                                 </div>
-//                               </div>
-//                               <div className="flex items-center gap-2">
-//                                 <div className="flex -space-x-2">
-//                                   <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-600 border-2 border-white dark:border-gray-800 flex items-center justify-center text-xs text-gray-700 dark:text-gray-300">
-//                                     U
-//                                   </div>
-//                                 </div>
-//                                 <button
-//                                   className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-//                                   onClick={(e) => {
-//                                     e.stopPropagation();
-//                                     /* Add your options menu logic here */
-//                                   }}
-//                                 >
-//                                   <svg
-//                                     width="16"
-//                                     height="16"
-//                                     viewBox="0 0 16 16"
-//                                     fill="none"
-//                                     xmlns="http://www.w3.org/2000/svg"
-//                                   >
-//                                     <path
-//                                       d="M8 3C8.55228 3 9 2.55228 9 2C9 1.44772 8.55228 1 8 1C7.44772 1 7 1.44772 7 2C7 2.55228 7.44772 3 8 3Z"
-//                                       fill="currentColor"
-//                                     />
-//                                     <path
-//                                       d="M8 9C8.55228 9 9 8.55228 9 8C9 7.44772 8.55228 7 8 7C7.44772 7 7 7.44772 7 8C7 8.55228 7.44772 9 8 9Z"
-//                                       fill="currentColor"
-//                                     />
-//                                     <path
-//                                       d="M8 15C8.55228 15 9 14.5523 9 14C9 13.4477 8.55228 13 8 13C7.44772 13 7 13.4477 7 14C7 14.5523 7.44772 15 8 15Z"
-//                                       fill="currentColor"
-//                                     />
-//                                   </svg>
-//                                 </button>
-//                               </div>
-//                             </button>
-//                           </div>
-//                         ))}
-//                       </div>
-//                     </div>
-//                   )}
-//                 </div>
-//               )}
-//             </>
-//           )}
-//         </div>
-//       </div>
-//     </Layout>
-//   );
-// }
-
-import { useEffect, useMemo, useRef } from "react";
-import { MessageSquareWarning, FolderOpen } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  MessageSquareWarning,
+  FolderOpen,
+  Clock,
+  ArrowRight,
+  Sparkles,
+  Search,
+  LayoutGrid,
+  List,
+  MoreVertical,
+  Trash2,
+  Filter,
+  Calendar,
+  Code2,
+  Terminal,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { motion, AnimatePresence } from "framer-motion";
 import Footer from "./Footer";
-
 import Layout from "../../layout/layout";
 import { userData } from "../../context/UserDetailContext";
+import DeleteProjectModal from "../modals/DeleteModal";
 
 // Helper function to check if date is today (pure function)
 const isToday = (date) => {
@@ -308,11 +35,257 @@ const isToday = (date) => {
   );
 };
 
+const ProjectCard = ({ project, onClick, index, viewMode, onDelete }) => {
+  const formattedDate = new Date(project.createdAt || 0).toLocaleDateString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }
+  );
+
+  const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleMenuClick = (e) => {
+    e.stopPropagation();
+    setShowMenu(!showMenu);
+  };
+
+  const handleDeleteClick = (e) => {
+    e.stopPropagation();
+    setShowMenu(false);
+    onDelete(project._id || project.sessionId);
+  };
+
+  if (viewMode === "list") {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, delay: index * 0.03 }}
+        onClick={onClick}
+        className="group relative flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all hover:border-blue-500/30 hover:shadow-md dark:border-white/5 dark:bg-white/5 dark:hover:bg-white/10"
+      >
+        <div className="flex items-center gap-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+            <FolderOpen size={20} />
+          </div>
+          <div>
+            <h3 className="font-medium text-gray-900 dark:text-white">
+              {project.projectTitle || "Untitled Project"}
+            </h3>
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-zinc-400">
+              <Clock size={12} />
+              <span>{isToday(project.createdAt) ? "Today" : formattedDate}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-2 sm:flex">
+            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-zinc-300">
+              React
+            </span>
+            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-zinc-300">
+              Tailwind
+            </span>
+          </div>
+          
+          <div className="relative" ref={menuRef}>
+            <button
+              onClick={handleMenuClick}
+              className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <MoreVertical size={18} />
+            </button>
+            
+            <AnimatePresence>
+              {showMenu && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 5 }}
+                  className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900"
+                >
+                  <button
+                    onClick={handleDeleteClick}
+                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
+                  >
+                    <Trash2 size={14} />
+                    Delete
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.05 }}
+      whileHover={{ y: -5, scale: 1.02 }}
+      onClick={onClick}
+      className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/10 dark:border-white/10 dark:bg-white/5 dark:backdrop-blur-md dark:hover:bg-white/10"
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      
+      <div className="relative z-10 mb-4 flex items-start justify-between">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-100 dark:bg-gradient-to-br dark:from-blue-500/10 dark:to-purple-500/10 dark:text-blue-400 dark:ring-white/10 dark:group-hover:from-blue-500/20 dark:group-hover:to-purple-500/20 dark:group-hover:text-blue-300">
+          <FolderOpen size={24} />
+        </div>
+        
+        <div className="relative" ref={menuRef}>
+          <button
+            onClick={handleMenuClick}
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-white"
+          >
+            <MoreVertical size={18} />
+          </button>
+          
+          <AnimatePresence>
+            {showMenu && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 5 }}
+                className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900"
+              >
+                <button
+                  onClick={handleDeleteClick}
+                  className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
+                >
+                  <Trash2 size={14} />
+                  Delete
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <div className="relative z-10 mb-4">
+        <h3 className="mb-1 line-clamp-1 text-lg font-semibold text-gray-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-200">
+          {project.projectTitle || "Untitled Project"}
+        </h3>
+        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-zinc-400">
+          <Clock size={12} />
+          <span>{isToday(project.createdAt) ? "Today" : formattedDate}</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-white/5">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
+            <Code2 size={10} />
+            <span>React</span>
+          </div>
+          <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
+            <Terminal size={10} />
+            <span>Node</span>
+          </div>
+        </div>
+        
+        <div className="rounded-full border border-gray-200 bg-gray-50 p-1.5 text-gray-400 transition-all duration-300 group-hover:border-blue-200 group-hover:bg-blue-50 group-hover:text-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:group-hover:border-blue-500/30 dark:group-hover:bg-blue-500/10 dark:group-hover:text-blue-300">
+          <ArrowRight size={14} className="-rotate-45 transition-transform duration-300 group-hover:rotate-0" />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const EmptyState = ({ navigate }) => (
+  <motion.div 
+    initial={{ opacity: 0, scale: 0.95 }}
+    animate={{ opacity: 1, scale: 1 }}
+    className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-white/5 dark:backdrop-blur-sm"
+  >
+    <div className="relative mb-8">
+      <div className="absolute inset-0 animate-pulse rounded-full bg-blue-500/20 blur-xl" />
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 ring-1 ring-blue-100 dark:bg-gradient-to-br dark:from-blue-500/10 dark:to-purple-500/10 dark:ring-white/10">
+        <Sparkles size={40} className="text-blue-500 dark:text-blue-400" />
+      </div>
+    </div>
+
+    <h3 className="mb-3 text-2xl font-bold text-gray-900 dark:text-white">
+      Create Your First Project
+    </h3>
+    <p className="mb-8 max-w-md text-gray-500 dark:text-zinc-400">
+      Start building amazing web applications with AI. Generate beautiful, functional code in seconds.
+    </p>
+
+    <button
+      onClick={() => navigate("/")}
+      className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-3 font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/25 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-zinc-900"
+    >
+      <span className="relative z-10 flex items-center gap-2">
+        <Sparkles size={18} />
+        Generate Project
+      </span>
+      <div className="absolute inset-0 -z-0 bg-gradient-to-r from-blue-700 to-purple-700 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+    </button>
+  </motion.div>
+);
+
+const SkeletonCard = () => (
+  <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/5 dark:bg-white/5 dark:backdrop-blur-sm">
+    <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start gap-4">
+        <div className="h-12 w-12 animate-pulse rounded-xl bg-gray-200 dark:bg-white/10" />
+        <div className="flex flex-col gap-2">
+          <div className="h-5 w-32 animate-pulse rounded bg-gray-200 dark:bg-white/10" />
+          <div className="h-3 w-20 animate-pulse rounded bg-gray-200 dark:bg-white/10" />
+        </div>
+      </div>
+      <div className="h-8 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-white/10" />
+    </div>
+    <div className="mt-4 flex gap-2">
+      <div className="h-5 w-16 animate-pulse rounded-full bg-gray-200 dark:bg-white/10" />
+      <div className="h-5 w-16 animate-pulse rounded-full bg-gray-200 dark:bg-white/10" />
+    </div>
+  </div>
+);
+
+const StatsCard = ({ title, value, icon: Icon, color }) => (
+  <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/5 dark:bg-white/5">
+    <div className={`absolute -right-4 -top-4 h-24 w-24 rounded-full opacity-10 ${color}`} />
+    <div className="relative z-10 flex items-center gap-4">
+      <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${color} bg-opacity-10 text-opacity-100`}>
+        <Icon size={24} className={color.replace('bg-', 'text-')} />
+      </div>
+      <div>
+        <p className="text-sm font-medium text-gray-500 dark:text-zinc-400">{title}</p>
+        <h4 className="text-2xl font-bold text-gray-900 dark:text-white">{value}</h4>
+      </div>
+    </div>
+  </div>
+);
+
 export default function MyProjects() {
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const { userDetails, refetchUser } = userData();
   const hasRequestedRef = useRef(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState("list"); // "grid" or "list"
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState(null);
 
   useEffect(() => {
     if (!user?._id || !refetchUser || userDetails || hasRequestedRef.current) {
@@ -334,312 +307,226 @@ export default function MyProjects() {
     });
   }, [userDetails?.projects]);
 
-  // Memoize filtered projects to avoid recalculating on every render
+  const filteredProjects = useMemo(() => {
+    return projects.filter(project => 
+      (project.projectTitle || "Untitled Project").toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [projects, searchQuery]);
+
   const { todayProjects, olderProjects } = useMemo(() => {
-    const today = projects.filter(
+    const today = filteredProjects.filter(
       (project) => project.createdAt && isToday(project.createdAt)
     );
-    const older = projects.filter(
+    const older = filteredProjects.filter(
       (project) => project.createdAt && !isToday(project.createdAt)
     );
     return { todayProjects: today, olderProjects: older };
-  }, [projects]);
+  }, [filteredProjects]);
 
-  // Skeleton component
-  const Skeleton = ({ className }) => (
-    <div
-      className={`animate-pulse bg-zinc-200 dark:bg-zinc-700 rounded ${className}`}
-    />
-  );
+  const handleDeleteProject = (projectId) => {
+    setProjectToDelete(projectId);
+    setDeleteModalOpen(true);
+  };
+
+  const handleDeleteSuccess = () => {
+    refetchUser();
+  };
 
   return (
     <Layout>
-      <div className="min-h-screen pt-20 bg-white dark:bg-black dark:text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-          {/* Header */}
-          <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-h-screen bg-gray-50 pt-20 text-gray-900 selection:bg-blue-500/30 selection:text-blue-900 dark:bg-black dark:text-white dark:selection:text-blue-200">
+        {/* Background Gradients */}
+        <div className="fixed inset-0 z-0 pointer-events-none opacity-50 dark:opacity-100">
+          <div className="absolute -left-[20%] -top-[20%] h-[800px] w-[800px] rounded-full bg-blue-500/5 blur-[120px] dark:bg-blue-500/10" />
+          <div className="absolute -right-[20%] top-[20%] h-[600px] w-[600px] rounded-full bg-purple-500/5 blur-[100px] dark:bg-purple-500/10" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          {/* Header Section */}
+          <div className="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
+              <h1 className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-3xl font-bold text-transparent dark:from-white dark:via-white dark:to-zinc-400 sm:text-4xl">
                 My Projects
               </h1>
-              <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base">
+              <p className="mt-2 text-gray-600 dark:text-zinc-400">
                 Manage and access all your generated React projects
               </p>
             </div>
+            
+            <div className="flex items-center gap-3">
+              <div className="relative hidden sm:block">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search projects..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-10 w-64 rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 shadow-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-blue-500/50"
+                />
+              </div>
+              
+              <button
+                onClick={() => navigate("/")}
+                className="group flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-700 hover:shadow-blue-500/30 active:scale-95"
+              >
+                <Sparkles size={16} className="transition-transform group-hover:rotate-12" />
+                <span className="hidden sm:inline">New Project</span>
+                <span className="sm:hidden">New</span>
+              </button>
+            </div>
           </div>
 
-          <hr className="border-gray-300 dark:border-gray-700 mb-6" />
+          {/* Stats Section */}
+          {!isLoading && projects.length > 0 && (
+            <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <StatsCard 
+                title="Total Projects" 
+                value={projects.length} 
+                icon={FolderOpen} 
+                color="bg-blue-500" 
+              />
+              <StatsCard 
+                title="This Month" 
+                value={projects.filter(p => {
+                  const d = new Date(p.createdAt);
+                  const now = new Date();
+                  return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                }).length} 
+                icon={Calendar} 
+                color="bg-purple-500" 
+              />
+              <StatsCard 
+                title="Active Now" 
+                value="1" 
+                icon={Terminal} 
+                color="bg-green-500" 
+              />
+            </div>
+          )}
 
-          {isLoading ? (
-            <div className="space-y-6">
-              {/* Recent Projects Skeleton */}
-              <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
-                <div className="space-y-4">
-                  <Skeleton className="h-6 w-40" />
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[...Array(6)].map((_, index) => (
-                      <div
-                        key={index}
-                        className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 p-4"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Skeleton className="w-10 h-10 rounded-lg" />
-                            <div className="flex flex-col gap-2">
-                              <Skeleton className="h-4 w-32" />
-                              <Skeleton className="h-3 w-20" />
-                            </div>
-                          </div>
-                          <Skeleton className="w-6 h-6 rounded" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          {/* Controls Bar */}
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 sm:hidden">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search projects..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 shadow-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-blue-500/50"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 sm:justify-start">
+              <div className="flex items-center gap-2 rounded-lg bg-white p-1 shadow-sm dark:bg-white/5">
+                <button
+                  onClick={() => setViewMode("grid")}
+                  className={`rounded-md p-1.5 transition-all ${
+                    viewMode === "grid"
+                      ? "bg-gray-100 text-gray-900 dark:bg-white/10 dark:text-white"
+                      : "text-gray-400 hover:text-gray-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                  }`}
+                >
+                  <LayoutGrid size={18} />
+                </button>
+                <button
+                  onClick={() => setViewMode("list")}
+                  className={`rounded-md p-1.5 transition-all ${
+                    viewMode === "list"
+                      ? "bg-gray-100 text-gray-900 dark:bg-white/10 dark:text-white"
+                      : "text-gray-400 hover:text-gray-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                  }`}
+                >
+                  <List size={18} />
+                </button>
               </div>
 
-              {/* Older Projects Skeleton */}
-              <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
-                <div className="space-y-4">
-                  <Skeleton className="h-6 w-36" />
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[...Array(6)].map((_, index) => (
-                      <div
-                        key={index}
-                        className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 p-4"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Skeleton className="w-10 h-10 rounded-lg" />
-                            <div className="flex flex-col gap-2">
-                              <Skeleton className="h-4 w-32" />
-                              <Skeleton className="h-3 w-20" />
-                            </div>
-                          </div>
-                          <Skeleton className="w-6 h-6 rounded" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-zinc-400">
+                <Filter size={14} />
+                <span>Sort by: Newest</span>
+              </div>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {[...Array(6)].map((_, i) => (
+                  <SkeletonCard key={i} />
+                ))}
               </div>
             </div>
           ) : (
-            <>
-              {todayProjects.length === 0 && olderProjects.length === 0 ? (
-                <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm">
-                  <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
-                    {/* Icon with subtle animation */}
-                    <div className="relative mb-6">
-                      <div className="absolute inset-0 bg-blue-100 dark:bg-blue-900/20 rounded-full animate-pulse"></div>
-                      <MessageSquareWarning
-                        size={48}
-                        className="relative text-blue-500 dark:text-blue-400 mb-2 transform hover:scale-110 transition-transform duration-200"
-                      />
-                    </div>
-
-                    {/* Text content */}
-                    <h3 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">
-                      No Projects Generated Yet
-                    </h3>
-                    <p className="text-zinc-600 dark:text-zinc-400 mb-8 max-w-md">
-                      Start by creating your first React project. Generate
-                      beautiful, functional code with AI assistance.
-                    </p>
-
-                    {/* Generate Button */}
-                    <button
-                      onClick={() => navigate("/")}
-                      className="group relative inline-flex items-center justify-center px-6 py-3 bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white hover:bg-zinc-800 dark:hover:bg-zinc-100 font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900"
-                    >
-                      {/* Sparkle icon */}
-                      <svg
-                        className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-200"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
-                      Generate First Project
-                      {/* Hover effect background */}
-                      <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg"></span>
-                    </button>
-
-                    {/* Tips section */}
-                    <div className="mt-8 p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-200 dark:border-zinc-700">
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2 font-medium">
-                        💡 Pro Tip:
-                      </p>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        Describe your project in detail for better results.
-                        Include features, styling preferences, and any specific
-                        requirements.
-                      </p>
-                    </div>
+            <AnimatePresence mode="wait">
+              {filteredProjects.length === 0 ? (
+                <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 dark:border-zinc-700">
+                  <div className="mb-4 rounded-full bg-gray-100 p-4 dark:bg-zinc-800">
+                    <Search className="h-8 w-8 text-gray-400 dark:text-zinc-500" />
                   </div>
+                  <p className="text-gray-500 dark:text-zinc-400">No projects found matching "{searchQuery}"</p>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-12">
                   {todayProjects.length > 0 && (
-                    <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
-                      <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
-                          Recent Projects
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {todayProjects.map((project) => (
-                            <div
-                              key={project._id || project.sessionId}
-                              className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-700 shadow-sm hover:shadow-md"
-                            >
-                              <button
-                                onClick={() =>
-                                  navigate(`/workspace/${project.sessionId}`)
-                                }
-                                className="w-full cursor-pointer flex items-center justify-between p-4"
-                              >
-                                <div className="flex items-center gap-3">
-                                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                                    <FolderOpen
-                                      size={20}
-                                      className="text-blue-600 dark:text-blue-400"
-                                    />
-                                  </div>
-                                  <div className="flex flex-col items-start">
-                                    <span className="font-medium text-zinc-900 dark:text-white text-sm truncate max-w-[140px]">
-                                      {project.projectTitle || "Untitled Project"}
-                                    </span>
-                                    <span className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                                      Today
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      /* Add your options menu logic here */
-                                    }}
-                                  >
-                                    <svg
-                                      width="16"
-                                      height="16"
-                                      viewBox="0 0 16 16"
-                                      fill="none"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                      <path
-                                        d="M8 3C8.55228 3 9 2.55228 9 2C9 1.44772 8.55228 1 8 1C7.44772 1 7 1.44772 7 2C7 2.55228 7.44772 3 8 3Z"
-                                        fill="currentColor"
-                                      />
-                                      <path
-                                        d="M8 9C8.55228 9 9 8.55228 9 8C9 7.44772 8.55228 7 8 7C7.44772 7 7 7.44772 7 8C7 8.55228 7.44772 9 8 9Z"
-                                        fill="currentColor"
-                                      />
-                                      <path
-                                        d="M8 15C8.55228 15 9 14.5523 9 14C9 13.4477 8.55228 13 8 13C7.44772 13 7 13.4477 7 14C7 14.5523 7.44772 15 8 15Z"
-                                        fill="currentColor"
-                                      />
-                                    </svg>
-                                  </button>
-                                </div>
-                              </button>
-                            </div>
-                          ))}
-                        </div>
+                    <section>
+                      <div className="mb-4 flex items-center gap-2">
+                        <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                        <h2 className="text-sm font-medium uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+                          Today
+                        </h2>
                       </div>
-                    </div>
+                      <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
+                        {todayProjects.map((project, index) => (
+                          <ProjectCard
+                            key={project._id || project.sessionId}
+                            project={project}
+                            index={index}
+                            viewMode={viewMode}
+                            onClick={() => navigate(`/workspace/${project.sessionId}`)}
+                            onDelete={handleDeleteProject}
+                          />
+                        ))}
+                      </div>
+                    </section>
                   )}
 
                   {olderProjects.length > 0 && (
-                    <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm">
-                      <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
-                          Older Projects
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {olderProjects.map((project) => {
-                            const formattedDate = new Date(
-                              project.createdAt || 0
-                            ).toLocaleDateString();
-
-                            return (
-                              <div
-                                key={project._id || project.sessionId}
-                                className="w-full rounded-lg bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-700 shadow-sm hover:shadow-md"
-                              >
-                                <button
-                                  onClick={() =>
-                                    navigate(`/workspace/${project.sessionId}`)
-                                  }
-                                  className="w-full cursor-pointer flex items-center justify-between p-4"
-                                >
-                                  <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                                      <FolderOpen
-                                        size={20}
-                                        className="text-blue-600 dark:text-blue-400"
-                                      />
-                                    </div>
-                                    <div className="flex flex-col items-start">
-                                      <span className="font-medium text-zinc-900 dark:text-white text-sm truncate max-w-[180px]">
-                                        {project.projectTitle || "Untitled Project"}
-                                      </span>
-                                      <span className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                                        {formattedDate}
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        /* Add your options menu logic here */
-                                      }}
-                                    >
-                                      <svg
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 16 16"
-                                        fill="none"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          d="M8 3C8.55228 3 9 2.55228 9 2C9 1.44772 8.55228 1 8 1C7.44772 1 7 1.44772 7 2C7 2.55228 7.44772 3 8 3Z"
-                                          fill="currentColor"
-                                        />
-                                        <path
-                                          d="M8 9C8.55228 9 9 8.55228 9 8C9 7.44772 8.55228 7 8 7C7.44772 7 7 7.44772 7 8C7 8.55228 7.44772 9 8 9Z"
-                                          fill="currentColor"
-                                        />
-                                        <path
-                                          d="M8 15C8.55228 15 9 14.5523 9 14C9 13.4477 8.55228 13 8 13C7.44772 13 7 13.4477 7 14C7 14.5523 7.44772 15 8 15Z"
-                                          fill="currentColor"
-                                        />
-                                      </svg>
-                                    </button>
-                                  </div>
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
+                    <section>
+                      <div className="mb-4 flex items-center gap-2">
+                        <div className="h-1.5 w-1.5 rounded-full bg-gray-400 dark:bg-zinc-600" />
+                        <h2 className="text-sm font-medium uppercase tracking-wider text-gray-500 dark:text-zinc-400">
+                          Previous Projects
+                        </h2>
                       </div>
-                    </div>
+                      <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
+                        {olderProjects.map((project, index) => (
+                          <ProjectCard
+                            key={project._id || project.sessionId}
+                            project={project}
+                            index={index}
+                            viewMode={viewMode}
+                            onClick={() => navigate(`/workspace/${project.sessionId}`)}
+                            onDelete={handleDeleteProject}
+                          />
+                        ))}
+                      </div>
+                    </section>
                   )}
                 </div>
               )}
-            </>
+            </AnimatePresence>
           )}
         </div>
+        
+        <DeleteProjectModal
+          isOpen={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          projectId={projectToDelete}
+          onDeleteSuccess={handleDeleteSuccess}
+        />
+        
         <Footer />
       </div>
     </Layout>

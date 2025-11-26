@@ -54,8 +54,23 @@ const ProjectSchema = new mongoose.Schema({
     },
   ],
   publishedUrl: { type: String, default: "" },
+  deploymentStatus: {
+    type: String,
+    enum: ['not_deployed', 'deploying', 'deployed', 'failed'],
+    default: 'not_deployed'
+  },
+  deploymentMetadata: {
+    netlifySiteId: { type: String, default: "" },
+    netlifyUrl: { type: String, default: "" },
+    customSubdomain: { type: String, default: "" },
+    deployedAt: { type: Date },
+    lastUpdated: { type: Date }
+  },
   createdAt: { type: Date, default: Date.now },
 });
+
+// Add index on publishedUrl for faster lookups
+ProjectSchema.index({ publishedUrl: 1 });
 
 const Project = mongoose.model("Project", ProjectSchema);
 module.exports = Project;

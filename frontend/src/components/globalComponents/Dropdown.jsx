@@ -3,21 +3,19 @@ import {
   Settings,
   LogOut,
   User,
-  ChevronDown,
   CreditCard,
-  HelpCircle,
-  Moon,
-  Sun,
-  Coins,
+  ShieldCheck,
+  LayoutDashboard,
+  ChevronRight,
+  Sparkles
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion as Motion } from "framer-motion";
 import { logout } from "../../../redux/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import SettingPanel from "./SettingPanel";
 import { useNavigate } from "react-router-dom";
 import Loader from "./Loader";
-import { ThemeToggle } from "./ThemeTogler";
 import { useAppTheme } from "../../context/AppThemeContext";
 import CustomAvatar from "./CustomAvatar";
 import { userData } from "../../context/UserDetailContext";
@@ -27,7 +25,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
   const [isLogout, setIsLogout] = useState(false);
   const [isSettingOpen, setIsSettingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const { isDarkMode, toggleDarkMode } = useAppTheme();
+  const { isDarkMode } = useAppTheme();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -36,6 +34,8 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
   const { userDetails: contextUserDetails } = userData();
   const { user } = useSelector((state) => state.auth);
   const userDetails = propUserDetails || contextUserDetails;
+  const isAdminUser =
+    userDetails?.role === "admin" || user?.role === "admin";
 
   // Get subscription details dynamically
   const subscriptionDetails = useMemo(() => {
@@ -124,6 +124,36 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
     return num?.toString() || "0";
   };
 
+  const menuItems = [
+    {
+      label: "Profile",
+      subtitle: "Personal info",
+      icon: User,
+      action: () => {
+        navigate("/profile");
+        setIsOpen(false);
+      },
+    },
+    {
+      label: "Settings",
+      subtitle: "Workspace preferences",
+      icon: Settings,
+      action: () => {
+        handleOpenPopup();
+        setIsOpen(false);
+      },
+    },
+    {
+      label: "Billing",
+      subtitle: "Usage & invoices",
+      icon: CreditCard,
+      action: () => {
+        navigate("/billing");
+        setIsOpen(false);
+      },
+    },
+  ];
+
   if (isLogout) {
     return (
       <Loader text="Logging Out" subtext="Redirecting you to homepage..." />
@@ -141,203 +171,137 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
       >
         <button
           onClick={handleClick}
-          className="cursor-pointer"
+          className="cursor-pointer outline-none rounded-full ring-offset-2 ring-offset-white dark:ring-offset-black transition-all duration-200 focus:ring-2 focus:ring-indigo-500/50"
           aria-expanded={isOpen}
           aria-haspopup="true"
         >
-          {/* <Avatar
-            src={avatar}
-            name={username}
-            alt="User Avatar"
-            size={40}
-            className="rounded-xl"
-          /> */}
-
           <CustomAvatar user={username} />
         </button>
 
         <AnimatePresence>
           {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            <Motion.div
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="absolute right-0 mt-2 w-70 bg-white dark:bg-zinc-900/80 backdrop-blur-sm 
-                         rounded-lg shadow-xl z-50 border border-gray-200 dark:border-zinc-700 
-                         overflow-hidden origin-top-right max-h-[85vh] overflow-y-auto"
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 400, damping: 30 }}
+              className="absolute right-0 mt-3 w-[20rem] rounded-3xl shadow-2xl shadow-black/20 z-50 origin-top-right 
+                         border border-gray-200/50 dark:border-white/10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl overflow-hidden"
               onMouseEnter={!isMobile ? handleMouseEnter : undefined}
               onMouseLeave={!isMobile ? handleMouseLeave : undefined}
             >
-              <div className="p-1 space-y-1">
-                {/* User Info Section */}
+              <div className="p-2">
                 {userDetails && (
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center gap-3">
-                      <CustomAvatar user={username} />
+                  <div className="rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-white/5 dark:to-white/0 p-4 mb-2 border border-gray-100 dark:border-white/5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="ring-2 ring-white dark:ring-white/10 rounded-full">
+                        <CustomAvatar user={username} />
+                      </div>
                       <div className="flex-1 min-w-0">
-                        
-                        <p className="text-sm text-gray-500 dark:text-gray-200 truncate">
+                        <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                          {capitalizeFirst(userDetails?.name || username)}
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate font-medium">
                           {userDetails?.email}
                         </p>
-                        {/* Plan Badge */}
-                        {subscriptionDetails && (
-                          <p className="text-xs mt-1">
-                            <span
-                              className={`inline-flex items-center text-xs px-2 py-0.5 rounded font-medium ${
-                                subscriptionDetails.plan === "free"
-                                  ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"
-                                  : subscriptionDetails.plan === "starter"
-                                  ? "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
-                                  : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                              }`}
-                            >
-                              {subscriptionDetails.plan === "free"
-                                ? "Free"
-                                : subscriptionDetails.plan === "starter"
-                                ? "Starter"
-                                : subscriptionDetails.plan === "business"
-                                ? "Business"
-                                : capitalizeFirst(
-                                    subscriptionDetails.plan || "Free"
-                                  )}{" "}
-                              Plan
-                            </span>
-                          </p>
-                        )}
                       </div>
                     </div>
-                  </div>
-                )}
-
-                {/* Credits/Tokens Section */}
-                {subscriptionDetails && (
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Coins className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-                          <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                    
+                    {subscriptionDetails && (
+                      <div className="bg-white/50 dark:bg-black/20 rounded-xl p-3 border border-gray-200/50 dark:border-white/5">
+                        <div className="flex items-center justify-between text-xs mb-2">
+                          <span className="text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1.5">
+                            <Sparkles size={12} className="text-indigo-500" />
                             Credits
                           </span>
+                          <span className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded-md">
+                            {formatTokens(remainingTokens)}
+                          </span>
                         </div>
-                        <span className="text-xs font-semibold text-gray-900 dark:text-white">
-                          {formatTokens(remainingTokens)} /{" "}
-                          {formatTokens(tokensAllocated)}
-                        </span>
+                        <div className="h-1.5 rounded-full bg-gray-200 dark:bg-zinc-700 overflow-hidden">
+                          <Motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(remainingPercentage, 100)}%` }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            className={`h-full rounded-full ${
+                              remainingPercentage < 20
+                                ? "bg-red-500"
+                                : remainingPercentage < 50
+                                ? "bg-yellow-500"
+                                : "bg-gradient-to-r from-indigo-500 to-purple-500"
+                            }`}
+                          />
+                        </div>
                       </div>
-                      {/* Progress Bar - Shows remaining credits (starts at 100%) */}
-                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-                        <motion.div
-                          initial={{ width: "100%" }}
-                          animate={{
-                            width: `${Math.min(remainingPercentage, 100)}%`,
-                          }}
-                          transition={{ duration: 0.5, ease: "easeOut" }}
-                          className={`h-full rounded-full ${
-                            remainingPercentage < 20
-                              ? "bg-red-500 dark:bg-red-400"
-                              : remainingPercentage < 50
-                              ? "bg-yellow-500 dark:bg-yellow-400"
-                              : "bg-green-500 dark:bg-green-400"
-                          }`}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-500 dark:text-gray-400">
-                          Used: {formatTokens(tokensUsed)}
-                        </span>
-                        <span className="text-gray-500 dark:text-gray-400">
-                          {remainingPercentage.toFixed(1)}% remaining
-                        </span>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 )}
 
-                {/* Main Menu Items */}
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    navigate("/profile");
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md transition-colors"
-                >
-                  <User className="h-4 w-4 mr-3" />
-                  <span>Profile</span>
-                </motion.button>
+                <div className="space-y-1 px-1">
+                  {menuItems.map((item) => (
+                    <button
+                      key={item.label}
+                      onClick={item.action}
+                      className="group flex w-full items-center justify-between rounded-xl 
+                                 px-3 py-2.5 text-left transition-all duration-200
+                                 hover:bg-gray-100 dark:hover:bg-white/5 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-gray-50 dark:bg-white/5 group-hover:bg-white dark:group-hover:bg-white/10 transition-colors shadow-sm ring-1 ring-gray-900/5 dark:ring-white/10">
+                            <item.icon className="h-4 w-4" />
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-sm font-semibold">
+                                {item.label}
+                            </span>
+                            <span className="text-[10px] text-gray-400 font-medium">
+                                {item.subtitle}
+                            </span>
+                        </div>
+                      </div>
+                      <ChevronRight size={14} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-gray-400" />
+                    </button>
+                  ))}
+                </div>
 
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    handleOpenPopup();
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md transition-colors"
-                >
-                  <Settings className="h-4 w-4 mr-3" />
-                  <span>Settings</span>
-                </motion.button>
+                <div className="my-2 border-t border-gray-100 dark:border-white/5 mx-2" />
 
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    navigate("/billing");
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md transition-colors"
-                >
-                  <CreditCard className="h-4 w-4 mr-3" />
-                  <span>Billing</span>
-                </motion.button>
-
-                {/* Dark Mode Toggle */}
-                {/* <motion.div
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex items-center justify-between w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md cursor-pointer"
-                >
-                  <div
-                    className="flex items-center flex-1"
-                    onClick={toggleDarkMode}
-                  >
-                    {isDarkMode ? (
-                      <Sun className="h-4 w-4 mr-3" />
-                    ) : (
-                      <Moon className="h-4 w-4 mr-3" />
+                <div className="px-1 pb-1 space-y-1">
+                    {isAdminUser && (
+                    <button
+                        onClick={() => {
+                        navigate("/admin/dashboard");
+                        setIsOpen(false);
+                        }}
+                        className="group flex w-full items-center justify-between rounded-xl 
+                                px-3 py-2.5 text-sm font-medium text-emerald-700 
+                                dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-emerald-100/50 dark:bg-emerald-500/20 group-hover:bg-emerald-200/50 dark:group-hover:bg-emerald-500/30 transition-colors">
+                                <ShieldCheck className="h-4 w-4" />
+                            </div>
+                            <span>Admin dashboard</span>
+                        </div>
+                    </button>
                     )}
-                    <span>{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
-                  </div>
-                  <div className="hidden" onClick={(e) => e.stopPropagation()}>
-                    <ThemeToggle />
-                  </div>
-                </motion.div> */}
 
-                <div className="border-t border-gray-200 dark:border-gray-700 mx-3 my-1"></div>
-
-                {/* Sign Out */}
-
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(239, 68, 68, 0.1)" }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleLogout}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 
-                             rounded-md transition-colors"
-                >
-                  <LogOut className="h-4 w-4 mr-3" />
-                  <span>Sign out</span>
-                </motion.button>
+                    <button
+                    onClick={handleLogout}
+                    className="group flex w-full items-center justify-between rounded-xl 
+                                px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 
+                                hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                    >
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-red-100/50 dark:bg-red-500/20 group-hover:bg-red-200/50 dark:group-hover:bg-red-500/30 transition-colors">
+                            <LogOut className="h-4 w-4" />
+                        </div>
+                        <span>Sign out</span>
+                    </div>
+                    </button>
+                </div>
               </div>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
       </div>

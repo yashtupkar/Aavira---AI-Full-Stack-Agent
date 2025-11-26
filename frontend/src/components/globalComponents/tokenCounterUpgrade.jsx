@@ -3,9 +3,7 @@ import {
   Zap,
   Gem,
   Coins,
-  Loader2,
   Crown,
-  Sparkles,
   Diamond,
   RefreshCw,
 } from "lucide-react";
@@ -14,6 +12,13 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { userData } from "../../context/UserDetailContext";
 
+// Skeleton component for loading state
+const Skeleton = ({ className }) => (
+  <div
+    className={`animate-pulse bg-gray-300 dark:bg-gray-600 rounded ${className}`}
+  />
+);
+
 const TokenCounter = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -21,6 +26,16 @@ const TokenCounter = () => {
   const { user } = useSelector((state) => state.auth);
   const { userDetails, refetchUser } = userData();
   const popupRef = useRef(null);
+  const hasRequestedRef = useRef(false);
+
+  // Trigger immediate fetch if userDetails is not yet loaded
+  useEffect(() => {
+    if (!user?._id || !refetchUser || userDetails || hasRequestedRef.current) {
+      return;
+    }
+    hasRequestedRef.current = true;
+    refetchUser();
+  }, [user?._id, userDetails, refetchUser]);
 
   // Loading state: only while user is present but userDetails not yet loaded
   const isLoading = !!user && !userDetails;
@@ -131,19 +146,25 @@ const TokenCounter = () => {
         onClick={() => setShowPopup(!showPopup)}
         disabled={isLoading}
         className={`flex items-center gap-2 cursor-pointer ${
-          colors.bg
-        } px-3 py-1.5 text-sm rounded-full border ${
-          colors.border
-        } shadow-sm hover:shadow-md transition-all duration-200 group ${
+          isLoading 
+            ? "bg-gray-100 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
+            : `${colors.bg} ${colors.border}`
+        } px-3 py-1.5 text-sm rounded-full border shadow-sm hover:shadow-md transition-all duration-200 group ${
           isLoading ? "opacity-75 cursor-not-allowed" : ""
         }`}
       >
         <div className="flex items-center gap-2">
-          <div className={`p-1.5 rounded-full ${colors.iconBg} shadow-sm`}>
-            {isLoading ? (
-              <Loader2 className={`w-4 h-4 ${colors.icon} animate-spin`} />
-            ) : (
-              <>
+          {isLoading ? (
+            <>
+              <Skeleton className="w-7 h-7 rounded-full" />
+              <div className="text-left space-y-1">
+                <Skeleton className="h-3 w-12" />
+                <Skeleton className="h-2.5 w-10" />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={`p-1.5 rounded-full ${colors.iconBg} shadow-sm`}>
                 {currentPlan === "free" && (
                   <Coins className={`w-4 h-4 ${colors.icon}`} />
                 )}
@@ -156,28 +177,27 @@ const TokenCounter = () => {
                 {currentPlan === "enterprise" && (
                   <Crown className={`w-4 h-4 ${colors.icon}`} />
                 )}
-              </>
-            )}
-          </div>
-          <div className="text-left">
-            <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
-              {isLoading ? "..." : formatTokens(availableTokens)}
-              {!isLoading && (
-                <span className="text-[10px] ml-0.5 text-gray-500 dark:text-gray-400">
-                  left
-                </span>
-              )}
-            </p>
-            <p
-              className={`text-[10px] font-semibold capitalize truncate max-w-[60px] ${colors.text}`}
-            >
-              {isLoading ? "Loading" : currentPlan}
-            </p>
-          </div>
+              </div>
+              <div className="text-left">
+                <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
+                  {formatTokens(availableTokens)}
+                  <span className="text-[10px] ml-0.5 text-gray-500 dark:text-gray-400">
+                    left
+                  </span>
+                </p>
+                <p
+                  className={`text-[10px] font-semibold capitalize truncate max-w-[60px] ${colors.text}`}
+                >
+                  {currentPlan}
+                </p>
+              </div>
+            </>
+          )}
         </div>
         {!isLoading && (
           <PlusCircle className={`w-4 h-4 ${colors.text} transition-opacity`} />
         )}
+        {isLoading && <Skeleton className="w-4 h-4 rounded-full" />}
       </button>
 
       {/* Popup */}

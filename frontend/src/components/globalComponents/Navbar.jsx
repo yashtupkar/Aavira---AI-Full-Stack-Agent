@@ -27,6 +27,7 @@ import { DropdownMenu } from "./Dropdown";
 import { userData } from "../../context/UserDetailContext";
 import { ThemeToggle } from "./ThemeTogler";
 import TokenCounter from "./tokenCounterUpgrade";
+import InboxDropdown from "./InboxDropdown";
 import Logo from "../globalComponents/Logo";
 import { TbMenuDeep } from "react-icons/tb";
 import { motion } from "framer-motion";
@@ -187,7 +188,9 @@ const Navbar = ({ scrollContainerRef, workspaceNavButtons }) => {
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             <div className="flex items-center gap-2 sm:gap-3">
-              <TokenCounter />
+             
+              <InboxDropdown />
+               <TokenCounter />
               <DropdownMenu username={user?.name} />
             </div>
           </motion.div>
