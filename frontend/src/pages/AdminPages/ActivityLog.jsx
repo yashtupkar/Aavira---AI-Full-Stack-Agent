@@ -1,5 +1,25 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
+import {
+  Search,
+  Filter,
+  Pause,
+  Play,
+  Copy,
+  X,
+  Info,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Clock,
+  Terminal,
+  Activity,
+  Eye,
+  List
+} from "lucide-react";
+import AdminPageLayout from "../../components/AdminComponents/AdminPageLayout";
+import StatCard from "../../components/AdminComponents/StatCard";
+import { toast } from "react-hot-toast";
 
 export default function ActivityLogs() {
   const [logs, setLogs] = useState([]);
@@ -103,6 +123,7 @@ export default function ActivityLogs() {
   function copyLogJson(log) {
     const payload = JSON.stringify(log, null, 2);
     navigator.clipboard.writeText(payload);
+    toast.success("Log JSON copied to clipboard");
   }
 
   const filteredLogs = logs
@@ -125,295 +146,254 @@ export default function ActivityLogs() {
       return matchesSearch && matchesStatus;
     })
   
+  const getStatusIcon = (status) => {
+    switch ((status || "").toLowerCase()) {
+      case "success": return <CheckCircle size={14} className="text-green-500" />;
+      case "error":
+      case "failed": return <XCircle size={14} className="text-red-500" />;
+      case "warning": return <AlertTriangle size={14} className="text-yellow-500" />;
+      default: return <Info size={14} className="text-blue-500" />;
+    }
+  };
 
   return (
-    <div className=" flex flex-col  bg-zinc-50 dark:bg-zinc-900 p-4 md:p-6 lg:p-8 text-gray-900 dark:text-zinc-100 transition-colors duration-200">
-      {/* Header */}
-      <div className="flex  flex-col md:flex-row md:items-center justify-between px-4 py-3 border-b border-gray-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2 md:space-y-0">
-        <div className="flex items-center space-x-4">
-          <h2 className="text-lg font-semibold">Activity Live Logs</h2>
-        </div>
-
-        <p className="text-sm text-gray-500 dark:text-zinc-400 md:hidden">
-          Polling REST logs every 1s (no sockets)
-        </p>
-
-        <div className="flex flex-wrap gap-2 items-center">
-          <input
-            aria-label="Search logs"
-            placeholder="search by user, activity, id..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="bg-white dark:bg-zinc-800 text-gray-900 dark:text-zinc-100 text-sm px-3 py-1.5 rounded-md outline-none focus:ring-2 focus:ring-sky-500 w-full md:w-48 border border-gray-300 dark:border-zinc-700"
-          />
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-white dark:bg-zinc-800 text-gray-900 dark:text-zinc-100 text-sm px-2 py-1.5 rounded-md outline-none w-full md:w-32 border border-gray-300 dark:border-zinc-700"
-          >
-            <option value="">All Status</option>
-            <option value="success">Success</option>
-            <option value="failed">Failed</option>
-            <option value="error">Error</option>
-            <option value="warning">Warning</option>
-            <option value="info">Info</option>
-          </select>
-
-          {/* Date filter dropdown */}
-          <select
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="bg-white dark:bg-zinc-800 text-gray-900 dark:text-zinc-100 text-sm px-2 py-1.5 rounded-md outline-none w-full md:w-40 border border-gray-300 dark:border-zinc-700"
-          >
-            <option value="all">All Time</option>
-            <option value="today">Today</option>
-            <option value="thisWeek">This Week</option>
-            <option value="thisMonth">This Month</option>
-            <option value="last2Months">Last 2 Months</option>
-          </select>
-
-          <button
+    <AdminPageLayout
+      title="Activity Live Logs"
+      subtitle="Monitor system activities and logs in real-time."
+      actions={
+        <div className="flex gap-3">
+           <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg px-3 py-2 shadow-sm">
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={autoScroll}
+                  onChange={(e) => setAutoScroll(e.target.checked)}
+                  className="rounded text-indigo-600 focus:ring-indigo-500"
+                />
+                <span>Auto-scroll</span>
+              </label>
+           </div>
+           <button
             onClick={() => setIsPaused((p) => !p)}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors shadow-sm text-sm font-medium ${
               isPaused
-                ? "bg-yellow-600 hover:bg-yellow-700 text-white"
-                : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                ? "bg-yellow-600 hover:bg-yellow-700"
+                : "bg-emerald-600 hover:bg-emerald-700"
             }`}
           >
-            {isPaused ? "Resume" : "Pause"}
+            {isPaused ? <Play size={16} /> : <Pause size={16} />}
+            <span>{isPaused ? "Resume" : "Pause"}</span>
           </button>
-
-          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={autoScroll}
-              onChange={(e) => setAutoScroll(e.target.checked)}
-              className="rounded text-sky-500"
-            />{" "}
-            Auto-scroll
-          </label>
         </div>
+      }
+    >
+      {/* Stats Bar */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+         <StatCard
+            title="Total Logs"
+            value={filteredLogs.length}
+            icon={<List size={20} />}
+            iconClassName="text-gray-600 bg-gray-50 dark:bg-gray-500/10 dark:text-gray-400"
+         />
+         <StatCard
+            title="Success"
+            value={filteredLogs.filter((log) => log.status?.toLowerCase() === "success").length}
+            icon={<CheckCircle size={20} />}
+            iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
+         />
+         <StatCard
+            title="Errors"
+            value={filteredLogs.filter((log) => ["error", "failed"].includes(log.status?.toLowerCase())).length}
+            icon={<XCircle size={20} />}
+            iconClassName="text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400"
+         />
+         <StatCard
+            title="Warnings"
+            value={filteredLogs.filter((log) => log.status?.toLowerCase() === "warning").length}
+            icon={<AlertTriangle size={20} />}
+            iconClassName="text-yellow-600 bg-yellow-50 dark:bg-yellow-500/10 dark:text-yellow-400"
+         />
+         <StatCard
+            title="Info"
+            value={filteredLogs.filter((log) => !log.status || log.status?.toLowerCase() === "info").length}
+            icon={<Info size={20} />}
+            iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
+         />
       </div>
 
-      {/* Stats Bar */}
-      <div className="px-4 py-2 bg-gray-200 dark:bg-zinc-800 border-b border-gray-300 dark:border-zinc-800 flex flex-wrap gap-4 text-xs">
-        <div className="text-gray-700 dark:text-zinc-300">
-          Total: <span className="font-bold">{filteredLogs.length}</span> logs
+      {/* Filters */}
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-6 mb-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-4">
+          <Filter size={20} className="text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            Filters
+          </h2>
         </div>
-        <div className="text-green-700 dark:text-green-400">
-          Success:{" "}
-          <span className="font-bold">
-            {
-              filteredLogs.filter(
-                (log) => log.status?.toLowerCase() === "success"
-              ).length
-            }
-          </span>
-        </div>
-        <div className="text-red-700 dark:text-red-400">
-          Errors:{" "}
-          <span className="font-bold">
-            {
-              filteredLogs.filter((log) =>
-                ["error", "failed"].includes(log.status?.toLowerCase())
-              ).length
-            }
-          </span>
-        </div>
-        <div className="text-yellow-700 dark:text-yellow-400">
-          Warnings:{" "}
-          <span className="font-bold">
-            {
-              filteredLogs.filter(
-                (log) => log.status?.toLowerCase() === "warning"
-              ).length
-            }
-          </span>
-        </div>
-        <div className="text-blue-700 dark:text-blue-400">
-          Info:{" "}
-          <span className="font-bold">
-            {
-              filteredLogs.filter(
-                (log) => !log.status || log.status?.toLowerCase() === "info"
-              ).length
-            }
-          </span>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Search */}
+          <div className="relative">
+             <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+               Search
+             </label>
+             <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                <input
+                  placeholder="Search by user, activity, id..."
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                />
+             </div>
+          </div>
+          
+          {/* Status Filter */}
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+               Status
+            </label>
+            <div className="relative">
+               <select
+                 value={statusFilter}
+                 onChange={(e) => setStatusFilter(e.target.value)}
+                 className="w-full px-4 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 appearance-none"
+               >
+                 <option value="">All Status</option>
+                 <option value="success">Success</option>
+                 <option value="failed">Failed</option>
+                 <option value="error">Error</option>
+                 <option value="warning">Warning</option>
+                 <option value="info">Info</option>
+               </select>
+               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-400">
+                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+               </div>
+            </div>
+          </div>
+
+          {/* Date Filter */}
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+               Date Range
+            </label>
+            <div className="relative">
+               <select
+                 value={dateFilter}
+                 onChange={(e) => setDateFilter(e.target.value)}
+                 className="w-full px-4 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 appearance-none"
+               >
+                 <option value="all">All Time</option>
+                 <option value="today">Today</option>
+                 <option value="thisWeek">This Week</option>
+                 <option value="thisMonth">This Month</option>
+                 <option value="last2Months">Last 2 Months</option>
+               </select>
+               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-400">
+                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+               </div>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Console area */}
-      <div
-        className="flex-1 h-[70vh] min-h-[70vh] overflow-y-auto p-4 space-y-3"
-        ref={containerRef}
-        style={{
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, monospace",
-          fontSize: 13,
-          maxHeight: "100vh",
-        }}
-      >
-        {error && (
-          <div className="p-3 mb-3 rounded-md bg-red-100 dark:bg-red-900/80 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-200 flex items-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 mr-2"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-            Error fetching logs: {error}
+      <div className="bg-zinc-900 rounded-xl border border-gray-800 shadow-inner overflow-hidden flex flex-col h-[600px]">
+          <div className="bg-zinc-950 px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
+             <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono">
+                <Terminal size={14} />
+                <span>Console Output</span>
+             </div>
+             <div className="flex gap-1.5">
+                <div className="w-2.5 h-2.5 rounded-full bg-red-500/20 border border-red-500/50"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/20 border border-yellow-500/50"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-green-500/20 border border-green-500/50"></div>
+             </div>
           </div>
-        )}
+          <div 
+            className="flex-1 overflow-y-auto p-4 space-y-2 font-mono text-sm"
+            ref={containerRef}
+          >
+             {error && (
+               <div className="p-3 rounded bg-red-900/20 border border-red-800 text-red-400 flex items-center gap-2">
+                 <AlertTriangle size={16} />
+                 Error fetching logs: {error}
+               </div>
+             )}
 
-        {filteredLogs.length === 0 && !error ? (
-          <div className="text-center py-10 text-gray-500 dark:text-zinc-500">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-12 w-12 mx-auto mb-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            No logs found matching your criteria
+             {filteredLogs.length === 0 && !error ? (
+               <div className="text-center py-10 text-zinc-600">
+                 <Terminal size={32} className="mx-auto mb-3 opacity-50" />
+                 No logs found matching your criteria
+               </div>
+             ) : null}
+
+             {filteredLogs.map((log) => {
+               let statusColor = "text-blue-400";
+               let bgHover = "hover:bg-zinc-800/50";
+               
+               switch ((log.status || "").toLowerCase()) {
+                 case "success": statusColor = "text-green-400"; break;
+                 case "error":
+                 case "failed": statusColor = "text-red-400"; break;
+                 case "warning": statusColor = "text-yellow-400"; break;
+                 case "enterprise": statusColor = "text-purple-400"; break;
+                 case "contact": statusColor = "text-teal-400"; break;
+                 default: statusColor = "text-blue-400";
+               }
+
+               return (
+                 <div
+                   key={log.logId || log._id}
+                   className={`group flex items-start gap-3 p-2 rounded transition-colors ${bgHover} cursor-pointer`}
+                   onClick={() => setSelectedLog(log)}
+                 >
+                   <div className="mt-0.5 opacity-70">
+                      {getStatusIcon(log.status)}
+                   </div>
+                   <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                         <span className="text-zinc-500 text-xs">{formatTime(log.timestamp || log.createdAt)}</span>
+                         <span className={`text-xs font-bold ${statusColor}`}>{(log.status || "INFO").toUpperCase()}</span>
+                         <span className="text-zinc-300 font-medium truncate">{log.activity}</span>
+                      </div>
+                      <div className="text-zinc-400 text-xs truncate">
+                         <span className="text-zinc-500">User:</span> {log.username || log.userId || "Unknown"} 
+                         <span className="mx-2 text-zinc-700">|</span>
+                         <span className="text-zinc-500">ID:</span> {log.logId || log._id}
+                      </div>
+                      {log.description && (
+                         <div className="text-zinc-300 mt-1 break-words">{log.description}</div>
+                      )}
+                   </div>
+                   <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); copyLogJson(log); }}
+                        className="p-1.5 hover:bg-zinc-700 rounded text-zinc-400 hover:text-white"
+                        title="Copy JSON"
+                      >
+                         <Copy size={14} />
+                      </button>
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); setSelectedLog(log); }}
+                        className="p-1.5 hover:bg-zinc-700 rounded text-zinc-400 hover:text-white"
+                        title="View Details"
+                      >
+                         <Eye size={14} />
+                      </button>
+                   </div>
+                 </div>
+               );
+             })}
           </div>
-        ) : null}
-
-        {filteredLogs.map((log) => {
-          // Determine status-based styling
-          let statusStyles = "";
-          let statusTextStyles = "";
-
-          switch ((log.status || "").toLowerCase()) {
-            case "success":
-              statusStyles =
-                "border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20";
-              statusTextStyles = "text-green-700 dark:text-green-400";
-              break;
-
-            case "error":
-            case "failed":
-              statusStyles =
-                "border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20";
-              statusTextStyles = "text-red-700 dark:text-red-400";
-              break;
-
-            case "warning":
-              statusStyles =
-                "border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20";
-              statusTextStyles = "text-yellow-700 dark:text-yellow-400";
-              break;
-
-            case "enterprise":
-              statusStyles =
-                "border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/20";
-              statusTextStyles = "text-purple-700 dark:text-purple-400";
-              break;
-
-            case "contact":
-              statusStyles =
-                "border-l-4 border-teal-500 bg-teal-50 dark:bg-teal-900/20";
-              statusTextStyles = "text-teal-700 dark:text-teal-400";
-              break;
-
-            case "info":
-            default:
-              statusStyles =
-                "border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20";
-              statusTextStyles = "text-blue-700 dark:text-blue-400";
-              break;
-          }
-
-          return (
-            <div
-              key={log.logId || log._id}
-              className={`${statusStyles} rounded-sm p-3 hover:opacity-90 transition-opacity cursor-pointer`}
-              onClick={() => setSelectedLog(log)}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-gray-600 dark:text-zinc-400 text-xs">
-                    {formatTime(log.timestamp || log.createdAt)}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusTextStyles} bg-white/80 dark:bg-black/20`}
-                  >
-                    {(log.status || "info").toUpperCase()}
-                  </span>
-                  <span className="text-sky-700 dark:text-sky-300 font-medium">
-                    {log.activity}
-                  </span>
-                  <span className="text-emerald-700 dark:text-emerald-300">
-                    {log.username || log.userId || "Unknown User"}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <button
-                    title="View details"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedLog(log);
-                    }}
-                    className="px-2 py-1 text-xs bg-gray-200 dark:bg-zinc-700 text-gray-700 dark:text-zinc-100 rounded-md hover:bg-gray-300 dark:hover:bg-zinc-600"
-                  >
-                    Details
-                  </button>
-
-                  <button
-                    title="Copy JSON"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      copyLogJson(log);
-                    }}
-                    className="px-2 py-1 text-xs bg-gray-200 dark:bg-zinc-700 text-gray-700 dark:text-zinc-100 rounded-md hover:bg-gray-300 dark:hover:bg-zinc-600"
-                  >
-                    Copy
-                  </button>
-                </div>
-              </div>
-
-              {log.description && (
-                <div className="mt-2 text-gray-800 dark:text-zinc-200">
-                  {log.description}
-                </div>
-              )}
-
-              {log.details && (
-                <div className="mt-1 text-sm text-gray-600 dark:text-zinc-400">
-                  {typeof log.details === "string"
-                    ? log.details
-                    : JSON.stringify(log.details)}
-                </div>
-              )}
-
-              <div className="mt-1 text-xs text-gray-500 dark:text-zinc-500">
-                ID: {log.logId || log._id}
-              </div>
-            </div>
-          );
-        })}
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-2 border-t border-gray-300 dark:border-zinc-800 text-sm text-gray-600 dark:text-zinc-400 bg-white dark:bg-zinc-950 flex justify-between items-center">
+      <div className="mt-4 flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
         <div>
-          Tip: Click any log to view details. The UI polls every second — keep
-          it paused when debugging.
+          <span className="hidden md:inline">Tip: Click any log to view details. </span>
+          The UI polls every second.
         </div>
-        <div className="text-xs">
+        <div>
           Showing {filteredLogs.length} of {logs.length} logs
         </div>
       </div>
@@ -421,77 +401,39 @@ export default function ActivityLogs() {
       {/* Modal for selected log */}
       {selectedLog && (
         <div
-          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm"
           onClick={() => setSelectedLog(null)}
         >
           <div
-            className="w-full max-w-4xl bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-800 rounded-lg overflow-hidden"
+            className="w-full max-w-4xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 bg-gray-100 dark:bg-zinc-800 border-b border-gray-300 dark:border-zinc-800">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                <span
-                  className={`w-3 h-3 rounded-full ${
-                    (selectedLog.status || "").toLowerCase() === "success"
-                      ? "bg-green-500"
-                      : (selectedLog.status || "").toLowerCase() === "error" ||
-                        (selectedLog.status || "").toLowerCase() === "failed"
-                      ? "bg-red-500"
-                      : (selectedLog.status || "").toLowerCase() === "warning"
-                      ? "bg-yellow-500"
-                      : "bg-blue-500"
-                  }`}
-                ></span>
-                Log Details — {selectedLog.logId || selectedLog._id}
+            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/50">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                {getStatusIcon(selectedLog.status)}
+                Log Details
               </h3>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => copyLogJson(selectedLog)}
-                  className="px-3 py-1.5 rounded bg-gray-200 dark:bg-zinc-700 hover:bg-gray-300 dark:hover:bg-zinc-600 text-sm flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-700 text-sm flex items-center gap-2 text-gray-700 dark:text-gray-300 transition-colors"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
-                    />
-                  </svg>
+                  <Copy size={14} />
                   Copy JSON
                 </button>
                 <button
                   onClick={() => setSelectedLog(null)}
-                  className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white text-sm flex items-center gap-1"
+                  className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-zinc-800 text-gray-500 dark:text-gray-400 transition-colors"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                  Close
+                  <X size={20} />
                 </button>
               </div>
             </div>
 
-            <div className="p-1">
+            <div className="p-0">
               <pre
-                className="p-4 bg-gray-800 text-gray-100 overflow-auto"
-                style={{ maxHeight: "70vh", fontSize: 13 }}
+                className="p-6 bg-zinc-950 text-zinc-300 overflow-auto font-mono text-sm"
+                style={{ maxHeight: "70vh" }}
               >
                 {JSON.stringify(selectedLog, null, 2)}
               </pre>
@@ -499,6 +441,6 @@ export default function ActivityLogs() {
           </div>
         </div>
       )}
-    </div>
+    </AdminPageLayout>
   );
 }

@@ -2,7 +2,6 @@ import React from "react";
 
 const CustomAvatar = ({
   user,
-  src,
   size = "small",
   showStatus = false,
   isOnline = false,
@@ -62,7 +61,7 @@ const CustomAvatar = ({
   // Size classes
   const getSizeClasses = () => {
     const sizeMap = {
-      xs: "w-6 h-6 text-xs",
+      xs: "w-8 h-8 text-xs",
       small: "w-10 h-10 text-md",
       medium: "w-12 h-12 text-lg",
       large: "w-16 h-16 text-xl",
@@ -90,16 +89,6 @@ const CustomAvatar = ({
   const sizeClasses = getSizeClasses();
   const statusSize = getStatusSize();
 
-  // Prefer provided src, else user's avatar field, else no image
-  const imageSrc =
-    src || (typeof user === "object" && user?.avatar ? user.avatar : null);
-  const altText =
-    typeof user === "object"
-      ? user?.name || user?.email || "User"
-      : typeof user === "string"
-      ? user
-      : "User";
-
   return (
     <div
       className={`
@@ -107,25 +96,11 @@ const CustomAvatar = ({
         rounded-full text-white font-semibold uppercase 
         shadow-lg hover:shadow-xl transition-all duration-300 
         hover:-translate-y-0.5 cursor-pointer overflow-hidden
-        ${
-          imageSrc ? "bg-transparent" : colorClasses
-        } ${sizeClasses} ${className}
+        ${colorClasses} ${sizeClasses} ${className}
       `}
       onClick={onClick}
     >
-      {imageSrc ? (
-        <img
-          src={imageSrc}
-          alt={altText}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            // Fallback to initials if image fails to load
-            e.currentTarget.style.display = "none";
-          }}
-        />
-      ) : (
-        <span className="select-none">{initial}</span>
-      )}
+      <span className="select-none">{initial}</span>
 
       {showStatus && (
         <span

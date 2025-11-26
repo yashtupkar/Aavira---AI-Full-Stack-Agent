@@ -9,6 +9,8 @@ import {
   Lock,
   Unlock,
   User,
+  AlertTriangle,
+  Loader2
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -54,213 +56,254 @@ const UserBulkActionsModal = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div className="fixed inset-0 transition-opacity" aria-hidden="true">
-          <div className="absolute inset-0 bg-gray-500 bg-opacity-75"></div>
-        </div>
-        <span
-          className="hidden sm:inline-block sm:align-middle sm:h-screen"
-          aria-hidden="true"
-        >
-          &#8203;
-        </span>
-        <div className="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-          <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+      <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div className="fixed inset-0 transition-opacity bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true"></div>
+        <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        
+        <div className="inline-block align-bottom bg-white dark:bg-zinc-900 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-zinc-800">
+          <div className="px-6 py-5 bg-white dark:bg-zinc-900">
             <div className="flex justify-between items-start">
-              <h3 className="text-lg leading-6 font-medium text-gray-900 dark:text-white">
-                Bulk Actions ({selectedCount} users selected)
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Zap className="text-indigo-600 dark:text-indigo-400" size={20} />
+                Bulk Actions
               </h3>
               <button
                 onClick={onClose}
-                className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+                className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
               >
                 <X size={20} />
               </button>
             </div>
+            
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              Apply actions to <span className="font-semibold text-gray-900 dark:text-white">{selectedCount}</span> selected users.
+            </p>
+
             <div className="mt-6 space-y-6">
               <div>
-                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                   Select Action
                 </h4>
-                <div className="space-y-2">
-                  <div className="flex items-center">
+                <div className="space-y-3">
+                  <label className={`flex items-center p-3 rounded-lg border cursor-pointer transition-all ${
+                    action === "delete" 
+                      ? "border-red-500 bg-red-50 dark:bg-red-900/10" 
+                      : "border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800"
+                  }`}>
                     <input
-                      id="delete-action"
-                      name="action"
                       type="radio"
+                      name="action"
                       checked={action === "delete"}
                       onChange={() => setAction("delete")}
-                      className="h-4 w-4 text-red-500 focus:ring-red-400 border-gray-300 dark:border-gray-600"
+                      className="sr-only"
                     />
-                    <label
-                      htmlFor="delete-action"
-                      className="ml-3 flex items-center"
-                    >
-                      <Trash2 className="text-red-500 mr-2" size={16} />
-                      <span className="block text-sm text-gray-700 dark:text-gray-300">
+                    <div className={`p-2 rounded-full mr-3 ${
+                      action === "delete" ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400" : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400"
+                    }`}>
+                      <Trash2 size={18} />
+                    </div>
+                    <div>
+                      <span className={`block text-sm font-medium ${
+                        action === "delete" ? "text-red-700 dark:text-red-300" : "text-gray-700 dark:text-gray-300"
+                      }`}>
                         Delete Selected Users
                       </span>
-                    </label>
-                  </div>
-                  <div className="flex items-center">
+                      <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        Permanently remove users and their data
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className={`flex items-center p-3 rounded-lg border cursor-pointer transition-all ${
+                    action === "status" 
+                      ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/10" 
+                      : "border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800"
+                  }`}>
                     <input
-                      id="status-action"
-                      name="action"
                       type="radio"
+                      name="action"
                       checked={action === "status"}
                       onChange={() => setAction("status")}
-                      className="h-4 w-4 text-purple-500 focus:ring-purple-400 border-gray-300 dark:border-gray-600"
+                      className="sr-only"
                     />
-                    <label
-                      htmlFor="status-action"
-                      className="ml-3 flex items-center"
-                    >
-                      <Check className="text-purple-500 mr-2" size={16} />
-                      <span className="block text-sm text-gray-700 dark:text-gray-300">
+                    <div className={`p-2 rounded-full mr-3 ${
+                      action === "status" ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400"
+                    }`}>
+                      <Check size={18} />
+                    </div>
+                    <div>
+                      <span className={`block text-sm font-medium ${
+                        action === "status" ? "text-indigo-700 dark:text-indigo-300" : "text-gray-700 dark:text-gray-300"
+                      }`}>
                         Update Status
                       </span>
-                    </label>
-                  </div>
-                  <div className="flex items-center">
+                      <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        Change account status for selected users
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className={`flex items-center p-3 rounded-lg border cursor-pointer transition-all ${
+                    action === "plan" 
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/10" 
+                      : "border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800"
+                  }`}>
                     <input
-                      id="plan-action"
-                      name="action"
                       type="radio"
+                      name="action"
                       checked={action === "plan"}
                       onChange={() => setAction("plan")}
-                      className="h-4 w-4 text-blue-500 focus:ring-blue-400 border-gray-300 dark:border-gray-600"
+                      className="sr-only"
                     />
-                    <label
-                      htmlFor="plan-action"
-                      className="ml-3 flex items-center"
-                    >
-                      <Diamond className="text-blue-500 mr-2" size={16} />
-                      <span className="block text-sm text-gray-700 dark:text-gray-300">
+                    <div className={`p-2 rounded-full mr-3 ${
+                      action === "plan" ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400" : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400"
+                    }`}>
+                      <Diamond size={18} />
+                    </div>
+                    <div>
+                      <span className={`block text-sm font-medium ${
+                        action === "plan" ? "text-blue-700 dark:text-blue-300" : "text-gray-700 dark:text-gray-300"
+                      }`}>
                         Update Plan
                       </span>
-                    </label>
-                  </div>
+                      <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        Change subscription plan for selected users
+                      </span>
+                    </div>
+                  </label>
                 </div>
               </div>
 
               {action === "status" && (
-                <div>
-                  <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                    Select Status
+                <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                  <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                    Select New Status
                   </h4>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-3">
                     <button
                       type="button"
                       onClick={() => setStatus("active")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex flex-col items-center justify-center gap-1 border transition-all ${
                         status === "active"
-                          ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200"
-                          : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                          ? "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400 hover:border-emerald-200 dark:hover:border-emerald-800"
                       }`}
                     >
-                      <Check size={16} className="mr-1" />
-                      Active
+                      <Check size={16} />
+                      <span className="text-xs font-medium">Active</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setStatus("inactive")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex flex-col items-center justify-center gap-1 border transition-all ${
                         status === "inactive"
-                          ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200"
-                          : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                          ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400 hover:border-amber-200 dark:hover:border-amber-800"
                       }`}
                     >
-                      <Lock size={16} className="mr-1" />
-                      Inactive
+                      <Lock size={16} />
+                      <span className="text-xs font-medium">Inactive</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setStatus("suspended")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex flex-col items-center justify-center gap-1 border transition-all ${
                         status === "suspended"
-                          ? "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200"
-                          : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                          ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400 hover:border-red-200 dark:hover:border-red-800"
                       }`}
                     >
-                      <Unlock size={16} className="mr-1" />
-                      Suspend
+                      <AlertTriangle size={16} />
+                      <span className="text-xs font-medium">Suspend</span>
                     </button>
                   </div>
                 </div>
               )}
 
               {action === "plan" && (
-                <div>
-                  <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                    Select Plan
+                <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                  <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                    Select New Plan
                   </h4>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => setPlan("free")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 border transition-all ${
                         plan === "free"
-                          ? "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
-                          : "bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300"
+                          ? "bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400"
                       }`}
                     >
-                      <User size={16} className="mr-1" />
-                      Free
+                      <User size={16} />
+                      <span className="text-sm font-medium">Free</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setPlan("starter")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 border transition-all ${
                         plan === "starter"
-                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200"
-                          : "bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300"
+                          ? "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400"
                       }`}
                     >
-                      <Zap size={16} className="mr-1" />
-                      Starter
+                      <Zap size={16} />
+                      <span className="text-sm font-medium">Starter</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setPlan("business")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 border transition-all ${
                         plan === "business"
-                          ? "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200"
-                          : "bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300"
+                          ? "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400"
                       }`}
                     >
-                      <Diamond size={16} className="mr-1" />
-                      Business
+                      <Diamond size={16} />
+                      <span className="text-sm font-medium">Business</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setPlan("enterprise")}
-                      className={`py-2 px-3 rounded-md flex items-center justify-center ${
+                      className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 border transition-all ${
                         plan === "enterprise"
-                          ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200"
-                          : "bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300"
+                          ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400"
+                          : "bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400"
                       }`}
                     >
-                      <Crown size={16} className="mr-1" />
-                      Enterprise
+                      <Crown size={16} />
+                      <span className="text-sm font-medium">Enterprise</span>
                     </button>
                   </div>
                 </div>
               )}
             </div>
           </div>
-          <div className="px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse bg-gray-50 dark:bg-gray-700 rounded-b-lg">
+          
+          <div className="px-6 py-4 bg-gray-50 dark:bg-zinc-800/50 border-t border-gray-200 dark:border-zinc-800 flex flex-row-reverse gap-3">
             <button
               type="button"
               onClick={handleSubmit}
               disabled={isLoading || !action}
-              className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-purple-600 text-base font-medium text-white hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"
+              className={`inline-flex justify-center items-center rounded-lg border border-transparent shadow-sm px-4 py-2 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
+                action === "delete" 
+                  ? "bg-red-600 hover:bg-red-700 focus:ring-red-500" 
+                  : "bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500"
+              }`}
             >
-              {isLoading ? "Processing..." : "Apply Action"}
+              {isLoading ? (
+                <>
+                  <Loader2 className="animate-spin mr-2 h-4 w-4" />
+                  Processing...
+                </>
+              ) : (
+                "Apply Action"
+              )}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-600 text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+              className="inline-flex justify-center rounded-lg border border-gray-300 dark:border-zinc-700 shadow-sm px-4 py-2 bg-white dark:bg-zinc-800 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
             >
               Cancel
             </button>

@@ -10,46 +10,26 @@ const InboxDropdown = () => {
   const [whatsNewData, setWhatsNewData] = useState([
     {
       id: 1,
-      title: "Chat Mode powered by Claude Opus 4.5",
-      description: "Get early access to Claude Opus 4.5 in Chat Mode. Test the newest, most powerful reasoning model in your builds through December 5th.",
-      image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1000&auto=format&fit=crop", // Placeholder
-      date: "about 22 hours ago",
+      title: "Claude Opus 4.5 Added to Devplex",
+      description: "You can now use Claude Opus 4.5 in Devplex. It's the smartest model for everyday use. Try it out in the model selector!",
+      image: "/assets/whatsNewClaudeOpus4.5Added.png", // Placeholder
+      date: "Just now",
       isNew: true,
     },
     {
       id: 2,
-      title: "Customize your app with Themes",
-      description: "Introducing brand-new Themes and upgraded Visual edits—now unified in the new Design view.",
-      image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1000&auto=format&fit=crop", // Placeholder
+      title: "Gemini 3 is now Here",
+      description: "Smarter code generation, faster chat responses, and improved model performance—all upgraded in the latest release.",
+      image: "/assets/whatsNewGemini3Added.png", // Placeholder
       date: "8 days ago",
       isNew: true
     },
-    {
-      id: 3,
-      title: "Connect MCP servers",
-      description: "Connect Lovable to your team's tools and enable context-driven creation — moving from idea to implementation faster.",
-      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop", // Placeholder
-      date: "2 weeks ago",
-      isNew: true
-    }
   ]);
 
   // Mock data for "Inbox"
   const [inboxData, setInboxData] = useState([
-    {
-      id: 1,
-      title: "Welcome to Devplex!",
-      description: "Thanks for joining. Start building your first project today.",
-      date: "Just now",
-      read: false
-    },
-    {
-      id: 2,
-      title: "Project 'Alpha' deployed",
-      description: "Your project has been successfully deployed to production.",
-      date: "2 days ago",
-      read: true
-    }
+
+
   ]);
 
   useEffect(() => {

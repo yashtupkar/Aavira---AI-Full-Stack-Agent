@@ -23,6 +23,14 @@ export default function ModelSelectorDropdown({
 
   const allModels = [
     {
+      id: "anthropic/claude-opus-4.5",
+      name: "Claude Opus 4.5",
+      provider: "Anthropic",
+      description: "Smartest model. Efficient for everyday use.",
+      logo: "/assets/AiProvidersIcons/claude.png",
+      badge: "Beta",
+    },
+    {
       id: "openai/gpt-5.1-codex",
       name: "GPT-5.1 Codex",
       provider: "OpenAI",

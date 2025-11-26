@@ -23,6 +23,7 @@ import Layout from "../../layout/layout";
 import { userData } from "../../context/UserDetailContext";
 import DeleteProjectModal from "../modals/DeleteModal";
 import CustomAvatar from "./CustomAvatar";
+import { TbBrandSupabase } from "react-icons/tb";
 
 // Helper function to check if date is today (pure function)
 const isToday = (date) => {
@@ -97,14 +98,31 @@ const ProjectCard = ({ project, onClick, index, viewMode, onDelete, isShared }) 
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="hidden items-center gap-2 sm:flex">
-            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-zinc-300">
-              React
-            </span>
-            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-zinc-300">
-              Tailwind
-            </span>
-          </div>
+         <div className="flex items-center gap-2">
+          {isShared && project.collaborators?.length > 0 ? (
+            <div className="flex items-center -space-x-2">
+              {project.collaborators.map((collab, i) => (
+                <CustomAvatar
+                  key={collab._id || i}
+                  user={collab.userId}
+                  size="xs"
+                  className="ring-2 ring-white dark:ring-zinc-900"
+                />
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
+                <Code2 size={10} />
+                <span>React</span>
+              </div>
+              <div className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-600 dark:bg-white/5 dark:text-zinc-400">
+                <TbBrandSupabase size={10} />
+                <span>Supabase</span>
+              </div>
+            </>
+          )}
+        </div>
           
           {!isShared && (
             <div className="relative" ref={menuRef}>
