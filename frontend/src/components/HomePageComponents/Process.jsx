@@ -61,27 +61,27 @@ const renderVisual = (step) => {
   if (step.visual === "chat") {
     return (
       <motion.div
-        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-gray-50 dark:bg-gray-900 p-3 border border-gray-200 dark:border-gray-700"
+        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-gray-50 dark:bg-zinc-900 p-3 border border-gray-200 dark:border-zinc-800"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
         {/* Header */}
         <motion.div
-          className="flex items-center mb-3 pb-2 border-b border-gray-200 dark:border-gray-800"
+          className="flex items-center mb-3 pb-2 border-b border-gray-200 dark:border-zinc-800"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />
           <div className="ml-2">
-            <div className="h-2 w-20 bg-gray-200 dark:bg-gray-700 rounded mb-1" />
-            <div className="h-1 w-16 bg-gray-300 dark:bg-gray-800 rounded" />
+            <div className="h-2 w-20 bg-gray-200 dark:bg-zinc-700 rounded mb-1" />
+            <div className="h-1 w-16 bg-gray-300 dark:bg-zinc-800 rounded" />
           </div>
           <div className="ml-auto flex space-x-2">
-            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
-            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
-            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
+            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-700" />
+            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-700" />
+            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-700" />
           </div>
         </motion.div>
 
@@ -91,10 +91,10 @@ const renderVisual = (step) => {
             initial={{ opacity: 0, x: -20, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
-            className="w-3/4 p-3 rounded-xl rounded-bl-none bg-gray-100 dark:bg-gray-800/80 backdrop-blur-sm"
+            className="w-3/4 p-3 rounded-xl rounded-bl-none bg-gray-100 dark:bg-zinc-800/80 backdrop-blur-sm"
           >
-            <div className="h-2 w-full bg-gray-300 dark:bg-gray-600 rounded mb-1.5" />
-            <div className="h-2 w-2/3 bg-gray-300 dark:bg-gray-600 rounded" />
+            <div className="h-2 w-full bg-gray-300 dark:bg-zinc-600 rounded mb-1.5" />
+            <div className="h-2 w-2/3 bg-gray-300 dark:bg-zinc-600 rounded" />
           </motion.div>
 
           <motion.div
@@ -121,21 +121,21 @@ const renderVisual = (step) => {
               damping: 30,
               delay: 0.6,
             }}
-            className="w-1/2 p-2 rounded-xl rounded-bl-none bg-gray-100 dark:bg-gray-800/80 backdrop-blur-sm"
+            className="w-1/2 p-2 rounded-xl rounded-bl-none bg-gray-100 dark:bg-zinc-800/80 backdrop-blur-sm"
           >
-            <div className="h-1.5 w-3/4 bg-gray-300 dark:bg-gray-600 rounded" />
+            <div className="h-1.5 w-3/4 bg-gray-300 dark:bg-zinc-600 rounded" />
           </motion.div>
         </div>
 
         {/* Input area */}
         <motion.div
-          className="absolute bottom-3 left-3 right-3 p-2 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-200 dark:border-gray-700/50"
+          className="absolute bottom-3 left-3 right-3 p-2 bg-white/50 dark:bg-zinc-800/50 backdrop-blur-sm rounded-xl border border-gray-200 dark:border-zinc-700/50"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.9 }}
         >
           <div className="flex items-center">
-            <div className="flex-1 h-8 bg-white/50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-700/50" />
+            <div className="flex-1 h-8 bg-white/50 dark:bg-zinc-700/50 rounded-lg border border-gray-200 dark:border-zinc-700/50" />
             <motion.div
               className="ml-2 w-8 h-8 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 flex items-center justify-center shadow-md shadow-blue-500/30"
               whileHover={{ scale: 1.1 }}
@@ -163,7 +163,7 @@ const renderVisual = (step) => {
   } else if (step.visual === "deploy") {
     return (
       <motion.div
-        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-800 flex items-center justify-center"
+        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-white/90 dark:bg-zinc-900/90 border border-gray-200 dark:border-zinc-800 flex items-center justify-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
@@ -172,10 +172,10 @@ const renderVisual = (step) => {
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-            className="w-16 h-16 mx-auto mb-6 border-4 border-gray-200 dark:border-gray-800 border-t-blue-500 border-r-cyan-400 rounded-full"
+            className="w-16 h-16 mx-auto mb-6 border-4 border-gray-200 dark:border-zinc-800 border-t-blue-500 border-r-cyan-400 rounded-full"
           />
 
-          <div className="relative h-3 w-full bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden mb-4">
+          <div className="relative h-3 w-full bg-gray-200 dark:bg-zinc-800 rounded-full overflow-hidden mb-4">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: ["0%", "90%", "100%"] }}
@@ -198,7 +198,7 @@ const renderVisual = (step) => {
             {["US", "EU", "ASIA"].map((region, i) => (
               <motion.div
                 key={region}
-                className="px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full text-xs text-cyan-600 dark:text-cyan-400 flex items-center"
+                className="px-3 py-1 bg-gray-100 dark:bg-zinc-800 rounded-full text-xs text-cyan-600 dark:text-cyan-400 flex items-center"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.7 + i * 0.1, type: "spring" }}
@@ -210,7 +210,7 @@ const renderVisual = (step) => {
           </motion.div>
 
           <motion.p
-            className="text-gray-500 dark:text-gray-400 text-sm"
+            className="text-gray-500 dark:text-zinc-400 text-sm"
             animate={{ opacity: [0.6, 1, 0.6] }}
             transition={{ duration: 3, repeat: Infinity }}
           >
@@ -233,19 +233,19 @@ const renderVisual = (step) => {
   } else if (step.visual === "ai") {
     return (
       <motion.div
-        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
+        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
         {/* Terminal header */}
-        <div className="flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">
+        <div className="flex items-center px-4 py-2 bg-gray-100 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-800">
           <div className="flex space-x-2">
             <div className="w-3 h-3 rounded-full bg-red-500" />
             <div className="w-3 h-3 rounded-full bg-yellow-500" />
             <div className="w-3 h-3 rounded-full bg-green-500" />
           </div>
-          <div className="mx-auto text-xs text-gray-500 dark:text-gray-400 font-medium">
+          <div className="mx-auto text-xs text-gray-500 dark:text-zinc-400 font-medium">
             AI Generator
           </div>
         </div>
@@ -260,7 +260,9 @@ const renderVisual = (step) => {
               transition={{ delay: i * 0.08, duration: 0.3 }}
               className="flex"
             >
-              <span className="text-gray-400 dark:text-gray-600 w-8 inline-block">{i + 1}</span>
+              <span className="text-gray-400 dark:text-zinc-600 w-8 inline-block">
+                {i + 1}
+              </span>
               <span
                 className={`${
                   i % 4 === 0
@@ -269,7 +271,7 @@ const renderVisual = (step) => {
                     ? "text-purple-600 dark:text-purple-400"
                     : i % 2 === 0
                     ? "text-cyan-600 dark:text-cyan-400"
-                    : "text-gray-700 dark:text-gray-300"
+                    : "text-gray-700 dark:text-zinc-300"
                 }`}
               >
                 {i % 4 === 0
@@ -295,7 +297,7 @@ const renderVisual = (step) => {
 
         {/* Status bar */}
         <motion.div
-          className="absolute bottom-0 left-0 right-0 h-6 bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-800 flex items-center px-3 text-xs text-gray-500 dark:text-gray-500"
+          className="absolute bottom-0 left-0 right-0 h-6 bg-gray-100 dark:bg-zinc-800 border-t border-gray-200 dark:border-zinc-800 flex items-center px-3 text-xs text-gray-500 dark:text-zinc-500"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
@@ -333,7 +335,7 @@ const renderVisual = (step) => {
   } else {
     return (
       <motion.div
-        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
+        className="relative h-60 w-full md:w-80 rounded-xl mb-4 overflow-hidden bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.02 }}
@@ -354,13 +356,13 @@ const renderVisual = (step) => {
               }}
             />
             <motion.div
-              className="h-4 w-32 mx-auto mb-2 bg-gray-200 dark:bg-gray-800 rounded"
+              className="h-4 w-32 mx-auto mb-2 bg-gray-200 dark:bg-zinc-800 rounded"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
             />
             <motion.div
-              className="h-3 w-24 mx-auto mb-6 bg-gray-200 dark:bg-gray-800 rounded"
+              className="h-3 w-24 mx-auto mb-6 bg-gray-200 dark:bg-zinc-800 rounded"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
@@ -379,7 +381,7 @@ const renderVisual = (step) => {
                 Action
               </motion.button>
               <motion.button
-                className="w-20 h-8 bg-gray-100 dark:bg-gray-800 rounded-md text-xs font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700"
+                className="w-20 h-8 bg-gray-100 dark:bg-zinc-800 rounded-md text-xs font-medium text-gray-700 dark:text-zinc-300 border border-gray-300 dark:border-zinc-700"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -546,7 +548,7 @@ const ProcessStep = ({ step, index }) => {
                 whileInView={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.4 }}
                 viewport={{ once: true }}
-                className="text-gray-600 dark:text-gray-300 text-sm md:text-lg leading-relaxed mb-4"
+                className="text-gray-600 dark:text-zinc-400 text-sm md:text-lg leading-relaxed mb-4"
               >
                 {step.description}
               </motion.p>
@@ -626,7 +628,7 @@ const Process = () => {
             >
               ✨
             </motion.div>
-            <motion.span className="ml-1 text-sm md:text-lg  text-gray-600 dark:text-white">
+            <motion.span className="ml-1 text-sm md:text-lg text-gray-600 dark:text-zinc-400">
               AI Powered Development
             </motion.span>
           </motion.div>
@@ -635,16 +637,16 @@ const Process = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent"
+            className="text-4xl md:text-5xl mb-3 md:mb-6 text-gray-900 dark:text-white"
           >
-            The Future of Building Software
+            The Future of Building <br /> Software
           </motion.h2>
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             viewport={{ once: true }}
-            className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto"
+            className="text-lg text-gray-600 dark:text-zinc-400 max-w-2xl mx-auto"
           >
             Transform your ideas into production-ready applications with AI
             assistance at every step.
@@ -652,38 +654,13 @@ const Process = () => {
         </motion.div>
 
         {/* Steps */}
-        <div className="relative mx-auto grid gap-16 max-w-5xl">
+        <div className="relative mx-auto grid gap-16 max-w-7xl">
           <ErrorBoundary>
             {steps.map((step, index) => (
               <ProcessStep key={index} step={step} index={index} />
             ))}
           </ErrorBoundary>
         </div>
-
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="mt-24 text-center"
-        >
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="inline-block"
-          >
-            {/* <button className="px-8 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium text-lg shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 transition-all duration-300">
-              Start Building with AI
-              <span className="ml-2 inline-block transition-transform group-hover:translate-x-1">
-                &rarr;
-              </span>
-            </button> */}
-          </motion.div>
-          {/* <p className="mt-4 text-gray-500 dark:text-gray-400 text-sm">
-            No credit card required. Get started in seconds.
-          </p> */}
-        </motion.div>
       </div>
     </div>
   );

@@ -6,16 +6,19 @@ import {
   Crown,
   Diamond,
   RefreshCw,
+  Sparkles,
+  ChevronRight
 } from "lucide-react";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { userData } from "../../context/UserDetailContext";
+import { AnimatePresence, motion } from "framer-motion";
 
 // Skeleton component for loading state
 const Skeleton = ({ className }) => (
   <div
-    className={`animate-pulse bg-gray-300 dark:bg-gray-600 rounded ${className}`}
+    className={`animate-pulse bg-gray-200 dark:bg-zinc-800 rounded ${className}`}
   />
 );
 
@@ -41,7 +44,6 @@ const TokenCounter = () => {
   const isLoading = !!user && !userDetails;
 
   // Use memoized subscription from user context to avoid re-renders
-  // Use the same logic as Dropdown.jsx - check both userDetails and user
   const subscriptionDetails = useMemo(() => {
     return userDetails?.subscription || user?.subscription || null;
   }, [userDetails?.subscription, user?.subscription]);
@@ -59,71 +61,26 @@ const TokenCounter = () => {
     };
   }, [popupRef]);
 
-  // Define color schemes based on plan with proper dark mode classes
-  const planColors = {
-    free: {
-      bg: "bg-gradient-to-r from-indigo-100 to-indigo-50 dark:from-indigo-900/50 dark:to-indigo-800/40",
-      border: "border-indigo-200 dark:border-indigo-700/60",
-      text: "text-indigo-600 dark:text-indigo-400",
-      button:
-        "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700",
-      progress: "bg-indigo-400 dark:bg-indigo-500",
-      iconBg: "bg-indigo-100 dark:bg-indigo-900/40",
-      icon: "text-blue-500 dark:text-blue-400",
-    },
-    starter: {
-      bg: "bg-gradient-to-r from-purple-100 to-purple-50 dark:from-purple-900/50 dark:to-purple-800/40",
-      border: "border-purple-200 dark:border-purple-700/60",
-      text: "text-purple-600 dark:text-purple-400",
-      button:
-        "bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700",
-      progress: "bg-purple-400 dark:bg-purple-500",
-      iconBg: "bg-purple-100 dark:bg-purple-900/40",
-      icon: "text-purple-500 dark:text-purple-400",
-    },
-    business: {
-      bg: "bg-gradient-to-r from-amber-100 to-amber-50 dark:from-amber-900/50 dark:to-amber-800/40",
-      border: "border-amber-200 dark:border-amber-700/60",
-      text: "text-amber-600 dark:text-amber-400",
-      button:
-        "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700",
-      progress: "bg-amber-400 dark:bg-amber-500",
-      iconBg: "bg-amber-100 dark:bg-amber-900/40",
-      icon: "text-amber-500 dark:text-amber-400",
-    },
-    enterprise: {
-      bg: "bg-gradient-to-r from-emerald-100 to-emerald-50 dark:from-emerald-900/50 dark:to-emerald-800/40",
-      border: "border-emerald-200 dark:border-emerald-700/60",
-      text: "text-emerald-600 dark:text-emerald-400",
-      button:
-        "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700",
-      progress: "bg-emerald-400 dark:bg-emerald-500",
-      iconBg: "bg-emerald-100 dark:bg-emerald-900/40",
-      icon: "text-emerald-500 dark:text-emerald-400",
-    },
-  };
-
   // Normalize plan name and handle common misspellings
   const rawPlan = subscriptionDetails?.plan || "free";
   const planName = rawPlan.toLowerCase();
-  // Handle common typos
   const currentPlan =
     planName === "buisness" || planName === "busines" ? "business" : planName;
-  const colors = planColors[currentPlan] || planColors.free;
 
-  // Calculate token usage and percentage - use the same logic as Dropdown.jsx
+  // Calculate token usage and percentage
   const tokensUsed = subscriptionDetails?.tokensUsed || 0;
   const tokensAllocated = subscriptionDetails?.tokensAllocated || 500000;
-  // Prefer remainingTokens field if available, otherwise calculate
   const remainingTokens =
     subscriptionDetails?.remainingTokens ?? tokensAllocated - tokensUsed;
   const availableTokens = Math.max(0, remainingTokens);
-  const usagePercentage =
+  
+  // Calculate remaining percentage (starts at 100% and decreases)
+  const remainingPercentage =
     tokensAllocated > 0
-      ? Math.min(100, (tokensUsed / tokensAllocated) * 100)
+      ? Math.min(100, (availableTokens / tokensAllocated) * 100)
       : 0;
 
-  // Format large numbers with K/M suffix - use the same logic as Dropdown.jsx
+  // Format large numbers with K/M suffix
   const formatTokens = (num) => {
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + "M";
@@ -133,6 +90,59 @@ const TokenCounter = () => {
     }
     return num?.toString() || "0";
   };
+  
+  // ... (planConfig remains same) ...
+
+  // ... (render) ...
+
+
+
+  // Plan configuration for icons and subtle accents
+  const planConfig = {
+    free: {
+      icon: Coins,
+      color: "text-blue-600 dark:text-blue-400",
+      gradient: "from-blue-500 to-indigo-500",
+      bg: "bg-blue-50 dark:bg-blue-900/50",
+      border: "border-blue-200 dark:border-blue-800/50",
+      hover: "hover:bg-blue-100 dark:hover:bg-blue-900/30",
+      separator: "bg-blue-200 dark:bg-blue-800/50",
+      iconBg: "bg-white dark:bg-blue-900/40"
+    },
+    starter: {
+      icon: Zap,
+      color: "text-purple-600 dark:text-purple-400",
+      gradient: "from-purple-500 to-pink-500",
+      bg: "bg-purple-50 dark:bg-purple-900/50",
+      border: "border-purple-200 dark:border-purple-800/50",
+      hover: "hover:bg-purple-100 dark:hover:bg-purple-900/30",
+      separator: "bg-purple-200 dark:bg-purple-800/50",
+      iconBg: "bg-white dark:bg-purple-900/40"
+    },
+    business: {
+      icon: Diamond,
+      color: "text-amber-600 dark:text-amber-400",
+      gradient: "from-amber-500 to-orange-500",
+      bg: "bg-amber-50 dark:bg-amber-900/50",
+      border: "border-amber-200 dark:border-amber-800/50",
+      hover: "hover:bg-amber-100 dark:hover:bg-amber-900/30",
+      separator: "bg-amber-200 dark:bg-amber-800/50",
+      iconBg: "bg-white dark:bg-amber-900/40"
+    },
+    enterprise: {
+      icon: Crown,
+      color: "text-emerald-600 dark:text-emerald-400",
+      gradient: "from-emerald-500 to-teal-500",
+      bg: "bg-emerald-50 dark:bg-emerald-900/50",
+      border: "border-emerald-200 dark:border-emerald-800/50",
+      hover: "hover:bg-emerald-100 dark:hover:bg-emerald-900/30",
+      separator: "bg-emerald-200 dark:bg-emerald-800/50",
+      iconBg: "bg-white dark:bg-emerald-900/40"
+    },
+  };
+
+  const config = planConfig[currentPlan] || planConfig.free;
+  const PlanIcon = config.icon;
 
   // Don't render if no user
   if (!user) {
@@ -145,91 +155,65 @@ const TokenCounter = () => {
       <button
         onClick={() => setShowPopup(!showPopup)}
         disabled={isLoading}
-        className={`flex items-center gap-2 cursor-pointer ${
-          isLoading 
-            ? "bg-gray-100 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
-            : `${colors.bg} ${colors.border}`
-        } px-3 py-1.5 text-sm rounded-full border shadow-sm hover:shadow-md transition-all duration-200 group ${
-          isLoading ? "opacity-75 cursor-not-allowed" : ""
-        }`}
+        className={`
+            group relative flex items-center gap-2 cursor-pointer outline-none
+            pl-1.5 pr-3 py-1.5 rounded-full
+            transition-all duration-200
+            ${isLoading 
+              ? "opacity-75 cursor-not-allowed bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800" 
+              : `${config.bg} ${config.border} border ${config.hover} hover:shadow-sm`
+            }
+        `}
       >
-        <div className="flex items-center gap-2">
-          {isLoading ? (
-            <>
-              <Skeleton className="w-7 h-7 rounded-full" />
-              <div className="text-left space-y-1">
-                <Skeleton className="h-3 w-12" />
-                <Skeleton className="h-2.5 w-10" />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className={`p-1.5 rounded-full ${colors.iconBg} shadow-sm`}>
-                {currentPlan === "free" && (
-                  <Coins className={`w-4 h-4 ${colors.icon}`} />
-                )}
-                {currentPlan === "starter" && (
-                  <Zap className={`w-4 h-4 ${colors.icon}`} />
-                )}
-                {currentPlan === "business" && (
-                  <Diamond className={`w-4 h-4 ${colors.icon}`} />
-                )}
-                {currentPlan === "enterprise" && (
-                  <Crown className={`w-4 h-4 ${colors.icon}`} />
-                )}
-              </div>
-              <div className="text-left">
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
-                  {formatTokens(availableTokens)}
-                  <span className="text-[10px] ml-0.5 text-gray-500 dark:text-gray-400">
-                    left
-                  </span>
-                </p>
-                <p
-                  className={`text-[10px] font-semibold capitalize truncate max-w-[60px] ${colors.text}`}
-                >
-                  {currentPlan}
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-        {!isLoading && (
-          <PlusCircle className={`w-4 h-4 ${colors.text} transition-opacity`} />
+        {isLoading ? (
+          <div className="flex items-center gap-2">
+            <Skeleton className="w-6 h-6 rounded-full" />
+            <Skeleton className="h-4 w-12" />
+          </div>
+        ) : (
+          <>
+            <div className={`flex items-center justify-center w-6 h-6 rounded-full ${config.iconBg} transition-colors shadow-sm`}>
+                <PlanIcon className={`w-3.5 h-3.5 ${config.color}`} />
+            </div>
+            
+            <span className={`text-sm font-medium ${config.color} transition-colors tabular-nums`}>
+                {formatTokens(availableTokens)}
+            </span>
+
+            <div className={`w-px h-3 ${config.separator} mx-0.5`} />
+
+            <PlusCircle className={`w-3.5 h-3.5 ${config.color} opacity-70 group-hover:opacity-100 transition-opacity`} />
+          </>
         )}
-        {isLoading && <Skeleton className="w-4 h-4 rounded-full" />}
       </button>
 
       {/* Popup */}
-      {showPopup && (
-        <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-zinc-900/80 backdrop-blur-sm rounded-xl shadow-xl border border-gray-200 dark:border-zinc-700 z-50 overflow-hidden">
-          <div className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className={`p-1.5 rounded-md ${colors.iconBg}`}>
-                  {currentPlan === "free" && (
-                    <Coins className={`w-5 h-5 ${colors.icon}`} />
-                  )}
-                  {currentPlan === "starter" && (
-                    <Zap className={`w-5 h-5 ${colors.icon}`} />
-                  )}
-                  {currentPlan === "business" && (
-                    <Diamond className={`w-5 h-5 ${colors.icon}`} />
-                  )}
-                  {currentPlan === "enterprise" && (
-                    <Crown className={`w-5 h-5 ${colors.icon}`} />
-                  )}
+      <AnimatePresence>
+        {showPopup && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className="absolute right-0 mt-3 w-80 rounded-2xl shadow-2xl shadow-black/20 z-50 origin-top-right
+                       border border-gray-200/50 dark:border-white/10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl overflow-hidden"
+          >
+            <div className="p-4">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5`}>
+                    <PlanIcon className={`w-5 h-5 ${config.color}`} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-gray-900 dark:text-white capitalize">
+                      {currentPlan} Plan
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Token Usage
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-sm text-gray-800 dark:text-gray-100 capitalize">
-                    {currentPlan} Plan
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Token Usage
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1">
                 <button
                   onClick={async (e) => {
                     e.stopPropagation();
@@ -242,112 +226,93 @@ const TokenCounter = () => {
                     }
                   }}
                   disabled={isRefreshing}
-                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 transition-colors text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                   title="Refresh"
                 >
                   <RefreshCw
-                    className={`w-4 h-4 text-gray-500 dark:text-gray-400 ${
-                      isRefreshing ? "animate-spin" : ""
-                    }`}
+                    className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
                   />
                 </button>
-                <button
-                  onClick={() => setShowPopup(false)}
-                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  <svg
-                    className="w-4 h-4 text-gray-500 dark:text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Usage Progress Bar */}
-            <div className="mb-4">
-              <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                <span>{formatTokens(tokensUsed)} used</span>
-                <span>{formatTokens(tokensAllocated)} total</span>
-              </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div
-                  className={`h-2 rounded-full ${colors.progress} transition-all duration-300`}
-                  style={{ width: `${usagePercentage}%` }}
-                ></div>
-              </div>
-              <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 text-center">
-                {availableTokens > 0
-                  ? `${formatTokens(availableTokens)} remaining`
-                  : "No tokens remaining"}
-              </div>
-            </div>
-
-            <div className="space-y-3 mb-4">
-              <div className="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-800/60 rounded-md">
-                <span className="text-gray-600 text-sm dark:text-gray-300">
-                  Available
-                </span>
-                <span className="font-medium text-sm text-gray-800 dark:text-gray-200">
-                  {formatTokens(availableTokens)}
-                </span>
               </div>
 
-              <div className="flex justify-between items-center p-2">
-                <span className="text-gray-600 text-sm dark:text-gray-300">
-                  Used this month
-                </span>
-                <span className="font-medium text-sm text-gray-800 dark:text-gray-200">
-                  {formatTokens(tokensUsed)}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-800/60 rounded-md">
-                <span className="text-gray-600 text-sm dark:text-gray-300">
-                  Total allocation
-                </span>
-                <span className="font-medium text-sm text-gray-800 dark:text-gray-200">
-                  {formatTokens(tokensAllocated)}
-                </span>
-              </div>
-            </div>
-
-            {currentPlan !== "enterprise" && (
-              <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
-                <div className="flex items-start gap-2 mb-3">
-                  <Gem className="w-4 h-4 mt-0.5 text-purple-500 dark:text-purple-400 shrink-0" />
-                  <p className="text-xs text-gray-600 dark:text-gray-300">
-                    {currentPlan === "free"
-                      ? "Upgrade to Starter for more tokens and premium features!"
-                      : `Upgrade to ${
-                          currentPlan === "starter" ? "Business" : "Enterprise"
-                        } for even more benefits!`}
-                  </p>
+              {/* Usage Progress Bar */}
+              <div className="bg-gray-50 dark:bg-white/5 rounded-xl p-3 border border-gray-100 dark:border-white/5 mb-4">
+                <div className="flex justify-between text-xs mb-2">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1.5">
+                    <Sparkles size={12} className={config.color} />
+                    Available
+                  </span>
+                  <span className="font-bold text-gray-900 dark:text-white">
+                    {formatTokens(availableTokens)}
+                  </span>
                 </div>
-
-                <button
-                  onClick={() => {
-                    navigate("/pricing");
-                    setShowPopup(false);
-                  }}
-                  className={`w-full cursor-pointer text-white py-2 px-4 rounded-md text-xs font-medium transition-all duration-200 flex items-center justify-center gap-2 ${colors.button} shadow-md hover:shadow-lg`}
-                >
-                  <Zap className="w-4 h-4" />
-                  Upgrade Plan
-                </button>
+                <div className="h-2 bg-gray-200 dark:bg-zinc-700 rounded-full overflow-hidden">
+                  <motion.div
+                    className={`h-full rounded-full bg-gradient-to-r ${config.gradient}`}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${remainingPercentage}%` }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                  />
+                </div>
+                <div className="flex justify-between mt-2 text-[10px] text-gray-400 dark:text-gray-500 font-medium">
+                  <span>{formatTokens(tokensUsed)} used</span>
+                  <span>{formatTokens(tokensAllocated)} total</span>
+                </div>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+                  <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium block mb-0.5">
+                    Used this month
+                  </span>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {formatTokens(tokensUsed)}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
+                  <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium block mb-0.5">
+                    Total allocation
+                  </span>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {formatTokens(tokensAllocated)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Upgrade CTA */}
+              {currentPlan !== "enterprise" && (
+                <div className="pt-3 border-t border-gray-100 dark:border-white/5">
+                  <div className="flex items-start gap-2 mb-3 px-1">
+                    <Gem className="w-3.5 h-3.5 mt-0.5 text-indigo-500 shrink-0" />
+                    <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                      {currentPlan === "free"
+                        ? "Upgrade to Starter for more tokens and premium features!"
+                        : `Upgrade to ${
+                            currentPlan === "starter" ? "Business" : "Enterprise"
+                          } for even more benefits!`}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      navigate("/pricing");
+                      setShowPopup(false);
+                    }}
+                    className="w-full group relative overflow-hidden rounded-xl bg-gray-900 dark:bg-white text-white dark:text-black py-2.5 px-4 text-sm font-medium transition-all hover:shadow-lg hover:shadow-indigo-500/20 active:scale-[0.98]"
+                  >
+                    <div className="relative z-10 flex items-center justify-center gap-2">
+                      <Zap className="w-4 h-4" />
+                      Upgrade Plan
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 opacity-0 group-hover:opacity-10 transition-opacity duration-300" style={{ mixBlendMode: 'overlay' }} />
+                  </button>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

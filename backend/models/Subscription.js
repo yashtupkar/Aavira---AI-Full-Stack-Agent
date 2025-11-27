@@ -18,7 +18,11 @@ const subscriptionSchema = new mongoose.Schema({
   subscribedAt: Date,
   expiresAt: Date,
   amount: { type: Number, default: 0 },
-  status: { type: String, enum: ["active", "cancelled"], default: "active" },
+  status: { 
+    type: String, 
+    enum: ["active", "cancelled", "past_due", "trialing", "incomplete", "paused"], 
+    default: "active" 
+  },
   paymentId: { type: mongoose.Schema.Types.ObjectId, ref: "Payment" },
 });
 

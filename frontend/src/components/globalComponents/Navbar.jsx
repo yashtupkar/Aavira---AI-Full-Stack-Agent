@@ -137,36 +137,35 @@ const Navbar = ({ scrollContainerRef, workspaceNavButtons }) => {
     >
       <nav
         className={`transition-all duration-300 ease-out
-        ${
-          user
-            ? "w-full px-2 sm:px-4 md:px-6 py-3 md:py-4"
-            : "w-[90%] md:w-[90%] lg:w-[60%] mx-auto rounded-full py-2 px-4 sm:px-10 md:px-8"
-        }
-        flex items-center ${user ? "justify-end" : "justify-between"}
+    w-full px-2 sm:px-4 md:px-6 py-2
+        flex items-center justify-between
           ${
-            !user && isScrolled
-              ? "bg-white dark:bg-zinc-900/60 backdrop-blur-sm border border-white/20 dark:border-gray-800"
+            isScrolled
+              ? `bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md ${
+                  user
+                    ? "border-b border-zinc-200 dark:border-zinc-800"
+                    : "border border-white/20 dark:border-gray-800"
+                }`
               : "bg-transparent border-transparent"
           }
           text-black dark:text-white`}
       >
         {/* Logo + Desktop Nav */}
-        {!user && (
-          <>
+        <div className="flex items-center gap-8">
             <div
               onClick={() => navigate("/")}
               className="cursor-pointer flex gap-2 items-center hover:opacity-80 transition-all duration-200"
             >
-              <Logo />
-              <h1 className="text-xl md:text-2xl">Devplex</h1>
+              <Logo width={8} height={8} className="rounded"/>
+              <h1 className="text-lg md:text-xl ">Devplex</h1>
             </div>
 
-            <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
+            <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-white cursor-pointer text-sm">
               {menuItems.map((item, index) => (
                 <li key={index} className="relative group">
                   <Link
                     to={item.link}
-                    className="flex items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
                   >
                     <span className="relative">
                       {item.name}
@@ -176,19 +175,26 @@ const Navbar = ({ scrollContainerRef, workspaceNavButtons }) => {
                 </li>
               ))}
             </ul>
-          </>
-        )}
+        </div>
 
         {/* Right Section */}
         {user ? (
           <motion.div
-            className="flex items-center gap-2 sm:gap-3 w-full justify-end pr-2 sm:pr-4"
+            className="flex items-center gap-2 sm:gap-3"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             <div className="flex items-center gap-2 sm:gap-3">
-             
+               <button
+                onClick={() => navigate("/projects")}
+                className="text-gray-700 cursor-pointer dark:text-gray-300 flex items-center gap-2 px-3 py-1.5 rounded-md text-sm  transition-all duration-200 relative group"
+              >
+                <span className="relative">
+                  Projects
+                  <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 group-hover:w-full"></span>
+                </span>
+              </button>
               <InboxDropdown />
                <TokenCounter />
               <DropdownMenu username={user?.name} />
@@ -196,10 +202,11 @@ const Navbar = ({ scrollContainerRef, workspaceNavButtons }) => {
           </motion.div>
         ) : (
           <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-3">
+              <div className="hidden md:flex items-center gap-3">
+                <InboxDropdown />
               <button
                 onClick={() => navigate("/login")}
-                className="text-gray-700 cursor-pointer dark:text-gray-300 flex items-center gap-2 px-4 py-2 rounded-md text-md  transition-all duration-200 relative group"
+                className="text-gray-700 cursor-pointer dark:text-gray-300 flex items-center gap-2 px-3 py-1.5 rounded-md text-sm  transition-all duration-200 relative group"
               >
                 <span className="relative">
                   Login
@@ -208,7 +215,7 @@ const Navbar = ({ scrollContainerRef, workspaceNavButtons }) => {
               </button>
               <button
                 onClick={() => navigate("/signup")}
-                className="bg-indigo-500 cursor-pointer  flex gap-2 items-center hover:bg-indigo-600 px-4 py-2 rounded-full text-md font-medium transition-all duration-200 text-white hover:shadow-lg hover:shadow-blue-500/20"
+                className="bg-indigo-500 cursor-pointer  flex gap-2 items-center hover:bg-indigo-600 px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 text-white hover:shadow-lg hover:shadow-blue-500/20"
               >
                 Join Waitlist
               </button>

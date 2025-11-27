@@ -119,7 +119,7 @@ const handleButtonClick = (plan) => {
             </motion.span>
           </motion.div>
           <h1
-            className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">
+            className="text-4xl md:text-6xl  mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">
             Pricing built for <br className="sm:hidden" />
             every stage
           </h1>

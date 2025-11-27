@@ -6,7 +6,7 @@ const Logo = ({ width = 10, height = 10, className = '' }) => {
       <img
         src="/assets/DevplexLogo.png"
         alt="Devplex Logo"
-        className={`w-${width} h-${height} rounded-lg ${className}`}
+        className={`w-${width} h-${height} rounded-md ${className}`}
       />
     </div>
   );

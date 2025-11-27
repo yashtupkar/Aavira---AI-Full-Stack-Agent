@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import {
   Rocket,
   Code,
@@ -7,37 +7,20 @@ import {
   Zap,
   Scale,
   Brain,
-  ChevronDown,
   Sparkles,
   Shield,
-  HeartHandshake,
-  Telescope,
-  Crosshair,
   BarChart3,
   Linkedin,
   Github,
-  Twitter,
-  Sun,
-  Moon,
 } from "lucide-react";
 import Footer from "../components/globalComponents/Footer";
 import { useSelector } from "react-redux";
 import Layout from "../layout/layout";
 import { Helmet } from "react-helmet";
+import Galaxy from "../ReactBits/GalaxyBackground";
+import ColorBends from "../ReactBits/ColorBends";
 
-// Animation variants
-const sectionVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.8,
-      staggerChildren: 0.2,
-      when: "beforeChildren",
-    },
-  },
-};
+
 
 const cardHover = {
   rest: { scale: 1, y: 0 },
@@ -53,146 +36,62 @@ const cardHover = {
 };
 
 // Components
-function FeatureCard({ icon: Icon, title, description }) {
+function BentoFeatureCard({ image, title, description, className = "" }) {
   return (
     <motion.div
-      className="bg-white dark:bg-gray-900/60 p-6 rounded-xl border border-blue-200 dark:border-blue-800/50 backdrop-blur-lg shadow-lg shadow-blue-100 dark:shadow-blue-900/20 transition-colors"
+      className={`bg-white dark:bg-gray-900/50 rounded-3xl border border-gray-100 dark:border-gray-800 overflow-hidden hover:border-indigo-200 dark:hover:border-indigo-800 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/5 flex flex-col ${className}`}
       initial="rest"
       whileHover="hover"
       variants={cardHover}
     >
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
-          <Icon className="w-6 h-6 text-white" />
+      <div className="h-48 bg-gray-50 dark:bg-gray-800/50 relative overflow-hidden flex items-center justify-center p-6">
+        <div className="absolute inset-0 bg-[url('/assets/grid.svg')] opacity-[0.05]" />
+        {/* Image representation */}
+        <div className="relative z-10 w-full h-full flex items-center justify-center">
+            <div className="w-34 h-34 rounded-2xl bg-white dark:bg-gray-700 shadow-lg flex items-center justify-center transform group-hover:scale-110 transition-transform duration-500 p-4">
+                <img src={image} alt={title} className="w-full h-full object-contain" />
+            </div>
+            {/* Decorative elements */}
+            <div className="absolute -right-4 top-1/2 -translate-y-1/2 w-12 h-24 bg-indigo-50 dark:bg-indigo-900/20 rounded-l-xl" />
+            <div className="absolute -left-4 top-1/2 -translate-y-1/2 w-12 h-24 bg-indigo-50 dark:bg-indigo-900/20 rounded-r-xl" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+      </div>
+      <div className="p-8 flex-1 flex flex-col">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
           {title}
         </h3>
-      </div>
-      <p className="text-gray-600 dark:text-blue-200 text-sm leading-relaxed">
-        {description}
-      </p>
-    </motion.div>
-  );
-}
-
-function VisionMissionCard({ title, description, icon: Icon }) {
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  return (
-    <motion.div
-      className="bg-white dark:bg-gray-900/60 p-6 rounded-xl border border-blue-200 dark:border-blue-800/50 backdrop-blur-lg cursor-pointer shadow-lg shadow-blue-100 dark:shadow-blue-900/20 transition-colors"
-      initial="rest"
-      whileHover="hover"
-      variants={cardHover}
-      onClick={() => setIsExpanded(!isExpanded)}
-    >
-      <div className="flex justify-between items-center mb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
-            <Icon className="w-5 h-5 text-white" />
-          </div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            {title}
-          </h2>
-        </div>
-        <motion.div
-          animate={{ rotate: isExpanded ? 180 : 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <ChevronDown className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-        </motion.div>
-      </div>
-      <AnimatePresence initial={false}>
-        <motion.p
-          className="text-gray-600 dark:text-blue-200 text-sm overflow-hidden"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{
-            height: isExpanded ? "auto" : "72px",
-            opacity: 1,
-          }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-        >
+        <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-sm">
           {description}
-        </motion.p>
-      </AnimatePresence>
+        </p>
+      </div>
     </motion.div>
   );
 }
 
-function TeamMemberCard({ name, role, image, socialLinks }) {
+function TeamMemberCard({ name, role, image, bio, color }) {
   return (
     <motion.div
-      className="bg-white dark:bg-gray-900/60 rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden shadow-md hover:shadow-xl shadow-blue-100 dark:shadow-blue-900/30 transition-all duration-300"
+      className="group flex flex-col items-start"
       initial="rest"
       whileHover="hover"
       variants={cardHover}
     >
-      {/* Image Section */}
-      <div className="relative h-72 w-full">
+      <div className={`relative w-full aspect-[3/3] mb-6 rounded-3xl overflow-hidden ${color} transition-transform duration-300 group-hover:scale-[1.02]`}>
         <img
           src={image}
           alt={name}
-          className="w-full h-full object-cover object-center"
+          className="h-full w-full object-cover mix-blend-multiply dark:mix-blend-normal opacity-90 group-hover:opacity-100 transition-opacity"
         />
       </div>
-
-      {/* Content Section */}
-      <div className="p-6 text-center flex flex-col items-center">
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">
-          {name}
-        </h3>
-        <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">{role}</p>
-
-        {/* Social Links */}
-        <div className="flex flex-wrap justify-center gap-3">
-          {socialLinks.map((link, index) => (
-            <a
-              key={index}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-all"
-            >
-              {link.icon === "linkedin" && <Linkedin size={18} />}
-              <span>Connect</span>
-            </a>
-          ))}
-        </div>
+      
+      <div className="flex flex-col items-start text-left">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight mb-1">{name}</h3>
+        <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">{role}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-500 leading-relaxed mb-4 line-clamp-3">
+          {bio || "Passionate about building scalable software and creating intuitive user experiences."}
+        </p>
       </div>
     </motion.div>
-  );
-}
-
-function ParallaxText({ text }) {
-  const [position, setPosition] = useState(0);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const scrollPosition = window.scrollY;
-      setPosition(scrollPosition * -0.3);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
-    <div className="overflow-hidden whitespace-nowrap py-4" ref={containerRef}>
-      <motion.div
-        className="flex whitespace-nowrap text-7xl font-bold text-gray-300 dark:text-gray-600 transition-colors"
-        style={{ x: position }}
-      >
-        <span className="mr-12">{text}</span>
-        <span className="mr-12">{text}</span>
-        <span className="mr-12">{text}</span>
-        <span className="mr-12">{text}</span>
-        <span className="mr-12">{text}</span>
-      </motion.div>
-    </div>
   );
 }
 
@@ -212,25 +111,6 @@ function AboutUs() {
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
   };
-
-  const philosophySteps = [
-    {
-      title: "Vision",
-      description:
-        "To build a future where software creation is accessible, effortless, and driven by innovation, regardless of technical expertise. We envision a world where the gap between idea and implementation disappears, enabling creativity to flourish without technical barriers.",
-      icon: Telescope,
-      color: "bg-blue-100 text-blue-600",
-      image: "/assets/vision.png",
-    },
-    {
-      title: "Mission",
-      description:
-        "To simplify software development through intelligent automation, enabling creators to focus on their vision while we handle the heavy lifting. We're committed to democratizing technology creation through intuitive, AI-powered tools that adapt to each user's unique needs and workflow.",
-      icon: Crosshair,
-      color: "bg-blue-100 text-blue-600",
-      image: "/assets/mission.png",
-    },
-  ];
 
   const metrics = [
     {
@@ -261,40 +141,40 @@ function AboutUs() {
 
   const features = [
     {
-      icon: Zap,
-      title: "Lightning Speed",
+      image: "/assets/speedIcon.png",
+      title: "90% Faster",
       description:
-        "Launch products within hours through our AI-accelerated platform with optimized workflows and real-time development.",
+        "Launch your product 90% faster with AI-driven workflows.",
     },
     {
-      icon: Scale,
-      title: "Infinite Scalability",
+      image: "/assets/moneyIcon.png",
+      title: "50% Cheaper",
       description:
-        "Seamlessly grow from MVP to enterprise solutions with infrastructure that automatically adapts to your needs.",
+        "Cut development costs by over half.",
     },
     {
-      icon: Brain,
-      title: "Adaptive Intelligence",
+      image: "/assets/clockIcon.png",
+      title: "Instant Start",
       description:
-        "Continuous AI optimization for performance, security, and feature enhancement based on usage patterns.",
+        "Go from idea to build in minutes.",
     },
     {
-      icon: Users,
-      title: "Universal Accessibility",
+      image: "/assets/aiIcon.png",
+      title: "AI-Powered Coding",
       description:
-        "Platform designed for both technical experts and complete beginners, with intuitive interfaces for all skill levels.",
+        "Code smarter, not harder, with intelligent AI agents.",
     },
     {
-      icon: Shield,
+      image: "/assets/enterpriseIcon.png",
       title: "Enterprise Security",
       description:
-        "Bank-grade protection with automated vulnerability scanning and real-time threat mitigation.",
+        "Built-in protection that scales with you.",
     },
     {
-      icon: Sparkles,
-      title: "Continuous Innovation",
+      image: "/assets/supportIcon.png",
+      title: "Dev Support",
       description:
-        "Weekly feature updates and improvements based on community feedback and emerging technologies.",
+        "Assisted help when you need it most.",
     },
   ];
 
@@ -302,8 +182,10 @@ function AboutUs() {
   const founders = [
     {
       name: "DeepJoy Roy",
-      role: "Founder",
+      role: "Founder & CEO",
       image: "/assets/Deepjoy_pf.jpg",
+      color: "bg-emerald-100 dark:bg-emerald-900/30",
+      bio: "Former co-founder of Opendoor. Early staff at Spotify and Clearbit.",
       socialLinks: [
         {
           icon: "linkedin",
@@ -315,6 +197,8 @@ function AboutUs() {
       name: "Himanshu Raj",
       role: "Co-Founder",
       image: "/assets/Himanshu_pf.jpg",
+      color: "bg-orange-100 dark:bg-orange-900/30",
+      bio: "Lead engineering teams at Netflix, Pitch, and Protocol Labs.",
       socialLinks: [
         { icon: "linkedin", url: "https://www.linkedin.com/in/raj04h/" },
       ],
@@ -326,6 +210,8 @@ function AboutUs() {
       name: "Divya Agarwal",
       role: "Data Engineer",
       image: "/assets/Divya_pf.jpg",
+      color: "bg-pink-100 dark:bg-pink-900/30",
+      bio: "Founding design team at Figma. Former Pleo, Stripe, and Tile.",
       socialLinks: [
         {
           icon: "linkedin",
@@ -336,8 +222,10 @@ function AboutUs() {
 
     {
       name: "Yash Tupkar",
-      role: "Software Engineer (Full Stack)",
+      role: "Software Engineer",
       image: "/assets/yash_pf.jpg",
+      color: "bg-yellow-100 dark:bg-yellow-900/30",
+      bio: "Former frontend dev for Linear, Coinbase, and Postscript.",
       socialLinks: [
         {
           icon: "linkedin",
@@ -349,6 +237,8 @@ function AboutUs() {
       name: "Nitin Kumar Singh",
       role: "AI/ML Engineer",
       image: "/assets/Nitin_pf.jpg",
+      color: "bg-blue-100 dark:bg-blue-900/30",
+      bio: "Lead user researcher for Notion, Contractor for Google.",
       socialLinks: [
         {
           icon: "linkedin",
@@ -360,6 +250,8 @@ function AboutUs() {
       name: "Tirthabrata Sahu",
       role: "Backend Developer",
       image: "/assets/Tirthabrata.jpg",
+      color: "bg-purple-100 dark:bg-purple-900/30",
+      bio: "Backend specialist with a focus on scalable architecture.",
       socialLinks: [
         {
           icon: "linkedin",
@@ -375,416 +267,242 @@ function AboutUs() {
         <Helmet>
           <title>About - Devplex</title>
         </Helmet>
-        <div className="min-h-screen bg-gradient-to-b from-gray-50 via-gray-100 to-gray-200 dark:from-black dark:via-gray-900 dark:to-black transition-colors duration-300">
-         
-
-          {/* Background effects */}
-          <div className="fixed inset-0 -z-10">
-            <div className="absolute inset-0 bg-gradient-to-tr from-white via-transparent to-blue-100/30 dark:from-black dark:via-transparent dark:to-blue-950/30 opacity-80 transition-colors duration-300" />
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-400 to-transparent dark:via-blue-500 transition-colors duration-300" />
-          </div>
-
+        <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300 relative">
+       
+          
+          <div className="relative z-10">
           {/* Hero Section */}
-          <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            className="pt-32 pb-16 relative overflow-hidden"
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <section className="relative pt-32 pb-20 lg:pt-48 h-screen lg:pb-32 overflow-hidden">
+            <div className="absolute inset-0 -z-10">
+                <ColorBends />
+                <div className="absolute inset-0 bg-black/60"></div>
+            </div>
+            
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-10">
               <motion.div
-                className="relative inline-block"
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.8 }}
-              >
-                <motion.h1
-                  className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-8 leading-tight"
-                  variants={{
-                    visible: {
-                      transition: {
-                        staggerChildren: 0.05,
-                        delayChildren: 0.2,
-                      },
-                    },
-                  }}
-                >
-                  <motion.span
-                    className="inline-block bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 bg-clip-text text-transparent"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    {" Revolutionizing ".split("").map((letter, i) => (
-                      <motion.span
-                        key={i}
-                        className="inline-block text-base sm:text-xl md:text-3xl hover:-translate-y-1 transition-transform"
-                        whileHover={{ scale: 1.1 }}
-                      >
-                        {letter}
-                      </motion.span>
-                    ))}
-                    <span className="ml-1 md:ml-4 inline-block w-2 h-2 md:w-3 md:h-3 bg-blue-500 rounded-full animate-pulse" />
-                  </motion.span>
-
-                  <motion.div
-                    className="mt-2"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    <span className="text-2xl sm:text-4xl md:text-6xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-blue-200 bg-clip-text text-transparent relative">
-                      Software Development
-                    </span>
-                  </motion.div>
-                </motion.h1>
-              </motion.div>
-
-              <motion.div
-                className="relative inline-block max-w-2xl mx-auto"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-              >
-                <p className="text-lg sm:text-xl text-blue-600 dark:text-blue-200 mb-12 font-mono relative max-w-prose mx-auto transition-colors">
-                  Empowering the future with AI-driven automation
-                  <span className="text-blue-700 dark:text-blue-400 ml-2 border-b-2 border-blue-500/30 dark:border-blue-400/30 animate-typewriter transition-colors">
-                    transforming the way software is built, faster and smarter
-                    than ever.
-                  </span>
-                </p>
-              </motion.div>
-
-              {/* Mission Statement Card */}
-              <motion.div
-                className="relative z-10 w-full"
-                whileHover={{ scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <div className="inline-block p-1 rounded-2xl bg-gradient-to-r from-blue-400/30 via-blue-500/30 to-blue-600/30 dark:from-blue-500/30 dark:via-blue-600/30 dark:to-blue-700/30 backdrop-blur-lg shadow-lg shadow-blue-400/20 dark:shadow-blue-900/20 transition-colors">
-                  <div className="bg-white/80 dark:bg-gray-900/80 rounded-xl p-4 sm:p-6 lg:p-8 text-left transition-colors">
-                    <p className="text-gray-800 dark:text-white text-base sm:text-lg lg:text-xl transition-colors">
-                      At Devplex AI, we are redefining how software is built,
-                      deployed, and scaled. Founded by a team of ambitious
-                      university graduates with a bold vision, we're on a
-                      mission to empower creators, developers, and innovators
-                      worldwide with cutting-edge AI-powered tools.
-                    </p>
-                    <p className="text-gray-800 dark:text-white text-base sm:text-lg lg:text-xl mt-4 transition-colors">
-                      Our platform leverages advanced AI agents to automate
-                      coding, UI design, DevOps, testing, security, and
-                      optimization—allowing individuals and businesses to turn
-                      ideas into fully functional products at lightning speed.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Hero CTA */}
-              <motion.div
-                className="mt-12"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
+                transition={{ duration: 0.8 }}
               >
-                <a
-                  href="#philosophy"
-                  className="inline-flex items-center gap-2 text-white bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-3 rounded-full font-medium hover:shadow-lg hover:shadow-blue-500/30 dark:hover:shadow-blue-600/20 transition-all"
-                >
-                  Discover Our Story
-                  <motion.span
-                    animate={{ y: [0, 5, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.5 }}
-                  >
-                    ↓
-                  </motion.span>
-                </a>
+                  <h1 className="text-5xl md:text-7xl text-gray-900 dark:text-white tracking-tight mb-8">
+                    Building the Future of <br className="hidden md:block" />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">Software Development</span>
+                  </h1>
+                  
+                  <p className="max-w-2xl mx-auto text-xl text-gray-600 dark:text-gray-300 mb-12">
+                    At Devplex, we combine human creativity with AI intelligence to create tools that empower developers to build faster, smarter, and better.
+                  </p>
               </motion.div>
-            </div>
-          </motion.section>
 
-          {/* Parallax Text - Fixed version */}
-          <div className="py-8 text-gray-400 dark:text-gray-600 overflow-hidden transition-colors">
-            <ParallaxText text="INNOVATION · EXCELLENCE · ACCESSIBILITY · INTELLIGENCE · " />
-          </div>
-
-          {/* Philosophy Section */}
-          <motion.section
-            id="philosophy"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            className="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
-          >
-            <div className="max-w-6xl mx-auto">
-              <motion.h2
-                className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white text-center mb-12 transition-colors"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+              {/* Interactive Image Grid */}
+              {/* <motion.div 
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, delay: 0.2 }}
+                className="relative max-w-6xl mx-auto mt-16"
               >
-                <span className="bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent transition-colors">
-                  Our Philosophy
-                </span>
-              </motion.h2>
-
-              <div className="space-y-24">
-                {philosophySteps.map((step, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: index * 0.2 }}
-                    className="relative"
-                  >
-                    {/* Connecting line */}
-                    {index < philosophySteps.length - 1 && (
-                      <div className="absolute left-1/2 bottom-0 transform -translate-x-1/2 w-px h-20 bg-gradient-to-b from-blue-400/50 to-transparent dark:from-blue-500/50 transition-colors" />
-                    )}
-
-                    <div
-                      className={`flex flex-col md:flex-row items-center gap-8 md:gap-12 ${
-                        index % 2 !== 0 ? "md:flex-row-reverse" : ""
-                      }`}
-                    >
-                      {/* Text */}
-                      <div className="md:w-1/2">
-                        <div className="flex items-center mb-4">
-                          <div
-                            className={`w-12 h-12 rounded-full ${step.color} flex items-center justify-center shadow-lg`}
-                          >
-                            <step.icon className="w-6 h-6" />
-                          </div>
-                          <h3 className="text-2xl font-semibold text-gray-900 dark:text-white ml-4 transition-colors">
-                            {step.title}
-                          </h3>
-                        </div>
-                        <p className="text-gray-600 dark:text-blue-200 text-base sm:text-lg leading-relaxed transition-colors">
-                          {step.description}
-                        </p>
-                      </div>
-
-                      {/* Image */}
-                      <motion.div
-                        className="md:w-1/2 bg-white rounded-2xl"
-                        initial={{ opacity: 0, x: index % 2 === 0 ? 40 : -40 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.6, delay: 0.3 }}
-                      >
-                        <div className="relative rounded-xl overflow-hidden shadow-2xl shadow-blue-400/20 dark:shadow-blue-900/20 border border-blue-300/50 dark:border-blue-800/30 transition-colors">
-                          <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 to-blue-500/10 dark:from-blue-600/10 dark:to-blue-800/10 mix-blend-overlay transition-colors" />
-                          <img
-                            src={step.image}
-                            alt={step.title}
-                            className="w-full h-64 sm:h-72 md:h-80 object-contain"
-                          />
-                        </div>
-                      </motion.div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 items-center">
+                    <motion.div whileHover={{ scale: 1.05, rotate: 0 }} className="col-span-1 md:col-span-1 pt-12 transform rotate-[-6deg] transition-all duration-500">
+                        <img src="/assets/img1.jpg" alt="Office Collaboration" className="w-full h-64 object-cover rounded-2xl shadow-2xl border-4 border-white dark:border-gray-800" />
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.05, rotate: 0 }} className="col-span-1 md:col-span-1 transform rotate-[3deg] transition-all duration-500">
+                        <img src="/assets/img2.jpg" alt="Team Brainstorming" className="w-full h-64 object-cover rounded-2xl shadow-2xl border-4 border-white dark:border-gray-800" />
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.05, rotate: 0 }} className="col-span-1 md:col-span-1 pt-8 transform rotate-[-3deg] transition-all duration-500">
+                        <img src="/assets/img3.jpg" alt="Development" className="w-full h-64 object-cover rounded-2xl shadow-2xl border-4 border-white dark:border-gray-800" />
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.05, rotate: 0 }} className="col-span-1 md:col-span-1 transform rotate-[6deg] transition-all duration-500">
+                        <img src="/assets/img4.jpg" alt="Strategic Meeting" className="w-full h-64 object-cover rounded-2xl shadow-2xl border-4 border-white dark:border-gray-800" />
+                    </motion.div>
+                 </div>
+              </motion.div> */}
             </div>
-          </motion.section>
+          </section>
 
-          {/* Team & Founders Section */}
-          <motion.section
-            initial="hidden"
-            whileInView="visible"
-            variants={sectionVariants}
-            viewport={{ once: true }}
-            className="py-20 px-4"
-            id="team"
-          >
-            <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-6 transition-colors">
-                <span className="bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent transition-colors">
-                  Our Founders
-                </span>
-              </h2>
-
-              <p className="text-gray-600 dark:text-blue-200 text-center max-w-3xl mx-auto mb-16 transition-colors">
-                Meet the visionaries behind Devplex AI who combined their
-                expertise in AI research, engineering, and product design to
-                revolutionize software development.
-              </p>
-              <div className="w-full flex justify-center px-4 sm:px-6 lg:px-8">
-                <div className="w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 gap-y-12 gap-x-8 mb-24">
-                  {founders.map((founder, index) => (
-                    <TeamMemberCard
-                      key={index}
-                      name={founder.name}
-                      role={founder.role}
-                      bio={founder.bio}
-                      image={founder.image}
-                      socialLinks={founder.socialLinks}
-                    />
-                  ))}
+          {/* About Section - Split Layout */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-center">
+              <div className="lg:col-span-5 order-2 lg:order-1">
+                <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl shadow-indigo-500/20 border border-gray-200 dark:border-gray-800 group">
+                  <div className="absolute inset-0 bg-indigo-600/10 mix-blend-overlay z-10" />
+                  <img 
+                    src="/assets/modern_team.png" 
+                    alt="Our Team" 
+                    className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700"
+                  />
                 </div>
               </div>
 
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-6 transition-colors">
-                <span className="bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent transition-colors">
-                  Founding Team
-                </span>
-              </h2>
-
-              <p className="text-gray-600 dark:text-blue-200 text-center max-w-3xl mx-auto mb-16 transition-colors">
-                Our exceptional team brings diverse expertise from top tech
-                companies and research institutions, united by a passion for
-                democratizing software development.
-              </p>
-
-              <div className="w-full flex justify-center">
-                <div className="w-full max-w-7xl px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
-                  {teamMembers.map((member, index) => (
-                    <TeamMemberCard
-                      key={index}
-                      name={member.name}
-                      role={member.role}
-                      bio={member.bio}
-                      image={member.image}
-                      socialLinks={member.socialLinks}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className=" text-center">
-                <a
-                  href="/careers"
-                  className="inline-flex items-center px-6 py-3 border border-blue-500 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+              <div className="lg:col-span-7 space-y-12 order-1 lg:order-2">
+                <motion.div 
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
                 >
-                  Join Our Team
-                  <svg
-                    className="ml-2 w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    ></path>
-                  </svg>
-                </a>
+                  <h2 className="text-4xl md:text-5xl text-gray-900 dark:text-white tracking-tight mb-8">
+                    Empowering the next generation of <span className="text-indigo-600 dark:text-indigo-400">builders.</span>
+                  </h2>
+                  
+                  <div className="space-y-8">
+                    <div className="flex gap-6">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
+                            <Sparkles className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Founder's Vision</h3>
+                            <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                                We empower individuals to control their software destiny with user-friendly tools. From tracking progress to personalized AI suggestions, our platform helps you manage development easily.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div className="flex gap-6">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
+                            <Zap className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Our Mission</h3>
+                            <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                                Our platform simplifies managing code. Building, testing, deploying, or tracking bugs is easy with our powerful tools. Join thousands who trust Devplex AI.
+                            </p>
+                        </div>
+                    </div>
+                  </div>
+                </motion.div>
               </div>
             </div>
-          </motion.section>
+          </section>
 
-          {/* Metrics */}
-          <motion.section
-            initial="hidden"
-            whileInView="visible"
-            variants={sectionVariants}
-            viewport={{ once: true }}
-            className="py-10 px-4 relative overflow-hidden"
-          >
-            <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-16 transition-colors">
-                <span className="bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent transition-colors">
-                  Industry Leadership
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-                {metrics.map((item, index) => (
-                  <motion.div
-                    key={index}
-                    className="p-6 bg-white/80 dark:bg-gray-900/60 rounded-xl border border-gray-200 dark:border-white/20 backdrop-blur-lg shadow-lg shadow-gray-200/20 dark:shadow-gray-800/20 transition-colors"
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                  >
-                    <item.icon className="w-10 h-10 text-blue-500 dark:text-blue-400 mx-auto mb-4 transition-colors" />
-                    <div className="text-3xl font-bold text-gray-900 dark:text-white mb-2 bg-gradient-to-r from-blue-500 to-blue-600 bg-clip-text transition-colors">
-                      {item.value}
-                    </div>
-                    <div className="text-gray-800 dark:text-white text-sm font-medium mb-2 transition-colors">
-                      {item.label}
-                    </div>
-                    <div className="text-gray-600 dark:text-blue-200 text-xs transition-colors">
-                      {item.description}
-                    </div>
-                  </motion.div>
+          {/* Team Section */}
+          <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gray-50/50 dark:bg-white/5 backdrop-blur-sm">
+            <div className="max-w-7xl mx-auto">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8">
+                <h2 className="text-4xl md:text-5xl  text-gray-900 dark:text-white max-w-xl">
+                  Meet the talented team <br />
+                  who make all this happen
+                </h2>
+                <p className="text-lg text-gray-500 dark:text-gray-400 max-w-sm text-left md:text-right">
+                  Our philosophy is simple; hire great people and give them the resources and support to do their best work.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
+                {founders.map((founder, index) => (
+                  <TeamMemberCard
+                    key={`founder-${index}`}
+                    {...founder}
+                  />
                 ))}
-              </div>
-            </div>
-          </motion.section>
-
-          {/* Why Choose Us */}
-          <motion.section
-            initial="hidden"
-            whileInView="visible"
-            variants={sectionVariants}
-            viewport={{ once: true }}
-            className="py-20 px-4"
-          >
-            <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-16 transition-colors">
-                <span className="bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent transition-colors">
-                  Why Choose Devplex AI?
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {features.map((feature, index) => (
-                  <FeatureCard
-                    key={index}
-                    icon={feature.icon}
-                    title={feature.title}
-                    description={feature.description}
+                 {teamMembers.map((member, index) => (
+                  <TeamMemberCard
+                    key={`member-${index}`}
+                    {...member}
                   />
                 ))}
               </div>
             </div>
-          </motion.section>
+          </section>
 
-          {/* CTA Section */}
-          <motion.section
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="py-20 px-4"
-          >
-            <div className="max-w-3xl mx-auto text-center">
-              <div className="bg-gradient-to-br from-blue-400 via-white to-gray-200 dark:from-blue-600 dark:via-gray-800 dark:to-black p-1 rounded-xl backdrop-blur-lg shadow-lg transition-colors">
-                <div className="bg-white dark:bg-black rounded-xl p-8 transition-colors">
-                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 transition-colors">
-                    Start Your AI-Powered Journey
-                  </h3>
-                  <div className="flex flex-col sm:flex-row justify-center items-stretch gap-4">
-                    <motion.a
-                      href={user ? "/" : "/signup"}
-                      whileHover={{ scale: 1.03 }}
-                      className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-lg font-medium w-full sm:w-auto text-center shadow-lg shadow-blue-400/30 dark:shadow-fuchsia-900/20 transition-colors"
-                    >
-                      Start Free Trial
-                    </motion.a>
+          {/* Metrics Section
+          <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="bg-white dark:bg-zinc-900 rounded-[3rem] p-8 md:p-20 shadow-2xl shadow-indigo-500/10 border border-gray-100 dark:border-gray-800 relative overflow-hidden">
+               <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-16 gap-8 relative z-10">
+                 <div>
+                   <h2 className="text-4xl  text-gray-900 dark:text-white mb-4">
+                     We only deliver results.
+                   </h2>
+                   <p className="text-gray-500 dark:text-gray-400 text-lg">
+                     We don't use excuses. We deliver performance.
+                   </p>
+                 </div>
+                 <div className="flex gap-4">
+                
+                    <button className="px-6 py-3 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
+                       Get Started
+                    </button>
+                 </div>
+               </div>
 
-                    {!user && (
-                      <div className="flex items-center justify-center gap-2 text-indigo-600 dark:text-indigo-200 transition-colors">
-                        <span className="hidden sm:inline">or</span>
-                        <motion.a
-                          href="/login"
-                          whileHover={{ scale: 1.03 }}
-                          className="border border-blue-300 hover:border-blue-400 dark:border-indigo-700 dark:hover:border-fuchsia-400/50 px-6 py-3 rounded-lg font-medium transition-colors w-full sm:w-auto text-center"
-                        >
-                          Existing Account? Sign In
-                        </motion.a>
-                      </div>
-                    )}
+               <div className="grid grid-cols-2 md:grid-cols-4 gap-12 relative z-10">
+                {metrics.map((item, index) => (
+                  <div key={index} className="flex flex-col">
+                    <div className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
+                      {item.value}
+                    </div>
+                    <div className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      {item.label}
+                    </div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                      {item.description}
+                    </div>
                   </div>
-
-                  <p className="text-blue-600 dark:text-indigo-200 mt-6 text-sm transition-colors">
-                    Join over 100 teams already transforming their development
-                    workflow
-                  </p>
-                </div>
-              </div>
+                ))}
+               </div>
             </div>
-          </motion.section>
+          </section> */}
+
+           {/* Features Section (Bento Grid) */}
+           <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+             <div className="max-w-7xl mx-auto relative z-10">
+               <div className="text-center mb-20">
+                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-sm font-medium mb-6">
+                    <Sparkles size={16} /> Features
+                 </div>
+                 <h2 className="text-4xl md:text-5xl  text-gray-900 dark:text-white mb-6">
+                   Everything you need to <br /> build faster and better.
+                 </h2>
+                 <p className="text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+                   Empowering you to achieve your goals with flexible, reliable, and stress-free development solutions.
+                 </p>
+               </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                 {features.map((feature, index) => (
+                   <BentoFeatureCard
+                     key={index}
+                     image={feature.image}
+                     title={feature.title}
+                     description={feature.description}
+                     className={index === 3 || index === 6 ? "md:col-span-1" : ""}
+                   />
+                 ))}
+               </div>
+
+              </div>
+           </section>
+
+          {/* CTA */}
+          <section className="py-32 px-4 sm:px-6 lg:px-8 relative">
+             {/* Soft glowing background */}
+             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/20 rounded-full blur-[120px] -z-10 pointer-events-none" />
+             
+             <div className="max-w-4xl mx-auto text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-sm font-medium mb-8">
+                   <Sparkles className="text-indigo-500" size={16} /> Simplify Software Development
+                </div>
+                
+                <h2 className="text-5xl md:text-7xl  text-gray-900 dark:text-white tracking-tight mb-8">
+                  Want to know more <br /> about <span className="text-indigo-600 dark:text-indigo-400">Devplex AI?</span>
+                </h2>
+                
+                <p className="text-xl text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
+                  Book a free demo and learn more about Devplex, its offerings and use-cases. We would love to help you with all your queries.
+                </p>
+                
+                <div className="flex flex-col sm:flex-row justify-center gap-4">
+                  <a href="/contact" className="px-8 py-4 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/25">
+                    Contact Us
+                  </a>
+                  <a href="/signup" className="px-8 py-4 bg-white dark:bg-transparent border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-full font-bold hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">
+                    Start for Free
+                  </a>
+                </div>
+             </div>
+          </section>
 
           <Footer />
+          </div>
         </div>
       </Layout>
     </div>

@@ -44,6 +44,7 @@ import EmailVerifyAlert from "../components/modals/EmailVerifyAlert";
 import Layout from "../layout/layout";
 import WhatsNewPopup from "../components/modals/WhatsNew";
 import Hero from "../components/HomePageComponents/Hero";
+import HowItWorks from "../components/HomePageComponents/HowItWorks";
 import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
@@ -138,6 +139,7 @@ const Home = () => {
         <UpgradePopup />
 
         <Hero />
+        <HowItWorks />
         <Process />
         <Feature />
         <ProjectSlider />

@@ -14,7 +14,7 @@ import { logout } from "../../../redux/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import SettingPanel from "./SettingPanel";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Loader from "./Loader";
 import { useAppTheme } from "../../context/AppThemeContext";
 import CustomAvatar from "./CustomAvatar";
@@ -28,6 +28,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
   const { isDarkMode } = useAppTheme();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   // Get userDetails from context if not provided as prop
@@ -175,7 +176,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
           aria-expanded={isOpen}
           aria-haspopup="true"
         >
-          <CustomAvatar user={username} />
+          <CustomAvatar user={username} size="xs"/>
         </button>
 
         <AnimatePresence>
@@ -195,7 +196,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
                   <div className="rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100/50 dark:from-white/5 dark:to-white/0 p-4 mb-2 border border-gray-100 dark:border-white/5">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="ring-2 ring-white dark:ring-white/10 rounded-full">
-                        <CustomAvatar user={username} />
+                        <CustomAvatar user={username} size="xs" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
@@ -268,22 +269,41 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
 
                 <div className="px-1 pb-1 space-y-1">
                     {isAdminUser && (
-                    <button
-                        onClick={() => {
-                        navigate("/admin/dashboard");
-                        setIsOpen(false);
-                        }}
-                        className="group flex w-full items-center justify-between rounded-xl 
-                                px-3 py-2.5 text-sm font-medium text-emerald-700 
-                                dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
-                    >
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-emerald-100/50 dark:bg-emerald-500/20 group-hover:bg-emerald-200/50 dark:group-hover:bg-emerald-500/30 transition-colors">
-                                <ShieldCheck className="h-4 w-4" />
+                      location.pathname.startsWith('/admin') ? (
+                        <button
+                            onClick={() => {
+                            navigate("/");
+                            setIsOpen(false);
+                            }}
+                            className="group flex w-full items-center justify-between rounded-xl 
+                                    px-3 py-2.5 text-sm font-medium text-indigo-700 
+                                    dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-indigo-100/50 dark:bg-indigo-500/20 group-hover:bg-indigo-200/50 dark:group-hover:bg-indigo-500/30 transition-colors">
+                                    <LayoutDashboard className="h-4 w-4" />
+                                </div>
+                                <span>Homepage</span>
                             </div>
-                            <span>Admin dashboard</span>
-                        </div>
-                    </button>
+                        </button>
+                      ) : (
+                        <button
+                            onClick={() => {
+                            navigate("/admin/dashboard");
+                            setIsOpen(false);
+                            }}
+                            className="group flex w-full items-center justify-between rounded-xl 
+                                    px-3 py-2.5 text-sm font-medium text-emerald-700 
+                                    dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-emerald-100/50 dark:bg-emerald-500/20 group-hover:bg-emerald-200/50 dark:group-hover:bg-emerald-500/30 transition-colors">
+                                    <ShieldCheck className="h-4 w-4" />
+                                </div>
+                                <span>Admin dashboard</span>
+                            </div>
+                        </button>
+                      )
                     )}
 
                     <button

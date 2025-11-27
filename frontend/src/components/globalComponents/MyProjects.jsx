@@ -421,11 +421,11 @@ export default function MyProjects() {
           <div className="absolute -right-[20%] top-[20%] h-[600px] w-[600px] rounded-full bg-purple-500/5 blur-[100px] dark:bg-purple-500/10" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="relative min-h-screen z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6">
           {/* Header Section */}
           <div className="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-3xl font-bold text-transparent dark:from-white dark:via-white dark:to-zinc-400 sm:text-4xl">
+              <h1 className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-3xl  text-transparent dark:from-white dark:via-white dark:to-zinc-400 sm:text-4xl">
                 My Projects
               </h1>
               <p className="mt-2 text-gray-600 dark:text-zinc-400">

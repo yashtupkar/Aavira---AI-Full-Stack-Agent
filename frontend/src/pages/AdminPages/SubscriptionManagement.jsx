@@ -30,6 +30,7 @@ import RevenueGrowthChart from '../../components/AdminComponents/RevenueGrowthCh
 import CustomAvatar from '../../components/globalComponents/CustomAvatar';
 import AdminPageLayout from '../../components/AdminComponents/AdminPageLayout';
 import StatCard from '../../components/AdminComponents/StatCard';
+import SubscriptionUpdateModal from '../../components/AdminComponents/modals/SubscriptionUpdateModal';
 
 const SubscriptionManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,6 +39,7 @@ const SubscriptionManagement = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'card'
   const [selectedSubscription, setSelectedSubscription] = useState(null);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterPlan, setFilterPlan] = useState("All");
@@ -122,28 +124,13 @@ const SubscriptionManagement = () => {
     fetchSubscriptions();
   }, []);
 
-  const handleUpdateSubscription = async (subscriptionId, updates) => {
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setError('Authentication required. Please log in.');
-        return;
-      }
-      
-      await axios.put(
-        `${apiURL}/api/subscription/update/${subscriptionId}`,
-        updates,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      fetchSubscriptions(); // Refresh the list
-    } catch (err) {
-      const errorMessage = err.response?.data?.message || err.message || 'Failed to update subscription';
-      setError(`Failed to update subscription: ${errorMessage}`);
-    }
+  const handleUpdateSubscription = (subscription) => {
+    setSelectedSubscription(subscription);
+    setIsUpdateModalOpen(true);
+  };
+
+  const handleUpdateSuccess = () => {
+    fetchSubscriptions();
   };
 
   const handleDeleteSubscription = async (subscriptionId) => {
@@ -383,11 +370,11 @@ const SubscriptionManagement = () => {
             />
           </button>
           <button
-            onClick={() =>
-              handleUpdateSubscription(selectedSubscription?.id, {
-                status: "Active",
-              })
-            }
+            onClick={() => {
+              setSelectedSubscription(null); // Or handle new subscription creation differently
+              // For now, maybe just show a message or reuse the modal if it supported creation
+              alert("To add a subscription, please use the User Management page to assign a plan to a user.");
+            }}
             className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-sm text-sm font-medium"
           >
             <Plus size={18} />
@@ -588,7 +575,7 @@ const SubscriptionManagement = () => {
                          >
                             <td className="px-6 py-4 whitespace-nowrap">
                                <div className="flex items-center">
-                                  <CustomAvatar user={subscription?.user || subscription?.email} size="sm" />
+                                  <CustomAvatar user={subscription?.user || subscription?.email} size="xs" />
                                   <div className="ml-4">
                                      <div className="text-sm font-medium text-gray-900 dark:text-white">
                                         {subscription.user}
@@ -664,12 +651,18 @@ const SubscriptionManagement = () => {
                                </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                               <button
-                                  onClick={() => handleDeleteSubscription(subscription.id)}
-                                  className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                               >
-                                  <XCircle size={16} />
-                               </button>
+                                <button
+                                  onClick={() => handleUpdateSubscription(subscription)}
+                                  className="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors mr-2"
+                                >
+                                   <MoreVertical size={16} />
+                                </button>
+                                <button
+                                   onClick={() => handleDeleteSubscription(subscription.id)}
+                                   className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                                >
+                                   <XCircle size={16} />
+                                </button>
                             </td>
                          </tr>
                       ))}
@@ -682,11 +675,11 @@ const SubscriptionManagement = () => {
                    <div key={subscription.id} className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 hover:shadow-lg transition-all">
                       <div className="flex justify-between items-start mb-4">
                          <div className="flex items-center space-x-3">
-                            <CustomAvatar user={subscription?.user || subscription?.email} />
+                            <CustomAvatar user={subscription?.user || subscription?.email} size="xs" />
                             <div>
                                <h3 className="font-semibold text-gray-900 dark:text-white">
                                   {subscription.user}
-                               </h3>
+                                </h3>
                                <p className="text-sm text-gray-500 dark:text-gray-400">
                                   {subscription.email}
                                </p>
@@ -779,6 +772,13 @@ const SubscriptionManagement = () => {
              </div>
           </div>
        </div>
+       
+       <SubscriptionUpdateModal 
+        isOpen={isUpdateModalOpen}
+        onClose={() => setIsUpdateModalOpen(false)}
+        subscription={selectedSubscription}
+        onUpdate={handleUpdateSuccess}
+       />
     </AdminPageLayout>
   );
 };

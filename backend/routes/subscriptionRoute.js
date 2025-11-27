@@ -38,14 +38,32 @@ router.get("/all", async (req, res) => {
 // Update any subscription (Admin only)
 router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    console.log("Updating subscription:", req.params.subscriptionId, req.body);
+    
+    let userRole = req.user.role;
+    if (!userRole) {
+      const user = await User.findById(req.user.id || req.user._id);
+      if (user) userRole = user.role;
+    }
+
+    if (userRole !== "admin") {
       return res.status(403).json({
         success: false,
         message: "Access denied. Admin only.",
       });
     }
 
-    const { plan, tokensAllocated, status } = req.body;
+    const { 
+      plan, 
+      tokensAllocated, 
+      tokensUsed,
+      status, 
+      billingCycle, 
+      subscribedAt, 
+      expiresAt, 
+      amount 
+    } = req.body;
+    
     const subscription = await Subscription.findById(req.params.subscriptionId);
 
     if (!subscription) {
@@ -56,8 +74,18 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
     }
 
     if (plan) subscription.plan = plan;
-    if (tokensAllocated) subscription.tokensAllocated = tokensAllocated;
+    if (tokensAllocated !== undefined) subscription.tokensAllocated = tokensAllocated;
+    if (tokensUsed !== undefined) subscription.tokensUsed = tokensUsed;
     if (status) subscription.status = status;
+    if (billingCycle) subscription.billingCycle = billingCycle;
+    if (subscribedAt) subscription.subscribedAt = subscribedAt;
+    if (expiresAt) subscription.expiresAt = expiresAt;
+    if (amount !== undefined) subscription.amount = amount;
+
+    // Recalculate remaining tokens if allocated or used changed
+    if (tokensAllocated !== undefined || tokensUsed !== undefined) {
+      subscription.remainingTokens = subscription.tokensAllocated - subscription.tokensUsed;
+    }
 
     await subscription.save();
 
@@ -77,7 +105,13 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
 // Delete subscription (Admin only)
 router.delete("/delete/:subscriptionId", authMiddleware, async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    let userRole = req.user.role;
+    if (!userRole) {
+      const user = await User.findById(req.user.id || req.user._id);
+      if (user) userRole = user.role;
+    }
+
+    if (userRole !== "admin") {
       return res.status(403).json({
         success: false,
         message: "Access denied. Admin only.",
