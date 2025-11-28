@@ -5,7 +5,7 @@ function HeroBottom() {
   return (
     <div className="h-fit bg-transparent  flex items-center justify-center">
       <div className="text-white flex flex-col items-center max-w-xl">
-        <h2 className="text-lg font-light text-gray-500 dark:text-gray-300  mb-2">
+        <h2 className="text-lg font-light text-gray-300 mb-2">
           100+ founders are building with Devplex
         </h2>
 
@@ -21,7 +21,7 @@ function HeroBottom() {
             ].map((src, index) => (
               <div
                 key={index}
-                className="w-10 h-10 rounded-full border-2 border-black overflow-hidden"
+                className="w-10 h-10 rounded-full border-2 border-white/20 overflow-hidden"
               >
                 <img
                   src={src}

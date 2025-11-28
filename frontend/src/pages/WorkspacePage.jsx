@@ -3337,6 +3337,7 @@ const WorkspacePageContent = () => {
                         </div>
 
                         <ModelSelectorDropdown
+                        
                           agent="code"
                           onModelSelect={(modelId, modelData) => {
                             setSelectedModel(modelId);

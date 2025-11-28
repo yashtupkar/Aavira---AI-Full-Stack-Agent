@@ -10,6 +10,7 @@ export default function ModelSelectorDropdown({
   agent,
   isFreeTier = false,
   onUpgradeRequest,
+  theme = "dark",
 }) {
   const [selectedModel, setSelectedModel] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -191,13 +192,17 @@ export default function ModelSelectorDropdown({
         {/* Trigger Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="appearance-none text-sm px-4 py-3 shadow-lg rounded-full
-                    text-gray-900 dark:text-zinc-300 font-medium
-                   bg-gray-50 dark:bg-zinc-800
-                   focus:outline-none
+          className={`appearance-none text-sm px-4 py-3 shadow-lg rounded-full
+                    font-medium
+                    focus:outline-none
                     transition-all cursor-pointer
-                   w-fit min-w-[60px] md:min-w-auto
-                   flex items-center justify-center gap-2"
+                    w-fit min-w-[60px] md:min-w-auto
+                    flex items-center justify-center gap-2
+                    ${
+                      theme === "light"
+                        ? "bg-white/70 text-gray-900 hover:bg-white"
+                        : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                    }`}
         >
           {selectedModelData?.logo ? (
             <img
@@ -217,13 +222,17 @@ export default function ModelSelectorDropdown({
         {/* Dropdown Menu */}
         {isOpen && (
           <div
-            className="absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-90
+            className={`absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-90
                       -translate-x-1/2 md:translate-x-0
-                     bg-white dark:bg-zinc-900
-                      border border-gray-200 dark:border-zinc-700
+                      ${
+                        theme === "light"
+                          ? "bg-white border-gray-200"
+                          : "bg-zinc-900 border-zinc-700"
+                      }
+                      border
                       rounded-xl shadow-xl
                       overflow-hidden z-50
-                     animate-in fade-in slide-in-from-top-2 duration-200"
+                      animate-in fade-in slide-in-from-top-2 duration-200`}
           >
             {/* Models List */}
             <div className="max-h-[30vh] md:max-h-[400px] overflow-y-auto scrollbar-custom">
@@ -234,28 +243,38 @@ export default function ModelSelectorDropdown({
                     <button
                       onClick={() => handleModelSelect(model.id)}
                       className={`w-full md:px-4 cursor-pointer px-2 py-1 md:py-3 text-left
-                            hover:bg-gray-50 dark:hover:bg-zinc-800
                             transition-colors duration-150
                             flex items-start gap-3 group
                             ${
+                              theme === "light"
+                                ? "hover:bg-gray-50 text-gray-900"
+                                : "hover:bg-zinc-800 text-white"
+                            }
+                            ${
                               selectedModel === model.id
-                                ? "bg-blue-50 dark:bg-blue-900/20"
+                                ? theme === "light"
+                                  ? "bg-blue-50"
+                                  : "bg-blue-900/20"
                                 : ""
                             }
                            `}
                     >
                       {/* Logo and Check Icon Container */}
-                      <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center relative">
+                      <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center relative">
                         {/* Logo */}
                         <img
                           src={model.logo}
                           alt={model.provider}
-                          className="w-10 h-10 object-contain"
+                          className="w-14 h-14 object-contain"
                         />
 
                         {/* Check Icon Overlay */}
                         {selectedModel === model.id && !isLocked && (
-                          <div className="absolute -top-1 -right-1 bg-blue-600 dark:bg-blue-400 rounded-full p-0.5">
+                          <div
+                            className={`absolute -top-1 -right-1 rounded-full p-0.5 ${
+                              theme === "light" ? "bg-blue-600" : "bg-blue-400"
+                            }`}
+                          >
                             <Check className="w-3 h-3 text-white" />
                           </div>
                         )}
@@ -264,30 +283,42 @@ export default function ModelSelectorDropdown({
                       {/* Model Info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-sm text-gray-900 dark:text-white">
+                          <span
+                            className={`font-semibold text-sm ${
+                              theme === "light" ? "text-gray-900" : "text-white"
+                            }`}
+                          >
                             {model.name}
                           </span>
                           {model.badge && (
                             <span
-                              className="text-xs text-orange-600 dark:text-orange-400
-                                      bg-orange-50 dark:bg-orange-900/30
-                                      px-2 py-0.5 rounded"
+                              className={`text-xs px-2 py-0.5 rounded ${
+                                theme === "light"
+                                  ? "text-orange-600 bg-orange-50"
+                                  : "text-orange-400 bg-orange-900/30"
+                              }`}
                             >
                               {model.badge}
                             </span>
                           )}
                           {isLocked && (
                             <span
-                              className="text-xs flex items-center gap-1 text-yellow-600 dark:text-yellow-400
-                                      bg-yellow-50 dark:bg-yellow-900/30
-                                      px-2 py-0.5 rounded"
+                              className={`text-xs flex items-center gap-1 px-2 py-0.5 rounded ${
+                                theme === "light"
+                                  ? "text-yellow-600 bg-yellow-50"
+                                  : "text-yellow-400 bg-yellow-900/30"
+                              }`}
                             >
                               <Crown size={14} />
                               Premium
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <p
+                          className={`text-xs leading-relaxed ${
+                            theme === "light" ? "text-gray-600" : "text-gray-400"
+                          }`}
+                        >
                           {model.description}
                         </p>
                       </div>
@@ -295,7 +326,11 @@ export default function ModelSelectorDropdown({
 
                     {/* Divider after Anthropic models */}
                     {index === 2 && (
-                      <div className="border-t border-gray-200 dark:border-zinc-700 my-1" />
+                      <div
+                        className={`border-t my-1 ${
+                          theme === "light" ? "border-gray-200" : "border-zinc-700"
+                        }`}
+                      />
                     )}
                   </div>
                 );

@@ -46,8 +46,8 @@ export default function TemplateSelector({ onTemplateSelect, selectedTemplate = 
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="appearance-none text-sm px-4 py-3 shadow-lg rounded-full
-                    text-gray-900 dark:text-zinc-300 font-medium
-                   bg-gray-50 dark:bg-zinc-800
+                    text-gray-800 font-medium
+                   bg-white/70
                    focus:outline-none
                     transition-all cursor-pointer
                    w-fit min-w-[60px] md:min-w-auto

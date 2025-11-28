@@ -186,7 +186,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              className="absolute right-0 mt-3 w-[20rem] rounded-3xl shadow-2xl shadow-black/20 z-50 origin-top-right 
+              className="absolute right-0 mt-3 w-[90vw] sm:w-[20rem] rounded-3xl shadow-2xl shadow-black/20 z-50 origin-top-right 
                          border border-gray-200/50 dark:border-white/10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl overflow-hidden"
               onMouseEnter={!isMobile ? handleMouseEnter : undefined}
               onMouseLeave={!isMobile ? handleMouseLeave : undefined}

@@ -140,7 +140,6 @@ const Home = () => {
 
         <Hero />
         <HowItWorks />
-        <Process />
         <Feature />
         <ProjectSlider />
      

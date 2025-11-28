@@ -84,28 +84,28 @@ const Hero = () => {
     {
       id: "builder",
       label: "Builder",
-      icon: <Codesandbox size={18} />,
+      icon: <Codesandbox size={16} />,
       tooltip:
         "Build with AI: Create stunning websites using intelligent design suggestions",
     },
     {
       id: "search",
       label: "Search",
-      icon: <TextSearch size={18} />,
+      icon: <TextSearch size={16} />,
       tooltip:
         "AI Search: Find anything instantly with smart content discovery",
     },
     {
       id: "cloner",
       label: "Cloner",
-      icon: <CopyCheck size={18} />,
+      icon: <CopyCheck size={16} />,
       tooltip:
         "Website Cloner - Import and replicate any website from URL with AI enhancement",
     },
     {
       id: "chat",
       label: "Chat",
-      icon: <MessagesSquare size={18} />,
+      icon: <MessagesSquare size={16} />,
       tooltip:
         "AI Expert: Debug code, fix issues, and get instant answers to any web development question",
     },
@@ -171,98 +171,6 @@ const Hero = () => {
     }
   };
 
-  // const handleGenerate = async () => {
-  //   if (!user) {
-  //     navigate("/login");
-  //     return;
-  //   }
-
-  //   if (activeTab === "chat") {
-  //     if (!prompt.trim()) {
-  //       setError("Please enter a message.");
-  //       return;
-  //     }
-
-  //     // Simply navigate to chatbot with the prompt
-  //     // The backend will automatically create a session when we call /api/chatResponse
-  //     navigate("/chatbot", {
-  //       state: {
-  //         prompt: prompt.trim(),
-  //         autoStart: true,
-  //         userId: user._id,
-  //       }
-  //     });
-  //     return;
-  //   }
-  //   if (redirectToJoinWaitlist) {
-  //     navigate("/join-waitlist");
-  //     return;
-  //   }
-
-  //   if (!prompt.trim()) {
-  //     setError("Please describe your idea.");
-  //     return;
-  //   }
-
-  //   // Check if developer mode is off or prompt doesn't match dev keywords
-  //   const isDevPrompt = devKeywords.some((keyword) =>
-  //     prompt.toLowerCase().includes(keyword)
-  //   );
-
-  //   if (!isDeveloperMode || !isDevPrompt) {
-  //     setShowChatModal(true);
-  //     setTimeout(() => {
-  //       setShowChatModal(false);
-  //       navigate("/chatbot", { state: { prompt } });
-  //     }, 2000);
-  //     return;
-  //   }
-
-  //   // Generate code
-  //   setError("");
-  //   setLoading(true);
-  //   setProgress(0);
-  //   setStatus("loading");
-  //   setIsModalOpen(true);
-
-  //   try {
-  //     const response = await axios.post(
-  //       `${apiURL}/api/generate`,
-  //       { userId: user._id, prompt },
-  //       {
-  //         headers: {
-  //           Authorization: `Bearer ${localStorage.getItem("token")}`,
-  //           "Content-Type": "application/json",
-  //         },
-  //         onDownloadProgress: (progressEvent) => {
-  //           const percentCompleted = Math.round(
-  //             (progressEvent.loaded * 100) / progressEvent.total
-  //           );
-  //           setProgress(percentCompleted);
-  //         },
-  //       }
-  //     );
-
-  //     if (response.data.sessionId) {
-  //       setStatus("success");
-  //       setProgress(100);
-  //       setPrompt("");
-
-  //       setTimeout(() => {
-  //         setIsModalOpen(false);
-  //         navigate(`/workspace/${response.data.sessionId}`);
-  //       }, 1000);
-  //     } else {
-  //       throw new Error("Failed to start session.");
-  //     }
-  //   } catch (error) {
-  //     console.error("Error starting chat:", error);
-  //     setStatus("error");
-  //     setError("Something went wrong. Please try again.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const handleGenerate = async () => {
     if (!user) {
@@ -658,10 +566,10 @@ const Hero = () => {
         />
       )}
 
-      <div className="relative overflow-hidden min-h-screen h-full flex flex-col items-center justify-center text-center px-2 sm:px-6 text-gray-900 dark:text-white">
+      <div className="relative overflow-hidden min-h-screen h-full flex flex-col items-center justify-center text-center px-2 sm:px-6 text-white">
         {/* Animated background elements - lowest z-index */}
         <div className="absolute w-full h-screen z-0">
-               <Galaxy />
+               <img src="/assets/hero-bg.png" alt="" className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-black/30"></div>
       
         </div>
@@ -670,10 +578,10 @@ const Hero = () => {
           initial={{ scale: 0.9, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-          className="w-fit py-1 pl-1 pr-2 mb-4 mt-20 z-20 rounded-xl border border-gray-300 dark:border-zinc-600 flex items-center gap-2 text-sm"
+          className="w-fit py-1 pl-1 pr-2 mb-4 mt-20 z-20 rounded-xl border border-white/20 bg-black/30 backdrop-blur-sm flex items-center gap-2 text-sm"
         >
-          <div className="w-fit py-1 px-2 bg-indigo-500 rounded-lg border border-gray-300 dark:border-zinc-600 flex items-center gap-2 text-xs">
-            <span className="w-2 h-2  text-gray-600 rounded-full bg-green-500 animate-pulse"></span>
+          <div className="w-fit py-1 px-2 bg-indigo-500 rounded-lg border border-white/10 flex items-center gap-2 text-xs">
+            <span className="w-2 h-2 text-white rounded-full bg-cyan-500 animate-pulse"></span>
             We're Live
           </div>
           <RotatingText
@@ -683,7 +591,7 @@ const Hero = () => {
               "Deploy Your App Today",
               "Launch Something Great",
             ]}
-            mainClassName="font-medium text-xs md:text-sm overflow-hidden"
+            mainClassName="font-medium text-xs md:text-sm overflow-hidden text-white"
             staggerFrom={"last"}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -706,7 +614,7 @@ const Hero = () => {
             damping: 10,
             delay: 0.3,
           }}
-          className="text-4xl md:text-6xl mb-3 md:mb-6 bg-gradient-to-r z-10 from-white to-gray-200 bg-clip-text text-transparent"
+          className="text-4xl md:text-5xl mb-3 md:mb-6 text-white z-10"
         >
           Build faster, Launch smarter.
         </motion.h1>
@@ -716,7 +624,7 @@ const Hero = () => {
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex bg-white/70 dark:bg-zinc-900/80 mb-2 backdrop-blur-sm rounded-full border border-zinc-800 p-1 shadow-lg z-20"
+          className="relative flex bg-black/40 backdrop-blur-md mb-2 rounded-full border border-white/10 p-1 shadow-lg z-20"
         >
           {tabs.map((tab) => (
             <div key={tab.id} className="relative group">
@@ -724,16 +632,16 @@ const Hero = () => {
                 onClick={() => {
                   setPrompt(""), setActiveTab(tab.id);
                 }}
-                className={`relative px-4 py-2 rounded-full cursor-pointer text-sm font-medium transition-all duration-300 ease-out ${
+                className={`relative px-4 py-2 rounded-full cursor-pointer text-xs font-medium transition-all duration-300 ease-out ${
                   activeTab === tab.id
-                    ? "text-gray-900"
-                    : "text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-400"
+                    ? "text-white"
+                    : "text-gray-300 hover:text-white"
                 }`}
               >
                 {activeTab === tab.id && (
                   <motion.div
                     layoutId="activeTab"
-                    className="absolute inset-0 bg-indigo-500 rounded-full shadow-sm"
+                    className="absolute inset-0 bg-indigo-500 rounded-full shadow-[0_0_20px_rgba(37,99,235,0.5)]"
                     transition={{
                       type: "spring",
                       stiffness: 380,
@@ -746,9 +654,9 @@ const Hero = () => {
                 <span
                   className={`relative z-10 flex ${
                     activeTab === tab.id && "text-white"
-                  } items-center gap-2`}
+                  } items-center gap-1`}
                 >
-                  <span className="text-base ">{tab.icon}</span>
+                  <span className="text-sm ">{tab.icon}</span>
                   <span className="hidden md:block">{tab.label}</span>
                 </span>
               </button>
@@ -794,12 +702,12 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white/70 dark:bg-zinc-900/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-800 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white backdrop-blur-sm border border-white/20 rounded-2xl md:rounded-3xl shadow-2xl mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
             <div className="relative w-full h-32 flex items-start md:px-5 p-2 md:py-4">
               <div
-                className={`absolute left-5 flex text-sm items-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-zinc-800 bg-white dark:bg-zinc-800 md:px-3 py-1 px-2 md:py-2 rounded-lg md:rounded-xl md:text-base transition-all duration-300 ${
+                className={`absolute left-5 flex text-sm items-center text-gray-600 border border-gray-200 bg-gray-50 md:px-3 py-1 px-2 md:py-2 rounded-lg md:rounded-xl md:text-base transition-all duration-300 ${
                   prompt.startsWith("https://") ? "opacity-100" : "opacity-50"
                 }`}
               >
@@ -823,7 +731,7 @@ const Hero = () => {
                     if (!loading) handleGenerate();
                   }
                 }}
-                className={`w-full text-sm md:text-base pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white text-md transition-all rounded-2xl ${
+                className={`w-full text-sm md:text-base pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-400 text-gray-900 text-md transition-all rounded-2xl ${
                   isPromptEnhancing ? "animate-pulse" : ""
                 }`}
               />
@@ -841,6 +749,7 @@ const Hero = () => {
                 <ModelSelectorDropdown
                   agent={activeTab === "chat" ? "chat" : "code"}
                   onModelSelect={handleModelSelect}
+                  theme="light"
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
                 />
               </div>
@@ -856,7 +765,7 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-90 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-90 transition-all"
                   >
                     <SlidersHorizontal
                       size={18}
@@ -878,9 +787,9 @@ const Hero = () => {
                     whileTap={!loading ? { scale: 0.97 } : {}}
                     className={`px-5 py-3 text-sm cursor-pointer font-medium ${
                       prompt
-                        ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                        : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                    } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                        ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
+                        : "bg-gray-100 text-gray-400"
+                    } rounded-full shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                   >
                     {loading ? (
                       <>
@@ -904,21 +813,21 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white/70 dark:bg-zinc-900/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-800 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white backdrop-blur-sm border border-white/20 rounded-2xl md:rounded-3xl shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* Image Preview */}
             {(isLoading || previewUrl) && (
-              <div className="bg-gray-100 dark:bg-black/50 w-full rounded-2xl md:rounded-3xl p-4 h-fit">
+              <div className="bg-gray-50 w-full rounded-2xl md:rounded-3xl p-4 h-fit">
                 {isLoading ? (
-                  <div className="w-20 h-20 md:w-28 md:h-28 bg-gray-200 dark:bg-gray-800 rounded-xl flex items-center justify-center">
+                  <div className="w-20 h-20 md:w-28 md:h-28 bg-gray-200 rounded-xl flex items-center justify-center">
                     <Loader
                       size={26}
-                      className="animate-spin text-gray-600 dark:text-white"
+                      className="animate-spin text-gray-600"
                     />
                   </div>
                 ) : (
                   previewUrl && (
-                    <div className="cursor-pointer relative w-20 h-20 md:w-28 md:h-28 bg-gray-200 dark:bg-gray-800 rounded-xl mr-auto">
+                    <div className="cursor-pointer relative w-20 h-20 md:w-28 md:h-28 bg-gray-200 rounded-xl mr-auto">
                       <img
                         onClick={() => setIsPreviewOpen(true)}
                         src={uploadedFileUrl || previewUrl}
@@ -958,7 +867,7 @@ const Hero = () => {
               }}
               className={`w-full h-26 text-sm md:text-base md:h-32 ${
                 isPromptEnhancing ? "animate-pulse" : ""
-              } p-3 md:px-5 md:py-4  bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
+              } p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-400 text-gray-900 resize-none transition-all scrollbar-custom`}
               autoFocus
             />
 
@@ -970,7 +879,7 @@ const Hero = () => {
                   <motion.label
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-45 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-45 transition-all"
                   >
                     <Paperclip
                       size={18}
@@ -1003,6 +912,7 @@ const Hero = () => {
                       ? "search"
                       : "code"
                   }
+                  theme="light"
                   onModelSelect={handleModelSelect}
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
                 />
@@ -1023,13 +933,13 @@ const Hero = () => {
                         repeat: isPromptEnhancing ? Infinity : 0,
                         ease: "easeInOut",
                       }}
-                      className={`p-3 text-sm shadow-lg transition-all rounded-full flex items-center gap-2
+                      className={`p-3 text-sm shadow-sm transition-all rounded-full flex items-center gap-2
                 ${
                   !prompt
                     ? "bg-transparent text-gray-400 shadow-none"
                     : isPromptEnhancing
-                    ? "bg-gradient-to-r from-indigo-500 cursor-pointer via-purple-500 to-pink-500 text-white"
-                    : "bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 cursor-pointer dark:hover:bg-zinc-700/50 hover:rotate-12"
+                    ? "bg-gradient-to-r from-blue-500 cursor-pointer via-cyan-500 to-teal-500 text-white"
+                    : "bg-gray-100 hover:bg-gray-200 cursor-pointer hover:rotate-12"
                 }`}
                     >
                       {isPromptEnhancing ? (
@@ -1073,7 +983,7 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-90 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-90 transition-all"
                   >
                     <SlidersHorizontal
                       size={18}
@@ -1095,9 +1005,9 @@ const Hero = () => {
                     whileTap={!loading ? { scale: 0.97 } : {}}
                     className={`px-5 py-3 text-sm cursor-pointer font-medium ${
                       prompt
-                        ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                        : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                    } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                        ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
+                        : "bg-gray-100 text-gray-400"
+                    } rounded-full shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                   >
                     {loading ? (
                       <>

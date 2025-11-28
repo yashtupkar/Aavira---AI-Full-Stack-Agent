@@ -74,7 +74,7 @@ const PromptExample = ({
     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay }}
     whileHover={{ y: -5, transition: { duration: 0.2 } }}
     onClick={() => onClick(prompt)}
-    className="group relative w-fit p-2 md:py-2 md:px-4 rounded-lg md:rounded-2xl bg-gradient-to-br from-white/10 to-white/5 dark:from-zinc-900/50 dark:to-zinc-800/30 backdrop-blur-sm border border-gray-200/50 dark:border-zinc-700/50 flex items-center gap-2 md:gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer flex-shrink-0"
+    className="group relative w-fit p-2 md:py-2 md:px-4 rounded-lg md:rounded-2xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 flex items-center gap-2 md:gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer flex-shrink-0"
     style={{ minWidth: "fit-content" }}
   >
     <div
@@ -83,7 +83,7 @@ const PromptExample = ({
     <div className={`relative z-10 ${colors}`}>
       <Icon size={16} />
     </div>
-    <p className="relative z-10 text-xs md:text-sm truncate max-w-[120px] md:max-w-[180px] lg:max-w-[200px] text-gray-700 dark:text-gray-300">
+    <p className="relative z-10 text-xs md:text-sm truncate max-w-[120px] md:max-w-[180px] lg:max-w-[200px] text-gray-200">
       {text}
     </p>
   </motion.div>
