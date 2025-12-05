@@ -351,7 +351,6 @@ import {
   FolderKanban,
   CircleFadingPlus,
 } from "lucide-react";
-import SettingPanel from "./SettingPanel";
 import { FaCrown } from "react-icons/fa6";
 import DeleteProjectModal from "../modals/DeleteModal";
 import { userData } from "../../context/UserDetailContext";
@@ -379,7 +378,6 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
   const { user } = useSelector((state) => state.auth);
   const [chatSessions, setChatSessions] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSettingOpen, setIsSettingOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -417,13 +415,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
     fetchChatSessions();
   }, [user?._id, apiURL]);
 
-  const handleOpenPopup = () => {
-    setIsSettingOpen(true);
-  };
 
-  const handleClosePopup = () => {
-    setIsSettingOpen(false);
-  };
 
   const handleOpenReportPopup = () => {
     setShowReportModal(true);
@@ -463,7 +455,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
   };
 
   const bottomActions = [
-    { icon: Settings, label: "Settings", action: handleOpenPopup },
+    { icon: Settings, label: "Settings", link: "/settings" },
     { icon: Bug, label: "Report Issue", action: handleOpenReportPopup },
     { icon: CreditCard, label: "My Subscription", link: "/pricing" },
     { icon: LogOut, label: "Sign Out", action: handleLogout },
@@ -488,7 +480,6 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
 
   return (
     <>
-      <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       <DeleteProjectModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}

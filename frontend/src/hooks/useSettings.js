@@ -66,6 +66,46 @@ export function useSettings() {
     }
   }, []);
 
+  const [advancedSettings, setAdvancedSettingsState] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("settings_advanced");
+      return saved ? JSON.parse(saved) : {
+        defaultTemplate: "Full Stack Template",
+        supabaseEnabled: false,
+        includeAuth: false,
+        includeAnalytics: false,
+        includePayments: false,
+        includeSEO: false,
+        includeAnimations: true,
+        imageOptimization: false,
+        supabaseUrl: "",
+        supabaseKey: ""
+      };
+    }
+    return {
+      defaultTemplate: "Full Stack Template",
+      supabaseEnabled: false,
+      includeAuth: false,
+      includeAnalytics: false,
+      includePayments: false,
+      includeSEO: false,
+      includeAnimations: true,
+      imageOptimization: false,
+      supabaseUrl: "",
+      supabaseKey: ""
+    };
+  });
+
+  const setAdvancedSettings = useCallback((newSettings) => {
+    setAdvancedSettingsState(prev => {
+      const updated = { ...prev, ...newSettings };
+      if (typeof window !== "undefined") {
+        localStorage.setItem("settings_advanced", JSON.stringify(updated));
+      }
+      return updated;
+    });
+  }, []);
+
   // Listen for storage events to sync across tabs
   useEffect(() => {
     const handleStorageChange = (e) => {
@@ -81,6 +121,19 @@ export function useSettings() {
           "--font-family",
           e.newValue || "Inter"
         );
+      } else if (e.key === "settings_advanced") {
+        setAdvancedSettingsState(e.newValue ? JSON.parse(e.newValue) : {
+          defaultTemplate: "Full Stack Template",
+          supabaseEnabled: false,
+          includeAuth: false,
+          includeAnalytics: false,
+          includePayments: false,
+          includeSEO: false,
+          includeAnimations: true,
+          imageOptimization: false,
+          supabaseUrl: "",
+          supabaseKey: ""
+        });
       }
     };
 
@@ -97,5 +150,7 @@ export function useSettings() {
     setFormatOnSave,
     fontFamily,
     setFontFamily,
+    advancedSettings,
+    setAdvancedSettings
   };
 }

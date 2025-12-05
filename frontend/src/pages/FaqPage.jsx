@@ -1,210 +1,9 @@
-// import React, { useState } from "react";
-// import { ChevronDown, ChevronUp } from "lucide-react";
-// import { motion, AnimatePresence } from "framer-motion";
-// import { Helmet } from "react-helmet";
-// import Layout from "../../layout/layout";
-// import Footer from "../globalComponents/Footer";
-
-// const faqs = [
-//   {
-//     question: "What is Devplex AI?",
-//     answer:
-//       "Devplex AI is an AI-powered SaaS factory that helps founders and developers build fully functional software products in hours, without needing a technical team.",
-//   },
-//   {
-//     question: "How does Devplex AI work?",
-//     answer:
-//       "Users describe their idea in natural language, and our AI agents handle the coding, UI/UX design, debugging, API integrations, and deployment automatically.",
-//   },
-//   {
-//     question: "Who can use Devplex AI?",
-//     answer:
-//       "Non-technical founders who want to build products without hiring developers. Developers looking to speed up coding and automate repetitive tasks. Startups, indie hackers, and businesses that need rapid software development.",
-//   },
-//   {
-//     question: "What kind of applications can I build with Devplex AI?",
-//     answer:
-//       "You can build web apps, SaaS products, APIs, automation tools, dashboards, and more. The platform is optimized for startup-friendly, scalable applications.",
-//   },
-//   {
-//     question: "Do I need coding knowledge to use Devplex AI?",
-//     answer:
-//       "No! The platform is designed for both technical and non-technical users. Developers can refine the AI-generated code, while non-tech users can launch without writing a single line of code.",
-//   },
-//   {
-//     question: "How much does Devplex AI cost?",
-//     answer:
-//       "We offer a tiered pricing model with Free, Starter, Business, and Enterprise plans. Each plan provides different levels of AI usage, automation, and support.",
-//   },
-// ];
-
-// const FAQItem = ({ question, answer, isOpen, onClick, index }) => {
-//   return (
-//     <motion.div
-//       className="overflow-hidden"
-//       initial={false}
-//       animate={{
-//         backgroundColor: isOpen
-//           ? "rgba(17, 24, 39, 0.7)"
-//           : "rgba(17, 24, 39, 0.4)",
-//         borderColor: isOpen
-//           ? "rgba(59, 130, 246, 0.5)"
-//           : "rgba(55, 65, 81, 0.5)",
-//       }}
-//       transition={{ duration: 0.3 }}
-//     >
-//       <motion.button
-//         className={`w-full flex items-center justify-between p-5 text-left rounded-xl ${
-//           isOpen ? "rounded-b-none" : ""
-//         }`}
-//         onClick={onClick}
-//         whileHover={{ backgroundColor: "rgba(31, 41, 55, 0.6)" }}
-//         whileTap={{ scale: 0.98 }}
-//         transition={{ duration: 0.2 }}
-//       >
-//         <motion.span
-//           className="text-lg font-medium text-gray-100"
-//           initial={false}
-//           animate={{ color: isOpen ? "#60a5fa" : "#f3f4f6" }}
-//         >
-//           {question}
-//         </motion.span>
-//         <motion.div
-//           animate={{ rotate: isOpen ? 180 : 0 }}
-//           transition={{ duration: 0.3 }}
-//         >
-//           {isOpen ? (
-//             <ChevronUp className="w-5 h-5 text-blue-400" />
-//           ) : (
-//             <ChevronDown className="w-5 h-5 text-blue-400" />
-//           )}
-//         </motion.div>
-//       </motion.button>
-
-//       <AnimatePresence>
-//         {isOpen && (
-//           <motion.div
-//             initial={{ opacity: 0, height: 0 }}
-//             animate={{
-//               opacity: 1,
-//               height: "auto",
-//               transition: {
-//                 opacity: { duration: 0.3 },
-//                 height: { duration: 0.4 },
-//               },
-//             }}
-//             exit={{ opacity: 0, height: 0 }}
-//             transition={{ duration: 0.3 }}
-//             className="px-5 pb-5 pt-2 bg-gray-900/20 rounded-b-xl"
-//           >
-//             <motion.p
-//               className="text-gray-300 leading-relaxed"
-//               initial={{ opacity: 0, y: -10 }}
-//               animate={{ opacity: 1, y: 0 }}
-//               transition={{ delay: 0.2, duration: 0.3 }}
-//             >
-//               {answer}
-//             </motion.p>
-//           </motion.div>
-//         )}
-//       </AnimatePresence>
-//     </motion.div>
-//   );
-// };
-
-// function FAQ() {
-//   const [openIndex, setOpenIndex] = useState(0);
-
-//   return (
-//     <Layout>
-//       <Helmet>
-//         <title>FAQ's - Devplex</title>
-//       </Helmet>
-//       <div className="min-h-screen bg-white dark:bg-gray-950 p-6 md:py-26  relative overflow-hidden">
-//         {/* Animated background elements */}
-//         <motion.div
-//           className="absolute inset-0 opacity-20 pointer-events-none"
-//           initial={{ opacity: 0 }}
-//           animate={{ opacity: 0.2 }}
-//           transition={{ duration: 2 }}
-//         >
-//           <div className="absolute top-1/4 left-1/4 w-64 h-64 rounded-full bg-blue-600 filter blur-3xl opacity-70"></div>
-//           <div className="absolute top-3/4 right-1/4 w-96 h-96 rounded-full bg-purple-600 filter blur-3xl opacity-50"></div>
-//         </motion.div>
-
-//         <div className="max-w-4xl mx-auto relative z-10">
-//           <motion.div
-//             className="text-center mb-12 md:mb-20"
-//             initial={{ opacity: 0, y: -20 }}
-//             animate={{ opacity: 1, y: 0 }}
-//             transition={{ duration: 0.6 }}
-//           >
-//             <motion.div className="flex justify-center mb-8">
-//               <motion.div
-//                 animate={{
-//                   scale: [1, 1.1, 1],
-//                   rotate: [0, 5, -5, 0],
-//                 }}
-//                 transition={{
-//                   duration: 3,
-//                   repeat: Infinity,
-//                   ease: "easeInOut",
-//                 }}
-//                 className="text-2xl"
-//               >
-//                 💡
-//               </motion.div>
-//               <motion.span className="ml-1 text-sm md:text-lg  text-gray-600 dark:text-white">
-//                 FAQ's
-//               </motion.span>
-//             </motion.div>
-//             <h1 className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">
-//               Frequently Asked Questions
-//             </h1>
-//             <motion.p
-//               className="text-gray-400 text-lg md:text-xl"
-//               initial={{ opacity: 0 }}
-//               animate={{ opacity: 1 }}
-//               transition={{ delay: 0.3, duration: 0.6 }}
-//             >
-//               Everything you need to know about Devplex
-//             </motion.p>
-//           </motion.div>
-
-//           <motion.div
-//             className="space-y-3 md:space-y-4"
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 1 }}
-//             transition={{ delay: 0.6, duration: 0.6 }}
-//           >
-//             {faqs.map((faq, index) => (
-//               <FAQItem
-//                 key={index}
-//                 index={index}
-//                 question={faq.question}
-//                 answer={faq.answer}
-//                 isOpen={index === openIndex}
-//                 onClick={() => setOpenIndex(index === openIndex ? -1 : index)}
-//               />
-//             ))}
-//           </motion.div>
-//         </div>
-//       </div>
-//       <Footer/>
-//     </Layout>
-//   );
-// }
-
-// export default FAQ;
-
-
 import React, { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
-
 
 const faqs = [
   {
@@ -241,25 +40,31 @@ const faqs = [
 
 const FAQItem = ({ question, answer, isOpen, onClick }) => {
   return (
-    <div className="overflow-hidden cursor-pointer rounded-xl border border-gray-300 dark:border-gray-700 bg-gradient-to-tr from-white to-blue-50 dark:from-gray-950 dark:to-gray-800 shadow-sm hover:shadow-md transition-all duration-300">
+    <motion.div 
+      initial={false}
+      animate={{ backgroundColor: isOpen ? "rgba(255, 255, 255, 0.05)" : "rgba(255, 255, 255, 0.02)" }}
+      className="overflow-hidden cursor-pointer rounded-xl border border-white/10 backdrop-blur-sm hover:border-white/20 transition-all duration-300"
+    >
       <button
-        className="w-full flex items-center justify-between p-3 md:p-5 text-left"
+        className="w-full flex items-center justify-between p-4 md:p-6 text-left"
         onClick={onClick}
       >
         <span
-          className={`text-sm truncate md:text-lg font-medium ${
+          className={`text-sm md:text-lg font-medium transition-colors duration-300 ${
             isOpen
-              ? "text-blue-600 dark:text-blue-400"
-              : "text-gray-800 dark:text-gray-200"
+              ? "text-indigo-400"
+              : "text-gray-200 hover:text-white"
           }`}
         >
           {question}
         </span>
-        <div className="flex items-center justify-center border border-blue-500 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40">
+        <div className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
+          isOpen ? "bg-indigo-500/20 text-indigo-400" : "bg-white/5 text-gray-400 group-hover:bg-white/10"
+        }`}>
           {isOpen ? (
-            <Minus className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <Minus className="w-4 h-4" />
           ) : (
-            <Plus className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <Plus className="w-4 h-4" />
           )}
         </div>
       </button>
@@ -270,19 +75,19 @@ const FAQItem = ({ question, answer, isOpen, onClick }) => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="px-5 pb-5 bg-gray-50 dark:bg-gray-700/50"
+            transition={{ duration: 0.3, ease: "easeInOut" }}
           >
-            <p className="text-gray-600 text-sm md:text-base dark:text-gray-300 leading-relaxed">
-              {answer}
-            </p>
+            <div className="px-4 md:px-6 pb-6 pt-0">
+              <p className="text-gray-400 text-sm md:text-base leading-relaxed border-t border-white/5 pt-4">
+                {answer}
+              </p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 };
-
 
 function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -292,53 +97,64 @@ function FAQ() {
       <Helmet>
         <title>FAQ's - Devplex</title>
       </Helmet>
-      <div className="min-h-screen bg-white dark:bg-gray-950 px-6 py-26 relative overflow-hidden">
-    
+      
+      <div className="min-h-screen relative overflow-hidden bg-black text-white">
+        {/* Background Elements */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="/assets/hero-bg.png" 
+            alt="Background" 
+            className="w-full h-full object-cover opacity-60" 
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black"></div>
+        </div>
 
-        <div className="max-w-4xl mx-auto relative z-10">
+        <div className="max-w-4xl mx-auto px-6 py-24 md:py-32 relative z-10">
           <motion.div
-            className="text-center mb-8 md:mb-10"
+            className="text-center mb-12 md:mb-16"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <motion.div className="flex justify-center mb-8">
+            <motion.div className="flex justify-center items-center gap-2 mb-6">
               <motion.div
                 animate={{
-                  scale: [1, 1.1, 1],
-                  rotate: [0, 5, -5, 0],
+                  rotate: [0, 10, -10, 0],
                 }}
                 transition={{
-                  duration: 3,
+                  duration: 2,
                   repeat: Infinity,
+                  repeatDelay: 3,
                   ease: "easeInOut",
                 }}
-                className="text-xl md:text-2xl"
+                className="text-2xl"
               >
                 💡
               </motion.div>
-              <motion.span className="ml-1 text-sm md:text-lg text-gray-600 dark:text-gray-300">
-                FAQ's
-              </motion.span>
+              <span className="text-sm md:text-base font-medium ">
+                Help Center
+              </span>
             </motion.div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">
+            
+            <h1 className="text-4xl md:text-5xl  mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">
               Frequently Asked Questions
             </h1>
+            
             <motion.p
-              className="text-gray-600 dark:text-gray-400 text-lg md:text-xl"
+              className="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.6 }}
             >
-              Everything you need to know about Devplex
+              Everything you need to know about Devplex AI and how it can help you build better software.
             </motion.p>
           </motion.div>
 
           <motion.div
-            className="space-y-2 md:space-y-5"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
+            className="space-y-4"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
           >
             {faqs.map((faq, index) => (
               <FAQItem

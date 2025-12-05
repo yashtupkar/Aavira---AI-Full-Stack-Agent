@@ -11,6 +11,9 @@ import {
   Phone,
   AlertCircle,
   Loader2,
+  ShieldCheck,
+  Lock,
+  ArrowRight
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/globalComponents/Navbar";
@@ -19,6 +22,7 @@ import { useSelector } from "react-redux";
 import axios from "axios";
 import Layout from "../layout/layout";
 import { Helmet } from "react-helmet";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function PaymentCheckoutPage() {
   const location = useLocation();
@@ -36,7 +40,7 @@ export default function PaymentCheckoutPage() {
     name: user?.name || "",
     email: user?.email || "",
     phone: user?.phone || "",
-    paymentMethod: "phonepe",
+    paymentMethod: "payu",
   });
 
   const [couponCode, setCouponCode] = useState("");
@@ -61,7 +65,7 @@ export default function PaymentCheckoutPage() {
         };
       case "Starter":
         return {
-          basePrice: 100, // ₹247 in paise
+          basePrice: 247000, // ₹2,470 in paise
           name: "Starter",
           durationOptions,
         };
@@ -79,7 +83,7 @@ export default function PaymentCheckoutPage() {
         };
       default:
         return {
-          basePrice: 24700, // ₹247 in paise
+          basePrice: 247000, // ₹2,470 in paise
           name: "Starter",
           durationOptions,
         };
@@ -292,11 +296,55 @@ export default function PaymentCheckoutPage() {
         throw new Error("Authentication token not found. Please login again.");
       }
 
+      if (formData.paymentMethod === "phonepe") {
+        const response = await axios.post(
+          `${API_BASE_URL}/api/phonepe/create-order`,
+          {
+            amount: finalPrice, // Amount in paise
+            userId: user._id,
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone.replace(/\D/g, ""),
+            plan: name,
+            planDuration: {
+              months: selectedDuration.value,
+              label: selectedDuration.label,
+            },
+            coupon: appliedCoupon?.code,
+            metadata,
+          },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (response.data.success) {
+          window.location.href = response.data.url;
+        } else {
+          throw new Error(
+            response.data.error || "PhonePe payment initiation failed"
+          );
+        }
+      } else {
+      // PayU Logic
       const response = await axios.post(
         `${API_BASE_URL}/api/payments/create-order`,
         {
           amount: finalPrice, // Amount in paise
           userId: user._id,
+          productinfo: name,
+          firstname: formData.name,
+          email: formData.email,
+          phone: formData.phone.replace(/\D/g, ""),
+          plan: name,
+          planDuration: {
+            months: selectedDuration.value,
+            label: selectedDuration.label,
+          },
+          coupon: appliedCoupon?.code,
           metadata,
         },
         {
@@ -309,37 +357,42 @@ export default function PaymentCheckoutPage() {
       );
 
       const data = response.data;
+      console.log("Payment creation response:", data);
 
-      if (!data.success) {
+      if (!data.success && !data.hash) {
+        console.error("Payment creation failed. Data:", data);
         throw new Error(data.error || "Failed to create payment order");
       }
 
-      if (!data.data?.checkoutPageUrl) {
-        throw new Error("Payment URL not received from server");
-      }
+      // Create a form and submit it to PayU
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = data.action;
 
-      const orderInfo = {
-        merchantOrderId: data.data.merchantOrderId,
-        phonePeOrderId: data.data.phonePeOrderId,
-        amount: finalPrice,
-        plan: name,
-        duration: selectedDuration.label,
-        timestamp: new Date().toISOString(),
-        customerEmail: formData.email,
-        customerName: formData.name,
-        customerPhone: formData.phone,
-        couponUsed: appliedCoupon?.code || null,
-        discountAmount: discountAmount,
-        gstAmount: gstAmount,
-        originalAmount: durationPrice,
+      const params = {
+        key: data.key,
+        txnid: data.txnid,
+        amount: data.amount,
+        productinfo: data.productinfo,
+        firstname: data.firstname,
+        email: data.email,
+        phone: data.phone,
+        surl: data.surl,
+        furl: data.furl,
+        hash: data.hash,
       };
 
-      sessionStorage.setItem("currentOrder", JSON.stringify(orderInfo));
-      localStorage.setItem("lastOrderId", data.data.merchantOrderId);
-      sessionStorage.setItem("paymentFormData", JSON.stringify(formData));
+      for (const key in params) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = params[key];
+        form.appendChild(input);
+      }
 
-      // Redirect to PhonePe checkout page
-      window.location.href = data.data.checkoutPageUrl;
+      document.body.appendChild(form);
+      form.submit();
+      }
     } catch (error) {
       console.error("Payment error:", error);
       setIsProcessing(false);
@@ -412,69 +465,44 @@ export default function PaymentCheckoutPage() {
     }
   }, []);
 
-  if (showSuccess) {
-    const orderInfo = JSON.parse(
-      sessionStorage.getItem("currentOrder") || "{}"
-    );
 
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg border dark:border-zinc-800 p-8 text-center shadow-lg">
-          <div className="w-20 h-20 bg-green-50 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-500" />
-          </div>
-
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
-            Payment Successful!
-          </h2>
-
-          <p className="text-gray-600 dark:text-gray-400 mb-2">
-            Your {name} plan has been activated successfully.
-          </p>
-
-          {orderInfo.merchantOrderId && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-              Order ID: {orderInfo.merchantOrderId}
-            </p>
-          )}
-
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            Check your email for access details and receipt.
-          </p>
-
-          <div className="space-y-3">
-            <button
-              onClick={() => {
-                sessionStorage.removeItem("currentOrder");
-                sessionStorage.removeItem("paymentFormData");
-                navigate("/dashboard");
-              }}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg transition-colors font-medium"
-            >
-              Go to Dashboard
-            </button>
-            <button
-              onClick={() => {
-                setShowSuccess(false);
-                sessionStorage.removeItem("currentOrder");
-                sessionStorage.removeItem("paymentFormData");
-                navigate("/");
-              }}
-              className="w-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 py-3 rounded-lg transition-colors font-medium"
-            >
-              Back to Home
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <Layout>
       <Helmet>
         <title>Payment Checkout - Devplex</title>
       </Helmet>
+      
+      {/* Full Screen Loader Overlay */}
+      <AnimatePresence>
+        {isProcessing && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm"
+          >
+            <div className="bg-white dark:bg-zinc-900 p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center border border-gray-200 dark:border-zinc-800">
+              <div className="relative w-20 h-20 mx-auto mb-6">
+                <div className="absolute inset-0 border-4 border-indigo-200 dark:border-indigo-900 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                <Lock className="absolute inset-0 m-auto w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                Initiating Secure Payment
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm">
+                Please wait while we redirect you to the payment gateway...
+              </p>
+              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-gray-400">
+                <ShieldCheck className="w-4 h-4" />
+                <span>256-bit SSL Encrypted</span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="min-h-screen max-w-5xl mx-auto  bg-gray-50 dark:bg-black pt-30 pb-10 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8 flex items-center gap-3">
@@ -485,8 +513,8 @@ export default function PaymentCheckoutPage() {
             >
               <ArrowLeft size={20} />
             </button>
-            <h1 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
-              Secure Checkout
+            <h1 className="text-4xl  text-white">
+              Complete your order
             </h1>
           </div>
 
@@ -519,22 +547,22 @@ export default function PaymentCheckoutPage() {
               <div className="border-b flex justify-between items-start dark:border-zinc-800 pb-6 mb-6">
                 <div className="flex items-center gap-3">
                   <Logo />
-                  <div>
+                    <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white">
                       {name} Plan Subscription
-                    </h3>
+                      </h3>
                     <p className="text-gray-500 dark:text-gray-400 text-sm">
-                      {selectedDuration.label} Access
-                    </p>
+                        {selectedDuration.label} Access
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <button
-                  onClick={() => navigate("/plans")}
+                  <button
+                    onClick={() => navigate("/pricing")}
                   className="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-700 dark:text-gray-200 rounded-lg transition-colors"
-                  disabled={isProcessing}
-                >
+                    disabled={isProcessing}
+                  >
                   Change Plan
-                </button>
+                  </button>
               </div>
 
               <div className="mb-6">
@@ -677,18 +705,18 @@ export default function PaymentCheckoutPage() {
                 ) : (
                   <div className="space-y-3">
                     <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={couponCode}
-                        onChange={(e) => {
-                          setCouponCode(e.target.value.toUpperCase());
-                          setCouponError("");
-                        }}
+                        <input
+                            type="text"
+                            value={couponCode}
+                            onChange={(e) => {
+                            setCouponCode(e.target.value.toUpperCase());
+                            setCouponError("");
+                            }}
                         placeholder="Enter coupon code"
-                        disabled={isProcessing || isCouponLoading}
+                            disabled={isProcessing || isCouponLoading}
                         className="flex-1 px-4 py-2.5 text-sm border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
-                        onKeyPress={(e) => e.key === "Enter" && applyCoupon()}
-                      />
+                            onKeyPress={(e) => e.key === "Enter" && applyCoupon()}
+                        />
                       <button
                         onClick={applyCoupon}
                         disabled={
@@ -710,7 +738,7 @@ export default function PaymentCheckoutPage() {
                       </p>
                     )}
 
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                    {/* <div className="text-xs text-gray-500 dark:text-gray-400">
                       <p className="mb-2">Popular codes:</p>
                       <div className="flex flex-wrap gap-2">
                         {Object.keys(validCoupons)
@@ -726,173 +754,125 @@ export default function PaymentCheckoutPage() {
                             </button>
                           ))}
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm dark:border dark:border-zinc-800 p-6">
+            <div className="bg-white h-fit dark:bg-zinc-900 rounded-xl shadow-sm dark:border dark:border-zinc-800 p-6">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 Payment Details
               </h2>
 
-              <div className="space-y-5">
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              {/* <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                  Select Payment Method
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData({ ...formData, paymentMethod: "payu" })
+                    }
+                    className={`flex items-center justify-center gap-2 p-3 rounded-lg border transition-all ${
+                      formData.paymentMethod === "payu"
+                        ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300"
+                        : "border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800"
+                    }`}
                   >
-                    Full Name *
+                    <CreditCard className="w-5 h-5" />
+                    <span className="font-medium">PayU</span>
+                  </button>
+              
+                </div>
+              </div> */}
+
+              <form className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Full Name
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
                       type="text"
-                      id="name"
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      required
+                      placeholder="John Doe"
                       disabled={isProcessing}
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
-                      placeholder="Enter your full name"
+                      className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                  >
-                    Email Address *
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
                       type="email"
-                      id="email"
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      required
+                      placeholder="john@example.com"
                       disabled={isProcessing}
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
-                      placeholder="Enter your email address"
+                      className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                  >
-                    Phone Number *
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Phone Number
                   </label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
                       type="tel"
-                      id="phone"
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      required
+                      placeholder="9876543210"
                       disabled={isProcessing}
-                      className="w-full pl-10 pr-4 py-3 text-sm border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
-                      placeholder="Enter your 10-digit phone number"
-                      maxLength="15"
+                      maxLength={10}
+                      className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
                     />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                    Payment Method
-                  </label>
-                  <div className="grid grid-cols-1 gap-3">
-                    <div
-                      className={`
-                        relative rounded-lg border-2 cursor-pointer transition-all p-4
-                        ${
-                          formData.paymentMethod === "phonepe"
-                            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-400"
-                            : "border-gray-200 dark:border-zinc-700 hover:border-gray-300 dark:hover:border-zinc-600"
-                        }
-                        ${isProcessing ? "opacity-50 cursor-not-allowed" : ""}
-                      `}
-                      onClick={() =>
-                        !isProcessing &&
-                        handleInputChange({
-                          target: { name: "paymentMethod", value: "phonepe" },
-                        })
-                      }
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-8 bg-purple-600 rounded flex items-center justify-center">
-                            <Smartphone className="w-5 h-5 text-white" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white">
-                              PhonePe
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              UPI, Cards, Net Banking & More
-                            </p>
-                          </div>
-                        </div>
-                        <div
-                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                            formData.paymentMethod === "phonepe"
-                              ? "border-indigo-500 bg-indigo-500"
-                              : "border-gray-300 dark:border-zinc-600"
-                          }`}
-                        >
-                          {formData.paymentMethod === "phonepe" && (
-                            <div className="w-2 h-2 bg-white rounded-full"></div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
 
                 <div className="pt-4">
                   <button
+                    type="button"
                     onClick={handleSubmit}
-                    disabled={isProcessing || !isFormValid || finalPrice < 100}
-                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white py-4 px-6 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-3 text-lg shadow-lg"
+                    disabled={isProcessing || !isFormValid}
+                    className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 ${
+                      isProcessing || !isFormValid
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-indigo-500/25"
+                    }`}
                   >
                     {isProcessing ? (
                       <>
                         <Loader2 className="w-5 h-5 animate-spin" />
-                        Processing Payment...
+                        Processing...
                       </>
                     ) : (
                       <>
-                        <CreditCard className="w-5 h-5" />
                         Pay ₹{(finalPrice / 100).toFixed(2)}
+                        <ArrowRight className="w-5 h-5" />
                       </>
                     )}
                   </button>
-
-                  <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-4 leading-relaxed">
-                    🔒 Secure checkout powered by PhonePe • 256-bit SSL
-                    encryption
-                    <br />
-                    💰 30-day money-back guarantee • 📞 24/7 customer support
+                  <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-4 flex items-center justify-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    Payments are secure and encrypted
                   </p>
-
-                  {!isFormValid && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2">
-                      Please fill in all required fields to continue
-                    </p>
-                  )}
                 </div>
-              </div>
+              </form>
             </div>
           </div>
         </div>

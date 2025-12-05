@@ -42,10 +42,13 @@ import { FaSpotify } from "react-icons/fa6";
 import InfiniteScrollPrompts from "./InfiniteScrollPrompts";
 import ColorBends from "../../ReactBits/ColorBends";
 
+import { useSettings } from "../../hooks/useSettings";
+
 const Hero = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
+  const { advancedSettings } = useSettings();
   const fileInputRef = useRef(null);
 
   // State management

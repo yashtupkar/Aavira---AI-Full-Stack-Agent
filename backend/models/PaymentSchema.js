@@ -11,6 +11,8 @@ const paymentSchema = new mongoose.Schema({
   },
   phonepeTransactionId: String,
   merchantTransactionId: String,
+  mihpayid: String,
+  mode: String,
   paymentMethod: String,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },

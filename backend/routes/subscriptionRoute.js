@@ -6,6 +6,35 @@ const Order = require("../models/Order");
 const authMiddleware = require("../middleWares/authMiddleware");
 
 // Get all subscriptions (Admin only)
+// router.get("/all", async (req, res) => {
+//   try {
+//     // if (req.user.role !== "admin") {
+//     //   return res.status(403).json({
+//     //     success: false,
+//     //     message: "Access denied. Admin only."
+//     //   });
+//     // }
+
+//     const subscriptions = await Subscription.find()
+//       .populate("userId", "_id name email")
+//       .sort({ subscribedAt: -1 }); // Sort by most recent first
+    
+//     // Return empty array if no subscriptions found
+//     res.json({
+//       success: true,
+//       data: subscriptions || [],
+//       count: subscriptions?.length || 0,
+//     });
+//   } catch (error) {
+//     console.error("Error fetching subscriptions:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: error.message || "Failed to fetch subscriptions",
+//       data: [],
+//     });
+//   }
+// });
+
 router.get("/all", async (req, res) => {
   try {
     // if (req.user.role !== "admin") {
@@ -16,10 +45,9 @@ router.get("/all", async (req, res) => {
     // }
 
     const subscriptions = await Subscription.find()
-      .populate("userId", "name email avatar")
-      .sort({ subscribedAt: -1 }); // Sort by most recent first
-    
-    // Return empty array if no subscriptions found
+      .populate("userId", "_id name email avatar")
+      .sort({ subscribedAt: -1 });
+
     res.json({
       success: true,
       data: subscriptions || [],
@@ -34,6 +62,7 @@ router.get("/all", async (req, res) => {
     });
   }
 });
+
 
 // Update any subscription (Admin only)
 router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
@@ -346,6 +375,63 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching payment history:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// Get payment history for a specific user (Admin only)
+router.get("/user/:userId/payment-history", authMiddleware, async (req, res) => {
+  try {
+    let userRole = req.user.role;
+    if (!userRole) {
+      const user = await User.findById(req.user.id || req.user._id);
+      if (user) userRole = user.role;
+    }
+
+    if (userRole !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only.",
+      });
+    }
+
+    const { userId } = req.params;
+    const limit = parseInt(req.query.limit) || 20;
+
+    // Fetch only COMPLETED orders for payment history
+    const orders = await Order.find({
+      userId: userId,
+      status: "COMPLETED",
+    })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .select(
+        "-paymentRequest -paymentResponse -callbackResponse -ipAddress -userAgent"
+      );
+
+    // Format orders for frontend (return amount in paise for frontend to format)
+    const paymentHistory = orders.map((order) => ({
+      id: order._id,
+      plan: order.planName,
+      date: order.completedAt || order.createdAt,
+      amount: order.amount, // Return amount in paise
+      status: "Paid",
+      merchantOrderId: order.merchantOrderId,
+      transactionId: order.transactionId,
+      billingCycle:
+        order.planDuration?.label || `${order.planDuration?.months || 1} Months`,
+    }));
+
+    res.json({
+      success: true,
+      data: paymentHistory,
+      count: paymentHistory.length,
+    });
+  } catch (error) {
+    console.error("Error fetching user payment history:", error);
     res.status(500).json({
       success: false,
       message: error.message,

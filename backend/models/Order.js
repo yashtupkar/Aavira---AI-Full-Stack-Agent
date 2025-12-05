@@ -83,7 +83,7 @@ const OrderSchema = new Schema(
     paymentGateway: {
       type: String,
       required: true,
-      enum: ["PHONEPE", "RAZORPAY", "STRIPE", "PAYPAL"],
+      enum: ["PHONEPE", "RAZORPAY", "STRIPE", "PAYPAL", "PAYU"],
       default: "PHONEPE",
     },
     checkoutPageUrl: String,

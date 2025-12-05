@@ -3,91 +3,90 @@ import { Check, Zap, Star, Gem, Crown } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
+export const plans = [
+  {
+    name: "Free",
+    icon: <Star className="w-5 h-5 text-yellow-400 dark:text-yellow-400" />,
+    description: "For individual developers and non-tech founders.",
+    tokens: "500k",
+    price: 0,
+    perPerson: "Basic",
+    features: [
+      "Basic Code Snippets",
+      "1 Project Limit",
+      "Shared Cloud Hosting",
+      "Community Support",
+    ],
+    buttonText: "Active",
+    primary: false,
+  },
+  {
+    name: "Starter",
+    icon: <Zap className="w-5 h-5 text-blue-400 dark:text-blue-400" />,
+    description: "For Initial stage startups & indie developers.",
+    price: 2470,
+    tokens: "5M",
+    perPerson: "Recommended",
+    features: [
+      "AI Code Generation",
+      "Multi-Language Support",
+      "Performance Optimization",
+      "Better Cloud Hosting",
+    ],
+    buttonText: "Get Started",
+    primary: true,
+    offer: "Most Popular",
+  },
+  {
+    name: "Business",
+    icon: <Gem className="w-5 h-5 text-purple-400 dark:text-purple-400" />,
+    description: "For growing startups & small businesses.",
+    price: 8462,
+    tokens: "20M",
+    perPerson: "Best Value",
+    features: [
+      "Full-Stack Development",
+      "Optimization & Bug Fixes",
+      "Dedicated Cloud Hosting",
+      "Team Collaboration",
+      "AI Security & Compliance",
+      "24/7 Support",
+    ],
+    buttonText: "Upgrade Now",
+    primary: false,
+  },
+  {
+    name: "Enterprise",
+    icon: <Crown className="w-5 h-5 text-amber-400 dark:text-amber-400" />,
+    description: "For large businesses needing AI & security.",
+    price: "Custom",
+    perPerson: "Tailored Solution",
+    features: [
+      "Custom AI Models",
+      "Unlimited Projects",
+      "Enterprise-Grade Security",
+      "Flexible Cloud Options",
+      "Advanced Team Management",
+      "Dedicated Support",
+    ],
+    buttonText: "Contact Sales",
+    primary: false,
+  },
+];
+
 function Pricing() {
   const [isAnnual, setIsAnnual] = useState(false);
   const navigate = useNavigate();
 
-  const plans = [
-    {
-      name: "Free",
-      icon: <Star className="w-5 h-5 text-yellow-400 dark:text-yellow-400" />,
-      description: "For individual developers and non-tech founders.",
-      tokens: "500k",
-      price: 0,
-      perPerson: "Basic",
-      features: [
-        "Basic Code Snippets",
-        "1 Project Limit",
-        "Shared Cloud Hosting",
-        "Community Support",
-      ],
-      buttonText: "Active",
-      primary: false,
-    },
-    {
-      name: "Starter",
-      icon: <Zap className="w-5 h-5 text-blue-400 dark:text-blue-400" />,
-      description: "For Initial stage startups & indie developers.",
-      price: 2470,
-      tokens: "5M",
-      perPerson: "Recommended",
-      features: [
-        "AI Code Generation",
-        "Multi-Language Support",
-        "Performance Optimization",
-        "Better Cloud Hosting",
-      ],
-      buttonText: "Get Started",
-      primary: true,
-      offer: "Most Popular",
-    },
-    {
-      name: "Business",
-      icon: <Gem className="w-5 h-5 text-purple-400 dark:text-purple-400" />,
-      description: "For growing startups & small businesses.",
-      price: 8462,
-      tokens: "20M",
-      perPerson: "Best Value",
-      features: [
-        "Full-Stack Development",
-        "Optimization & Bug Fixes",
-        "Dedicated Cloud Hosting",
-        "Team Collaboration",
-        "AI Security & Compliance",
-        "24/7 Support",
-      ],
-      buttonText: "Upgrade Now",
-      primary: false,
-    },
-    {
-      name: "Enterprise",
-      icon: <Crown className="w-5 h-5 text-amber-400 dark:text-amber-400" />,
-      description: "For large businesses needing AI & security.",
-      price: "Custom",
-      perPerson: "Tailored Solution",
-      features: [
-        "Custom AI Models",
-        "Unlimited Projects",
-        "Enterprise-Grade Security",
-        "Flexible Cloud Options",
-        "Advanced Team Management",
-        "Dedicated Support",
-      ],
-      buttonText: "Contact Sales",
-      primary: false,
-    },
-  ];
-
-const handleButtonClick = (plan) => {
-  if (plan.name === "Enterprise") {
-    navigate("/enterprise");
-  } else {
-    navigate("/join-waitlist");
-    // if (plan.buttonText !== "Active") {
-    //   navigate("/checkout", { state: { plan: plan.name } });
-    // }
-  }
-};
+  const handleButtonClick = (plan) => {
+    if (plan.name === "Enterprise") {
+      navigate("/enterprise");
+    } else {
+      if (plan.buttonText !== "Active") {
+        navigate("/checkout", { state: { plan: plan.name } });
+      }
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white py-12 px-4 sm:px-6 lg:px-8">
@@ -119,7 +118,7 @@ const handleButtonClick = (plan) => {
             </motion.span>
           </motion.div>
           <h1
-            className="text-4xl md:text-6xl  mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">
+            className="text-4xl md:text-5xl  mb-3 md:mb-6 text-white">
             Pricing built for <br className="sm:hidden" />
             every stage
           </h1>

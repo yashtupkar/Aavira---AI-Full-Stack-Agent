@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { 
   CreditCard, 
@@ -33,6 +34,7 @@ import StatCard from '../../components/AdminComponents/StatCard';
 import SubscriptionUpdateModal from '../../components/AdminComponents/modals/SubscriptionUpdateModal';
 
 const SubscriptionManagement = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
@@ -48,77 +50,160 @@ const SubscriptionManagement = () => {
   const [error, setError] = useState(null);
 
   const apiURL = import.meta.env.VITE_BASE_URL;
-  const fetchSubscriptions = async () => {
-    try {
-      setIsRefreshing(true);
-      setError(null);
-      setLoading(true);
+//   const fetchSubscriptions = async () => {
+//     try {
+//       setIsRefreshing(true);
+//       setError(null);
+//       setLoading(true);
       
-      const token = localStorage.getItem("token");
-      const config = token ? {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      } : {};
+//       const token = localStorage.getItem("token");
+//       const config = token ? {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       } : {};
       
-      const response = await axios.get(`${apiURL}/api/subscription/all`, config);
+//       const response = await axios.get(`${apiURL}/api/subscription/all`, config);
       
-      // Handle different response structures
-      let subscriptionData = [];
-      if (response.data) {
-        if (Array.isArray(response.data)) {
-          subscriptionData = response.data;
-        } else if (response.data.subscriptions && Array.isArray(response.data.subscriptions)) {
-          subscriptionData = response.data.subscriptions;
-        } else if (response.data.data && Array.isArray(response.data.data)) {
-          subscriptionData = response.data.data;
-        } else if (response.data.success && Array.isArray(response.data.data)) {
-          subscriptionData = response.data.data;
+//       // Handle different response structures
+//       let subscriptionData = [];
+//       if (response.data) {
+//         if (Array.isArray(response.data)) {
+//           subscriptionData = response.data;
+//         } else if (response.data.subscriptions && Array.isArray(response.data.subscriptions)) {
+//           subscriptionData = response.data.subscriptions;
+//         } else if (response.data.data && Array.isArray(response.data.data)) {
+//           subscriptionData = response.data.data;
+//         } else if (response.data.success && Array.isArray(response.data.data)) {
+//           subscriptionData = response.data.data;
+//         }
+//       }
+      
+//       console.log("Subscription data received:", subscriptionData);
+      
+//       const formattedData = subscriptionData.map((sub) => {
+//         const userId = sub.userId._id;
+//         const userName = userId?.name || sub.userName || "Unknown User";
+//         const userEmail = userId?.email || sub.userEmail || "No Email";
+//         const userAvatar = userId?.avatar || null;
+        
+//         // Ensure tokensAllocated is at least 1 to avoid division by zero
+//         const tokensAllocated = sub.tokensAllocated || 1;
+//         const tokensUsed = sub.tokensUsed || 0;
+        
+//         return {
+//           id: sub._id || sub.id,
+//           user: userName,
+//           email: userEmail,
+//           userId: userId,
+//           tokensAllocated: tokensAllocated,
+//           tokensUsed: tokensUsed,
+//           plan: sub.plan || "free",
+//           status: sub.status || "active",
+//           amount: parseFloat(sub.amount || 0) / 100,
+//           billingCycle: sub.billingCycle || "monthly",
+//           nextBilling: sub.nextBilling || sub.expiresAt || new Date().toISOString().split("T")[0],
+//           subscribedAt: sub.subscribedAt || new Date().toISOString(),          lastPayment: sub.lastPayment || null,
+//         };
+//       });
+      
+//       setSubscriptions(formattedData);
+//       setError(null);
+//     } catch (err) {
+//       console.error("Error fetching subscriptions:", err);
+//       const errorMessage = err.response?.data?.message || err.message || 'Failed to fetch subscriptions';
+//       setError(`Failed to fetch subscriptions: ${errorMessage}`);
+//       setSubscriptions([]);
+//     } finally {
+//       setIsRefreshing(false);
+//       setLoading(false);
+//     }
+//   };
+
+   const fetchSubscriptions = async () => {
+  try {
+    setIsRefreshing(true);
+    setError(null);
+    setLoading(true);
+
+    const token = localStorage.getItem("token");
+
+    const config = token
+      ? {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
-      }
-      
-      console.log("Subscription data received:", subscriptionData);
-      
-      const formattedData = subscriptionData.map((sub) => {
-        const userId = sub.userId;
-        const userName = userId?.name || sub.userName || "Unknown User";
-        const userEmail = userId?.email || sub.userEmail || "No Email";
-        const userAvatar = userId?.avatar || null;
-        
-        // Ensure tokensAllocated is at least 1 to avoid division by zero
-        const tokensAllocated = sub.tokensAllocated || 1;
-        const tokensUsed = sub.tokensUsed || 0;
-        
-        return {
-          id: sub._id || sub.id,
-          user: userName,
-          email: userEmail,
-          avatar: userAvatar,
-          tokensAllocated: tokensAllocated,
-          tokensUsed: tokensUsed,
-          plan: sub.plan || "free",
-          status: sub.status || "active",
-          amount: parseFloat(sub.amount || 0),
-          billingCycle: sub.billingCycle || "monthly",
-          nextBilling: sub.nextBilling || sub.expiresAt || new Date().toISOString().split("T")[0],
-          subscribedAt: sub.subscribedAt || new Date().toISOString(),
-          paymentMethod: sub.paymentMethod || "unknown",
-          lastPayment: sub.lastPayment || null,
-        };
-      });
-      
-      setSubscriptions(formattedData);
-      setError(null);
-    } catch (err) {
-      console.error("Error fetching subscriptions:", err);
-      const errorMessage = err.response?.data?.message || err.message || 'Failed to fetch subscriptions';
-      setError(`Failed to fetch subscriptions: ${errorMessage}`);
-      setSubscriptions([]);
-    } finally {
-      setIsRefreshing(false);
-      setLoading(false);
-    }
-  };
+      : {};
+
+    const response = await axios.get(`${apiURL}/api/subscription/all`, config);
+
+    // Our backend always returns: { success, data, count }
+    const subscriptionData = Array.isArray(response.data?.data)
+      ? response.data.data
+      : [];
+
+    console.log("Subscription data received:", subscriptionData);
+
+    const formattedData = subscriptionData.map((sub) => {
+      // sub.userId is populated object: { _id, name, email, avatar? }
+      const userObj =
+        sub.userId && typeof sub.userId === "object" ? sub.userId : {};
+
+      const userId = userObj._id || sub.userId || sub.user_id;
+      const userName = userObj.name || sub.userName || "Unknown User";
+      const userEmail = userObj.email || sub.userEmail || "No Email";
+      const userAvatar = userObj.avatar || sub.userAvatar || null;
+
+      const tokensAllocated = Number(sub.tokensAllocated) || 1; // avoid 0
+      const tokensUsed = Number(sub.tokensUsed) || 0;
+
+      return {
+        id: sub._id || sub.id,
+        user: userName,
+        email: userEmail,
+        userId: userId,
+        avatar: userAvatar,
+
+        tokensAllocated,
+        tokensUsed,
+
+        plan: sub.plan || "free",
+        status: sub.status || "active",
+
+        // ⚠️ Choose ONE of these based on how you store amount:
+
+        // 1) If DB stores amount in RUPEES (e.g. 2331.68):
+        amount:  parseFloat(sub.amount || 0) / 100,
+
+        // 2) If DB stores amount in PAISE (e.g. 233168) → comment above line and use:
+        // amount: (Number(sub.amount) || 0) / 100,
+
+        billingCycle: sub.billingCycle || "monthly",
+        nextBilling:
+          sub.nextBilling ||
+          sub.expiresAt ||
+          null,
+        subscribedAt: sub.subscribedAt || null,
+        lastPayment: sub.lastPayment || null,
+      };
+    });
+
+    setSubscriptions(formattedData);
+    setError(null);
+  } catch (err) {
+    console.error("Error fetching subscriptions:", err);
+    const errorMessage =
+      err.response?.data?.message ||
+      err.message ||
+      "Failed to fetch subscriptions";
+    setError(`Failed to fetch subscriptions: ${errorMessage}`);
+    setSubscriptions([]);
+  } finally {
+    setIsRefreshing(false);
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchSubscriptions();
@@ -213,7 +298,9 @@ const SubscriptionManagement = () => {
   const paginatedSubscriptions = filteredSubscriptions.slice(
     (currentPage - 1) * subscriptionsPerPage,
     currentPage * subscriptionsPerPage
-  );
+   );
+   
+   console.log("paginatedSubscriptions", paginatedSubscriptions);
 
   const handleRefresh = () => {
     fetchSubscriptions();
@@ -395,7 +482,7 @@ const SubscriptionManagement = () => {
           />
           <StatCard
              title="Monthly Revenue"
-             value={`$${mrr.toFixed(2)}`}
+             value={`₹${mrr.toFixed(2)}`}
              change="+8.5%"
              isPositive={true}
              icon={<DollarSign size={24} />}
@@ -411,7 +498,7 @@ const SubscriptionManagement = () => {
           />
           <StatCard
              title="Avg. Revenue/User"
-             value={`$${(totalRevenue / activeSubscriptions || 0).toFixed(2)}`}
+             value={`₹${(totalRevenue / activeSubscriptions || 0).toFixed(2)}`}
              change="+3.2%"
              isPositive={true}
              icon={<BarChart2 size={24} />}
@@ -605,7 +692,7 @@ const SubscriptionManagement = () => {
                             <td className="px-6 py-4 whitespace-nowrap">
                                <div>
                                   <div className="text-sm font-medium text-gray-900 dark:text-white">
-                                     ${subscription.amount}
+                                     ₹{subscription.amount}
                                   </div>
                                   <div className="text-xs text-gray-500 dark:text-gray-400">
                                      per {subscription.billingCycle.toLowerCase()}
@@ -672,7 +759,7 @@ const SubscriptionManagement = () => {
           ) : (
              <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {paginatedSubscriptions.map((subscription) => (
-                   <div key={subscription.id} className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 hover:shadow-lg transition-all">
+                   <div key={subscription.id} className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 hover:shadow-lg transition-all cursor-pointer" onClick={() => navigate(`/admin/user/${subscription.userId}`)}>
                       <div className="flex justify-between items-start mb-4">
                          <div className="flex items-center space-x-3">
                             <CustomAvatar user={subscription?.user || subscription?.email} size="xs" />
@@ -704,7 +791,7 @@ const SubscriptionManagement = () => {
                          <div className="flex justify-between items-center text-sm">
                             <span className="text-gray-500 dark:text-gray-400">Amount</span>
                             <span className="text-gray-900 dark:text-white font-medium">
-                               ${subscription.amount} <span className="text-gray-400 font-normal">/ {subscription.billingCycle}</span>
+                               ₹{subscription.amount} <span className="text-gray-400 font-normal">/ {subscription.billingCycle}</span>
                             </span>
                          </div>
                          

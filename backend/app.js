@@ -33,6 +33,7 @@ const { initializePricing } = require("./config/openrouterPricing");
 initializePricing();
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 const allowedOrigins = [
   "https://devplex-staging.vercel.app",
@@ -40,15 +41,22 @@ const allowedOrigins = [
   "https://devplex.in",
   "http://localhost:5173",
   "http://localhost:5174",
+  "http://localhost:5175",
   "http://localhost:5176",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
 ];
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (like mobile apps or curl requests)
+      if (!origin || origin === "null") return callback(null, true);
+      
+      if (allowedOrigins.includes(origin) || origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")) {
         callback(null, true);
       } else {
+        console.log("Blocked by CORS:", origin);
         callback(new Error("Not allowed by CORS"));
       }
     },
@@ -109,6 +117,7 @@ app.use("/api", userRoute);
 app.use("/api", apiRoute);
 app.use("/api/subscription", subscriptionRoute);
 app.use("/api/payments", paymentRoute);
+app.use("/api/phonepe", require("./routes/phonePeRoute"));
 app.use("/api/prompt", promptEnhancerRoute);
 app.use("/api/activities", logRoute);
 app.use("/api/web", webScraperRoute);

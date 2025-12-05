@@ -13,7 +13,6 @@ import { AnimatePresence, motion as Motion } from "framer-motion";
 import { logout } from "../../../redux/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import SettingPanel from "./SettingPanel";
 import { useNavigate, useLocation } from "react-router-dom";
 import Loader from "./Loader";
 import { useAppTheme } from "../../context/AppThemeContext";
@@ -23,7 +22,6 @@ import { userData } from "../../context/UserDetailContext";
 export function DropdownMenu({ username, userDetails: propUserDetails }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLogout, setIsLogout] = useState(false);
-  const [isSettingOpen, setIsSettingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const { isDarkMode } = useAppTheme();
   const dropdownRef = useRef(null);
@@ -66,8 +64,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
     };
   }, []);
 
-  const handleOpenPopup = () => setIsSettingOpen(true);
-  const handleClosePopup = () => setIsSettingOpen(false);
+
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -131,7 +128,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
       subtitle: "Personal info",
       icon: User,
       action: () => {
-        navigate("/profile");
+        navigate("/profile?tab=profile");
         setIsOpen(false);
       },
     },
@@ -140,7 +137,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
       subtitle: "Workspace preferences",
       icon: Settings,
       action: () => {
-        handleOpenPopup();
+        navigate("/settings");
         setIsOpen(false);
       },
     },
@@ -149,7 +146,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
       subtitle: "Usage & invoices",
       icon: CreditCard,
       action: () => {
-        navigate("/billing");
+        navigate("/profile?tab=billing");
         setIsOpen(false);
       },
     },
@@ -163,7 +160,6 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
 
   return (
     <>
-      <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       <div
         className="relative"
         ref={dropdownRef}

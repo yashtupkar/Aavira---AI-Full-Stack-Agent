@@ -49,8 +49,11 @@ import JoinWaitListPage from "./pages/JoinWaitListPage";
 import EnterpriseContact from "./pages/EnterpriseSalesForm";
 import AdminOpenrouterDashboard from "./pages/AdminPages/AdminOpenrouterDashboard";
 import TokenUsageManagement from "./pages/AdminPages/TokenUsageManagement";
+import AdminUserDetails from "./pages/AdminPages/AdminUserDetails";
 import StreamingCodeGenerator from "./pages/StreamingCodeGemerator";
 import InviteAccept from "./pages/InviteAccept";
+import PaymentSuccessPopup from "./components/globalComponents/PaymentSuccessPopup";
+import SettingsPage from "./pages/SettingsPage";
 
 const App = () => {
   return (
@@ -89,6 +92,7 @@ const AppContent = () => {
   return (
     <>
       <Toaster />
+      <PaymentSuccessPopup />
     
       <ScrollToTop />
       <Routes>
@@ -126,6 +130,7 @@ const AppContent = () => {
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />
+          <Route path="user/:userId" element={<AdminUserDetails />} />
           <Route path="activities/logs" element={<ActivityLogs />} />
           <Route path="projects" element={<ProjectManagement />} />
           <Route path="subscriptions" element={<SubscriptionManagement />} />
@@ -143,6 +148,7 @@ const AppContent = () => {
         <Route path="/faq" element={<FAQ />} />
         <Route path="/contact" element={<ContactForm />} />
         <Route path="/projects" element={<MyProjects />} />
+        <Route path="/settings" element={<SettingsPage />} />
       </Routes>
     </>
   );

@@ -21,21 +21,37 @@ import {
   Loader2,
 } from "lucide-react";
 import DeleteUserPopup from "../components/modals/DeleteUserModal";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const ProfileSettings = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const { userDetails } = userData();
   const dispatch = useDispatch();
   const { user, token } = useSelector((state) => state.auth);
-  const [activeTab, setActiveTab] = useState("profile");
+  
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = searchParams.get("tab");
+    return tab === "billing" ? "subscription" : "profile";
+  });
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteUserOpen, setIsDeleteUserOpen] = useState(false);
 
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "billing") {
+      setActiveTab("subscription");
+    } else {
+      setActiveTab("profile");
+    }
+  }, [searchParams]);
+
   const handleTabChange = (tabName) => {
     setActiveTab(tabName);
+    const tabParam = tabName === "subscription" ? "billing" : "profile";
+    setSearchParams({ tab: tabParam });
   };
 
  
