@@ -48,7 +48,7 @@ const Footer = () => {
               {[
                 { label: "Home", link: "/" },
                 { label: "Pricing", link: "/pricing" },
-                { label: "Students", link: "/contact" },
+                { label: "Students", link: "/students" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link

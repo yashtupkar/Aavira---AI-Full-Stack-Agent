@@ -389,7 +389,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, X, Download, CreditCard, HelpCircle, RefreshCw, AlertCircle } from "lucide-react";
+import { Check, X, Download, CreditCard, HelpCircle, RefreshCw, AlertCircle, RotateCcw, Clock } from "lucide-react";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -415,6 +415,17 @@ const MySubscription = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Refund states
+  const [refundModalOpen, setRefundModalOpen] = useState(false);
+  const [selectedRefundItem, setSelectedRefundItem] = useState(null);
+  const [refundReason, setRefundReason] = useState("");
+  const [processingRefund, setProcessingRefund] = useState(false);
+  const [refundEligibility, setRefundEligibility] = useState({});
+
+  // Pagination for billing history
+  const [billingPage, setBillingPage] = useState(1);
+  const billingItemsPerPage = 5;
 
   // Fetch subscription data from API
   const fetchSubscriptionData = async () => {
@@ -516,6 +527,111 @@ const MySubscription = () => {
     setIsLoading(false);
   };
 
+  // Check refund eligibility for an order
+  const checkRefundEligibility = async (orderId) => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get(
+        `${apiURL}/api/subscription/refund-eligibility/${orderId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (response.data.success) {
+        setRefundEligibility((prev) => ({
+          ...prev,
+          [orderId]: response.data.data,
+        }));
+        return response.data.data;
+      }
+    } catch (err) {
+      console.error("Error checking refund eligibility:", err);
+    }
+    return null;
+  };
+
+  // Request refund
+  const handleRequestRefund = async () => {
+    if (!selectedRefundItem) return;
+
+    try {
+      setProcessingRefund(true);
+      const token = localStorage.getItem("token");
+      const orderId = selectedRefundItem.merchantOrderId || selectedRefundItem.id;
+
+      const response = await axios.post(
+        `${apiURL}/api/subscription/request-refund`,
+        {
+          orderId,
+          reason: refundReason || undefined,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (response.data.success) {
+        toast.success("Refund request submitted successfully");
+        setRefundModalOpen(false);
+        setSelectedRefundItem(null);
+        setRefundReason("");
+        // Refresh data
+        await fetchAllData();
+      } else {
+        toast.error(response.data.message || "Failed to request refund");
+      }
+    } catch (err) {
+      console.error("Error requesting refund:", err);
+      toast.error(err.response?.data?.message || "Failed to request refund");
+    } finally {
+      setProcessingRefund(false);
+    }
+  };
+
+  // Open refund modal
+  const openRefundModal = async (item) => {
+    const orderId = item.merchantOrderId || item.id;
+    const eligibility = await checkRefundEligibility(orderId);
+
+    if (!eligibility?.isEligible) {
+      toast.error(eligibility?.reason || "This order is not eligible for refund");
+      return;
+    }
+
+    setSelectedRefundItem(item);
+    setRefundReason("");
+    setRefundModalOpen(true);
+  };
+
+  // Cancel refund request
+  const handleCancelRefund = async (item) => {
+    const orderId = item.merchantOrderId || item.id;
+    
+    if (!window.confirm("Are you sure you want to cancel your refund request?")) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.post(
+        `${apiURL}/api/subscription/cancel-refund`,
+        { orderId },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (response.data.success) {
+        toast.success("Refund request cancelled successfully");
+        await fetchAllData();
+      } else {
+        toast.error(response.data.message || "Failed to cancel refund request");
+      }
+    } catch (err) {
+      console.error("Error cancelling refund:", err);
+      toast.error(err.response?.data?.message || "Failed to cancel refund request");
+    }
+  };
+
   const handleDownloadInvoice = async (item) => {
     try {
       toast.loading("Generating invoice...", { id: "invoice-toast" });
@@ -557,13 +673,21 @@ const MySubscription = () => {
       const planLabel = orderDetails.planName || "Devplex AI Subscription";
       const planDurationLabel = orderDetails.planDuration?.label || "";
 
-      const amountPaise = orderDetails.amount || 0;      // stored in paise
-      const gstPaise = orderDetails.gstAmount || 0;
-      const gstPercentage = orderDetails.gstPercentage || 0;
+      let baseTotalPaise = Number(orderDetails.planPrice || 0);
+      let discountPaise = Number(orderDetails.discountAmount || 0);
+      const gstPaise = Number(orderDetails.gstAmount || 0);
+      const gstPercentage = Number(orderDetails.gstPercentage || 18);
+      const totalPaise = Number(orderDetails.amount || 0);
+      if (!baseTotalPaise && totalPaise) {
+        baseTotalPaise = Math.max(0, totalPaise - gstPaise + discountPaise);
+      }
 
-      const subTotal = (amountPaise - gstPaise) / 100;
+      const unitPrice = baseTotalPaise / 100;
+      const lineAmount = baseTotalPaise / 100;
+      const subtotalBase = baseTotalPaise / 100;
+      const discountAmount = discountPaise / 100;
       const gstAmount = gstPaise / 100;
-      const grandTotal = amountPaise / 100;
+      const grandTotal = totalPaise / 100;
 
       // Use INR (text) to avoid bad symbol rendering in jsPDF default font
       const formatINR = (val) => {
@@ -678,8 +802,8 @@ const MySubscription = () => {
           [
             description,
             "1",
-            formatINR(subTotal),
-            formatINR(grandTotal),
+            formatINR(unitPrice),
+            formatINR(lineAmount),
           ],
         ],
         theme: "grid",
@@ -708,11 +832,21 @@ const MySubscription = () => {
       doc.setFont("helvetica", "normal");
       doc.setTextColor(...gray);
 
-      // Subtotal
+      // Subtotal (pre-discount)
       doc.text("Subtotal", rx - 30, totalsY, { align: "right" });
-      doc.text(formatINR(subTotal), rx, totalsY, { align: "right" });
+      doc.text(formatINR(subtotalBase), rx, totalsY, { align: "right" });
 
       let rowOffset = 6;
+
+      // Discount row if present
+      if (discountAmount > 0) {
+        const discountLabel = orderDetails.couponCode
+          ? `Discount (${orderDetails.couponCode})`
+          : "Discount";
+        doc.text(discountLabel, rx - 30, totalsY + rowOffset, { align: "right" });
+        doc.text(`- ${formatINR(discountAmount)}`, rx, totalsY + rowOffset, { align: "right" });
+        rowOffset += 6;
+      }
 
       // GST row if present
       if (gstAmount > 0) {
@@ -945,6 +1079,26 @@ const MySubscription = () => {
         </div>
       )}
 
+      {/* Refund Processing Banner */}
+      {paymentHistory.some(item => item.status === "Refund Processing") && (
+        <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2 bg-violet-100 dark:bg-violet-900/50 rounded-full">
+              <Clock className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            </div>
+            <div className="flex-1">
+              <h4 className="font-semibold text-violet-900 dark:text-violet-100">
+                Refund Request Processing
+              </h4>
+              <p className="text-sm text-violet-700 dark:text-violet-300 mt-1">
+                Your refund request is being reviewed by our team. This usually takes 1-3 business days.
+                You can cancel your refund request from the billing history below if you change your mind.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Current Plan Card */}
       <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
           {/* Card Header */}
@@ -1109,8 +1263,8 @@ const MySubscription = () => {
         </div>
 
 
-        {/* Billing History */}
-        {subscriptionData && subscriptionData?.plan !== "free" && (
+        {/* Billing History - Show for all users if any payment history exists */}
+        {paymentHistory.length > 0 && (
           <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
             <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
               <h3 className="text-lg font-semibold flex items-center text-zinc-900 dark:text-white">
@@ -1168,7 +1322,9 @@ const MySubscription = () => {
                       </tr>
                     </thead>
                     <tbody className="bg-white dark:bg-zinc-900 divide-y divide-zinc-200 dark:divide-zinc-800">
-                      {paymentHistory.map((item) => (
+                      {paymentHistory
+                        .slice((billingPage - 1) * billingItemsPerPage, billingPage * billingItemsPerPage)
+                        .map((item) => (
                         <tr
                           key={item.id}
                           className="hover:bg-zinc-50 dark:hover:bg-zinc-800"
@@ -1188,28 +1344,203 @@ const MySubscription = () => {
                             {item.amount}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">
-                              {item.status}
-                            </span>
+                            <div className="flex flex-col gap-1 items-start">
+                              <span className={`px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                item.status === "Paid" 
+                                  ? "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200"
+                                  : item.status === "Refund Processing" || item.status === "REFUND_REQUESTED"
+                                  ? "bg-violet-100 dark:bg-violet-900 text-violet-800 dark:text-violet-200"
+                                  : item.status === "Refunded" || item.status === "REFUNDED"
+                                  ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400"
+                                  : item.status === "Failed"
+                                  ? "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200"
+                                  : "bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200"
+                              }`}>
+                                {item.status === "REFUND_REQUESTED" ? "Refund Processing" : 
+                                 item.status === "REFUNDED" ? "Refunded" : item.status}
+                              </span>
+
+                              {item.denialReason && (
+                                <div className="group relative flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium cursor-help mt-1">
+                                  <AlertCircle size={12} />
+                                  <span>Refund Denied</span>
+                                  
+                                  <div className="absolute bottom-full left-0 mb-2 w-64 p-3 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl hidden group-hover:block z-50">
+                                    <p className="text-xs font-semibold text-gray-900 dark:text-white mb-1">Denial Reason:</p>
+                                    <p className="text-xs text-gray-600 dark:text-gray-300 leading-normal">{item.denialReason}</p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <button 
-                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
-                              title="Download Invoice"
-                              onClick={() => handleDownloadInvoice(item)}
-                            >
-                              <Download className="h-5 w-5" />
-                            </button>
+                            <div className="flex items-center justify-end gap-2">
+                              {/* Download Invoice - NOT for refunded orders */}
+                              {(item.status === "Paid" || item.status === "Refund Processing" || item.status === "REFUND_REQUESTED") && (
+                                <button 
+                                  className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+                                  title="Download Invoice"
+                                  onClick={() => handleDownloadInvoice(item)}
+                                >
+                                  <Download className="h-5 w-5" />
+                                </button>
+                              )}
+                              {/* Refund button - only for completed PayU orders */}
+                              {item.status === "Paid" && (
+                                <button
+                                  onClick={() => openRefundModal(item)}
+                                  className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-900/50"
+                                  title="Request Refund (within 24 hours)"
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                  Refund
+                                </button>
+                              )}
+                              {/* Cancel Refund button - for pending refund requests */}
+                              {(item.status === "Refund Processing" || item.status === "REFUND_REQUESTED") && (
+                                <button
+                                  onClick={() => handleCancelRefund(item)}
+                                  className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50"
+                                  title="Cancel Refund Request"
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                  Cancel Refund
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+
+                  {/* Pagination controls */}
+                  {paymentHistory.length > billingItemsPerPage && (
+                    <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-200 dark:border-zinc-800">
+                      <div className="text-sm text-zinc-500 dark:text-zinc-400">
+                        Showing {((billingPage - 1) * billingItemsPerPage) + 1} to {Math.min(billingPage * billingItemsPerPage, paymentHistory.length)} of {paymentHistory.length} entries
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setBillingPage(p => Math.max(1, p - 1))}
+                          disabled={billingPage === 1}
+                          className="px-3 py-1.5 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Previous
+                        </button>
+                        <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                          Page {billingPage} of {Math.ceil(paymentHistory.length / billingItemsPerPage)}
+                        </span>
+                        <button
+                          onClick={() => setBillingPage(p => Math.min(Math.ceil(paymentHistory.length / billingItemsPerPage), p + 1))}
+                          disabled={billingPage >= Math.ceil(paymentHistory.length / billingItemsPerPage)}
+                          className="px-3 py-1.5 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           </div>
         )}
+
+      {/* Refund Request Modal */}
+      {refundModalOpen && selectedRefundItem && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 w-full max-w-md mx-4 border border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
+                <RotateCcw className="w-5 h-5 text-violet-500" />
+                Request Refund
+              </h3>
+              <button
+                onClick={() => setRefundModalOpen(false)}
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <X size={20} className="text-zinc-500" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-zinc-50 dark:bg-zinc-800 rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500 dark:text-zinc-400">Plan:</span>
+                  <span className="text-zinc-900 dark:text-white font-medium">
+                    {selectedRefundItem.plan}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500 dark:text-zinc-400">Amount:</span>
+                  <span className="text-emerald-500 font-medium">
+                    {selectedRefundItem.amount}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500 dark:text-zinc-400">Date:</span>
+                  <span className="text-zinc-900 dark:text-white">
+                    {selectedRefundItem.date}
+                  </span>
+                </div>
+                {refundEligibility[selectedRefundItem.merchantOrderId || selectedRefundItem.id]?.hoursRemaining && (
+                  <div className="flex items-center gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+                    <Clock className="w-4 h-4 text-amber-500" />
+                    <span className="text-amber-600 dark:text-amber-400 text-sm">
+                      {refundEligibility[selectedRefundItem.merchantOrderId || selectedRefundItem.id].hoursRemaining} hours remaining to request refund
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+                  Reason for Refund (Optional)
+                </label>
+                <textarea
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  placeholder="Tell us why you're requesting a refund..."
+                  className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm resize-none h-20 focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 outline-none"
+                />
+              </div>
+
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
+                <p className="text-amber-700 dark:text-amber-300 text-sm">
+                  <strong>Note:</strong> Your refund request will be reviewed by our team. Once approved, your subscription will be reset to the free plan.
+                </p>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setRefundModalOpen(false)}
+                  className="flex-1 px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRequestRefund}
+                  disabled={processingRefund}
+                  className="flex-1 px-4 py-2 rounded-lg bg-violet-600 text-white text-sm hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {processingRefund ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcw size={16} />
+                      Submit Request
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

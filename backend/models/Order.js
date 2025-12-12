@@ -12,6 +12,12 @@ const OrderSchema = new Schema(
     },
     transactionId: String, // From payment gateway
 
+    planPrice: {
+      type: Number,
+      required: true, // Amount in paise
+      min: 100, // ₹1 minimum (100 paise)
+      max: 10000000, // ₹100,000 maximum (10,000,000 paise)
+    },
     // Payment Details
     amount: {
       type: Number,
@@ -33,10 +39,42 @@ const OrderSchema = new Schema(
         "COMPLETED",
         "FAILED",
         "CANCELLED",
+        "REFUND_REQUESTED",
         "REFUNDED",
         "PARTIALLY_REFUNDED",
       ],
       default: "CREATED",
+    },
+
+    // Refund Information
+    refundRequestedAt: {
+      type: Date,
+      default: null,
+    },
+    refundReason: {
+      type: String,
+      default: null,
+    },
+    refundedAt: {
+      type: Date,
+      default: null,
+    },
+    refundedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    refundNotes: {
+      type: String,
+      default: null,
+    },
+    tokensUsedAtRefund: {
+      type: Number,
+      default: null,
+    },
+    denialReason: {
+      type: String,
+      default: null,
     },
 
     // User Information

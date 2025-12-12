@@ -21,23 +21,56 @@ const PAYU_URL =
 const generateHash = (params, salt) => {
   const hashString =
     `${params.key}|${params.txnid}|${params.amount}|${params.productinfo}|${params.firstname}|${params.email}|` +
-    `${params.udf1 || ""}|${params.udf2 || ""}|${params.udf3 || ""}|${params.udf4 || ""}|${params.udf5 || ""}|` +
-    `${params.udf6 || ""}|${params.udf7 || ""}|${params.udf8 || ""}|${params.udf9 || ""}|${params.udf10 || ""}|` +
+    `${params.udf1 || ""}|${params.udf2 || ""}|${params.udf3 || ""}|${
+      params.udf4 || ""
+    }|${params.udf5 || ""}|` +
+    `${params.udf6 || ""}|${params.udf7 || ""}|${params.udf8 || ""}|${
+      params.udf9 || ""
+    }|${params.udf10 || ""}|` +
     `${salt}`;
 
   return crypto.createHash("sha512").update(hashString).digest("hex");
 };
 
-
-
 // Create Payment Order
 router.post("/create-order", async (req, res) => {
   try {
-    const { productinfo, firstname, email, phone, userId, plan, planDuration, metadata, coupon } =
-      req.body;
+    const {
+      productinfo,
+      firstname,
+      email,
+      phone,
+      userId,
+      plan,
+      planDuration,
+      metadata,
+      coupon,
+    } = req.body;
 
     if (!firstname || !email || !phone) {
       return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    // Check if user already has an active paid subscription
+    if (userId) {
+      const existingSubscription = await Subscription.findOne({ userId });
+      
+      if (existingSubscription && 
+          existingSubscription.status === "active" && 
+          existingSubscription.plan !== "free") {
+        // Check if subscription is not expired
+        const now = new Date();
+        const expiresAt = existingSubscription.expiresAt ? new Date(existingSubscription.expiresAt) : null;
+        
+        if (!expiresAt || expiresAt > now) {
+          return res.status(400).json({ 
+            error: "You already have an active subscription", 
+            message: `You are currently on the ${existingSubscription.plan} plan. Please cancel your existing subscription or wait for it to expire before purchasing a new plan.`,
+            currentPlan: existingSubscription.plan,
+            expiresAt: existingSubscription.expiresAt
+          });
+        }
+      }
     }
 
     // Calculate secure amount on backend
@@ -45,7 +78,7 @@ router.post("/create-order", async (req, res) => {
     const pricingResult = calculateOrderAmount({
       plan,
       planDuration,
-      couponCode
+      couponCode,
     });
 
     const amount = pricingResult.finalAmount; // Amount in paise
@@ -74,6 +107,13 @@ router.post("/create-order", async (req, res) => {
         planName: plan || "Subscription",
         planDuration: planDuration || { months: 1, label: "1 Month" },
         paymentGateway: "PAYU",
+        // Persist pricing breakdown
+        planPrice: pricingResult.baseTotal,
+        discountAmount: pricingResult.couponDiscountAmount,
+        couponCode: pricingResult.couponCode,
+        gstAmount: pricingResult.gstAmount,
+        gstPercentage: 18,
+        metadata: metadata,
       });
       await newOrder.save();
     }
@@ -97,7 +137,7 @@ router.post("/create-order", async (req, res) => {
       `${payuParams.key}|${payuParams.txnid}|${payuParams.amount}|${payuParams.productinfo}|${payuParams.firstname}|${payuParams.email}|` +
       `||||||||||` + // Empty UDFs 1-10
       `${PAYU_SALT}`;
-    
+
     console.log("Hash String:", hashString);
 
     const hash = crypto.createHash("sha512").update(hashString).digest("hex");
@@ -131,8 +171,7 @@ router.post("/callback", async (req, res) => {
     } = req.body;
 
     // Verify Hash
-    const hashString =
-      `${PAYU_SALT}|${status}|||||||||||${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`;
+    const hashString = `${PAYU_SALT}|${status}|||||||||||${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`;
     const calculatedHash = crypto
       .createHash("sha512")
       .update(hashString)
@@ -140,7 +179,9 @@ router.post("/callback", async (req, res) => {
 
     if (calculatedHash !== hash) {
       console.error("Hash mismatch!");
-      return res.redirect(`${process.env.FRONTEND_URL}/payment/failure?error=HashMismatch`);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/payment/failure?error=HashMismatch`
+      );
     }
 
     if (status === "success") {
@@ -170,14 +211,14 @@ router.post("/callback", async (req, res) => {
       if (order && order.userId) {
         const planDetails = getPlanDetails(order.planName);
         const durationMonths = order.planDuration?.months || 1;
-        
+
         // Calculate expiry date
         const expiresAt = new Date();
         expiresAt.setMonth(expiresAt.getMonth() + durationMonths);
 
         // Find or create subscription
         let subscription = await Subscription.findOne({ userId: order.userId });
-        
+
         if (!subscription) {
           subscription = new Subscription({
             userId: order.userId,
@@ -193,26 +234,36 @@ router.post("/callback", async (req, res) => {
           });
         } else {
           // Update existing subscription
+          // If upgrading from free plan, save the remaining free tokens for potential refund
+          if (subscription.plan === "free" && order.planName.toLowerCase() !== "free") {
+            subscription.previousFreeTokens = subscription.remainingTokens;
+          }
+          
           subscription.plan = order.planName.toLowerCase();
           // Add new tokens to existing remaining tokens or reset? Usually reset for new cycle.
           // Let's reset for the new plan period.
           subscription.tokensAllocated = planDetails.tokens;
-          subscription.tokensUsed = 0; 
+          subscription.tokensUsed = 0;
           subscription.remainingTokens = planDetails.tokens;
           subscription.status = "active";
-          subscription.billingCycle = durationMonths === 12 ? "yearly" : "monthly";
+          subscription.billingCycle =
+            durationMonths === 12 ? "yearly" : "monthly";
           subscription.amount = order.amount;
           subscription.subscribedAt = new Date();
           subscription.expiresAt = expiresAt;
         }
-        
+
         await subscription.save();
-        
+
         // Update User model reference if needed (though it's usually just by ID)
-        await User.findByIdAndUpdate(order.userId, { subscription: subscription._id });
+        await User.findByIdAndUpdate(order.userId, {
+          subscription: subscription._id,
+        });
       }
 
-      res.redirect(`${process.env.FRONTEND_URL}/payment/success?txnid=${txnid}`);
+      res.redirect(
+        `${process.env.FRONTEND_URL}/payment/success?txnid=${txnid}`
+      );
     } else {
       // Update Payment
       await Payment.findOneAndUpdate(
@@ -225,15 +276,17 @@ router.post("/callback", async (req, res) => {
         }
       );
 
-       // Update Order
-       await Order.findOneAndUpdate(
+      // Update Order
+      await Order.findOneAndUpdate(
         { merchantOrderId: txnid },
         {
           status: "FAILED",
         }
       );
 
-      res.redirect(`${process.env.FRONTEND_URL}/payment/failure?txnid=${txnid}&error=${error}`);
+      res.redirect(
+        `${process.env.FRONTEND_URL}/payment/failure?txnid=${txnid}&error=${error}`
+      );
     }
   } catch (error) {
     console.error("Callback Error:", error);
@@ -265,15 +318,23 @@ router.get("/status/:orderId", async (req, res) => {
     const order = await Order.findOne({ merchantOrderId: orderId });
 
     if (!order) {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment/error?error=OrderNotFound`);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/payment/error?error=OrderNotFound`
+      );
     }
 
     if (order.status === "COMPLETED") {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment/success?txnid=${orderId}`);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/payment/success?txnid=${orderId}`
+      );
     } else if (order.status === "FAILED") {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment/failure?txnid=${orderId}`);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/payment/failure?txnid=${orderId}`
+      );
     } else {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment/pending?txnid=${orderId}`);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/payment/pending?txnid=${orderId}`
+      );
     }
   } catch (error) {
     console.error("Check Status Error:", error);

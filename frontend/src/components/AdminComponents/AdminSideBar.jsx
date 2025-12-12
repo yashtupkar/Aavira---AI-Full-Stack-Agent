@@ -11,6 +11,7 @@ import {
   Shuffle,
   Users,
   Coins,
+  DollarSign,
 } from "lucide-react";
 import Logo from "../../components/globalComponents/Logo";
 
@@ -52,6 +53,12 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       icon: CreditCard,
       text: "Subscriptions",
       gradient: "from-emerald-500 to-teal-500",
+    },
+    {
+      to: "/admin/payments",
+      icon: DollarSign,
+      text: "Payments",
+      gradient: "from-green-500 to-emerald-500",
     },
     {
       to: "/admin/api-keys",

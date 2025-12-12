@@ -24,7 +24,7 @@ INTRO_START
 INTRO_END
 Example:
 INTRO_START
-Welcome to Emergent - your single destination to build and deploy production-ready applications.
+Welcome to Devplex - your single destination to build and deploy production-ready applications.
 Ah, a modern UI portfolio for a web developer! That's a fantastic way to showcase your skills and make a strong impression. I'll start by laying the groundwork for a sleek, responsive design that truly highlights your projects.
 I'll get this started for you right away.
 INTRO_END

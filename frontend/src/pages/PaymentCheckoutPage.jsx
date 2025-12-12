@@ -13,7 +13,7 @@ import {
   Loader2,
   ShieldCheck,
   Lock,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/globalComponents/Navbar";
@@ -300,7 +300,6 @@ export default function PaymentCheckoutPage() {
         const response = await axios.post(
           `${API_BASE_URL}/api/phonepe/create-order`,
           {
-            amount: finalPrice, // Amount in paise
             userId: user._id,
             name: formData.name,
             email: formData.email,
@@ -329,69 +328,69 @@ export default function PaymentCheckoutPage() {
           );
         }
       } else {
-      // PayU Logic
-      const response = await axios.post(
-        `${API_BASE_URL}/api/payments/create-order`,
-        {
-          amount: finalPrice, // Amount in paise
-          userId: user._id,
-          productinfo: name,
-          firstname: formData.name,
-          email: formData.email,
-          phone: formData.phone.replace(/\D/g, ""),
-          plan: name,
-          planDuration: {
-            months: selectedDuration.value,
-            label: selectedDuration.label,
+        // PayU Logic
+        const response = await axios.post(
+          `${API_BASE_URL}/api/payments/create-order`,
+          {
+            amount: finalPrice, // Amount in paise
+            userId: user._id,
+            productinfo: name,
+            firstname: formData.name,
+            email: formData.email,
+            phone: formData.phone.replace(/\D/g, ""),
+            plan: name,
+            planDuration: {
+              months: selectedDuration.value,
+              label: selectedDuration.label,
+            },
+            coupon: appliedCoupon?.code,
+            metadata,
           },
-          coupon: appliedCoupon?.code,
-          metadata,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          timeout: 30000,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            timeout: 30000,
+          }
+        );
+
+        const data = response.data;
+        console.log("Payment creation response:", data);
+
+        if (!data.success && !data.hash) {
+          console.error("Payment creation failed. Data:", data);
+          throw new Error(data.error || "Failed to create payment order");
         }
-      );
 
-      const data = response.data;
-      console.log("Payment creation response:", data);
+        // Create a form and submit it to PayU
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = data.action;
 
-      if (!data.success && !data.hash) {
-        console.error("Payment creation failed. Data:", data);
-        throw new Error(data.error || "Failed to create payment order");
-      }
+        const params = {
+          key: data.key,
+          txnid: data.txnid,
+          amount: data.amount,
+          productinfo: data.productinfo,
+          firstname: data.firstname,
+          email: data.email,
+          phone: data.phone,
+          surl: data.surl,
+          furl: data.furl,
+          hash: data.hash,
+        };
 
-      // Create a form and submit it to PayU
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = data.action;
+        for (const key in params) {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = key;
+          input.value = params[key];
+          form.appendChild(input);
+        }
 
-      const params = {
-        key: data.key,
-        txnid: data.txnid,
-        amount: data.amount,
-        productinfo: data.productinfo,
-        firstname: data.firstname,
-        email: data.email,
-        phone: data.phone,
-        surl: data.surl,
-        furl: data.furl,
-        hash: data.hash,
-      };
-
-      for (const key in params) {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = params[key];
-        form.appendChild(input);
-      }
-
-      document.body.appendChild(form);
-      form.submit();
+        document.body.appendChild(form);
+        form.submit();
       }
     } catch (error) {
       console.error("Payment error:", error);
@@ -409,8 +408,12 @@ export default function PaymentCheckoutPage() {
 
           switch (status) {
             case 400:
-              errorMessage =
-                responseData?.error || "Invalid payment details provided.";
+              // Check if it's an "already subscribed" error
+              if (responseData?.error === "You already have an active subscription") {
+                errorMessage = responseData?.message || "You already have an active subscription. Please cancel it before purchasing a new plan.";
+              } else {
+                errorMessage = responseData?.error || "Invalid payment details provided.";
+              }
               break;
             case 401:
               errorMessage = "Session expired. Please login again.";
@@ -465,18 +468,16 @@ export default function PaymentCheckoutPage() {
     }
   }, []);
 
-
-
   return (
     <Layout>
       <Helmet>
         <title>Payment Checkout - Devplex</title>
       </Helmet>
-      
+
       {/* Full Screen Loader Overlay */}
       <AnimatePresence>
         {isProcessing && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -513,9 +514,7 @@ export default function PaymentCheckoutPage() {
             >
               <ArrowLeft size={20} />
             </button>
-            <h1 className="text-4xl  text-white">
-              Complete your order
-            </h1>
+            <h1 className="text-4xl  text-white">Complete your order</h1>
           </div>
 
           {error && (
@@ -547,22 +546,22 @@ export default function PaymentCheckoutPage() {
               <div className="border-b flex justify-between items-start dark:border-zinc-800 pb-6 mb-6">
                 <div className="flex items-center gap-3">
                   <Logo />
-                    <div>
+                  <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white">
                       {name} Plan Subscription
-                      </h3>
+                    </h3>
                     <p className="text-gray-500 dark:text-gray-400 text-sm">
-                        {selectedDuration.label} Access
-                      </p>
-                    </div>
+                      {selectedDuration.label} Access
+                    </p>
                   </div>
-                  <button
-                    onClick={() => navigate("/pricing")}
+                </div>
+                <button
+                  onClick={() => navigate("/pricing")}
                   className="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-700 dark:text-gray-200 rounded-lg transition-colors"
-                    disabled={isProcessing}
-                  >
+                  disabled={isProcessing}
+                >
                   Change Plan
-                  </button>
+                </button>
               </div>
 
               <div className="mb-6">
@@ -705,18 +704,18 @@ export default function PaymentCheckoutPage() {
                 ) : (
                   <div className="space-y-3">
                     <div className="flex gap-2">
-                        <input
-                            type="text"
-                            value={couponCode}
-                            onChange={(e) => {
-                            setCouponCode(e.target.value.toUpperCase());
-                            setCouponError("");
-                            }}
+                      <input
+                        type="text"
+                        value={couponCode}
+                        onChange={(e) => {
+                          setCouponCode(e.target.value.toUpperCase());
+                          setCouponError("");
+                        }}
                         placeholder="Enter coupon code"
-                            disabled={isProcessing || isCouponLoading}
+                        disabled={isProcessing || isCouponLoading}
                         className="flex-1 px-4 py-2.5 text-sm border border-gray-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white dark:bg-zinc-800 text-gray-900 dark:text-white disabled:opacity-50"
-                            onKeyPress={(e) => e.key === "Enter" && applyCoupon()}
-                        />
+                        onKeyPress={(e) => e.key === "Enter" && applyCoupon()}
+                      />
                       <button
                         onClick={applyCoupon}
                         disabled={

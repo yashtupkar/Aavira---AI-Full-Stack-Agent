@@ -6,12 +6,12 @@ export const WorkspaceNavProvider = ({ children }) => {
   const [activeTab, setActiveTab] = useState("code");
   const [onRefresh, setOnRefresh] = useState(null);
 
-  const value = {
+  const value = React.useMemo(() => ({
     activeTab,
     setActiveTab,
     onRefresh,
     setOnRefresh,
-  };
+  }), [activeTab, onRefresh]);
 
   return (
     <WorkspaceNavContext.Provider value={value}>

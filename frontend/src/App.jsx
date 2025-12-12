@@ -19,6 +19,8 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/T&C";
 import Security from "./pages/Security";
 import AboutUs from "./pages/AboutUs";
+import Students from "./pages/Students";
+import Careers from "./pages/Careers";
 import Navbar from "./components/globalComponents/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import ProfileSettings from "./pages/Profile";
@@ -50,6 +52,8 @@ import EnterpriseContact from "./pages/EnterpriseSalesForm";
 import AdminOpenrouterDashboard from "./pages/AdminPages/AdminOpenrouterDashboard";
 import TokenUsageManagement from "./pages/AdminPages/TokenUsageManagement";
 import AdminUserDetails from "./pages/AdminPages/AdminUserDetails";
+import PaymentsManagement from "./pages/AdminPages/PaymentsManagement";
+import PaymentOrderDetails from "./pages/AdminPages/PaymentOrderDetails";
 import StreamingCodeGenerator from "./pages/StreamingCodeGemerator";
 import InviteAccept from "./pages/InviteAccept";
 import PaymentSuccessPopup from "./components/globalComponents/PaymentSuccessPopup";
@@ -87,13 +91,14 @@ const AppContent = () => {
     "/verify-account",
   ];
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const shouldShowSidebar = !hideSidebarRoutes.includes(location.pathname) && !isAdminRoute;
+  const shouldShowSidebar =
+    !hideSidebarRoutes.includes(location.pathname) && !isAdminRoute;
 
   return (
     <>
       <Toaster />
       <PaymentSuccessPopup />
-    
+
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -110,6 +115,8 @@ const AppContent = () => {
         <Route path="/terms-conditions" element={<TermsConditions />} />
         <Route path="/security" element={<Security />} />
         <Route path="/about" element={<AboutUs />} />
+        <Route path="/students" element={<Students />} />
+        <Route path="/careers" element={<Careers />} />
         <Route path="/profile" element={<ProfileSettings />} />
         <Route path="/chatbot" element={<ChatAssistant />} />
         <Route path="/chatbot/:sessionId" element={<ChatAssistant />} />
@@ -134,16 +141,15 @@ const AppContent = () => {
           <Route path="activities/logs" element={<ActivityLogs />} />
           <Route path="projects" element={<ProjectManagement />} />
           <Route path="subscriptions" element={<SubscriptionManagement />} />
+          <Route path="payments" element={<PaymentsManagement />} />
+          <Route path="payments/:orderId" element={<PaymentOrderDetails />} />
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />
           <Route path="calender" element={<CalendarTimeline />} />
           <Route
             path="openrouter-dashboard"
             element={<AdminOpenrouterDashboard />}
           />
-          <Route
-            path="token-usage"
-            element={<TokenUsageManagement />}
-          />
+          <Route path="token-usage" element={<TokenUsageManagement />} />
         </Route>
         <Route path="/faq" element={<FAQ />} />
         <Route path="/contact" element={<ContactForm />} />

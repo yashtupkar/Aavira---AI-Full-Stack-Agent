@@ -60,6 +60,12 @@ router.post("/create-order", async (req, res) => {
       planName: plan || "Subscription",
       planDuration: planDuration || { months: 1, label: "1 Month" },
       paymentGateway: "PHONEPE",
+      // Persist pricing breakdown
+      planPrice: pricingResult.baseTotal,
+      discountAmount: pricingResult.couponDiscountAmount,
+      couponCode: pricingResult.couponCode,
+      gstAmount: pricingResult.gstAmount,
+      gstPercentage: 18,
       metadata: metadata,
     });
     await newOrder.save();

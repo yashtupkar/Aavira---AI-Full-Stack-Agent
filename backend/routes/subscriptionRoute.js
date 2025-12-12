@@ -344,10 +344,10 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
     const userId = req.user.id || req.user._id;
     const limit = parseInt(req.query.limit) || 20;
 
-    // Fetch only COMPLETED orders for payment history
+    // Fetch COMPLETED, REFUND_REQUESTED, and REFUNDED orders for payment history
     const orders = await Order.find({
       userId: userId,
-      status: "COMPLETED",
+      status: { $in: ["COMPLETED", "REFUND_REQUESTED", "REFUNDED"] },
     })
       .sort({ createdAt: -1 })
       .limit(limit)
@@ -355,17 +355,31 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
         "-paymentRequest -paymentResponse -callbackResponse -ipAddress -userAgent"
       );
 
+    // Map status to user-friendly labels
+    const getStatusLabel = (orderStatus) => {
+      switch (orderStatus) {
+        case "COMPLETED": return "Paid";
+        case "REFUND_REQUESTED": return "Refund Processing";
+        case "REFUNDED": return "Refunded";
+        default: return orderStatus;
+      }
+    };
+
     // Format orders for frontend (return amount in paise for frontend to format)
     const paymentHistory = orders.map((order) => ({
       id: order._id,
       plan: order.planName,
       date: order.completedAt || order.createdAt,
       amount: order.amount, // Return amount in paise
-      status: "Paid",
+      status: getStatusLabel(order.status),
       merchantOrderId: order.merchantOrderId,
       transactionId: order.transactionId,
       billingCycle:
-        order.planDuration.label || `${order.planDuration.months} Months`,
+        order.planDuration?.label || `${order.planDuration?.months || 1} Months`,
+      refundRequestedAt: order.refundRequestedAt,
+      refundReason: order.refundReason,
+      refundedAt: order.refundedAt,
+      denialReason: order.denialReason,
     }));
 
     res.json({
@@ -432,6 +446,281 @@ router.get("/user/:userId/payment-history", authMiddleware, async (req, res) => 
     });
   } catch (error) {
     console.error("Error fetching user payment history:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// Request refund for a PayU subscription (User)
+router.post("/request-refund", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id || req.user._id;
+    const { orderId, reason } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({
+        success: false,
+        message: "Order ID is required",
+      });
+    }
+
+    // Find the order
+    const order = await Order.findOne({
+      merchantOrderId: orderId,
+      userId: userId,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    // Check if order is completed
+    if (order.status !== "COMPLETED") {
+      return res.status(400).json({
+        success: false,
+        message: "Only completed orders can be refunded",
+      });
+    }
+
+    // Check if it's a PayU payment
+    if (order.paymentGateway !== "PAYU") {
+      return res.status(400).json({
+        success: false,
+        message: "Refunds are currently only available for PayU payments",
+      });
+    }
+
+    // Check if within 24 hours of payment
+    const completedAt = new Date(order.completedAt || order.createdAt);
+    const now = new Date();
+    const hoursSincePayment = (now - completedAt) / (1000 * 60 * 60);
+
+    if (hoursSincePayment > 24) {
+      return res.status(400).json({
+        success: false,
+        message: "Refund request must be made within 24 hours of payment",
+        hoursElapsed: Math.round(hoursSincePayment),
+      });
+    }
+
+    // Check if refund is already requested or processed
+    if (order.status === "REFUND_REQUESTED" || order.status === "REFUNDED") {
+      return res.status(400).json({
+        success: false,
+        message: order.status === "REFUND_REQUESTED" 
+          ? "Refund has already been requested for this order"
+          : "This order has already been refunded",
+      });
+    }
+
+    // Check token usage - deny refund if more than 10% of tokens have been used
+    const subscription = await Subscription.findOne({ userId: userId });
+    if (subscription) {
+      const tokensAllocated = subscription.tokensAllocated || 0;
+      const tokensUsed = subscription.tokensUsed || 0;
+      const usagePercentage = tokensAllocated > 0 ? (tokensUsed / tokensAllocated) * 100 : 0;
+      
+      // Calculate tokens used from this paid plan (not from free plan)
+      // If previousFreeTokens is stored, calculate usage from paid plan
+      const previousFreeTokens = subscription.previousFreeTokens || 500000;
+      const freeTokensUsed = 500000 - previousFreeTokens;
+      const paidPlanTokensUsed = Math.max(0, tokensUsed - freeTokensUsed);
+      
+      // If user has used more than 10% of their paid plan tokens, deny refund
+      const paidUsagePercentage = tokensAllocated > 0 ? (paidPlanTokensUsed / tokensAllocated) * 100 : 0;
+      
+      if (paidPlanTokensUsed > 0 && paidUsagePercentage > 10) {
+        return res.status(400).json({
+          success: false,
+          message: `Refund not available. You have used ${paidPlanTokensUsed.toLocaleString()} tokens (${paidUsagePercentage.toFixed(1)}%) from your paid plan. Refunds are only available if less than 10% of tokens are used.`,
+          tokensUsed: paidPlanTokensUsed,
+          tokensAllocated,
+          usagePercentage: paidUsagePercentage,
+        });
+      }
+    }
+
+    // Update order to REFUND_REQUESTED
+    order.status = "REFUND_REQUESTED";
+    order.refundRequestedAt = new Date();
+    order.refundReason = reason || "No reason provided";
+    // Store tokens used at time of refund for admin reference
+    order.tokensUsedAtRefund = subscription?.tokensUsed || 0;
+    // Clear any previous denial reason
+    order.denialReason = null;
+    await order.save();
+
+    // Update subscription to cancelled
+    if (subscription) {
+      subscription.status = "cancelled";
+      await subscription.save();
+    }
+
+    res.json({
+      success: true,
+      message: "Refund request submitted successfully. It will be reviewed by our team.",
+      data: {
+        orderId: order.merchantOrderId,
+        status: order.status,
+        refundRequestedAt: order.refundRequestedAt,
+      },
+    });
+  } catch (error) {
+    console.error("Error requesting refund:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// Check refund eligibility for an order (User)
+router.get("/refund-eligibility/:orderId", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id || req.user._id;
+    const { orderId } = req.params;
+
+    const order = await Order.findOne({
+      merchantOrderId: orderId,
+      userId: userId,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    const completedAt = new Date(order.completedAt || order.createdAt);
+    const now = new Date();
+    const hoursSincePayment = (now - completedAt) / (1000 * 60 * 60);
+    const hoursRemaining = Math.max(0, 24 - hoursSincePayment);
+
+    // Check token usage
+    const subscription = await Subscription.findOne({ userId });
+    let tokenUsageInfo = null;
+    let tokenUsageExceedsLimit = false;
+    
+    if (subscription) {
+      const tokensAllocated = subscription.tokensAllocated || 0;
+      const tokensUsed = subscription.tokensUsed || 0;
+      const previousFreeTokens = subscription.previousFreeTokens || 500000;
+      const freeTokensUsed = 500000 - previousFreeTokens;
+      const paidPlanTokensUsed = Math.max(0, tokensUsed - freeTokensUsed);
+      const paidUsagePercentage = tokensAllocated > 0 ? (paidPlanTokensUsed / tokensAllocated) * 100 : 0;
+      
+      tokenUsageInfo = {
+        tokensAllocated,
+        tokensUsed,
+        paidPlanTokensUsed,
+        usagePercentage: Math.round(paidUsagePercentage * 10) / 10,
+        maxAllowedPercentage: 10,
+      };
+      
+      tokenUsageExceedsLimit = paidPlanTokensUsed > 0 && paidUsagePercentage > 10;
+    }
+
+    const timeEligible = order.status === "COMPLETED" && 
+      order.paymentGateway === "PAYU" && 
+      hoursSincePayment <= 24;
+    
+    const isEligible = timeEligible && !tokenUsageExceedsLimit;
+
+    let reason = null;
+    if (!isEligible) {
+      if (order.status !== "COMPLETED") {
+        reason = "Order is not completed";
+      } else if (order.paymentGateway !== "PAYU") {
+        reason = "Refunds only available for PayU payments";
+      } else if (hoursSincePayment > 24) {
+        reason = "24-hour refund window has expired";
+      } else if (tokenUsageExceedsLimit) {
+        reason = `Token usage exceeds 10% limit. You have used ${tokenUsageInfo.paidPlanTokensUsed.toLocaleString()} tokens (${tokenUsageInfo.usagePercentage}%)`;
+      }
+    }
+
+    res.json({
+      success: true,
+      data: {
+        orderId: order.merchantOrderId,
+        status: order.status,
+        paymentGateway: order.paymentGateway,
+        isEligible,
+        hoursRemaining: Math.round(hoursRemaining * 10) / 10,
+        tokenUsage: tokenUsageInfo,
+        reason,
+      },
+    });
+  } catch (error) {
+    console.error("Error checking refund eligibility:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// Cancel refund request (User)
+router.post("/cancel-refund", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.id || req.user._id;
+    const { orderId } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({
+        success: false,
+        message: "Order ID is required",
+      });
+    }
+
+    const order = await Order.findOne({
+      merchantOrderId: orderId,
+      userId: userId,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    if (order.status !== "REFUND_REQUESTED") {
+      return res.status(400).json({
+        success: false,
+        message: "This order does not have a pending refund request",
+      });
+    }
+
+    // Revert order status to COMPLETED
+    order.status = "COMPLETED";
+    order.refundRequestedAt = null;
+    order.refundReason = null;
+    await order.save();
+
+    // Restore subscription to active
+    const subscription = await Subscription.findOne({ userId });
+    if (subscription && subscription.status === "cancelled") {
+      subscription.status = "active";
+      await subscription.save();
+    }
+
+    res.json({
+      success: true,
+      message: "Refund request cancelled successfully",
+      data: {
+        orderId: order.merchantOrderId,
+        status: order.status,
+      },
+    });
+  } catch (error) {
+    console.error("Error cancelling refund request:", error);
     res.status(500).json({
       success: false,
       message: error.message,

@@ -123,7 +123,7 @@ const Navbar = ({ scrollContainerRef }) => {
           className={`transition-all duration-300 ease-out
           w-full px-4 md:px-6 py-3
           flex items-center justify-between
-          backdrop-blur-sm
+        
           ${
             isScrolled
               ? `bg-white/80 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800`

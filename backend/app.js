@@ -21,6 +21,7 @@ const openrouterRoute = require("./routes/openrouterRoute");
 const webSearchRoute = require("./routes/webSearchRoute");
 const adminTokenUsageRoute = require("./routes/adminTokenUsage");
 const collaboratorsRoute = require("./routes/collaboratorsRoute");
+const adminPaymentsRoute = require("./routes/adminPayments");
 
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
@@ -45,6 +46,8 @@ const allowedOrigins = [
   "http://localhost:5176",
   "http://127.0.0.1:5173",
   "http://127.0.0.1:5174",
+  "https://test.payu.in",
+  "https://secure.payu.in",
 ];
 
 app.use(
@@ -52,8 +55,12 @@ app.use(
     origin: function (origin, callback) {
       // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin || origin === "null") return callback(null, true);
-      
-      if (allowedOrigins.includes(origin) || origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")) {
+
+      if (
+        allowedOrigins.includes(origin) ||
+        origin.startsWith("http://localhost:") ||
+        origin.startsWith("http://127.0.0.1:")
+      ) {
         callback(null, true);
       } else {
         console.log("Blocked by CORS:", origin);
@@ -126,6 +133,7 @@ app.use("/api/join-waiting-list", waitingListRoute);
 app.use("/api/openrouter", openrouterRoute);
 app.use("/api/web-search", webSearchRoute);
 app.use("/api/admin", adminTokenUsageRoute);
+app.use("/api/admin", adminPaymentsRoute);
 app.use("/api", collaboratorsRoute);
 
 app.get("/", (req, res) => {

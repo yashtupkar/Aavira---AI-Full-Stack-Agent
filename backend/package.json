@@ -6,7 +6,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "postinstall": "npx puppeteer browsers install chrome"
+    "postinstall": "echo 'No postinstall needed'"
   },
   "keywords": [],
   "author": "",
@@ -50,7 +50,7 @@
     "passport-google-oauth20": "^2.0.0",
     "path": "^0.12.7",
     "pg-sdk-node": "https://phonepe.mycloudrepo.io/public/repositories/phonepe-pg-sdk-node/releases/v2/phonepe-pg-sdk-node.tgz",
-    "puppeteer": "^24.20.0",
+    "puppeteer-core": "^24.33.0",
     "rate-limit-redis": "^4.2.3",
     "redis": "^5.9.0",
     "uuid": "^11.1.0",

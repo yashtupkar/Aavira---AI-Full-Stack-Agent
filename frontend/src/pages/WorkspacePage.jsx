@@ -460,13 +460,16 @@ const WorkspacePageContent = () => {
   const githubPromptRef = useRef(null);
 
   // Set up refresh handler in context
+  // Set up refresh handler in context
+  const handleRefresh = React.useCallback(() => {
+    setRefetch((prev) => !prev);
+  }, []);
+
   useEffect(() => {
     if (workspaceNav) {
-      workspaceNav.setOnRefresh(() => {
-        setRefetch((prev) => !prev);
-      });
+      workspaceNav.setOnRefresh(() => handleRefresh);
     }
-  }, [workspaceNav]);
+  }, [workspaceNav, handleRefresh]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chatHistory, setChatHistory] = useState([]);
@@ -575,6 +578,12 @@ const WorkspacePageContent = () => {
   const streamingRef = useRef(false);
   const refetchTimeoutRef = useRef(null);
   const autoGenerationAttemptedRef = useRef(false);
+  const streamingMetadataRef = useRef({
+    intro: "",
+    title: "",
+    explanation: "",
+    setup: "",
+  });
   const [expandedMessages, setExpandedMessages] = useState(new Set());
   const [expandedTitleExplanations, setExpandedTitleExplanations] =
     useState(true);
@@ -1014,6 +1023,12 @@ const WorkspacePageContent = () => {
       explanation: "",
       setup: "",
     });
+    streamingMetadataRef.current = {
+      intro: "",
+      title: "",
+      explanation: "",
+      setup: "",
+    };
     setStreamingUpdates([]);
     setStreamingFiles({});
 
@@ -1196,242 +1211,75 @@ const WorkspacePageContent = () => {
 
       // Metadata chunk events - accumulate content
       case "intro_chunk":
-        if (data.chunk) {
-          // Update metadata streaming buffer and chat history atomically
-          setStreamingMetadata((prev) => {
-            const newIntro = prev.intro + data.chunk;
-
-            // Update chat history with streaming intro - ensure single streaming message
-            setChatHistory((chatPrev) => {
-              // Find the last assistant message (should be streaming)
-              const lastAssistantIndex = chatPrev.length - 1;
-              const lastMessage = chatPrev[lastAssistantIndex];
-
-              if (
-                lastMessage &&
-                lastMessage.role === "assistant" &&
-                lastMessage.streaming
-              ) {
-                // Update existing streaming message
-                return chatPrev.map((msg, idx) =>
-                  idx === lastAssistantIndex
-                    ? { ...msg, content: newIntro }
-                    : msg
-                );
-              } else {
-                // Create new streaming assistant message if one doesn't exist
-                return [
-                  ...chatPrev,
-                  {
-                    role: "assistant",
-                    content: newIntro,
-                    streaming: true,
-                    updates: [],
-                  },
-                ];
-              }
-            });
-
-            return {
-              ...prev,
-              intro: newIntro,
-            };
-          });
-        }
-        break;
-
       case "title_chunk":
-        if (data.chunk) {
-          // Update metadata streaming buffer and chat history atomically
-          setStreamingMetadata((prev) => {
-            const newTitle = prev.title + data.chunk;
-
-            // Update chat history with streaming title - ensure single streaming message
-            setChatHistory((chatPrev) => {
-              // Find the last assistant message (should be streaming)
-              const lastAssistantIndex = chatPrev.length - 1;
-              const lastMessage = chatPrev[lastAssistantIndex];
-
-              if (
-                lastMessage &&
-                lastMessage.role === "assistant" &&
-                lastMessage.streaming
-              ) {
-                // Build content with intro (if exists) + title
-                const introText = prev.intro || "";
-                const titleSection = newTitle ? `\n\n## ${newTitle}` : "";
-                const fullContent = introText
-                  ? introText + titleSection
-                  : titleSection.trim();
-
-                // Update existing streaming message
-                return chatPrev.map((msg, idx) =>
-                  idx === lastAssistantIndex
-                    ? { ...msg, content: fullContent }
-                    : msg
-                );
-              } else {
-                // Create new streaming assistant message if one doesn't exist
-                const introText = prev.intro || "";
-                const titleSection = newTitle ? `\n\n## ${newTitle}` : "";
-                const fullContent = introText
-                  ? introText + titleSection
-                  : titleSection.trim();
-                return [
-                  ...chatPrev,
-                  {
-                    role: "assistant",
-                    content: fullContent,
-                    streaming: true,
-                    updates: [],
-                  },
-                ];
-              }
-            });
-
-            // Update projectData.projectTitle in real-time so UI header updates
-            if (projectData) {
-              setProjectData((projPrev) => ({
-                ...projPrev,
-                projectTitle: newTitle,
-              }));
-            }
-
-            return {
-              ...prev,
-              title: newTitle,
-            };
-          });
-        }
-        break;
-
       case "explanation_chunk":
         if (data.chunk) {
-          // Update metadata and chat history atomically
-          setStreamingMetadata((prev) => {
-            const newExplanation = prev.explanation + data.chunk;
+          const field = data.type.replace("_chunk", ""); // intro, title, or explanation
+          streamingMetadataRef.current[field] += data.chunk;
 
-            // Update existing streaming message with explanation if it exists
-            setChatHistory((chatPrev) => {
-              const lastAssistantIndex = chatPrev.length - 1;
-              const lastMessage = chatPrev[lastAssistantIndex];
-              if (
-                lastMessage &&
-                lastMessage.role === "assistant" &&
-                lastMessage.streaming
-              ) {
-                // Get current content and preserve existing title section if it exists
-                const currentContent = lastMessage.content || "";
+          // Sync with state
+          setStreamingMetadata((prev) => ({
+            ...prev,
+            [field]: streamingMetadataRef.current[field],
+          }));
 
-                // Check if content already has a formatted title section (## Title)
-                // Match: ## Title (followed by newline or end of string)
-                const titleSectionRegex = /##\s+([^\n]+)(?=\n|$)/;
-                const existingTitleMatch =
-                  currentContent.match(titleSectionRegex);
+          // Sync with Chat History
+          // Reconstruct full content
+          const { intro, title, explanation } = streamingMetadataRef.current;
 
-                // Use existing title from content if available, otherwise use metadata
-                const titleText = existingTitleMatch
-                  ? existingTitleMatch[1].trim()
-                  : prev.title || "";
+          let fullContent = intro || "";
+          if (title)
+            fullContent += fullContent ? `\n\n## ${title}` : `## ${title}`;
 
-                // Extract intro from current content (everything before title section)
-                let introText = "";
-                if (existingTitleMatch && existingTitleMatch.index > 0) {
-                  // Extract intro from before the title section
-                  introText = currentContent
-                    .substring(0, existingTitleMatch.index)
-                    .trim();
-                } else if (!existingTitleMatch) {
-                  // No title section found, check if content is just intro
-                  const titlePos = currentContent.indexOf("## ");
-                  if (titlePos === -1) {
-                    introText = currentContent.trim();
-                  } else {
-                    introText = currentContent.substring(0, titlePos).trim();
-                  }
-                }
+          let cleanExplanation = explanation || "";
+          // Preserve the title removal logic
+          if (title && cleanExplanation) {
+            const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const titleAtStart = new RegExp(
+              `^\\s*${escapedTitle}\\s*[\\n\\r]*`,
+              "i"
+            );
+            cleanExplanation = cleanExplanation
+              .replace(titleAtStart, "")
+              .trim();
+          }
+          if (cleanExplanation)
+            fullContent += fullContent
+              ? `\n\n${cleanExplanation}`
+              : cleanExplanation;
 
-                // Fallback to metadata if we couldn't extract from content
-                if (!introText && prev.intro) {
-                  introText = prev.intro;
-                }
-
-                // Clean explanation text - remove title if it appears at the start
-                let cleanExplanation = newExplanation || "";
-                if (titleText && cleanExplanation) {
-                  // Remove title if it appears at the start of explanation (case-insensitive)
-                  const escapedTitle = titleText.replace(
-                    /[.*+?^${}()|[\]\\]/g,
-                    "\\$&"
-                  );
-                  const titleAtStart = new RegExp(
-                    `^\\s*${escapedTitle}\\s*[\\n\\r]*`,
-                    "i"
-                  );
-                  cleanExplanation = cleanExplanation
-                    .replace(titleAtStart, "")
-                    .trim();
-                }
-
-                // Build full content: intro + title + explanation
-                let fullContent = "";
-                if (introText) {
-                  fullContent = introText;
-                }
-                if (titleText) {
-                  fullContent += fullContent
-                    ? `\n\n## ${titleText}`
-                    : `## ${titleText}`;
-                }
-                if (cleanExplanation) {
-                  fullContent += fullContent
-                    ? `\n\n${cleanExplanation}`
-                    : cleanExplanation;
-                }
-
-                return chatPrev.map((msg, idx) =>
-                  idx === lastAssistantIndex
-                    ? { ...msg, content: fullContent }
-                    : msg
-                );
-              } else {
-                // Create new streaming assistant message if one doesn't exist
-                const introText = prev.intro || "";
-                const titleText = prev.title || "";
-                const explanationText = newExplanation || "";
-
-                let fullContent = "";
-                if (introText) {
-                  fullContent = introText;
-                }
-                if (titleText) {
-                  fullContent += fullContent
-                    ? `\n\n## ${titleText}`
-                    : `## ${titleText}`;
-                }
-                if (explanationText) {
-                  fullContent += fullContent
-                    ? `\n\n${explanationText}`
-                    : explanationText;
-                }
-
-                return [
-                  ...chatPrev,
-                  {
-                    role: "assistant",
-                    content: fullContent,
-                    streaming: true,
-                    updates: [],
-                  },
-                ];
-              }
-            });
-
-            return {
-              ...prev,
-              explanation: newExplanation,
-            };
+          setChatHistory((prev) => {
+            // Update last streaming message
+            const lastIdx = prev.length - 1;
+            const lastMessage = prev[lastIdx];
+            if (
+              lastMessage &&
+              lastMessage.role === "assistant" &&
+              lastMessage.streaming
+            ) {
+              return prev.map((msg, idx) =>
+                idx === lastIdx ? { ...msg, content: fullContent } : msg
+              );
+            } else {
+              return [
+                ...prev,
+                {
+                  role: "assistant",
+                  content: fullContent,
+                  streaming: true,
+                  updates: [],
+                },
+              ];
+            }
           });
+
+          // Project title update
+          if (field === "title" && projectData) {
+            setProjectData((prev) => ({
+              ...prev,
+              projectTitle: streamingMetadataRef.current.title,
+            }));
+          }
         }
         break;
 
