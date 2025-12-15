@@ -114,7 +114,7 @@ const Footer = () => {
         {/* Copyright Section */}
         <div className="border-t border-gray-200 dark:border-zinc-800 py-6 text-center md:text-left text-gray-500 dark:text-zinc-500 text-sm flex flex-col md:flex-row justify-between items-center">
           <div>
-            &copy; {new Date().getFullYear()} Devplex. All rights reserved.
+            &copy; {new Date().getFullYear()} Devplex Technologies Pvt. Ltd. All rights reserved.
           </div>
           <div className="mt-2 md:mt-0">
             Made with <span className="text-red-500">♥</span> for developers

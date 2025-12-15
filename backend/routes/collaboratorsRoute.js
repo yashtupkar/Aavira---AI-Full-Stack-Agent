@@ -110,7 +110,6 @@ router.post(
         );
       } catch (e) {
         // If email fails, still keep invite so link can be copied
-        console.error("Failed to send invite email:", e.message);
       }
 
       return res.json({
@@ -119,7 +118,6 @@ router.post(
         shareUrl: acceptUrl,
       });
     } catch (error) {
-      console.error("Invite collaborator error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -247,7 +245,6 @@ router.post("/invitations/accept", authMiddleware, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Accept invitation error:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 });
@@ -279,7 +276,6 @@ router.get(
 
       res.json({ success: true, owner, collaborators: project.collaborators });
     } catch (error) {
-      console.error("Get collaborators error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -322,7 +318,6 @@ router.patch(
       await project.save();
       res.json({ success: true, message: "Role updated" });
     } catch (error) {
-      console.error("Update role error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -364,7 +359,6 @@ router.delete(
         removed: before !== project.collaborators.length,
       });
     } catch (error) {
-      console.error("Remove collaborator error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -393,7 +387,6 @@ router.get(
       );
       res.json({ success: true, invites });
     } catch (error) {
-      console.error("List invitations error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -452,12 +445,12 @@ router.post(
           html
         );
       } catch (e) {
-        console.error("Failed to resend invite email:", e.message);
+        // console.error("Failed to resend invite email:", e.message);
       }
 
       res.json({ success: true, shareUrl: acceptUrl });
     } catch (error) {
-      console.error("Resend invitation error:", error);
+      // console.error("Resend invitation error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -490,7 +483,6 @@ router.delete(
       await invite.save();
       res.json({ success: true, message: "Invitation revoked" });
     } catch (error) {
-      console.error("Revoke invitation error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });
@@ -524,7 +516,6 @@ router.patch(
       await project.save();
       res.json({ success: true, visibility });
     } catch (error) {
-      console.error("Update visibility error:", error);
       res
         .status(500)
         .json({ success: false, message: "Internal server error" });

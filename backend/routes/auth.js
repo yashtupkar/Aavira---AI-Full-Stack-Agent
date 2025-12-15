@@ -17,6 +17,7 @@ const { createLog } = require("../utils/activityLogger.js");
 const router = express.Router();
 
 //google login
+//google login
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
 
@@ -91,14 +92,20 @@ router.post("/google-login", async (req, res) => {
       status: "success",
     });
 
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.githubAccessToken;
+
     res.status(200).json({
       message: "Login successful",
-      user,
+      user: safeUser,
       token,
     });
   } catch (error) {
-    console.error("Google login error:", error);
-
     // Log failure safely
     await createLog({
       userId: (typeof user !== "undefined" && user?._id) || null,
@@ -113,6 +120,7 @@ router.post("/google-login", async (req, res) => {
   }
 });
 
+// GitHub login endpoint - called after OAuth callback
 // GitHub login endpoint - called after OAuth callback
 router.post("/github-login", async (req, res) => {
   const { userId } = req.body;
@@ -168,7 +176,9 @@ router.post("/github-login", async (req, res) => {
     delete safeUser.password;
     delete safeUser.githubAccessToken;
     delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
     delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
 
     res.status(200).json({
       message: "Login successful",
@@ -176,8 +186,6 @@ router.post("/github-login", async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error("GitHub login error:", error);
-
     await createLog({
       userId: userId || null,
       username: userId || "unknown",
@@ -204,7 +212,6 @@ router.get("/github/status", authMiddleware, async (req, res) => {
       githubUsername: user.githubUsername || null,
     });
   } catch (error) {
-    console.error("Error checking GitHub status:", error);
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -285,8 +292,6 @@ router.post("/sign-up", async (req, res) => {
       isNewUser: true,
     });
   } catch (error) {
-    console.error("Sign-up error:", error);
-
     // ✅ Log failed signup attempt (use email from request)
     await createLog({
       userId: null,
@@ -513,17 +518,24 @@ router.post("/sign-in", async (req, res) => {
       status: "success",
     });
 
+    // Sanitized user object
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.githubAccessToken;
+
     // ✅ response
     res.json({
       message: "Login successful",
       token,
       userId: user.id,
       firstLogin: user.firstLogin,
-      user,
+      user: safeUser,
     });
   } catch (error) {
-    console.error("Error during sign-in:", error);
-
     // ✅ safe log for failed attempts
     if (req.body?.email) {
       const failedUser = await User.findOne({ email: req.body.email });
@@ -607,7 +619,6 @@ router.post("/admin-signin", async (req, res) => {
       admin: safeAdmin,
     });
   } catch (error) {
-    console.error("Admin OTP error:", error);
     res.status(500).json({
       success: false,
       error: "OTP generation failed",
@@ -686,7 +697,6 @@ router.post("/admin-verification", async (req, res) => {
       token: token,
     });
   } catch (error) {
-    console.error("OTP verification error:", error);
     await createLog({
       userId: null,
       username: email,
@@ -716,7 +726,15 @@ router.get("/user", async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    res.json(user);
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.githubAccessToken;
+
+    res.json(safeUser);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -737,7 +755,15 @@ router.post("/user", async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    res.json({ user }); // Wrap user in an object to match frontend
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.githubAccessToken;
+
+    res.json({ user: safeUser }); // Wrap user in an object to match frontend
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -779,7 +805,15 @@ router.get("/user/:id", async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    res.json(user);
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.githubAccessToken;
+
+    res.json(safeUser);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }

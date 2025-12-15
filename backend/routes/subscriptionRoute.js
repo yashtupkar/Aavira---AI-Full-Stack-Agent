@@ -3,6 +3,7 @@ const router = express.Router();
 const Subscription = require("../models/Subscription");
 const User = require("../models/User");
 const Order = require("../models/Order");
+const AdminLog = require("../models/AdminLog");
 const authMiddleware = require("../middleWares/authMiddleware");
 
 // Get all subscriptions (Admin only)
@@ -18,7 +19,7 @@ const authMiddleware = require("../middleWares/authMiddleware");
 //     const subscriptions = await Subscription.find()
 //       .populate("userId", "_id name email")
 //       .sort({ subscribedAt: -1 }); // Sort by most recent first
-    
+
 //     // Return empty array if no subscriptions found
 //     res.json({
 //       success: true,
@@ -63,12 +64,11 @@ router.get("/all", async (req, res) => {
   }
 });
 
-
 // Update any subscription (Admin only)
 router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
   try {
     console.log("Updating subscription:", req.params.subscriptionId, req.body);
-    
+
     let userRole = req.user.role;
     if (!userRole) {
       const user = await User.findById(req.user.id || req.user._id);
@@ -82,17 +82,17 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
       });
     }
 
-    const { 
-      plan, 
-      tokensAllocated, 
+    const {
+      plan,
+      tokensAllocated,
       tokensUsed,
-      status, 
-      billingCycle, 
-      subscribedAt, 
-      expiresAt, 
-      amount 
+      status,
+      billingCycle,
+      subscribedAt,
+      expiresAt,
+      amount,
     } = req.body;
-    
+
     const subscription = await Subscription.findById(req.params.subscriptionId);
 
     if (!subscription) {
@@ -103,7 +103,8 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
     }
 
     if (plan) subscription.plan = plan;
-    if (tokensAllocated !== undefined) subscription.tokensAllocated = tokensAllocated;
+    if (tokensAllocated !== undefined)
+      subscription.tokensAllocated = tokensAllocated;
     if (tokensUsed !== undefined) subscription.tokensUsed = tokensUsed;
     if (status) subscription.status = status;
     if (billingCycle) subscription.billingCycle = billingCycle;
@@ -113,10 +114,24 @@ router.put("/update/:subscriptionId", authMiddleware, async (req, res) => {
 
     // Recalculate remaining tokens if allocated or used changed
     if (tokensAllocated !== undefined || tokensUsed !== undefined) {
-      subscription.remainingTokens = subscription.tokensAllocated - subscription.tokensUsed;
+      subscription.remainingTokens =
+        subscription.tokensAllocated - subscription.tokensUsed;
     }
 
     await subscription.save();
+
+    // Log admin action
+    try {
+        await AdminLog.create({
+            adminId: req.user.id || req.user._id,
+            action: "UPDATE_SUBSCRIPTION",
+            details: `Updated subscription for user ${subscription.userId}. Plan: ${plan || subscription.plan}, Status: ${status || subscription.status}`,
+            targetId: subscription._id,
+            ip: req.ip
+        });
+    } catch (logErr) {
+        console.error("Log error", logErr);
+    }
 
     res.json({
       success: true,
@@ -285,6 +300,8 @@ router.post("/update-plan", authMiddleware, async (req, res) => {
 router.post("/cancel", authMiddleware, async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
+    const { reason } = req.body;
+
     const subscription = await Subscription.findOne({ userId: userId });
     if (!subscription) {
       return res.status(404).json({
@@ -294,6 +311,9 @@ router.post("/cancel", authMiddleware, async (req, res) => {
     }
 
     subscription.status = "cancelled";
+    if (reason) {
+      subscription.cancellationReason = reason;
+    }
     await subscription.save();
 
     res.json({
@@ -358,10 +378,14 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
     // Map status to user-friendly labels
     const getStatusLabel = (orderStatus) => {
       switch (orderStatus) {
-        case "COMPLETED": return "Paid";
-        case "REFUND_REQUESTED": return "Refund Processing";
-        case "REFUNDED": return "Refunded";
-        default: return orderStatus;
+        case "COMPLETED":
+          return "Paid";
+        case "REFUND_REQUESTED":
+          return "Refund Processing";
+        case "REFUNDED":
+          return "Refunded";
+        default:
+          return orderStatus;
       }
     };
 
@@ -375,7 +399,8 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
       merchantOrderId: order.merchantOrderId,
       transactionId: order.transactionId,
       billingCycle:
-        order.planDuration?.label || `${order.planDuration?.months || 1} Months`,
+        order.planDuration?.label ||
+        `${order.planDuration?.months || 1} Months`,
       refundRequestedAt: order.refundRequestedAt,
       refundReason: order.refundReason,
       refundedAt: order.refundedAt,
@@ -397,61 +422,66 @@ router.get("/payment-history", authMiddleware, async (req, res) => {
 });
 
 // Get payment history for a specific user (Admin only)
-router.get("/user/:userId/payment-history", authMiddleware, async (req, res) => {
-  try {
-    let userRole = req.user.role;
-    if (!userRole) {
-      const user = await User.findById(req.user.id || req.user._id);
-      if (user) userRole = user.role;
-    }
+router.get(
+  "/user/:userId/payment-history",
+  authMiddleware,
+  async (req, res) => {
+    try {
+      let userRole = req.user.role;
+      if (!userRole) {
+        const user = await User.findById(req.user.id || req.user._id);
+        if (user) userRole = user.role;
+      }
 
-    if (userRole !== "admin") {
-      return res.status(403).json({
+      if (userRole !== "admin") {
+        return res.status(403).json({
+          success: false,
+          message: "Access denied. Admin only.",
+        });
+      }
+
+      const { userId } = req.params;
+      const limit = parseInt(req.query.limit) || 20;
+
+      // Fetch only COMPLETED orders for payment history
+      const orders = await Order.find({
+        userId: userId,
+        status: "COMPLETED",
+      })
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .select(
+          "-paymentRequest -paymentResponse -callbackResponse -ipAddress -userAgent"
+        );
+
+      // Format orders for frontend (return amount in paise for frontend to format)
+      const paymentHistory = orders.map((order) => ({
+        id: order._id,
+        plan: order.planName,
+        date: order.completedAt || order.createdAt,
+        amount: order.amount, // Return amount in paise
+        status: "Paid",
+        merchantOrderId: order.merchantOrderId,
+        transactionId: order.transactionId,
+        billingCycle:
+          order.planDuration?.label ||
+          `${order.planDuration?.months || 1} Months`,
+      }));
+
+      res.json({
+        success: true,
+        data: paymentHistory,
+        count: paymentHistory.length,
+      });
+    } catch (error) {
+      console.error("Error fetching user payment history:", error);
+      res.status(500).json({
         success: false,
-        message: "Access denied. Admin only.",
+        message: error.message,
       });
     }
-
-    const { userId } = req.params;
-    const limit = parseInt(req.query.limit) || 20;
-
-    // Fetch only COMPLETED orders for payment history
-    const orders = await Order.find({
-      userId: userId,
-      status: "COMPLETED",
-    })
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .select(
-        "-paymentRequest -paymentResponse -callbackResponse -ipAddress -userAgent"
-      );
-
-    // Format orders for frontend (return amount in paise for frontend to format)
-    const paymentHistory = orders.map((order) => ({
-      id: order._id,
-      plan: order.planName,
-      date: order.completedAt || order.createdAt,
-      amount: order.amount, // Return amount in paise
-      status: "Paid",
-      merchantOrderId: order.merchantOrderId,
-      transactionId: order.transactionId,
-      billingCycle:
-        order.planDuration?.label || `${order.planDuration?.months || 1} Months`,
-    }));
-
-    res.json({
-      success: true,
-      data: paymentHistory,
-      count: paymentHistory.length,
-    });
-  } catch (error) {
-    console.error("Error fetching user payment history:", error);
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
   }
-});
+);
 
 // Request refund for a PayU subscription (User)
 router.post("/request-refund", authMiddleware, async (req, res) => {
@@ -512,35 +542,29 @@ router.post("/request-refund", authMiddleware, async (req, res) => {
     if (order.status === "REFUND_REQUESTED" || order.status === "REFUNDED") {
       return res.status(400).json({
         success: false,
-        message: order.status === "REFUND_REQUESTED" 
-          ? "Refund has already been requested for this order"
-          : "This order has already been refunded",
+        message:
+          order.status === "REFUND_REQUESTED"
+            ? "Refund has already been requested for this order"
+            : "This order has already been refunded",
       });
     }
 
-    // Check token usage - deny refund if more than 10% of tokens have been used
+    // Check token usage - deny refund if any tokens have been used
     const subscription = await Subscription.findOne({ userId: userId });
     if (subscription) {
       const tokensAllocated = subscription.tokensAllocated || 0;
       const tokensUsed = subscription.tokensUsed || 0;
-      const usagePercentage = tokensAllocated > 0 ? (tokensUsed / tokensAllocated) * 100 : 0;
-      
-      // Calculate tokens used from this paid plan (not from free plan)
-      // If previousFreeTokens is stored, calculate usage from paid plan
-      const previousFreeTokens = subscription.previousFreeTokens || 500000;
-      const freeTokensUsed = 500000 - previousFreeTokens;
-      const paidPlanTokensUsed = Math.max(0, tokensUsed - freeTokensUsed);
-      
-      // If user has used more than 10% of their paid plan tokens, deny refund
-      const paidUsagePercentage = tokensAllocated > 0 ? (paidPlanTokensUsed / tokensAllocated) * 100 : 0;
-      
-      if (paidPlanTokensUsed > 0 && paidUsagePercentage > 10) {
+      const usagePercentage =
+        tokensAllocated > 0 ? (tokensUsed / tokensAllocated) * 100 : 0;
+
+      // Strictly check if tokensUsed is greater than 0
+      if (tokensUsed > 0) {
         return res.status(400).json({
           success: false,
-          message: `Refund not available. You have used ${paidPlanTokensUsed.toLocaleString()} tokens (${paidUsagePercentage.toFixed(1)}%) from your paid plan. Refunds are only available if less than 10% of tokens are used.`,
-          tokensUsed: paidPlanTokensUsed,
+          message: `Refund not available. You have used ${tokensUsed.toLocaleString()} tokens. Refunds are only available if no tokens are used.`,
+          tokensUsed: tokensUsed,
           tokensAllocated,
-          usagePercentage: paidUsagePercentage,
+          usagePercentage: usagePercentage,
         });
       }
     }
@@ -563,7 +587,8 @@ router.post("/request-refund", authMiddleware, async (req, res) => {
 
     res.json({
       success: true,
-      message: "Refund request submitted successfully. It will be reviewed by our team.",
+      message:
+        "Refund request submitted successfully. It will be reviewed by our team.",
       data: {
         orderId: order.merchantOrderId,
         status: order.status,
@@ -606,30 +631,29 @@ router.get("/refund-eligibility/:orderId", authMiddleware, async (req, res) => {
     const subscription = await Subscription.findOne({ userId });
     let tokenUsageInfo = null;
     let tokenUsageExceedsLimit = false;
-    
+
     if (subscription) {
       const tokensAllocated = subscription.tokensAllocated || 0;
       const tokensUsed = subscription.tokensUsed || 0;
-      const previousFreeTokens = subscription.previousFreeTokens || 500000;
-      const freeTokensUsed = 500000 - previousFreeTokens;
-      const paidPlanTokensUsed = Math.max(0, tokensUsed - freeTokensUsed);
-      const paidUsagePercentage = tokensAllocated > 0 ? (paidPlanTokensUsed / tokensAllocated) * 100 : 0;
-      
+      const usagePercentage =
+        tokensAllocated > 0 ? (tokensUsed / tokensAllocated) * 100 : 0;
+
       tokenUsageInfo = {
         tokensAllocated,
         tokensUsed,
-        paidPlanTokensUsed,
-        usagePercentage: Math.round(paidUsagePercentage * 10) / 10,
-        maxAllowedPercentage: 10,
+        paidPlanTokensUsed: tokensUsed, // Map tokensUsed to paidPlanTokensUsed for frontend compatibility
+        usagePercentage: Math.round(usagePercentage * 10) / 10,
+        maxAllowedPercentage: 0,
       };
-      
-      tokenUsageExceedsLimit = paidPlanTokensUsed > 0 && paidUsagePercentage > 10;
+
+      tokenUsageExceedsLimit = tokensUsed > 0;
     }
 
-    const timeEligible = order.status === "COMPLETED" && 
-      order.paymentGateway === "PAYU" && 
+    const timeEligible =
+      order.status === "COMPLETED" &&
+      order.paymentGateway === "PAYU" &&
       hoursSincePayment <= 24;
-    
+
     const isEligible = timeEligible && !tokenUsageExceedsLimit;
 
     let reason = null;
@@ -641,7 +665,7 @@ router.get("/refund-eligibility/:orderId", authMiddleware, async (req, res) => {
       } else if (hoursSincePayment > 24) {
         reason = "24-hour refund window has expired";
       } else if (tokenUsageExceedsLimit) {
-        reason = `Token usage exceeds 10% limit. You have used ${tokenUsageInfo.paidPlanTokensUsed.toLocaleString()} tokens (${tokenUsageInfo.usagePercentage}%)`;
+        reason = `Recent API key usage detected. Please wait before requesting a refund.`;
       }
     }
 

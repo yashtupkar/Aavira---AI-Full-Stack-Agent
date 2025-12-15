@@ -1,6 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Inbox, Gift, MessageSquare, ArrowRight, Sparkles, X } from "lucide-react";
+import {
+  Inbox,
+  Gift,
+  MessageSquare,
+  ArrowRight,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const InboxDropdown = () => {
@@ -8,30 +15,43 @@ const InboxDropdown = () => {
   const [activeTab, setActiveTab] = useState("whats_new"); // "inbox" or "whats_new"
   const dropdownRef = useRef(null);
 
+  const today = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
   const [whatsNewData, setWhatsNewData] = useState([
+    {
+      id: 3,
+      title: "GPT-5.2 Pro & Chat Added",
+      description:
+        "We are introducing GPT‑5.2, the most capable model series yet for professional knowledge work. Find them in the model selector.",
+      image: "/assets/whatsNewGPT-5.2.jpg",
+      date: "Dec 11 2025",
+      isNew: true,
+    },
     {
       id: 1,
       title: "Claude Opus 4.5 Added to Devplex",
-      description: "You can now use Claude Opus 4.5 in Devplex. It's the smartest model for everyday use. Try it out in the model selector!",
-      image: "/assets/whatsNewClaudeOpus4.5Added.png", // Placeholder
-      date: "Just now",
+      description:
+        "You can now use Claude Opus 4.5 in Devplex. It's the smartest model for everyday use. Try it out in the model selector!",
+      image: "/assets/whatsNewClaudeOpus4.5Added.png",
+      date: "Nov 24 2025",
       isNew: true,
     },
     {
       id: 2,
       title: "Gemini 3 is now Here",
-      description: "Smarter code generation, faster chat responses, and improved model performance—all upgraded in the latest release.",
-      image: "/assets/whatsNewGemini3Added.png", // Placeholder
-      date: "8 days ago",
-      isNew: true
+      description:
+        "Smarter code generation, faster chat responses, and improved model performance—all upgraded in the latest release.",
+      image: "/assets/whatsNewGemini3Added.png",
+      date: "Nov 18 2025",
+      isNew: true,
     },
   ]);
 
   // Mock data for "Inbox"
-  const [inboxData, setInboxData] = useState([
-
-
-  ]);
+  const [inboxData, setInboxData] = useState([]);
 
   const buttonRef = useRef(null);
   const [position, setPosition] = useState({ top: 0, right: 0 });
@@ -40,7 +60,7 @@ const InboxDropdown = () => {
     const handleClickOutside = (event) => {
       // Check if click is outside both the dropdown (ref) and the button
       if (
-        dropdownRef.current && 
+        dropdownRef.current &&
         !dropdownRef.current.contains(event.target) &&
         buttonRef.current &&
         !buttonRef.current.contains(event.target)
@@ -53,7 +73,7 @@ const InboxDropdown = () => {
 
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("resize", handleResize);
-    
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("resize", handleResize);
@@ -65,13 +85,15 @@ const InboxDropdown = () => {
       const rect = buttonRef.current.getBoundingClientRect();
       setPosition({
         top: rect.bottom + 8, // Add some spacing
-        right: window.innerWidth - rect.right
+        right: window.innerWidth - rect.right,
       });
     }
     setIsOpen(!isOpen);
   };
 
-  const hasUnread = inboxData.some(item => !item.read) || whatsNewData.some(item => item.isNew);
+  const hasUnread =
+    inboxData.some((item) => !item.read) ||
+    whatsNewData.some((item) => item.isNew);
 
   return (
     <>
@@ -111,8 +133,10 @@ const InboxDropdown = () => {
               <div className="flex-none p-3 sm:p-2 bg-gray-50 dark:bg-zinc-900/50 border-b border-gray-100 dark:border-zinc-800">
                 {/* Mobile Header with Close Button */}
                 <div className="flex items-center justify-between sm:hidden mb-3">
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h2>
-                  <button 
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                    Notifications
+                  </h2>
+                  <button
                     onClick={() => setIsOpen(false)}
                     className="p-2 bg-white dark:bg-zinc-800 rounded-full text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white shadow-sm border border-gray-100 dark:border-zinc-700 transition-colors"
                   >
@@ -149,7 +173,10 @@ const InboxDropdown = () => {
                 {activeTab === "whats_new" ? (
                   <div className="divide-y divide-gray-100 dark:divide-zinc-800">
                     {whatsNewData.map((item) => (
-                      <div key={item.id} className="p-4 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors group cursor-pointer">
+                      <div
+                        key={item.id}
+                        className="p-4 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors group cursor-pointer"
+                      >
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2">
                             {item.isNew && (
@@ -159,19 +186,26 @@ const InboxDropdown = () => {
                               {item.title}
                             </h3>
                           </div>
-                          <ArrowRight size={14} className="text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <ArrowRight
+                            size={14}
+                            className="text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                          />
                         </div>
-                        
+
                         <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 leading-relaxed">
                           {item.description}
                         </p>
 
                         {item.image && (
                           <div className="rounded-xl overflow-hidden mb-3 border border-gray-200 dark:border-zinc-700">
-                            <img src={item.image} alt={item.title} className="w-full h-32 object-cover" />
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="w-full h-32 object-cover"
+                            />
                             {item.action && (
                               <div className="bg-gray-900/90 dark:bg-zinc-900/90 p-3 flex items-center justify-center gap-3 backdrop-blur-sm absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                                  {/* Overlay content if needed */}
+                                {/* Overlay content if needed */}
                               </div>
                             )}
                           </div>
@@ -179,17 +213,17 @@ const InboxDropdown = () => {
 
                         {/* Action Button Overlay Style from image */}
                         {item.action && (
-                           <div className="relative rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 p-4">
-                              <div className="flex flex-col items-center justify-center gap-3">
-                                  <span className="bg-white dark:bg-zinc-900 text-xs font-medium px-3 py-1 rounded-full shadow-sm border border-gray-200 dark:border-zinc-700">
-                                      Powered by Claude Opus 4.5
-                                  </span>
-                                  <button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-lg shadow-blue-500/20">
-                                      <item.action.icon size={16} />
-                                      {item.action.label}
-                                  </button>
-                              </div>
-                           </div>
+                          <div className="relative rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 p-4">
+                            <div className="flex flex-col items-center justify-center gap-3">
+                              <span className="bg-white dark:bg-zinc-900 text-xs font-medium px-3 py-1 rounded-full shadow-sm border border-gray-200 dark:border-zinc-700">
+                                Powered by Claude Opus 4.5
+                              </span>
+                              <button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-lg shadow-blue-500/20">
+                                <item.action.icon size={16} />
+                                {item.action.label}
+                              </button>
+                            </div>
+                          </div>
                         )}
 
                         <span className="text-xs text-gray-400 dark:text-gray-500 block mt-2">
@@ -202,12 +236,27 @@ const InboxDropdown = () => {
                   <div className="divide-y divide-gray-100 dark:divide-zinc-800">
                     {inboxData.length > 0 ? (
                       inboxData.map((item) => (
-                        <div key={item.id} className={`p-4 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer ${!item.read ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`}>
+                        <div
+                          key={item.id}
+                          className={`p-4 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer ${
+                            !item.read
+                              ? "bg-blue-50/50 dark:bg-blue-900/10"
+                              : ""
+                          }`}
+                        >
                           <div className="flex justify-between items-start mb-1">
-                            <h3 className={`text-sm font-medium ${!item.read ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-300'}`}>
+                            <h3
+                              className={`text-sm font-medium ${
+                                !item.read
+                                  ? "text-gray-900 dark:text-white"
+                                  : "text-gray-700 dark:text-gray-300"
+                              }`}
+                            >
                               {item.title}
                             </h3>
-                            {!item.read && <span className="w-2 h-2 bg-blue-500 rounded-full"></span>}
+                            {!item.read && (
+                              <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            )}
                           </div>
                           <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                             {item.description}
@@ -226,12 +275,13 @@ const InboxDropdown = () => {
                   </div>
                 )}
               </div>
-              
+
               {/* Footer */}
               <div className="flex-none p-3 bg-gray-50 dark:bg-zinc-900/50 border-t border-gray-100 dark:border-zinc-800 text-center">
-                  <button className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
-                      View all {activeTab === 'whats_new' ? 'updates' : 'notifications'}
-                  </button>
+                <button className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                  View all{" "}
+                  {activeTab === "whats_new" ? "updates" : "notifications"}
+                </button>
               </div>
             </motion.div>
           )}

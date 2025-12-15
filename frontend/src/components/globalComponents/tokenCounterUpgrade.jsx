@@ -145,7 +145,7 @@ const TokenCounter = () => {
             transition-all duration-300 border
             ${isLoading 
               ? "opacity-75 cursor-not-allowed bg-gray-100/50 dark:bg-zinc-800/50 border-gray-200/50 dark:border-zinc-700/50" 
-              : `bg-white/80 dark:bg-zinc-900/80 ${config.border} hover:border-opacity-50 hover:shadow-lg ${config.glow}`
+              : `bg-white/80 dark:bg-zinc-800 ${config.border} hover:border-opacity-50 hover:shadow-lg ${config.glow}`
             }
         `}
       >

@@ -306,7 +306,7 @@ export function DropdownMenu({ username, userDetails: propUserDetails }) {
                     onClick={handleLogout}
                     className="group flex w-full items-center justify-between rounded-xl 
                                 px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 
-                                hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                                hover:bg-red-50 d  ark:hover:bg-red-500/10 transition-colors"
                     >
                     <div className="flex items-center gap-3">
                         <div className="p-2 rounded-lg bg-red-100/50 dark:bg-red-500/20 group-hover:bg-red-200/50 dark:group-hover:bg-red-500/30 transition-colors">

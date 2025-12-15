@@ -3,8 +3,8 @@ import { motion } from "framer-motion";
 
 const AdminPageLayout = ({ title, subtitle, actions, children }) => {
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-black p-6 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className="min-h-screen bg-gray-50/50 dark:bg-black p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <motion.div
@@ -12,7 +12,7 @@ const AdminPageLayout = ({ title, subtitle, actions, children }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="text-xl md:text-2xl  text-gray-900 dark:text-white tracking-tight">
               {title}
             </h1>
             {subtitle && (

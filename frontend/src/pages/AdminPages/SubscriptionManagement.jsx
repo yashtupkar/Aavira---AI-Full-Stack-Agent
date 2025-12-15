@@ -474,7 +474,7 @@ const SubscriptionManagement = () => {
       subtitle="Monitor and manage all customer subscriptions"
       actions={
         <div className="flex gap-3">
-           <button
+          <button
             onClick={handleRefresh}
             disabled={isRefreshing}
             className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors shadow-sm"
@@ -490,7 +490,9 @@ const SubscriptionManagement = () => {
             onClick={() => {
               setSelectedSubscription(null); // Or handle new subscription creation differently
               // For now, maybe just show a message or reuse the modal if it supported creation
-              alert("To add a subscription, please use the User Management page to assign a plan to a user.");
+              alert(
+                "To add a subscription, please use the User Management page to assign a plan to a user."
+              );
             }}
             className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-sm text-sm font-medium"
           >
@@ -501,412 +503,505 @@ const SubscriptionManagement = () => {
       }
     >
       <div className="">
-       {/* Stats Cards */}
-       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Stats Cards */}
+        <div className="flex items-center flex-wrap gap-4">
           <StatCard
-             title="Active Subscriptions"
-             value={activeSubscriptions}
-             change="+12%"
-             isPositive={true}
-             icon={<CheckCircle size={24} />}
-             iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
+            title="Active Subscriptions"
+            value={activeSubscriptions}
+            change="+12%"
+            isPositive={true}
+            icon={<CheckCircle size={24} />}
+            iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
           />
           <StatCard
-             title="Monthly Revenue"
-             value={`₹${mrr.toFixed(2)}`}
-             change="+8.5%"
-             isPositive={true}
-             icon={<DollarSign size={24} />}
-             iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
+            title="Monthly Revenue"
+            value={`₹${mrr.toFixed(2)}`}
+            change="+8.5%"
+            isPositive={true}
+            icon={<DollarSign size={24} />}
+            iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
           />
           <StatCard
-             title="Total Billed"
-             value={`₹${allTimeRevenue.toFixed(2)}`}
-             change=""
-             isPositive={true}
-             icon={<CreditCard size={24} />}
-             iconClassName="text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-400"
+            title="Total Billed"
+            value={`₹${allTimeRevenue.toFixed(2)}`}
+            change=""
+            isPositive={true}
+            icon={<CreditCard size={24} />}
+            iconClassName="text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-400"
           />
           <StatCard
-             title="Churn Rate"
-             value={`${churnRate}%`}
-             change="+2.1%"
-             isPositive={false}
-             icon={<TrendingUp size={24} />}
-             iconClassName="text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400"
+            title="Churn Rate"
+            value={`${churnRate}%`}
+            change="+2.1%"
+            isPositive={false}
+            icon={<TrendingUp size={24} />}
+            iconClassName="text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400"
           />
           <StatCard
-             title="Avg. Revenue/User"
-             value={`₹${(totalRevenue / activeSubscriptions || 0).toFixed(2)}`}
-             change="+3.2%"
-             isPositive={true}
-             icon={<BarChart2 size={24} />}
-             iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
+            title="Avg. Revenue/User"
+            value={`₹${(totalRevenue / activeSubscriptions || 0).toFixed(2)}`}
+            change="+3.2%"
+            isPositive={true}
+            icon={<BarChart2 size={24} />}
+            iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
           />
-       </div>
+        </div>
 
-       {/* Analytics Section */}
-       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
+        {/* Analytics Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
           <div className="lg:col-span-2 bg-white dark:bg-zinc-900 rounded-xl p-6 border border-gray-200 dark:border-zinc-800 shadow-sm">
-             <div className="flex items-center justify-between mb-6">
-                <h2 className="font-semibold text-gray-900 dark:text-white">
-                   Revenue Overview
-                </h2>
-                <select className="text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
-                   <option>Last 30 days</option>
-                   <option>Last 90 days</option>
-                   <option>This year</option>
-                </select>
-             </div>
-             <div className="h-64">
-                <RevenueGrowthChart subscriptions={subscriptions} />
-             </div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-semibold text-gray-900 dark:text-white">
+                Revenue Overview
+              </h2>
+              <select className="text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                <option>Last 30 days</option>
+                <option>Last 90 days</option>
+                <option>This year</option>
+              </select>
+            </div>
+            <div className="h-64">
+              <RevenueGrowthChart subscriptions={subscriptions} />
+            </div>
           </div>
 
           <div className="lg:col-span-2 bg-white dark:bg-zinc-900 rounded-xl p-4 border border-gray-200 dark:border-zinc-800 shadow-sm">
-             <h2 className="font-semibold text-gray-900 dark:text-white mb-6">
-                Subscription Status
-             </h2>
-             <div className="h-56">
-                <SubscriptionUsageChart subscriptions={subscriptions} />
-             </div>
+            <h2 className="font-semibold text-gray-900 dark:text-white mb-6">
+              Subscription Status
+            </h2>
+            <div className="h-56">
+              <SubscriptionUsageChart subscriptions={subscriptions} />
+            </div>
           </div>
-       </div>
+        </div>
 
-       {/* Table Section */}
-       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 shadow-sm mt-4 overflow-hidden">
+        {/* Table Section */}
+        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 shadow-sm mt-4 overflow-hidden">
           {error && (
-             <div className="p-4 bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800">
-                <div className="flex items-center gap-2 text-red-700 dark:text-red-400 text-sm">
-                   <AlertCircle size={16} />
-                   <p>{error}</p>
-                </div>
-             </div>
+            <div className="p-4 bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800">
+              <div className="flex items-center gap-2 text-red-700 dark:text-red-400 text-sm">
+                <AlertCircle size={16} />
+                <p>{error}</p>
+              </div>
+            </div>
           )}
-          
+
           <div className="p-3 border-b border-gray-200 dark:border-zinc-800 flex flex-wrap gap-2 items-center">
-             <div className="relative flex-1 min-w-[240px] max-w-md">
-               <Search
-                   className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400"
-                   size={16}
-               />
-               <input
-                   type="text"
-                   placeholder="Search subscriptions..."
-                   value={searchTerm}
-                   onChange={(e) => setSearchTerm(e.target.value)}
-                   className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
-               />
-             </div>
+            <div className="relative flex-1 min-w-[240px] max-w-md">
+              <Search
+                className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400"
+                size={16}
+              />
+              <input
+                type="text"
+                placeholder="Search subscriptions..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+              />
+            </div>
 
-             <div className="flex flex-wrap gap-2 ml-auto">
-               <div className="relative">
-                  <select
-                      value={filterStatus}
-                      onChange={(e) => setFilterStatus(e.target.value)}
-                      className="px-2 py-1.5 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none pr-6"
+            <div className="flex flex-wrap gap-2 ml-auto">
+              <div className="relative">
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="px-2 py-1.5 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none pr-6"
+                >
+                  <option value="All">All Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Past Due">Past Due</option>
+                  <option value="Trialing">Trialing</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-gray-500 dark:text-gray-400">
+                  <svg
+                    className="fill-current h-3 w-3"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
                   >
-                      <option value="All">All Status</option>
-                      <option value="Active">Active</option>
-                      <option value="Cancelled">Cancelled</option>
-                      <option value="Past Due">Past Due</option>
-                      <option value="Trialing">Trialing</option>
-                   </select>
-                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-gray-500 dark:text-gray-400">
-                      <svg className="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-                  </div>
-               </div>
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                  </svg>
+                </div>
+              </div>
 
-                <div className="relative">
-                   <select
-                      value={filterPlan}
-                      onChange={(e) => {
-                         setFilterPlan(e.target.value);
-                         setCurrentPage(1);
-                      }}
-                      className="px-2 py-1.5 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none pr-6"
+              <div className="relative">
+                <select
+                  value={filterPlan}
+                  onChange={(e) => {
+                    setFilterPlan(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="px-2 py-1.5 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none pr-6"
+                >
+                  <option value="All">All Plans</option>
+                  <option value="Free">Free</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Business">Business</option>
+                  <option value="Enterprise">Enterprise</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-gray-500 dark:text-gray-400">
+                  <svg
+                    className="fill-current h-3 w-3"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
                   >
-                      <option value="All">All Plans</option>
-                      <option value="Free">Free</option>
-                      <option value="Starter">Starter</option>
-                      <option value="Business">Business</option>
-                      <option value="Enterprise">Enterprise</option>
-                   </select>
-                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-gray-500 dark:text-gray-400">
-                      <svg className="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-                  </div>
-               </div>
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                  </svg>
+                </div>
+              </div>
 
-                <div className="flex bg-gray-100 dark:bg-zinc-800 rounded-lg p-1">
-                  <button
-                      onClick={() => setViewMode("table")}
-                      className={`px-2.5 py-1 rounded-md text-sm transition-all ${
-                          viewMode === "table"
-                             ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
-                             : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                      }`}
-                  >
-                     Table
-                  </button>
-                  <button
-                      onClick={() => setViewMode("card")}
-                      className={`px-2.5 py-1 rounded-md text-sm transition-all ${
-                          viewMode === "card"
-                             ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
-                             : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                      }`}
-                  >
-                     Cards
-                  </button>
-               </div>
-             </div>
+              <div className="flex bg-gray-100 dark:bg-zinc-800 rounded-lg p-1">
+                <button
+                  onClick={() => setViewMode("table")}
+                  className={`px-2.5 py-1 rounded-md text-sm transition-all ${
+                    viewMode === "table"
+                      ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                      : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  Table
+                </button>
+                <button
+                  onClick={() => setViewMode("card")}
+                  className={`px-2.5 py-1 rounded-md text-sm transition-all ${
+                    viewMode === "card"
+                      ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                      : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  Cards
+                </button>
+              </div>
+            </div>
           </div>
 
           {viewMode === "table" ? (
-             <div className="overflow-x-auto">
-                <table className="w-full">
-                   <thead className="bg-gray-50 dark:bg-zinc-800/50">
-                      <tr>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Customer
-                         </th>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Plan
-                         </th>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Status
-                         </th>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Amount
-                         </th>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Payment
-                         </th>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Next Billing
-                         </th>
-                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Usage
-                         </th>
-                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Actions
-                         </th>
-                      </tr>
-                   </thead>
-                   <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
-                       {paginatedSubscriptions.map((subscription) => (
-                          <tr
-                             key={subscription.id}
-                             className="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors"
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 dark:bg-zinc-800/50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Customer
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Plan
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Amount
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Payment
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Next Billing
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Usage
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
+                  {paginatedSubscriptions.map((subscription) => (
+                    <tr
+                      key={subscription.id}
+                      className="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors"
+                    >
+                      <td className="px-3 py-2 whitespace-nowrap truncate">
+                        <div className="flex items-center">
+                          <CustomAvatar
+                            user={subscription?.user || subscription?.email}
+                            size="xs"
+                          />
+                          <div className="ml-3">
+                            <div className="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[10rem]">
+                              {subscription.user}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[12rem]">
+                              {subscription.email}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap truncate">
+                        <div className="flex items-center">
+                          {getPlanIcon(subscription?.plan)}
+                          <span
+                            className={`ml-2 px-2 py-1 rounded-full text-xs font-medium ${getPlanColor(
+                              subscription?.plan
+                            )}`}
                           >
-                            <td className="px-3 py-2 whitespace-nowrap truncate">
-                                <div className="flex items-center">
-                                   <CustomAvatar user={subscription?.user || subscription?.email} size="xs" />
-                                   <div className="ml-3">
-                                      <div className="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[10rem]">
-                                         {subscription.user}
-                                      </div>
-                                      <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[12rem]">
-                                         {subscription.email}
-                                      </div>
-                                   </div>
-                                </div>
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap truncate">
-                                <div className="flex items-center">
-                                   {getPlanIcon(subscription?.plan)}
-                                   <span className={`ml-2 px-2 py-1 rounded-full text-xs font-medium ${getPlanColor(subscription?.plan)}`}>
-                                      {capitalizeFirstLetter(subscription?.plan || "free")}
-                                   </span>
-                                </div>
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap">
-                                <div className="flex items-center gap-2">
-                                   {getStatusIcon(subscription.status)}
-                                   <span className="text-sm text-gray-900 dark:text-white">
-                                      {capitalizeFirstLetter(subscription.status)}
-                                   </span>
-                                </div>
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap">
-                                <div>
-                                   <div className="text-sm font-medium text-gray-900 dark:text-white">
-                                      ₹{subscription.amount}
-                                   </div>
-                                   <div className="text-xs text-gray-500 dark:text-gray-400">
-                                      per {subscription.billingCycle.toLowerCase()}
-                                   </div>
-                                </div>
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap truncate">
-                                <div className="flex items-center gap-2">
-                                   <span className="px-2 py-1 bg-gray-100 dark:bg-zinc-800 rounded text-xs font-medium text-gray-600 dark:text-gray-300">
-                                      {getPaymentMethodIcon(subscription.paymentMethod)}
-                                   </span>
-                                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                                      {formatDateShort(subscription.lastPayment)}
-                                   </span>
-                                </div>
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                {formatDate(subscription.nextBilling)}
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap">
-                                <div className="w-24 bg-gray-200 dark:bg-zinc-700 rounded-full h-1.5">
-                                   <div
-                                      className={`h-1.5 rounded-full ${
-                                         subscription.tokensAllocated > 0 &&
-                                         (subscription.tokensUsed / subscription.tokensAllocated) * 100 > 90
-                                            ? "bg-red-500"
-                                            : subscription.tokensAllocated > 0 &&
-                                              (subscription.tokensUsed / subscription.tokensAllocated) * 100 > 70
-                                            ? "bg-yellow-500"
-                                            : "bg-green-500"
-                                      }`}
-                                      style={{
-                                         width: `${
-                                            subscription.tokensAllocated > 0
-                                               ? Math.min(100, (subscription.tokensUsed / subscription.tokensAllocated) * 100)
-                                               : 0
-                                         }%`
-                                      }}
-                                   />
-                                </div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                   {((subscription.tokensUsed / subscription.tokensAllocated) * 100).toFixed(0)}% used
-                                </div>
-                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
-                                 <button
-                                   onClick={() => handleUpdateSubscription(subscription)}
-                                   className="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors mr-2"
-                                 >
-                                    <MoreVertical size={16} />
-                                 </button>
-                                 <button
-                                    onClick={() => handleDeleteSubscription(subscription.id)}
-                                    className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                                 >
-                                    <XCircle size={16} />
-                                 </button>
-                             </td>
-                          </tr>
-                       ))}
-                   </tbody>
-                </table>
-             </div>
+                            {capitalizeFirstLetter(
+                              subscription?.plan || "free"
+                            )}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          {getStatusIcon(subscription.status)}
+                          <span className="text-sm text-gray-900 dark:text-white">
+                            {capitalizeFirstLetter(subscription.status)}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">
+                            ₹{subscription.amount}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            per {subscription.billingCycle.toLowerCase()}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap truncate">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-1 bg-gray-100 dark:bg-zinc-800 rounded text-xs font-medium text-gray-600 dark:text-gray-300">
+                            {getPaymentMethodIcon(subscription.paymentMethod)}
+                          </span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            {formatDateShort(subscription.lastPayment)}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        {formatDate(subscription.nextBilling)}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="w-24 bg-gray-200 dark:bg-zinc-700 rounded-full h-1.5">
+                          <div
+                            className={`h-1.5 rounded-full ${
+                              subscription.tokensAllocated > 0 &&
+                              (subscription.tokensUsed /
+                                subscription.tokensAllocated) *
+                                100 >
+                                90
+                                ? "bg-red-500"
+                                : subscription.tokensAllocated > 0 &&
+                                  (subscription.tokensUsed /
+                                    subscription.tokensAllocated) *
+                                    100 >
+                                    70
+                                ? "bg-yellow-500"
+                                : "bg-green-500"
+                            }`}
+                            style={{
+                              width: `${
+                                subscription.tokensAllocated > 0
+                                  ? Math.min(
+                                      100,
+                                      (subscription.tokensUsed /
+                                        subscription.tokensAllocated) *
+                                        100
+                                    )
+                                  : 0
+                              }%`,
+                            }}
+                          />
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          {(
+                            (subscription.tokensUsed /
+                              subscription.tokensAllocated) *
+                            100
+                          ).toFixed(0)}
+                          % used
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
+                        <button
+                          onClick={() => handleUpdateSubscription(subscription)}
+                          className="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors mr-2"
+                        >
+                          <MoreVertical size={16} />
+                        </button>
+                        <button
+                          onClick={() =>
+                            handleDeleteSubscription(subscription.id)
+                          }
+                          className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                        >
+                          <XCircle size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {paginatedSubscriptions.map((subscription) => (
-                  <div key={subscription.id} className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-4 hover:shadow-lg transition-all cursor-pointer" onClick={() => navigate(`/admin/user/${subscription.userId}`)}>
-                      <div className="flex justify-between items-start mb-4">
-                         <div className="flex items-center space-x-3">
-                            <CustomAvatar user={subscription?.user || subscription?.email} size="xs" />
-                            <div>
-                               <h3 className="font-semibold text-gray-900 dark:text-white">
-                                  {subscription.user}
-                                </h3>
-                               <p className="text-sm text-gray-500 dark:text-gray-400">
-                                  {subscription.email}
-                               </p>
-                            </div>
-                         </div>
-                         <div className={`px-2 py-1 rounded-full text-xs font-medium ${getPlanColor(subscription?.plan)}`}>
-                            {capitalizeFirstLetter(subscription?.plan || "free")}
-                         </div>
+              {paginatedSubscriptions.map((subscription) => (
+                <div
+                  key={subscription.id}
+                  className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-4 hover:shadow-lg transition-all cursor-pointer"
+                  onClick={() => navigate(`/admin/user/${subscription.userId}`)}
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex items-center space-x-3">
+                      <CustomAvatar
+                        user={subscription?.user || subscription?.email}
+                        size="xs"
+                      />
+                      <div>
+                        <h3 className="font-semibold text-gray-900 dark:text-white">
+                          {subscription.user}
+                        </h3>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          {subscription.email}
+                        </p>
                       </div>
-                      
-                      <div className="space-y-3">
-                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-gray-500 dark:text-gray-400">Status</span>
-                            <div className="flex items-center gap-1">
-                               {getStatusIcon(subscription.status)}
-                               <span className="text-gray-900 dark:text-white font-medium">
-                                  {capitalizeFirstLetter(subscription.status)}
-                               </span>
-                            </div>
-                         </div>
-                         
-                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-gray-500 dark:text-gray-400">Amount</span>
-                            <span className="text-gray-900 dark:text-white font-medium">
-                               ₹{subscription.amount} <span className="text-gray-400 font-normal">/ {subscription.billingCycle}</span>
-                            </span>
-                         </div>
-                         
-                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-gray-500 dark:text-gray-400">Next Billing</span>
-                            <span className="text-gray-900 dark:text-white">
-                               {formatDate(subscription.nextBilling)}
-                            </span>
-                         </div>
-                         
-                         <div className="pt-2">
-                            <div className="flex justify-between text-xs mb-1">
-                               <span className="text-gray-500 dark:text-gray-400">Usage</span>
-                               <span className="text-gray-900 dark:text-white font-medium">
-                                  {((subscription.tokensUsed / subscription.tokensAllocated) * 100).toFixed(0)}%
-                               </span>
-                            </div>
-                            <div className="w-full bg-gray-100 dark:bg-zinc-800 rounded-full h-1.5">
-                               <div
-                                  className={`h-1.5 rounded-full ${
-                                     subscription.tokensAllocated > 0 &&
-                                     (subscription.tokensUsed / subscription.tokensAllocated) * 100 > 90
-                                        ? "bg-red-500"
-                                        : subscription.tokensAllocated > 0 &&
-                                          (subscription.tokensUsed / subscription.tokensAllocated) * 100 > 70
-                                        ? "bg-yellow-500"
-                                        : "bg-green-500"
-                                  }`}
-                                  style={{
-                                     width: `${
-                                        subscription.tokensAllocated > 0
-                                           ? Math.min(100, (subscription.tokensUsed / subscription.tokensAllocated) * 100)
-                                           : 0
-                                     }%`
-                                  }}
-                               />
-                            </div>
-                         </div>
+                    </div>
+                    <div
+                      className={`px-2 py-1 rounded-full text-xs font-medium ${getPlanColor(
+                        subscription?.plan
+                      )}`}
+                    >
+                      {capitalizeFirstLetter(subscription?.plan || "free")}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">
+                        Status
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {getStatusIcon(subscription.status)}
+                        <span className="text-gray-900 dark:text-white font-medium">
+                          {capitalizeFirstLetter(subscription.status)}
+                        </span>
                       </div>
-                   </div>
-                ))}
-             </div>
+                    </div>
+
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">
+                        Amount
+                      </span>
+                      <span className="text-gray-900 dark:text-white font-medium">
+                        ₹{subscription.amount}{" "}
+                        <span className="text-gray-400 font-normal">
+                          / {subscription.billingCycle}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">
+                        Next Billing
+                      </span>
+                      <span className="text-gray-900 dark:text-white">
+                        {formatDate(subscription.nextBilling)}
+                      </span>
+                    </div>
+
+                    <div className="pt-2">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-gray-500 dark:text-gray-400">
+                          Usage
+                        </span>
+                        <span className="text-gray-900 dark:text-white font-medium">
+                          {(
+                            (subscription.tokensUsed /
+                              subscription.tokensAllocated) *
+                            100
+                          ).toFixed(0)}
+                          %
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-100 dark:bg-zinc-800 rounded-full h-1.5">
+                        <div
+                          className={`h-1.5 rounded-full ${
+                            subscription.tokensAllocated > 0 &&
+                            (subscription.tokensUsed /
+                              subscription.tokensAllocated) *
+                              100 >
+                              90
+                              ? "bg-red-500"
+                              : subscription.tokensAllocated > 0 &&
+                                (subscription.tokensUsed /
+                                  subscription.tokensAllocated) *
+                                  100 >
+                                  70
+                              ? "bg-yellow-500"
+                              : "bg-green-500"
+                          }`}
+                          style={{
+                            width: `${
+                              subscription.tokensAllocated > 0
+                                ? Math.min(
+                                    100,
+                                    (subscription.tokensUsed /
+                                      subscription.tokensAllocated) *
+                                      100
+                                  )
+                                : 0
+                            }%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
 
           {/* Pagination */}
           <div className="bg-white dark:bg-zinc-900 px-4 py-3 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                 Showing <span className="font-medium">{(currentPage - 1) * subscriptionsPerPage + 1}</span> to <span className="font-medium">{Math.min(currentPage * subscriptionsPerPage, filteredSubscriptions.length)}</span> of <span className="font-medium">{filteredSubscriptions.length}</span> results
-              </div>
-              <div className="flex gap-2">
-                 <button
-                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                    disabled={currentPage === 1}
-                    className="p-2 border border-gray-200 dark:border-zinc-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
-                 >
-                    <ChevronLeft size={16} />
-                 </button>
-                 <button
-                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                    disabled={currentPage === totalPages}
-                    className="p-2 border border-gray-200 dark:border-zinc-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
-                 >
-                    <ChevronRight size={16} />
-                 </button>
-              </div>
-           </div>
-       </div>
-
+            <div className="text-sm text-gray-500 dark:text-gray-400">
+              Showing{" "}
+              <span className="font-medium">
+                {(currentPage - 1) * subscriptionsPerPage + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-medium">
+                {Math.min(
+                  currentPage * subscriptionsPerPage,
+                  filteredSubscriptions.length
+                )}
+              </span>{" "}
+              of{" "}
+              <span className="font-medium">
+                {filteredSubscriptions.length}
+              </span>{" "}
+              results
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="p-2 border border-gray-200 dark:border-zinc-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={currentPage === totalPages}
+                className="p-2 border border-gray-200 dark:border-zinc-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-       
-       <SubscriptionUpdateModal 
+
+      <SubscriptionUpdateModal
         isOpen={isUpdateModalOpen}
         onClose={() => setIsUpdateModalOpen(false)}
         subscription={selectedSubscription}
         onUpdate={handleUpdateSuccess}
-       />
+      />
     </AdminPageLayout>
   );
 };

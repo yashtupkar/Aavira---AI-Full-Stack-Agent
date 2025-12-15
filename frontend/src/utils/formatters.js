@@ -125,3 +125,16 @@ export const formatSubscriptionPrice = (amount, billingCycle) => {
   return `${formattedAmount}/${cycle.toLowerCase() === "yearly" ? "year" : "month"}`;
 };
 
+/**
+ * Format number to compact representation (e.g., 1.2k, 1M)
+ * @param {number} number - Number to format
+ * @returns {string} Formatted compact number
+ */
+export const formatCompactNumber = (number) => {
+  if (number === undefined || number === null) return "0";
+  return new Intl.NumberFormat('en-US', {
+    notation: "compact",
+    maximumFractionDigits: 1
+  }).format(number);
+};
+

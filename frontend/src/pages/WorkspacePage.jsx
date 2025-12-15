@@ -52,6 +52,8 @@ import ExportProjectModal from "../components/modals/ExportProjectModal";
 import GitHubExportModal from "../components/modals/GitHubExportModal";
 import DeployProjectModal from "../components/modals/DeployProjectModal";
 import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
+import TokenUsageBadge from "../components/ChatAsistantComponent/TokenUsageBadge";
+import { getModelInfo } from "../utils/modelConfig";
 import { userData } from "../context/UserDetailContext";
 import { Helmet } from "react-helmet";
 import CustomAvatar from "../components/globalComponents/CustomAvatar";
@@ -61,6 +63,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ModelSelectorDropdown from "../components/globalComponents/modelSelectorDropdown";
 import ResizableSplitPane from "../components/globalComponents/ResizableSplitPane";
+import MessageArea from "../components/globalComponents/MessageArea";
 import SupabaseCredentialsModal from "../components/modals/SupabaseCredentialsModal";
 import Logo from "../components/globalComponents/Logo";
 import SupabasePanel from "../components/panels/SupabasePanel";
@@ -73,7 +76,6 @@ import {
 import { RiSupabaseLine } from "react-icons/ri";
 import { BsLayoutSidebar } from "react-icons/bs";
 import { BsLayoutSidebarInset } from "react-icons/bs";
-
 
 // Helper function to detect language from filename
 const getLanguageFromFilename = (filename) => {
@@ -455,7 +457,8 @@ const WorkspacePageContent = () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     return `${origin}/workspace/${sessionId}?invite=1`;
   }, [sessionId]);
-  const [isGithubConnectPromptOpen, setIsGithubConnectPromptOpen] = useState(false);
+  const [isGithubConnectPromptOpen, setIsGithubConnectPromptOpen] =
+    useState(false);
   const [isGithubConnected, setIsGithubConnected] = useState(null);
   const githubPromptRef = useRef(null);
 
@@ -481,7 +484,9 @@ const WorkspacePageContent = () => {
   // Sync project access from loaded project visibility
   useEffect(() => {
     if (projectData?.visibility) {
-      setProjectAccess(projectData.visibility === "public" ? "Public" : "Private");
+      setProjectAccess(
+        projectData.visibility === "public" ? "Public" : "Private"
+      );
     }
   }, [projectData?.visibility]);
 
@@ -527,12 +532,29 @@ const WorkspacePageContent = () => {
   const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
   const [sandpackError, setSandpackError] = useState(null);
   const [selectedModel, setSelectedModel] = useState(
-    "anthropic/claude-sonnet-4.5"
+    "anthropic/claude-opus-4.5"
   );
+
+  const enableFreeModel = import.meta.env?.VITE_ENABLE_FREE_MODEL === "true";
+  const allowFreeModel = enableFreeModel;
+  useEffect(() => {
+    const stored =
+      typeof window !== "undefined" && window.localStorage
+        ? window.localStorage.getItem("selectedModel")
+        : null;
+    if (stored) {
+      const sanitized =
+        !allowFreeModel && stored === "tngtech/deepseek-r1t2-chimera:free"
+          ? "anthropic/claude-opus-4.5"
+          : stored;
+      setSelectedModel(sanitized);
+    }
+  }, []);
+  const userSelectedModelRef = useRef(false);
 
   const handleChatSectionToogle = () => {
     setIsChatSectionHide(!isChatSectionHide);
-  }
+  };
 
   // Close Share popup on outside click
   useEffect(() => {
@@ -540,7 +562,10 @@ const WorkspacePageContent = () => {
       if (shareMenuRef.current && !shareMenuRef.current.contains(e.target)) {
         setIsShareOpen(false);
       }
-      if (githubPromptRef.current && !githubPromptRef.current.contains(e.target)) {
+      if (
+        githubPromptRef.current &&
+        !githubPromptRef.current.contains(e.target)
+      ) {
         setIsGithubConnectPromptOpen(false);
       }
     };
@@ -689,7 +714,10 @@ const WorkspacePageContent = () => {
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (projectsMenuRef.current && !projectsMenuRef.current.contains(e.target)) {
+      if (
+        projectsMenuRef.current &&
+        !projectsMenuRef.current.contains(e.target)
+      ) {
         setIsProjectsDropdownOpen(false);
       }
     };
@@ -855,6 +883,14 @@ const WorkspacePageContent = () => {
     setStreamingFiles({});
 
     try {
+      const modelToSendRaw =
+        model || selectedModel || "anthropic/claude-opus-4.5";
+      const modelToSend =
+        !allowFreeModel &&
+        modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
+          ? "anthropic/claude-opus-4.5"
+          : modelToSendRaw;
+
       const response = await fetch(`${apiURL}/api/unified-agent`, {
         method: "POST",
         headers: {
@@ -865,7 +901,7 @@ const WorkspacePageContent = () => {
           sessionId,
           prompt,
           userId: user._id,
-          model: model || "anthropic/claude-sonnet-4.5",
+          model: modelToSend,
           templateType: templateType || "frontend",
           supabaseConfig: templateType === "fullstack" ? supabaseConfig : null,
         }),
@@ -1033,6 +1069,14 @@ const WorkspacePageContent = () => {
     setStreamingFiles({});
 
     try {
+      const modelToSendRaw =
+        model || selectedModel || "anthropic/claude-opus-4.5";
+      const modelToSend =
+        !allowFreeModel &&
+        modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
+          ? "anthropic/claude-opus-4.5"
+          : modelToSendRaw;
+
       const response = await fetch(
         `${apiURL}/api/web/scrape-and-clone/stream`,
         {
@@ -1045,7 +1089,7 @@ const WorkspacePageContent = () => {
             sessionId,
             url,
             userId: user._id,
-            model: model || selectedModel || "anthropic/claude-3.7-sonnet",
+            model: modelToSend,
           }),
         }
       );
@@ -1764,13 +1808,19 @@ const WorkspacePageContent = () => {
 
       if (location.state?.autoGenerate) {
         if (location.state.model) {
-          setSelectedModel(location.state.model);
+          const incomingModel = location.state.model;
+          if (!userSelectedModelRef.current) {
+            setSelectedModel(
+              !allowFreeModel &&
+                incomingModel === "tngtech/deepseek-r1t2-chimera:free"
+                ? "anthropic/claude-opus-4.5"
+                : incomingModel
+            );
+          }
         }
 
         modelToUse =
-          location.state.model ||
-          selectedModel ||
-          "anthropic/claude-3.7-sonnet";
+          location.state.model || selectedModel || "anthropic/claude-opus-4.5";
         promptToUse = location.state.prompt || null;
         if (generationMode === "web-cloner") {
           urlToUse = location.state.url || null;
@@ -1837,14 +1887,34 @@ const WorkspacePageContent = () => {
               modelToUse =
                 chatMetadata?.model ||
                 selectedModel ||
-                "anthropic/claude-3.7-sonnet";
+                "anthropic/claude-opus-4.5";
             } else if (chatMetadata?.model) {
-              setSelectedModel(chatMetadata.model);
-              modelToUse = chatMetadata.model;
+              const metaModel = chatMetadata.model;
+              const sanitizedMetaModel =
+                !allowFreeModel &&
+                metaModel === "tngtech/deepseek-r1t2-chimera:free"
+                  ? "anthropic/claude-opus-4.5"
+                  : metaModel;
+              if (!userSelectedModelRef.current) {
+                setSelectedModel(sanitizedMetaModel);
+                modelToUse = sanitizedMetaModel;
+              } else {
+                modelToUse = selectedModel || sanitizedMetaModel;
+              }
             }
           } else if (chatMetadata?.model) {
-            setSelectedModel(chatMetadata.model);
-            modelToUse = chatMetadata.model;
+            const metaModel = chatMetadata.model;
+            const sanitizedMetaModel =
+              !allowFreeModel &&
+              metaModel === "tngtech/deepseek-r1t2-chimera:free"
+                ? "anthropic/claude-opus-4.5"
+                : metaModel;
+            if (!userSelectedModelRef.current) {
+              setSelectedModel(sanitizedMetaModel);
+              modelToUse = sanitizedMetaModel;
+            } else {
+              modelToUse = selectedModel || sanitizedMetaModel;
+            }
           }
         } catch (error) {
           console.error("Error checking chat status:", error);
@@ -1852,7 +1922,14 @@ const WorkspacePageContent = () => {
       }
 
       if (!modelToUse) {
-        modelToUse = selectedModel || "anthropic/claude-3.7-sonnet";
+        modelToUse = selectedModel || "anthropic/claude-opus-4.5";
+      }
+
+      if (
+        !allowFreeModel &&
+        modelToUse === "tngtech/deepseek-r1t2-chimera:free"
+      ) {
+        modelToUse = "anthropic/claude-opus-4.5";
       }
 
       const hasRequiredInput =
@@ -1980,8 +2057,8 @@ const WorkspacePageContent = () => {
               {/* Left Panel - Message Area */}
 
               {isChatSectionHide ? null : (
-                <div className="h-full  flex flex-col  overflow-visible mr-2">
-                  <div className="w-full flex items-center justify-between p-1  h-fit ">
+                <div className="h-full  flex flex-col  overflow-visible ">
+                  <div className="w-full bg-zinc-900 border-b border-zinc-800 flex items-center justify-between p-1  h-fit ">
                     <div className="px-2 flex items-center gap-2 py-2 rounded">
                       <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
                         <Logo width={8} height={8} className="rounded-sm" />
@@ -2052,1047 +2129,27 @@ const WorkspacePageContent = () => {
                     </div>
                   </div>
                   {/* Chat Section */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.6, duration: 0.8 }}
-                    className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[75vh] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-400 dark:scrollbar-thumb-zinc-600 scrollbar-track-transparent p-4 md:pr-2"
-                  >
-                    {error && (
-                      <div className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 shadow-sm dark:border-orange-900/40 dark:bg-orange-900/30 dark:text-orange-200">
-                        <div className="flex items-start gap-3">
-                          <AlertTriangle
-                            size={18}
-                            className="mt-0.5 shrink-0"
-                          />
-                          <p className="flex-1 leading-relaxed">{error}</p>
-                          <button
-                            type="button"
-                            onClick={() => setError(null)}
-                            className="rounded-full p-1 text-orange-700/80 transition-colors hover:text-orange-900 dark:text-orange-300 dark:hover:text-orange-100"
-                            aria-label="Dismiss warning"
-                          >
-                            <X size={16} />
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                  <MessageArea
+                    chatHistory={chatHistory}
+                    error={error}
+                    setError={setError}
+                    streamingUpdates={streamingUpdates}
+                    currentGeneratingFile={currentGeneratingFile}
+                    isStreaming={isStreaming}
+                    loading={loading}
+                    sandpackError={sandpackError}
+                    setSandpackError={setSandpackError}
+                    setNewPrompt={setNewPrompt}
+                    enhanceProject={enhanceProject}
+                    sessionId={sessionId}
+                    bottomRef={bottomRef}
+                    expandedMessages={expandedMessages}
+                    setExpandedMessages={setExpandedMessages}
+                    expandedTitleExplanations={expandedTitleExplanations}
+                    setExpandedTitleExplanations={setExpandedTitleExplanations}
+                    parseContent={parseContent}
+                  />
 
-                    {chatHistory.map((chat, index) => {
-                      const isStreaming = chat.streaming === true;
-                      const hasContent =
-                        chat.content && chat.content.trim().length > 0;
-
-                      return (
-                        <div
-                          key={index}
-                          className={` ${
-                            chat.role === "user"
-                              ? "bg-zinc-50 dark:bg-zinc-900 w-fit max-w-[80%] self-end flex items-start gap-3 border border-zinc-200 dark:border-zinc-800 rounded-2xl py-2.5 px-4 shadow-sm"
-                              : "w-full"
-                          } transition-all duration-200`}
-                        >
-                          <div
-                            className={
-                              chat.role === "user"
-                                ? "flex-1 min-w-0 max-w-full min-h-6 max-h-fit"
-                                : "w-full max-w-full min-w-0"
-                            }
-                          >
-                            {/* Processing loader - show until content appears */}
-                            {chat.role === "assistant" &&
-                              isStreaming &&
-                              !hasContent && (
-                                <div className="flex items-center gap-2 py-2">
-                                  <div
-                                    className="w-4 h-4 relative"
-                                    style={{ willChange: "transform" }}
-                                  >
-                                    <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
-                                  </div>
-                                  <span className="text-sm text-gray-500 dark:text-gray-400">
-                                    Processing...
-                                  </span>
-                                </div>
-                              )}
-
-                            {/* Content - Show even if empty during streaming */}
-                            {(chat.content ||
-                              (chat.role === "assistant" && isStreaming)) && (
-                              <div className="mb-3 w-full overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/30 p-4">
-                                {
-                                  chat.content &&
-                                  chat.content.trim().length > 0 ? (
-                                    <>
-                                      {chat.role === "assistant" ? (
-                                        <div className="prose prose-sm dark:prose-invert max-w-none text-zinc-800 dark:text-zinc-100 w-full max-w-full min-w-0 overflow-x-auto">
-                                          <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                            {(() => {
-                                              // Parse content to extract intro, title, and explanation
-                                              const parsed = parseContent(
-                                                chat.content
-                                              );
-                                              const titleFromMessage =
-                                                chat.title || parsed.title;
-                                              const explanationFromMessage =
-                                                chat.explanation ||
-                                                parsed.explanation;
-                                              const introText = parsed.intro;
-                                              const hasTitle =
-                                                titleFromMessage &&
-                                                titleFromMessage.trim().length >
-                                                  0;
-                                              const hasExplanation =
-                                                explanationFromMessage &&
-                                                explanationFromMessage.trim()
-                                                  .length > 0;
-                                              const isExpanded =
-                                                expandedTitleExplanations ===
-                                                  true ||
-                                                (expandedTitleExplanations instanceof
-                                                  Set &&
-                                                  expandedTitleExplanations.has(
-                                                    index
-                                                  ));
-
-                                              return (
-                                                <>
-                                                  {/* Intro Section - Always show */}
-                                                  {introText && (
-                                                    <div className="mb-4">
-                                                      <ReactMarkdown
-                                                        remarkPlugins={[
-                                                          remarkGfm,
-                                                        ]}
-                                                        components={{
-                                                          code: ({
-                                                            node,
-                                                            inline,
-                                                            className,
-                                                            children,
-                                                            ...props
-                                                          }) => {
-                                                            const match =
-                                                              /language-(\w+)/.exec(
-                                                                className || ""
-                                                              );
-                                                            const language =
-                                                              match
-                                                                ? match[1]
-                                                                : "";
-                                                            const code = String(
-                                                              children
-                                                            ).replace(
-                                                              /\n$/,
-                                                              ""
-                                                            );
-
-                                                            if (inline) {
-                                                              return (
-                                                                <code
-                                                                  className="bg-zinc-200 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                                  {...props}
-                                                                >
-                                                                  {children}
-                                                                </code>
-                                                              );
-                                                            }
-
-                                                            return (
-                                                              <div className="my-4 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 max-w-full">
-                                                                <div className="flex items-center justify-between px-4 py-2 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
-                                                                  <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                                                                    {language ||
-                                                                      "code"}
-                                                                  </span>
-                                                                </div>
-                                                                <div className="overflow-x-auto">
-                                                                  <SyntaxHighlighter
-                                                                    language={
-                                                                      language
-                                                                    }
-                                                                    style={
-                                                                      vscDarkPlus
-                                                                    }
-                                                                    customStyle={{
-                                                                      margin: 0,
-                                                                      padding:
-                                                                        "1rem",
-                                                                      borderRadius: 0,
-                                                                      background:
-                                                                        "#1e1e1e",
-                                                                      fontSize:
-                                                                        "0.85rem",
-                                                                      maxWidth:
-                                                                        "100%",
-                                                                    }}
-                                                                    wrapLongLines={
-                                                                      true
-                                                                    }
-                                                                    wrapLines={
-                                                                      true
-                                                                    }
-                                                                  >
-                                                                    {code}
-                                                                  </SyntaxHighlighter>
-                                                                </div>
-                                                              </div>
-                                                            );
-                                                          },
-                                                          h1: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <h1
-                                                              className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          h2: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <h2
-                                                              className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          h3: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <h3
-                                                              className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white break-words max-w-full"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          p: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <p
-                                                              className="mb-2 text-gray-800 dark:text-gray-200 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          ul: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <ul
-                                                              className="list-disc pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          ol: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <ol
-                                                              className="list-decimal pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          li: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <li
-                                                              className="text-gray-800 dark:text-gray-200"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          strong: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <strong
-                                                              className="font-semibold text-gray-900 dark:text-white"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          em: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <em
-                                                              className="italic text-zinc-800 dark:text-zinc-200"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          blockquote: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <blockquote
-                                                              className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-2 text-gray-700 dark:text-gray-300"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          pre: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <pre
-                                                              className="overflow-x-auto max-w-full my-4"
-                                                              {...props}
-                                                            />
-                                                          ),
-                                                          table: ({
-                                                            node,
-                                                            ...props
-                                                          }) => (
-                                                            <div className="overflow-x-auto my-4">
-                                                              <table
-                                                                className="min-w-full border-collapse"
-                                                                {...props}
-                                                              />
-                                                            </div>
-                                                          ),
-                                                        }}
-                                                      >
-                                                        {introText}
-                                                      </ReactMarkdown>
-                                                    </div>
-                                                  )}
-
-                                                  {/* Collapsible Title & Explanation Box */}
-                                                  {(hasTitle ||
-                                                    hasExplanation) && (
-                                                    <div className="mt-4 mb-4 border border-zinc-200/70 dark:border-zinc-800 rounded-xl bg-zinc-50 dark:bg-zinc-950/30 shadow-sm overflow-hidden transition-all duration-200">
-                                                      <button
-                                                        onClick={() => {
-                                                          setExpandedTitleExplanations(
-                                                            (prev) => {
-                                                              // If prev is true, convert to Set for individual tracking
-                                                              const newSet =
-                                                                prev === true
-                                                                  ? new Set()
-                                                                  : new Set(
-                                                                      prev
-                                                                    );
-                                                              if (isExpanded) {
-                                                                newSet.delete(
-                                                                  index
-                                                                );
-                                                              } else {
-                                                                newSet.add(
-                                                                  index
-                                                                );
-                                                              }
-                                                              return newSet;
-                                                            }
-                                                          );
-                                                        }}
-                                                        className="w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-100/70 dark:hover:bg-zinc-900/40 cursor-pointer bg-transparent dark:bg-transparent transition-colors duration-200"
-                                                      >
-                                                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                                                          <div className="flex-1 min-w-0">
-                                                            {hasTitle ? (
-                                                              <div className="flex items-center gap-2">
-                                                                <FaFileLines className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                                                                <h3 className="text-base w-fit font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                                                                  {
-                                                                    titleFromMessage
-                                                                  }
-                                                                </h3>
-                                                              </div>
-                                                            ) : (
-                                                              <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                                                                View Details
-                                                              </span>
-                                                            )}
-                                                          </div>
-                                                          <div className="shrink-0">
-                                                            {isExpanded ? (
-                                                              <ChevronsUp className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                                                            ) : (
-                                                              <ChevronsDown className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                                                            )}
-                                                          </div>
-                                                        </div>
-                                                      </button>
-
-                                                      {isExpanded && (
-                                                        <div className="px-4 pb-4 pt-2 border-t border-zinc-200/70 dark:border-zinc-800">
-                                                          {hasExplanation && (
-                                                            <div className="prose prose-sm dark:prose-invert max-w-none text-zinc-700 dark:text-zinc-300">
-                                                              <ReactMarkdown
-                                                                remarkPlugins={[
-                                                                  remarkGfm,
-                                                                ]}
-                                                                components={{
-                                                                  code: ({
-                                                                    node,
-                                                                    inline,
-                                                                    className,
-                                                                    children,
-                                                                    ...props
-                                                                  }) => {
-                                                                    const match =
-                                                                      /language-(\w+)/.exec(
-                                                                        className ||
-                                                                          ""
-                                                                      );
-                                                                    const language =
-                                                                      match
-                                                                        ? match[1]
-                                                                        : "";
-                                                                    const code =
-                                                                      String(
-                                                                        children
-                                                                      ).replace(
-                                                                        /\n$/,
-                                                                        ""
-                                                                      );
-
-                                                                    if (
-                                                                      inline
-                                                                    ) {
-                                                                      return (
-                                                                        <code
-                                                                          className="bg-zinc-200 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                                          {...props}
-                                                                        >
-                                                                          {
-                                                                            children
-                                                                          }
-                                                                        </code>
-                                                                      );
-                                                                    }
-
-                                                                    return (
-                                                                      <div className="my-4 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 max-w-full">
-                                                                        <div className="flex items-center justify-between px-4 py-2 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
-                                                                          <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                                                                            {language ||
-                                                                              "code"}
-                                                                          </span>
-                                                                        </div>
-                                                                        <div className="overflow-x-auto">
-                                                                          <SyntaxHighlighter
-                                                                            language={
-                                                                              language
-                                                                            }
-                                                                            style={
-                                                                              vscDarkPlus
-                                                                            }
-                                                                            customStyle={{
-                                                                              margin: 0,
-                                                                              padding:
-                                                                                "1rem",
-                                                                              borderRadius: 0,
-                                                                              background:
-                                                                                "#1e1e1e",
-                                                                              fontSize:
-                                                                                "0.85rem",
-                                                                              maxWidth:
-                                                                                "100%",
-                                                                            }}
-                                                                            wrapLongLines={
-                                                                              true
-                                                                            }
-                                                                            wrapLines={
-                                                                              true
-                                                                            }
-                                                                          >
-                                                                            {
-                                                                              code
-                                                                            }
-                                                                          </SyntaxHighlighter>
-                                                                        </div>
-                                                                      </div>
-                                                                    );
-                                                                  },
-                                                                  p: ({
-                                                                    node,
-                                                                    ...props
-                                                                  }) => (
-                                                                    <p
-                                                                      className="mb-2 text-zinc-700 dark:text-zinc-300 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                                                      {...props}
-                                                                    />
-                                                                  ),
-                                                                  ul: ({
-                                                                    node,
-                                                                    ...props
-                                                                  }) => (
-                                                                    <ul
-                                                                      className="list-disc pl-6 mb-2 space-y-1 text-zinc-700 dark:text-zinc-300"
-                                                                      {...props}
-                                                                    />
-                                                                  ),
-                                                                  ol: ({
-                                                                    node,
-                                                                    ...props
-                                                                  }) => (
-                                                                    <ol
-                                                                      className="list-decimal pl-6 mb-2 space-y-1 text-zinc-700 dark:text-zinc-300"
-                                                                      {...props}
-                                                                    />
-                                                                  ),
-                                                                  strong: ({
-                                                                    node,
-                                                                    ...props
-                                                                  }) => (
-                                                                    <strong
-                                                                      className="font-semibold text-zinc-900 dark:text-zinc-100"
-                                                                      {...props}
-                                                                    />
-                                                                  ),
-                                                                }}
-                                                              >
-                                                                {
-                                                                  explanationFromMessage
-                                                                }
-                                                              </ReactMarkdown>
-                                                            </div>
-                                                          )}
-                                                        </div>
-                                                      )}
-                                                    </div>
-                                                  )}
-                                                </>
-                                              );
-                                            })()}
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        <>
-                                          {(() => {
-                                            const isLongMessage =
-                                              chat.content &&
-                                              chat.content.length > 200;
-                                            const isExpanded =
-                                              expandedMessages.has(index);
-                                            const shouldShowExpandButton =
-                                              isLongMessage && !isStreaming;
-
-                                            return (
-                                              <div className="w-full">
-                                                <p
-                                                  className={`text-gray-800 dark:text-gray-100 text-sm leading-relaxed  whitespace-pre-wrap
-                                                   ${
-                                                     isLongMessage &&
-                                                     !isExpanded
-                                                       ? "line-clamp-5"
-                                                       : ""
-                                                   }`}
-                                                >
-                                                  {chat.content}
-                                                </p>
-                                                {shouldShowExpandButton && (
-                                                  <button
-                                                    onClick={() => {
-                                                      setExpandedMessages(
-                                                        (prev) => {
-                                                          const newSet =
-                                                            new Set(prev);
-                                                          if (isExpanded) {
-                                                            newSet.delete(
-                                                              index
-                                                            );
-                                                          } else {
-                                                            newSet.add(index);
-                                                          }
-                                                          return newSet;
-                                                        }
-                                                      );
-                                                    }}
-                                                    className=" flex ml-auto items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/50 hover:bg-zinc-200 dark:hover:bg-zinc-700/70 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-200 shadow-sm hover:shadow"
-                                                  >
-                                                    {isExpanded ? (
-                                                      <>
-                                                        <ChevronsUp
-                                                          size={14}
-                                                          className="text-zinc-500 dark:text-zinc-400"
-                                                        />
-                                                        <span>Show less</span>
-                                                      </>
-                                                    ) : (
-                                                      <>
-                                                        <ChevronsDown
-                                                          size={14}
-                                                          className="text-zinc-500 dark:text-zinc-400"
-                                                        />
-                                                        <span>Show more</span>
-                                                      </>
-                                                    )}
-                                                  </button>
-                                                )}
-                                              </div>
-                                            );
-                                          })()}
-                                        </>
-                                      )}
-                                    </>
-                                  ) : isStreaming ? null : null // Show placeholder cursor during streaming when content is empty
-                                }
-                              </div>
-                            )}
-
-                            {/* Explanation - Show separately if available and not in content */}
-                            {chat.explanation &&
-                              !chat.content?.includes(chat.explanation) && (
-                                <div className="mb-3 mt-3 pt-3 border-t border-gray-200 dark:border-zinc-700 w-full max-w-full min-w-0 overflow-hidden">
-                                  <div className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 w-full max-w-full min-w-0 overflow-x-auto">
-                                    <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                      <ReactMarkdown
-                                        remarkPlugins={[remarkGfm]}
-                                        components={{
-                                          code: ({
-                                            node,
-                                            inline,
-                                            className,
-                                            children,
-                                            ...props
-                                          }) => {
-                                            const match = /language-(\w+)/.exec(
-                                              className || ""
-                                            );
-                                            const language = match
-                                              ? match[1]
-                                              : "";
-                                            const code = String(
-                                              children
-                                            ).replace(/\n$/, "");
-
-                                            if (inline) {
-                                              return (
-                                                <code
-                                                  className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                  {...props}
-                                                >
-                                                  {children}
-                                                </code>
-                                              );
-                                            }
-
-                                            return (
-                                              <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700">
-                                                <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                                  <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                                    {language || "code"}
-                                                  </span>
-                                                </div>
-                                                <SyntaxHighlighter
-                                                  language={language}
-                                                  style={vscDarkPlus}
-                                                  customStyle={{
-                                                    margin: 0,
-                                                    padding: "1rem",
-                                                    borderRadius: 0,
-                                                    background: "#1e1e1e",
-                                                    fontSize: "0.85rem",
-                                                  }}
-                                                  wrapLongLines={true}
-                                                >
-                                                  {code}
-                                                </SyntaxHighlighter>
-                                              </div>
-                                            );
-                                          },
-                                          h1: ({ node, ...props }) => (
-                                            <h1
-                                              className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white"
-                                              {...props}
-                                            />
-                                          ),
-                                          h2: ({ node, ...props }) => (
-                                            <h2
-                                              className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white"
-                                              {...props}
-                                            />
-                                          ),
-                                          h3: ({ node, ...props }) => (
-                                            <h3
-                                              className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white"
-                                              {...props}
-                                            />
-                                          ),
-                                          p: ({ node, ...props }) => (
-                                            <p
-                                              className="mb-2 text-zinc-700 dark:text-zinc-300 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                              {...props}
-                                            />
-                                          ),
-                                          ul: ({ node, ...props }) => (
-                                            <ul
-                                              className="list-disc pl-6 mb-2 space-y-1 text-zinc-700 dark:text-zinc-300"
-                                              {...props}
-                                            />
-                                          ),
-                                          ol: ({ node, ...props }) => (
-                                            <ol
-                                              className="list-decimal pl-6 mb-2 space-y-1 text-zinc-700 dark:text-zinc-300"
-                                              {...props}
-                                            />
-                                          ),
-                                          li: ({ node, ...props }) => (
-                                            <li
-                                              className="text-zinc-700 dark:text-zinc-300"
-                                              {...props}
-                                            />
-                                          ),
-                                          strong: ({ node, ...props }) => (
-                                            <strong
-                                              className="font-semibold text-zinc-900 dark:text-zinc-100"
-                                              {...props}
-                                            />
-                                          ),
-                                        }}
-                                      >
-                                        {chat.explanation}
-                                      </ReactMarkdown>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            {chat.updates && chat.updates.length > 0 && (
-                              <div className=" rounded-xl border border-zinc-200/70  dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-950 shadow-lg dark:shadow-none backdrop-blur-sm">
-                                <div className="flex items-center gap-3 px-4 py-3 bg-zinc-100/80  dark:bg-zinc-800 border-b border-zinc-200/70 rounded-t-lg dark:border-zinc-800/60">
-                                  <span className="inline-flex items-center justify-center p-1.5 rounded-md bg-zinc-200/80 dark:bg-zinc-800/70 text-zinc-600 dark:text-zinc-300">
-                                    <Terminal className="w-4 h-4" />
-                                  </span>
-                                  <div className="flex flex-col">
-                                    <h4 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
-                                      File Updates
-                                    </h4>
-                                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                      Live progress from the current build
-                                      session.
-                                    </p>
-                                  </div>
-                                  <div className="ml-auto flex items-center gap-2 text-xs font-medium">
-                                    {isStreaming ? (
-                                      <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                                        <div
-                                          className="w-3 h-3 relative"
-                                          style={{ willChange: "transform" }}
-                                        >
-                                          <Loader2 className="w-3 h-3 animate-spin" />
-                                        </div>
-                                        Updating...
-                                      </span>
-                                    ) : (
-                                      <span className="text-zinc-500 dark:text-zinc-400">
-                                        {chat.updates.length} update
-                                        {chat.updates.length === 1 ? "" : "s"}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="space-y-2 px-4 py-4 max-h-[320px] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-400 dark:scrollbar-thumb-zinc-600 pr-2">
-                                  {chat.updates.map((update, i) => {
-                                    // Get status from streamingUpdates (source of truth) or fallback to update.status
-                                    const streamingUpdate =
-                                      streamingUpdates.find(
-                                        (u) => u.file === update.file
-                                      );
-                                    const status =
-                                      streamingUpdate?.status ||
-                                      update.status ||
-                                      "pending";
-                                    const isInProgress =
-                                      status === "in-progress";
-                                    const isCompleted = status === "complete";
-                                    // Also check if this is the currently generating file
-                                    const isCurrentlyGenerating =
-                                      currentGeneratingFile &&
-                                      (update.file === currentGeneratingFile ||
-                                        update.file ===
-                                          currentGeneratingFile.replace(
-                                            /^\//,
-                                            ""
-                                          ) ||
-                                        currentGeneratingFile ===
-                                          `/${update.file}`);
-
-                                    // If streaming is complete, all files should show as completed
-                                    const showAsCompleted =
-                                      !isStreaming || isCompleted;
-                                    const showAsPending =
-                                      isStreaming &&
-                                      !isInProgress &&
-                                      !isCurrentlyGenerating &&
-                                      !isCompleted;
-
-                                    const statusLabel =
-                                      isInProgress || isCurrentlyGenerating
-                                        ? "In progress"
-                                        : showAsCompleted
-                                        ? "Completed"
-                                        : "Pending";
-
-                                    const statusBadgeClasses =
-                                      isInProgress || isCurrentlyGenerating
-                                        ? "text-blue-600 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-900/40 border-blue-200/60 dark:border-blue-700/40"
-                                        : showAsCompleted
-                                        ? "text-emerald-600 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/35 border-emerald-200/60 dark:border-emerald-700/40"
-                                        : "text-zinc-600 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800/50 border-zinc-300/60 dark:border-zinc-700/40";
-
-                                    return (
-                                      <div
-                                        key={i}
-                                        className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all duration-200 ${
-                                          isInProgress || isCurrentlyGenerating
-                                            ? "bg-zinc-100/80 dark:bg-zinc-900/40 border-zinc-200/70 dark:border-zinc-800 shadow-sm"
-                                            : showAsCompleted
-                                            ? "bg-zinc-50/80 dark:bg-zinc-900/30 border-zinc-200/70 dark:border-zinc-800 shadow-sm"
-                                            : "bg-zinc-100/70 dark:bg-zinc-900/50 border-zinc-200/70 dark:border-zinc-800/60"
-                                        }`}
-                                      >
-                                        {isInProgress ||
-                                        isCurrentlyGenerating ? (
-                                          <div
-                                            className="w-4 h-4 relative shrink-0"
-                                            style={{ willChange: "transform" }}
-                                          >
-                                            <Loader className="w-4 h-4 text-zinc-500 dark:text-zinc-400 animate-spin" />
-                                          </div>
-                                        ) : showAsCompleted ? (
-                                          <FaCircleCheck className="w-4 h-4 text-green-500 dark:text-emerald-300 shrink-0" />
-                                        ) : (
-                                          <Clock className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                                        )}
-                                        <div className="flex-1 min-w-0">
-                                          <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-zinc-200/60 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300">
-                                              {update.operation}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 font-mono text-xs truncate max-w-full">
-                                              <FileCode className="w-3 h-3" />
-                                              <span className="truncate">
-                                                {update.file}
-                                              </span>
-                                            </span>
-                                            {/* <span
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium ${statusBadgeClasses}`}
-                                          >
-                                            {statusLabel}
-                                          </span> */}
-                                          </div>
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Streaming indicator - only show if content exists */}
-                            {/* {isStreaming &&
-                        chat.role === "assistant" &&
-                        hasContent && (
-                          <div className="mt-2 flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
-                            <Zap className="w-3 h-3 animate-pulse fill-blue-500 text-blue-500" />
-                          </div>
-                        )} */}
-
-                            {/* Model Badge and Usage Info - Show below message when not streaming */}
-                            {chat.role === "assistant" &&
-                              chat.model &&
-                              !isStreaming && (
-                                <div className="flex items-center gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
-                                  {/* Model Badge */}
-                                  <div className="flex items-center gap-1.5 text-xs appearance-none px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                                    {(() => {
-                                      const modelData = {
-                                        "anthropic/claude-3.7-sonnet": {
-                                          name: "Claude Sonnet 3.7",
-                                          logo: "/assets/AiProvidersIcons/claude.png",
-                                          provider: "Anthropic",
-                                        },
-                                        "anthropic/claude-sonnet-4.5": {
-                                          name: "Claude Sonnet 4.5",
-                                          logo: "/assets/AiProvidersIcons/claude.png",
-                                          provider: "Anthropic",
-                                        },
-                                        "anthropic/claude-sonnet-4": {
-                                          name: "Claude Sonnet 4",
-                                          logo: "/assets/AiProvidersIcons/claude.png",
-                                          provider: "Anthropic",
-                                        },
-                                        "openai/gpt-5": {
-                                          name: "GPT-5",
-                                          logo: "/assets/AiProvidersIcons/openaidark.png",
-                                          provider: "OpenAI",
-                                        },
-                                        "google/gemini-2.5-pro": {
-                                          name: "Gemini 2.5 Pro",
-                                          logo: "/assets/AiProvidersIcons/gemini.png",
-                                          provider: "Google",
-                                        },
-                                        "perplexity/sonar": {
-                                          name: "Perplexity Sonar",
-                                          logo: "/assets/AiProvidersIcons/perplexity.png",
-                                          provider: "Perplexity",
-                                        },
-                                        "deepseek/deepseek-r1": {
-                                          name: "DeepSeek R1",
-                                          logo: "/assets/AiProvidersIcons/deepseek.png",
-                                          provider: "DeepSeek",
-                                        },
-                                      };
-
-                                      const data = modelData[chat.model] || {
-                                        name:
-                                          chat.model.split("/").pop() ||
-                                          chat.model,
-                                        logo: null,
-                                        provider: "Unknown",
-                                      };
-
-                                      return (
-                                        <>
-                                          {data.logo && (
-                                            <img
-                                              src={data.logo}
-                                              alt={data.provider}
-                                              className="w-5 h-5 object-contain"
-                                            />
-                                          )}
-                                          <span>{data.name}</span>
-                                        </>
-                                      );
-                                    })()}
-                                  </div>
-
-                                  {/* Tokens Badge */}
-                                  {chat.usage &&
-                                    (chat.usage.total_tokens ||
-                                      chat.usage.totalTokens) && (
-                                      <span className="appearance-none text-xs px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                                        Tokens:{" "}
-                                        {chat.usage.total_tokens ||
-                                          chat.usage.totalTokens}
-                                      </span>
-                                    )}
-                                </div>
-                              )}
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                    {/* Loading indicator with bolt */}
-                    {loading && !isStreaming && (
-                      <div className="w-full bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white py-3 px-4 flex items-center gap-3 rounded-md">
-                        <Zap className="w-4 h-4 animate-pulse fill-blue-500 text-blue-500" />
-                      </div>
-                    )}
-
-                    {/* Sandpack Error */}
-                    {sandpackError && (
-                      <div className="w-full bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-700 rounded-lg p-4 mb-2 shadow-sm">
-                        <div className="flex items-start gap-3 mb-3">
-                          <div className="bg-amber-100 dark:bg-yellow-900/30 p-1.5 rounded-full flex-shrink-0 mt-0.5">
-                            <svg
-                              className="w-4 h-4 text-amber-600 dark:text-yellow-500"
-                              fill="currentColor"
-                              viewBox="0 0 20 20"
-                            >
-                              <path
-                                fillRule="evenodd"
-                                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="text-base font-semibold text-amber-800 dark:text-yellow-200 mb-1">
-                              Compilation Error
-                            </h4>
-                            <p className="text-amber-600 dark:text-yellow-400 text-xs mb-3">
-                              Your code has syntax errors that need to be
-                              resolved
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => setSandpackError(null)}
-                            className="flex-shrink-0 text-amber-500 hover:text-amber-700 dark:text-yellow-400 dark:hover:text-yellow-200 transition-colors p-1"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="currentColor"
-                              viewBox="0 0 20 20"
-                            >
-                              <path
-                                fillRule="evenodd"
-                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
-                          </button>
-                        </div>
-
-                        <div className="bg-white max-w-sm dark:bg-gray-800 rounded-md p-3 mb-3 max-h-32 overflow-y-auto border border-amber-200 dark:border-gray-600">
-                          <pre className="text-xs font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
-                            {sandpackError}
-                          </pre>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            onClick={() => {
-                              const fixPrompt = `Fix this compilation error: ${sandpackError}`;
-                              setNewPrompt(fixPrompt);
-                              // Automatically send the prompt
-                              enhanceProject(fixPrompt, sessionId);
-                              setSandpackError(null);
-                            }}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
-                          >
-                            <svg
-                              className="w-3 h-3"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M13 10V3L4 14h7v7l9-11h-7z"
-                              />
-                            </svg>
-                            Fix with AI
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              navigator.clipboard.writeText(sandpackError)
-                            }
-                            className="bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-gray-300 dark:border-gray-600 flex items-center gap-1.5"
-                          >
-                            <svg
-                              className="w-3 h-3"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                              />
-                            </svg>
-                            Copy
-                          </button>
-
-                          <button
-                            onClick={() => setSandpackError(null)}
-                            className="text-amber-600 dark:text-yellow-400 hover:text-amber-800 dark:hover:text-yellow-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                          >
-                            Dismiss
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div ref={bottomRef} className="h-0" />
-                  </motion.div>
                   {/* Low Credits Status Bar */}
                   {isTokensLow && userDetails && showLowCreditsBar && (
                     <motion.div
@@ -3185,13 +2242,23 @@ const WorkspacePageContent = () => {
                         </div>
 
                         <ModelSelectorDropdown
-                        
                           agent="code"
                           onModelSelect={(modelId, modelData) => {
                             setSelectedModel(modelId);
+                            userSelectedModelRef.current = true;
+                            if (
+                              typeof window !== "undefined" &&
+                              window.localStorage
+                            ) {
+                              window.localStorage.setItem(
+                                "selectedModel",
+                                modelId
+                              );
+                            }
                             console.log("Model selected:", modelId, modelData);
                           }}
                           onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
+                          selectedModel={selectedModel}
                         />
                       </div>
 
@@ -3490,7 +2557,9 @@ const WorkspacePageContent = () => {
                     <div className="relative inline-block">
                       <div className="relative group inline-block">
                         <button
-                          onClick={() => workspaceNav?.setActiveTab("collaborators")}
+                          onClick={() =>
+                            workspaceNav?.setActiveTab("collaborators")
+                          }
                           className="flex items-center gap-1.5 text-xs bg-gray-200 dark:bg-zinc-800 text-gray-800 dark:text-white py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors ring-1 ring-zinc-300 dark:ring-zinc-700"
                         >
                           <Users size={14} />
@@ -4055,50 +3124,7 @@ const WorkspacePageContent = () => {
                             {/* Model Badge */}
                             <div className="flex items-center gap-1.5 text-xs appearance-none px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
                               {(() => {
-                                const modelData = {
-                                  "anthropic/claude-3.7-sonnet": {
-                                    name: "Claude Sonnet 3.7",
-                                    logo: "/assets/AiProvidersIcons/claude.png",
-                                    provider: "Anthropic",
-                                  },
-                                  "anthropic/claude-sonnet-4.5": {
-                                    name: "Claude Sonnet 4.5",
-                                    logo: "/assets/AiProvidersIcons/claude.png",
-                                    provider: "Anthropic",
-                                  },
-                                  "anthropic/claude-sonnet-4": {
-                                    name: "Claude Sonnet 4",
-                                    logo: "/assets/AiProvidersIcons/claude.png",
-                                    provider: "Anthropic",
-                                  },
-                                  "openai/gpt-5": {
-                                    name: "GPT-5",
-                                    logo: "/assets/AiProvidersIcons/openaidark.png",
-                                    provider: "OpenAI",
-                                  },
-                                  "google/gemini-2.5-pro": {
-                                    name: "Gemini 2.5 Pro",
-                                    logo: "/assets/AiProvidersIcons/gemini.png",
-                                    provider: "Google",
-                                  },
-                                  "perplexity/sonar": {
-                                    name: "Perplexity Sonar",
-                                    logo: "/assets/AiProvidersIcons/perplexity.png",
-                                    provider: "Perplexity",
-                                  },
-                                  "deepseek/deepseek-r1": {
-                                    name: "DeepSeek R1",
-                                    logo: "/assets/AiProvidersIcons/deepseek.png",
-                                    provider: "DeepSeek",
-                                  },
-                                };
-
-                                const data = modelData[chat.model] || {
-                                  name:
-                                    chat.model.split("/").pop() || chat.model,
-                                  logo: null,
-                                  provider: "Unknown",
-                                };
+                                const data = getModelInfo(chat.model);
 
                                 return (
                                   <>
@@ -4116,15 +3142,7 @@ const WorkspacePageContent = () => {
                             </div>
 
                             {/* Tokens Badge */}
-                            {chat.usage &&
-                              (chat.usage.total_tokens ||
-                                chat.usage.totalTokens) && (
-                                <span className="appearance-none text-xs px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                                  Tokens:{" "}
-                                  {chat.usage.total_tokens ||
-                                    chat.usage.totalTokens}
-                                </span>
-                              )}
+                            <TokenUsageBadge usage={chat.usage} />
                           </div>
                         )}
                     </div>
@@ -4356,9 +3374,16 @@ const WorkspacePageContent = () => {
                     agent="code"
                     onModelSelect={(modelId, modelData) => {
                       setSelectedModel(modelId);
+                      userSelectedModelRef.current = true;
+                      if (
+                        typeof window !== "undefined" &&
+                        window.localStorage
+                      ) {
+                        window.localStorage.setItem("selectedModel", modelId);
+                      }
                       console.log("Model selected:", modelId, modelData);
                     }}
-                    onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
+                    selectedModel={selectedModel}
                   />
                 </div>
 

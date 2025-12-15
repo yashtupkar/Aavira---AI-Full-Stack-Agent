@@ -68,7 +68,7 @@ function BentoFeatureCard({ image, title, description, className = "" }) {
   );
 }
 
-function TeamMemberCard({ name, role, image, bio, color }) {
+function TeamMemberCard({ name, role, image, bio, color, socialLinks }) {
   return (
     <motion.div
       className="group flex flex-col items-start"
@@ -87,9 +87,17 @@ function TeamMemberCard({ name, role, image, bio, color }) {
       <div className="flex flex-col items-start text-left">
         <h3 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight mb-1">{name}</h3>
         <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">{role}</p>
-        <p className="text-sm text-gray-500 dark:text-gray-500 leading-relaxed mb-4 line-clamp-3">
-          {bio || "Passionate about building scalable software and creating intuitive user experiences."}
-        </p>
+        {socialLinks?.find((l) => l.icon === "linkedin")?.url && (
+          <a
+            href={socialLinks.find((l) => l.icon === "linkedin")?.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-700 transition-colors"
+          >
+            <Linkedin size={16} />
+            Connect on LinkedIn
+          </a>
+        )}
       </div>
     </motion.div>
   );

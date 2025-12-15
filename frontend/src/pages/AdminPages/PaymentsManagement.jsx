@@ -543,7 +543,7 @@ const PaymentsManagement = () => {
         </div>
       }
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <div className="flex items-center flex-wrap gap-4 mb-4">
         <StatCard
           title="Total Payments"
           value={formatCurrency(stats.totalAmount || 0)}
@@ -619,7 +619,8 @@ const PaymentsManagement = () => {
                   Pending Refund Requests
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {refundRequests.length} request{refundRequests.length !== 1 ? "s" : ""} waiting for review
+                  {refundRequests.length} request
+                  {refundRequests.length !== 1 ? "s" : ""} waiting for review
                 </p>
               </div>
             </div>
@@ -645,7 +646,10 @@ const PaymentsManagement = () => {
                 disabled={loadingRefunds}
                 className="px-3 py-2 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-sm font-medium flex items-center gap-2 hover:bg-violet-200 dark:hover:bg-violet-900/70"
               >
-                <RefreshCcw size={14} className={loadingRefunds ? "animate-spin" : ""} />
+                <RefreshCcw
+                  size={14}
+                  className={loadingRefunds ? "animate-spin" : ""}
+                />
                 Refresh
               </button>
             </div>
@@ -660,8 +664,12 @@ const PaymentsManagement = () => {
             ) : refundRequests.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400">
                 <CheckCircle className="w-12 h-12 mb-3 text-emerald-500" />
-                <p className="text-lg font-medium">No pending refund requests</p>
-                <p className="text-sm">All refund requests have been processed</p>
+                <p className="text-lg font-medium">
+                  No pending refund requests
+                </p>
+                <p className="text-sm">
+                  All refund requests have been processed
+                </p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -688,7 +696,9 @@ const PaymentsManagement = () => {
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                              {request.userName?.charAt(0)?.toUpperCase() || request.userEmail?.charAt(0)?.toUpperCase() || "?"}
+                              {request.userName?.charAt(0)?.toUpperCase() ||
+                                request.userEmail?.charAt(0)?.toUpperCase() ||
+                                "?"}
                             </div>
                             <div className="min-w-0">
                               <p className="font-medium text-gray-900 dark:text-white truncate text-sm">
@@ -702,15 +712,22 @@ const PaymentsManagement = () => {
                         </td>
                         {/* Transaction ID */}
                         <td className="px-3 py-3">
-                          <span className="font-mono text-xs text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-zinc-800 px-2 py-1 rounded" title={request.merchantOrderId}>
+                          <span
+                            className="font-mono text-xs text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-zinc-800 px-2 py-1 rounded"
+                            title={request.merchantOrderId}
+                          >
                             {request.merchantOrderId?.slice(0, 15)}...
                           </span>
                         </td>
                         {/* Plan */}
                         <td className="px-3 py-3">
                           <div>
-                            <span className="font-medium text-gray-900 dark:text-white capitalize">{request.plan}</span>
-                            <p className="text-xs text-gray-500">{request.billingCycle}</p>
+                            <span className="font-medium text-gray-900 dark:text-white capitalize">
+                              {request.plan}
+                            </span>
+                            <p className="text-xs text-gray-500">
+                              {request.billingCycle}
+                            </p>
                           </div>
                         </td>
                         {/* Amount */}
@@ -727,17 +744,22 @@ const PaymentsManagement = () => {
                         </td>
                         {/* Reason */}
                         <td className="px-3 py-3 max-w-[200px]">
-                          <p className="text-xs text-amber-700 dark:text-amber-400 truncate" title={request.refundReason || "No reason provided"}>
+                          <p
+                            className="text-xs text-amber-700 dark:text-amber-400 truncate"
+                            title={request.refundReason || "No reason provided"}
+                          >
                             {request.refundReason || "No reason provided"}
                           </p>
                         </td>
                         {/* Tokens Used */}
                         <td className="px-3 py-3">
-                          <span className={`text-xs font-medium ${
-                            request.tokensUsedAtRefund > 0 
-                              ? "text-amber-600 dark:text-amber-400" 
-                              : "text-gray-500 dark:text-gray-400"
-                          }`}>
+                          <span
+                            className={`text-xs font-medium ${
+                              request.tokensUsedAtRefund > 0
+                                ? "text-amber-600 dark:text-amber-400"
+                                : "text-gray-500 dark:text-gray-400"
+                            }`}
+                          >
                             {request.tokensUsedAtRefund?.toLocaleString() || 0}
                           </span>
                         </td>
@@ -773,207 +795,209 @@ const PaymentsManagement = () => {
       {/* Payments Tab Content */}
       {activeTab === "payments" && (
         <>
-      <div className="bg-white dark:bg-zinc-900 rounded-xl p-3 border border-gray-200 dark:border-zinc-800 mb-4">
-        <div className="flex flex-wrap gap-2">
-          <div className="flex items-center gap-2 w-full sm:w-auto min-w-[240px]">
-            <Search size={16} className="text-gray-500" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search email/order/txn"
-              className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
-            />
-          </div>
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
-          >
-            <option value="">All Status</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="FAILED">Failed</option>
-            <option value="PENDING">Pending</option>
-            <option value="CREATED">Created</option>
-            <option value="CANCELLED">Cancelled</option>
-            <option value="REFUND_REQUESTED">Refund Requested</option>
-            <option value="REFUNDED">Refunded</option>
-          </select>
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
-          />
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
-          />
-          <div className="flex items-center gap-2 w-full sm:w-auto min-w-[200px]">
-            <Filter size={16} className="text-gray-500" />
-            <input
-              value={plan}
-              onChange={(e) => setPlan(e.target.value)}
-              placeholder="Plan name"
-              className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
-            />
-          </div>
-          <div className="ml-auto flex gap-2">
-            <button
-              onClick={() => {
-                setPage(1);
-                fetchData();
-              }}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm"
-            >
-              Apply
-            </button>
-            <button
-              onClick={() => {
-                setQuery("");
-                setStatus("COMPLETED");
-                setPlan("");
-                setStartDate("");
-                setEndDate("");
-                setPage(1);
-              }}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white min-w-6xl dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 overflow-x-auto">
-        <table className="w-full text-sm ">
-          <thead className="text-xs uppercase bg-gray-50 dark:bg-zinc-800 text-gray-700 dark:text-gray-400">
-            <tr>
-              <th className="px-3 py-2 w-40">Date</th>
-              <th className="px-3 py-2 w-48">TXN ID</th>
-              <th className="px-3 py-2 w-52">Email</th>
-              <th className="px-3 py-2 w-28">Amount</th>
-              <th className="px-3 py-2 w-28">Status</th>
-              <th className="px-3 py-2 w-36">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td className="px-4 py-6" colSpan={9}>
-                  Loading...
-                </td>
-              </tr>
-            ) : items.length === 0 ? (
-              <tr>
-                <td className="px-4 py-6" colSpan={9}>
-                  No records
-                </td>
-              </tr>
-            ) : (
-              items.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-t h-20 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50"
+          <div className="bg-white dark:bg-zinc-900 rounded-xl p-3 border border-gray-200 dark:border-zinc-800 mb-4">
+            <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto min-w-[240px]">
+                <Search size={16} className="text-gray-500" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search email/order/txn"
+                  className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
+                />
+              </div>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
+              >
+                <option value="">All Status</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="FAILED">Failed</option>
+                <option value="PENDING">Pending</option>
+                <option value="CREATED">Created</option>
+                <option value="CANCELLED">Cancelled</option>
+                <option value="REFUND_REQUESTED">Refund Requested</option>
+                <option value="REFUNDED">Refunded</option>
+              </select>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
+              />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
+              />
+              <div className="flex items-center gap-2 w-full sm:w-auto min-w-[200px]">
+                <Filter size={16} className="text-gray-500" />
+                <input
+                  value={plan}
+                  onChange={(e) => setPlan(e.target.value)}
+                  placeholder="Plan name"
+                  className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
+                />
+              </div>
+              <div className="ml-auto flex gap-2">
+                <button
+                  onClick={() => {
+                    setPage(1);
+                    fetchData();
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm"
                 >
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {formatDateTime(row.date)}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap truncate">
-                    {row.merchantOrderId}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap truncate">
-                    {row.userEmail}
-                  </td>
-                  <td className="px-3 py-2 text-emerald-400 whitespace-nowrap">
-                    {formatCurrency(row.amount)}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full ${
-                        row.status === "COMPLETED"
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
-                          : row.status === "FAILED"
-                          ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
-                          : row.status === "PENDING"
-                          ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
-                          : row.status === "CREATED"
-                          ? "bg-gray-100 text-gray-700 dark:bg-zinc-800/50 dark:text-gray-300"
-                          : row.status === "CANCELLED"
-                          ? "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300"
-                          : row.status === "REFUND_REQUESTED"
-                          ? "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300"
-                          : row.status === "REFUNDED"
-                          ? "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
-                          : "bg-gray-100 text-gray-700 dark:bg-zinc-800/50 dark:text-gray-300"
-                      }`}
-                    >
-                      {row.status === "REFUND_REQUESTED" ? "Refund Requested" : row.status}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() =>
-                          (window.location.href = `/admin/payments/${row.merchantOrderId}`)
-                        }
-                        className="px-2 py-1 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs flex items-center gap-1"
-                      >
-                        <Eye size={14} /> View
-                      </button>
-                      <button
-                        onClick={() => downloadInvoice(row.merchantOrderId)}
-                        className="px-2 py-1 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs flex items-center gap-1"
-                      >
-                        <Download size={14} /> Invoice
-                      </button>
-                      {row.status === "REFUND_REQUESTED" && (
-                        <button
-                          onClick={() => openRefundModal(row)}
-                          className="px-2 py-1 rounded-lg bg-violet-600 text-white text-xs flex items-center gap-1 hover:bg-violet-700"
-                        >
-                          <RotateCcw size={14} /> Process Refund
-                        </button>
-                      )}
-                    </div>
-                  </td>
+                  Apply
+                </button>
+                <button
+                  onClick={() => {
+                    setQuery("");
+                    setStatus("COMPLETED");
+                    setPlan("");
+                    setStartDate("");
+                    setEndDate("");
+                    setPage(1);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white min-w-6xl dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 overflow-x-auto">
+            <table className="w-full text-sm ">
+              <thead className="text-xs uppercase bg-gray-50 dark:bg-zinc-800 text-gray-700 dark:text-gray-400">
+                <tr>
+                  <th className="px-3 py-2 w-40">Date</th>
+                  <th className="px-3 py-2 w-48">TXN ID</th>
+                  <th className="px-3 py-2 w-52">Email</th>
+                  <th className="px-3 py-2 w-28">Amount</th>
+                  <th className="px-3 py-2 w-28">Status</th>
+                  <th className="px-3 py-2 w-36">Actions</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        <div className="flex items-center justify-between p-4">
-          <div className="text-xs text-gray-500 dark:text-gray-400">
-            Showing page {page}, {items.length} records • Total{" "}
-            {stats.filteredCount || 0}
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td className="px-4 py-6" colSpan={9}>
+                      Loading...
+                    </td>
+                  </tr>
+                ) : items.length === 0 ? (
+                  <tr>
+                    <td className="px-4 py-6" colSpan={9}>
+                      No records
+                    </td>
+                  </tr>
+                ) : (
+                  items.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="border-t h-20 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50"
+                    >
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {formatDateTime(row.date)}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap truncate">
+                        {row.merchantOrderId}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap truncate">
+                        {row.userEmail}
+                      </td>
+                      <td className="px-3 py-2 text-emerald-400 whitespace-nowrap">
+                        {formatCurrency(row.amount)}
+                      </td>
+                      <td className="px-3 py-2">
+                        <span
+                          className={`px-2 py-1 text-xs rounded-full ${
+                            row.status === "COMPLETED"
+                              ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                              : row.status === "FAILED"
+                              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                              : row.status === "PENDING"
+                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                              : row.status === "CREATED"
+                              ? "bg-gray-100 text-gray-700 dark:bg-zinc-800/50 dark:text-gray-300"
+                              : row.status === "CANCELLED"
+                              ? "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300"
+                              : row.status === "REFUND_REQUESTED"
+                              ? "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300"
+                              : row.status === "REFUNDED"
+                              ? "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
+                              : "bg-gray-100 text-gray-700 dark:bg-zinc-800/50 dark:text-gray-300"
+                          }`}
+                        >
+                          {row.status === "REFUND_REQUESTED"
+                            ? "Refund Requested"
+                            : row.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() =>
+                              (window.location.href = `/admin/payments/${row.merchantOrderId}`)
+                            }
+                            className="px-2 py-1 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs flex items-center gap-1"
+                          >
+                            <Eye size={14} /> View
+                          </button>
+                          <button
+                            onClick={() => downloadInvoice(row.merchantOrderId)}
+                            className="px-2 py-1 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs flex items-center gap-1"
+                          >
+                            <Download size={14} /> Invoice
+                          </button>
+                          {row.status === "REFUND_REQUESTED" && (
+                            <button
+                              onClick={() => openRefundModal(row)}
+                              className="px-2 py-1 rounded-lg bg-violet-600 text-white text-xs flex items-center gap-1 hover:bg-violet-700"
+                            >
+                              <RotateCcw size={14} /> Process Refund
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+            <div className="flex items-center justify-between p-4">
+              <div className="text-xs text-gray-500 dark:text-gray-400">
+                Showing page {page}, {items.length} records • Total{" "}
+                {stats.filteredCount || 0}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-2 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
+                >
+                  Prev
+                </button>
+                <button
+                  onClick={() => setPage((p) => p + 1)}
+                  className="px-3 py-2 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
+                >
+                  Next
+                </button>
+                <select
+                  value={limit}
+                  onChange={(e) => setLimit(parseInt(e.target.value))}
+                  className="px-2 py-2 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
+                >
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                  <option value={100}>100</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-2 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
-            >
-              Prev
-            </button>
-            <button
-              onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-2 rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
-            >
-              Next
-            </button>
-            <select
-              value={limit}
-              onChange={(e) => setLimit(parseInt(e.target.value))}
-              className="px-2 py-2 rounded-lg bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm"
-            >
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-        </div>
-      </div>
         </>
       )}
 
@@ -996,32 +1020,42 @@ const PaymentsManagement = () => {
             <div className="space-y-4">
               <div className="bg-gray-50 dark:bg-zinc-800 rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Order ID:</span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Order ID:
+                  </span>
                   <span className="text-gray-900 dark:text-white font-medium">
                     {selectedRefundOrder.merchantOrderId}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Email:</span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Email:
+                  </span>
                   <span className="text-gray-900 dark:text-white">
                     {selectedRefundOrder.userEmail}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Amount:</span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Amount:
+                  </span>
                   <span className="text-emerald-500 font-medium">
                     {formatCurrency(selectedRefundOrder.amount)}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">Plan:</span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Plan:
+                  </span>
                   <span className="text-gray-900 dark:text-white">
                     {selectedRefundOrder.plan}
                   </span>
                 </div>
                 {selectedRefundOrder.refundReason && (
                   <div className="pt-2 border-t border-gray-200 dark:border-zinc-700">
-                    <span className="text-gray-500 dark:text-gray-400 text-sm">Reason:</span>
+                    <span className="text-gray-500 dark:text-gray-400 text-sm">
+                      Reason:
+                    </span>
                     <p className="text-gray-900 dark:text-white text-sm mt-1">
                       {selectedRefundOrder.refundReason}
                     </p>
@@ -1043,7 +1077,9 @@ const PaymentsManagement = () => {
 
               <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
                 <p className="text-amber-700 dark:text-amber-300 text-sm">
-                  <strong>Note:</strong> Please process the actual refund through the PayU dashboard before marking as refunded. This will reset the user's subscription to the free plan.
+                  <strong>Note:</strong> Please process the actual refund
+                  through the PayU dashboard before marking as refunded. This
+                  will reset the user's subscription to the free plan.
                 </p>
               </div>
 
@@ -1096,7 +1132,9 @@ const PaymentsManagement = () => {
 
             <div className="space-y-4">
               <div>
-                <span className="text-sm text-gray-500 dark:text-gray-400">Transaction ID</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  Transaction ID
+                </span>
                 <p className="text-sm font-mono font-medium text-gray-900 dark:text-white">
                   {selectedDenyOrder.merchantOrderId}
                 </p>
@@ -1105,11 +1143,20 @@ const PaymentsManagement = () => {
               {selectedDenyOrder.tokensUsedAtRefund > 0 && (
                 <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
                   <div className="flex gap-2">
-                    <AlertTriangle className="text-red-600 dark:text-red-400 shrink-0" size={18} />
+                    <AlertTriangle
+                      className="text-red-600 dark:text-red-400 shrink-0"
+                      size={18}
+                    />
                     <div className="text-sm">
-                      <p className="font-semibold text-red-700 dark:text-red-300">High Token Usage</p>
+                      <p className="font-semibold text-red-700 dark:text-red-300">
+                        High Token Usage
+                      </p>
                       <p className="text-red-600 dark:text-red-400 mt-1">
-                        User has used <strong>{selectedDenyOrder.tokensUsedAtRefund.toLocaleString()}</strong> tokens from their paid plan.
+                        User has used{" "}
+                        <strong>
+                          {selectedDenyOrder.tokensUsedAtRefund.toLocaleString()}
+                        </strong>{" "}
+                        tokens from their paid plan.
                       </p>
                     </div>
                   </div>

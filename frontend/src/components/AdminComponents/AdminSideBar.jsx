@@ -61,6 +61,12 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       gradient: "from-green-500 to-emerald-500",
     },
     {
+      to: "/admin/token-usage",
+      icon: Coins,
+      text: "Token Usage",
+      gradient: "from-amber-500 to-orange-500",
+    },
+    {
       to: "/admin/api-keys",
       icon: Key,
       text: "API Keys",
@@ -84,12 +90,6 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       text: "Openrouter",
       gradient: "from-violet-500 to-fuchsia-500",
     },
-    {
-      to: "/admin/token-usage",
-      icon: Coins,
-      text: "Token Usage",
-      gradient: "from-amber-500 to-orange-500",
-    },
   ];
 
   return (
@@ -111,7 +111,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
               transition={{ duration: 0.2 }}
               className="flex items-center gap-3"
             >
-              <Logo className="w-8 h-8" />
+              <Logo  />
               <div className="flex flex-col">
                 <span className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
                   Devplex
@@ -130,14 +130,14 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
               transition={{ duration: 0.2 }}
               className="mx-auto"
             >
-              <Logo className="w-8 h-8" />
+              <Logo  />
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+      <nav className="flex-1 px-3 py-4 space-y-1  custom-scrollbar">
         {navItems.map((item, index) => (
           <NavItem
             key={item.to}
@@ -197,7 +197,7 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-sm font-medium"
+              className="text-md "
             >
               {text}
             </motion.span>
@@ -206,7 +206,7 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
            {isActive && (
             <motion.div
               layoutId="activeIndicator"
-              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-indigo-600 dark:bg-indigo-500 rounded-r-full"
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-indigo-600 dark:bg-indigo-500 rounded-r-full"
             />
           )}
 

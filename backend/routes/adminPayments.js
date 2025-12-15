@@ -3,6 +3,7 @@ const router = express.Router();
 const Order = require("../models/Order");
 const User = require("../models/User");
 const Subscription = require("../models/Subscription");
+const AdminLog = require("../models/AdminLog");
 const authMiddleware = require("../middleWares/authMiddleware");
 
 const ensureAdmin = async (req, res, next) => {
@@ -238,6 +239,19 @@ router.post("/payments/:orderId/refund", authMiddleware, ensureAdmin, async (req
           : "500,000 tokens (default free plan).")
       : "";
 
+    // Log the refund action
+    try {
+        await AdminLog.create({
+            adminId: adminId,
+            action: "PROCESS_REFUND",
+            details: `Processed refund for order ${order.merchantOrderId}. Amount: ₹${(order.amount/100).toFixed(2)}. Notes: ${notes || 'None'}`,
+            targetId: order._id,
+            ip: req.ip
+        });
+    } catch (err) {
+        console.error("Error logging refund action:", err);
+    }
+
     res.json({
       success: true,
       message: `Refund processed successfully. User subscription has been reset to free plan. ${restoredTokensInfo}`,
@@ -353,6 +367,19 @@ router.post("/payments/:orderId/deny-refund", authMiddleware, ensureAdmin, async
     if (subscription && subscription.status === "cancelled") {
       subscription.status = "active";
       await subscription.save();
+    }
+
+    // Log the denial action
+    try {
+        await AdminLog.create({
+            adminId: req.user.id || req.user._id,
+            action: "DENY_REFUND",
+            details: `Denied refund for order ${order.merchantOrderId}. Reason: ${reason || 'None'}`,
+            targetId: order._id,
+            ip: req.ip
+        });
+    } catch (err) {
+        console.error("Error logging refund denial:", err);
     }
 
     res.json({

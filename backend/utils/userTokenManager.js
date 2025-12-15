@@ -1,4 +1,6 @@
 const Subscription = require("../models/Subscription");
+const TokenUsageLog = require("../models/TokenUsageLog");
+const User = require("../models/User");
 
 const checkUserTokens = async (userId, requiredTokens = 0) => {
   try {
@@ -109,6 +111,40 @@ const deductUserTokens = async (
       },
       { new: true } // Return the updated document
     );
+
+    // Create Token Usage Log
+    try {
+      const modelName = usageData.model || "unknown";
+      const actualUsage = usageData.usage || {};
+      const requestType = usageData.requestType || "chat"; // Default to chat if not provided
+
+      // Fetch user details for the log
+      const user = await User.findById(userId).select("username email");
+
+      await TokenUsageLog.create({
+        userId,
+        username: user ? user.username : "",
+        email: user ? user.email : "",
+        model: modelName,
+        promptTokens:
+          actualUsage.prompt_tokens || actualUsage.promptTokens || 0,
+        completionTokens:
+          actualUsage.completion_tokens || actualUsage.completionTokens || 0,
+        totalTokens: tokensUsed,
+        costUSD:
+          actualUsage.cost ||
+          actualUsage.total_cost ||
+          actualUsage.costUSD ||
+          0,
+        subscriptionPlan: subscription.plan,
+        requestType: requestType,
+        sessionId: usageData.sessionId || null,
+        metadata: usageData,
+      });
+    } catch (logError) {
+      console.error("❌ Error creating token usage log:", logError);
+      // Don't fail the main operation if logging fails
+    }
 
     return { success: true };
   } catch (error) {

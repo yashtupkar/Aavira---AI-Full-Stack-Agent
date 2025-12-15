@@ -26,6 +26,7 @@ const subscriptionSchema = new mongoose.Schema({
   paymentId: { type: mongoose.Schema.Types.ObjectId, ref: "Payment" },
   // Store remaining free tokens before upgrading to paid plan (for refund restoration)
   previousFreeTokens: { type: Number, default: null },
+  cancellationReason: { type: String, default: null },
 });
 
 const Subscription = mongoose.model("Subscription", subscriptionSchema);

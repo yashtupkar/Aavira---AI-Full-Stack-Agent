@@ -70,6 +70,10 @@ const TokenUsageLogSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    subscriptionPlan: {
+      type: String,
+      default: "free",
+    },
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},

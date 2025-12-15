@@ -5,7 +5,11 @@
 
 const axios = require("axios");
 const TokenUsageLog = require("../models/TokenUsageLog");
-const { calculateCost, getModelPricing } = require("../config/openrouterPricing");
+const Subscription = require("../models/Subscription");
+const {
+  calculateCost,
+  getModelPricing,
+} = require("../config/openrouterPricing");
 const User = require("../models/User");
 
 // Retry configuration for failed logs
@@ -42,17 +46,41 @@ async function logTokenUsage(usageData, retryCount = 0) {
           email = user.email || "";
         }
       } catch (userError) {
-        console.error("Error fetching user info for token log:", userError.message);
+        console.error(
+          "Error fetching user info for token log:",
+          userError.message
+        );
       }
     }
 
     // Calculate cost
     let costUSD = 0;
-    try {
-      costUSD = await calculateCost(model, promptTokens, completionTokens);
-    } catch (costError) {
-      console.error("Error calculating cost:", costError.message);
-      // Continue with 0 cost if calculation fails
+
+    // Check if cost is already provided in usageData
+    if (usageData.costUSD !== undefined) {
+      costUSD = Number(usageData.costUSD);
+    } else if (usageData.total_cost !== undefined) {
+      costUSD = Number(usageData.total_cost);
+    } else if (usageData.cost !== undefined) {
+      costUSD = Number(usageData.cost);
+    } else {
+      try {
+        costUSD = await calculateCost(model, promptTokens, completionTokens);
+      } catch (costError) {
+        console.error("Error calculating cost:", costError.message);
+        // Continue with 0 cost if calculation fails
+      }
+    }
+
+    // Fetch subscription plan if userId exists
+    let subscriptionPlan = "free";
+    if (userId) {
+      try {
+        const sub = await Subscription.findOne({ userId, status: "active" });
+        if (sub) subscriptionPlan = sub.plan;
+      } catch (err) {
+        console.error("Error fetching subscription for logging:", err.message);
+      }
     }
 
     // Create log entry
@@ -65,6 +93,7 @@ async function logTokenUsage(usageData, retryCount = 0) {
       completionTokens,
       totalTokens: totalTokens || promptTokens + completionTokens,
       costUSD,
+      subscriptionPlan,
       projectId,
       sessionId,
       requestType,
@@ -75,7 +104,7 @@ async function logTokenUsage(usageData, retryCount = 0) {
     await logEntry.save();
   } catch (error) {
     console.error("Error logging token usage:", error.message);
-    
+
     // Retry if we haven't exceeded max retries
     if (retryCount < MAX_RETRIES) {
       setTimeout(() => {
@@ -171,6 +200,7 @@ async function makeRequest(requestConfig, context = {}) {
           promptTokens: usageData.prompt_tokens || 0,
           completionTokens: usageData.completion_tokens || 0,
           totalTokens: usageData.total_tokens || 0,
+          costUSD: usageData.cost || usageData.total_cost || usageData.costUSD,
           projectId,
           sessionId,
           requestType,
@@ -184,7 +214,7 @@ async function makeRequest(requestConfig, context = {}) {
     return response;
   } catch (error) {
     console.error("OpenRouter API error:", error.message);
-    
+
     // Log error metadata (without tokens, but with context)
     if (userId) {
       logTokenUsage(
@@ -238,6 +268,7 @@ function logUsageFromStream(usageData, context = {}) {
       promptTokens: usageData.prompt_tokens || 0,
       completionTokens: usageData.completion_tokens || 0,
       totalTokens: usageData.total_tokens || 0,
+      costUSD: usageData.cost || usageData.costUSD || usageData.total_cost,
       projectId,
       sessionId,
       requestType,
@@ -262,4 +293,3 @@ module.exports = {
   manualLogUsage,
   logTokenUsage,
 };
-

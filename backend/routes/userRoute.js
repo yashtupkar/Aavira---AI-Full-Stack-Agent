@@ -7,6 +7,9 @@ const Subscription = require("../models/Subscription");
 const { sendEmail } = require("../config/emailSender");
 const { NEW_USER_WELCOME_TEMPLATE } = require("../config/emailTampletes");
 const bcrypt = require("bcryptjs");
+const TokenUsageLog = require("../models/TokenUsageLog");
+const AdminLog = require("../models/AdminLog");
+const verifyToken = require("../middleWares/authMiddleware");
 
 //Create New User (Admin only)
 router.post("/create-user", async (req, res) => {
@@ -82,20 +85,18 @@ router.post("/create-user", async (req, res) => {
     newUser.subscription = subscription._id;
     await newUser.save();
 
-    
-       await sendEmail(
-         email,
-         "Welcome to Our Platform - Account Created Successfully",
-         NEW_USER_WELCOME_TEMPLATE.replace("{{userName}}", name)
-           .replace(`{{userEmail}}`, email)
-           .replace("{{passWord}}", password)
-           .replace("{{accountType}}", role || "user")
-           .replace(
-             "{{verificationStatus}}",
-             isAccountVerified ? "Verified" : "Not Verified"
-           )
-       );
-   
+    await sendEmail(
+      email,
+      "Welcome to Our Platform - Account Created Successfully",
+      NEW_USER_WELCOME_TEMPLATE.replace("{{userName}}", name)
+        .replace(`{{userEmail}}`, email)
+        .replace("{{passWord}}", password)
+        .replace("{{accountType}}", role || "user")
+        .replace(
+          "{{verificationStatus}}",
+          isAccountVerified ? "Verified" : "Not Verified"
+        )
+    );
 
     // Populate the user to get subscription data
     const populatedUser = await User.findById(newUser._id).populate(
@@ -113,7 +114,22 @@ router.post("/create-user", async (req, res) => {
     delete userResponse.assignedTasks;
 
     // Send welcome email
-   
+
+    // Log admin action
+    try {
+      if (req.user && (req.user.role === 'admin' || role === 'admin')) { // Assuming req.user is populated by middleware
+          await AdminLog.create({
+              adminId: req.user.id || req.user._id, // Ensure this exists from middleware
+              action: "CREATE_USER",
+              details: `Created new user: ${email}`,
+              targetId: newUser._id,
+              ip: req.ip
+          });
+      }
+    } catch (logErr) {
+        // console.error("Logging failed", logErr);
+    }
+
 
     res.status(201).json({
       success: true,
@@ -121,7 +137,6 @@ router.post("/create-user", async (req, res) => {
       data: userResponse,
     });
   } catch (error) {
-    console.error("Create user error:", error);
     res.status(500).json({
       success: false,
       message: "Error creating user",
@@ -131,21 +146,70 @@ router.post("/create-user", async (req, res) => {
 });
 
 router.get("/fetch-all-users", async (req, res) => {
-    try {
-        const allUsers = await User.find({}).populate("subscription");
-        res.json({
-            success: true,
-            message: "All users fetched successfully",
-            data: allUsers,
-        });
-    } catch (error) {
-        res.json({
-            success: false,
-            message: "Error fetching users",
-            error: error.message,
-        });
+  try {
+    const allUsers = await User.find({}).populate("subscription");
+    
+    // Sanitize all users
+    const safeUsers = allUsers.map(user => {
+      const safeUser = user.toObject();
+      delete safeUser.password;
+      delete safeUser.verifyOtp;
+      delete safeUser.verifyOtpExpireAt;
+      delete safeUser.resetPassOtp;
+      delete safeUser.resetPassOtpExpireAt;
+      delete safeUser.githubAccessToken;
+      return safeUser;
+    });
+
+    res.json({
+      success: true,
+      message: "All users fetched successfully",
+      data: safeUsers,
+    });
+  } catch (error) {
+    res.json({
+      success: false,
+      message: "Error fetching users",
+      error: error.message,
+    });
+  }
+});
+
+// Get User Usage History
+router.get("/user/usage-history", async (req, res) => {
+  try {
+    const { userId, page = 1, limit = 10 } = req.query;
+
+    if (!userId) {
+      return res.status(400).json({
+        success: false,
+        message: "userId is required",
+      });
     }
-})
+
+    const skip = (Number(page) - 1) * Number(limit);
+
+    const logs = await TokenUsageLog.find({ userId })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(Number(limit));
+
+    const totalLogs = await TokenUsageLog.countDocuments({ userId });
+    const pages = Math.ceil(totalLogs / Number(limit));
+
+    res.status(200).json({
+      success: true,
+      logs,
+      pages,
+      totalLogs,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch usage history",
+    });
+  }
+});
 
 // Get a single user by ID
 router.get("/user/:id", async (req, res) => {
@@ -157,10 +221,19 @@ router.get("/user/:id", async (req, res) => {
         message: "User not found",
       });
     }
+
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.verifyOtp;
+    delete safeUser.verifyOtpExpireAt;
+    delete safeUser.resetPassOtp;
+    delete safeUser.resetPassOtpExpireAt;
+    delete safeUser.githubAccessToken;
+
     res.json({
       success: true,
       message: "User fetched successfully",
-      data: user,
+      data: safeUser,
     });
   } catch (error) {
     res.status(500).json({
@@ -170,9 +243,6 @@ router.get("/user/:id", async (req, res) => {
     });
   }
 });
-
-
-
 
 //update user by id
 router.put("/update-user/:id", async (req, res) => {
@@ -202,6 +272,21 @@ router.put("/update-user/:id", async (req, res) => {
     delete safeUser.createdTasks;
     delete safeUser.assignedTasks;
 
+    // Log admin action
+    try {
+        if (req.user && req.user.role === 'admin') {
+           await AdminLog.create({
+              adminId: req.user.id || req.user._id,
+              action: "UPDATE_USER",
+              details: `Updated user: ${updatedUser.email}`,
+              targetId: updatedUser._id,
+              ip: req.ip
+          });
+        }
+    } catch (logErr) {
+       // Silent failure for logging
+    }
+
     res.status(200).json(safeUser);
   } catch (error) {
     res
@@ -222,6 +307,24 @@ router.delete("/delete-user/:id", async (req, res) => {
     await Chat.deleteMany({ userId: id });
     await Project.deleteMany({ userId: id });
     await Subscription.deleteMany({ userId: id });
+    await Project.deleteMany({ userId: id });
+    await Subscription.deleteMany({ userId: id });
+
+    // Log admin action
+    try {
+        if (req.user && req.user.role === 'admin') {
+            await AdminLog.create({
+                adminId: req.user.id || req.user._id,
+                action: "DELETE_USER",
+                details: `Deleted user: ${user.email}`,
+                targetId: id,
+                ip: req.ip
+            });
+        }
+    } catch (logErr) {
+        // Silent failure for logging
+    }
+
     res.status(200).json({ message: "User and associated data deleted" });
   } catch (error) {
     res
@@ -229,6 +332,7 @@ router.delete("/delete-user/:id", async (req, res) => {
       .json({ message: "Error deleting user", error: error.message });
   }
 });
+
 
 
 

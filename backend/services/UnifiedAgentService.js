@@ -107,7 +107,10 @@ const UnifiedAgent = async ({
       case "generation":
         // Use fullstack prompt if templateType is 'fullstack', otherwise use regular generation prompt
         if (templateType === "fullstack") {
-          promptText = getFullstackGenerationPrompt(userPrompt, historyMessages);
+          promptText = getFullstackGenerationPrompt(
+            userPrompt,
+            historyMessages
+          );
         } else {
           promptText = getGenerationPrompt(userPrompt, historyMessages);
         }
@@ -141,7 +144,10 @@ const UnifiedAgent = async ({
             "⚠️ Web clone mode detected but no scraping data provided, falling back to generation"
           );
           if (templateType === "fullstack") {
-            promptText = getFullstackGenerationPrompt(userPrompt, historyMessages);
+            promptText = getFullstackGenerationPrompt(
+              userPrompt,
+              historyMessages
+            );
           } else {
             promptText = getGenerationPrompt(userPrompt, historyMessages);
           }
@@ -149,7 +155,10 @@ const UnifiedAgent = async ({
         break;
       default:
         if (templateType === "fullstack") {
-          promptText = getFullstackGenerationPrompt(userPrompt, historyMessages);
+          promptText = getFullstackGenerationPrompt(
+            userPrompt,
+            historyMessages
+          );
         } else {
           promptText = getGenerationPrompt(userPrompt, historyMessages);
         }
@@ -172,11 +181,11 @@ const UnifiedAgent = async ({
     });
   }
 
-  // Add current user prompt
-  messages.push({
-    role: "user",
-    content: promptText,
-  });
+// Add current user prompt
+    messages.push({
+      role: "user",
+      content: promptText,
+    });
 
   try {
     const response = await axios.post(
@@ -185,6 +194,8 @@ const UnifiedAgent = async ({
         model: model || "anthropic/claude-sonnet-4.5",
         messages: messages,
         stream: true,
+        // Enable usage accounting to get real cost from OpenRouter
+        usage: { include: true },
       },
       {
         headers: {
@@ -334,6 +345,14 @@ const UnifiedAgent = async ({
 
         // Add usage data to parsedData
         if (usageData) {
+          // Check if OpenRouter provided cost in response
+          if (usageData.cost || usageData.total_cost || usageData.costUSD) {
+            usageData.costUSD =
+              usageData.cost || usageData.total_cost || usageData.costUSD;
+          } else {
+            usageData.costUSD = 0;
+          }
+
           parsedData.usage = usageData;
 
           // Log token usage asynchronously

@@ -12,7 +12,7 @@ import {
   ChevronRight,
   Sparkles,
   Zap,
-  Folders
+  Folders,
 } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -142,12 +142,16 @@ const Navbar = ({ scrollContainerRef }) => {
             </div>
 
             {/* Desktop Menu Items */}
-            <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-300 text-sm font-medium">
+            <ul className="hidden lg:flex items-center space-x-1 text-sm font-medium">
               {menuItems.map((item, index) => (
                 <li key={index}>
                   <Link
                     to={item.link}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
+                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+                      location.pathname === item.link
+                        ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20"
+                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
+                    }`}
                   >
                     {item.name}
                   </Link>
@@ -160,20 +164,17 @@ const Navbar = ({ scrollContainerRef }) => {
           <div className="flex items-center gap-2 sm:gap-3">
             {user ? (
               <>
-
-               {/* Always Visible: Inbox */}
+                {/* Always Visible: Inbox */}
                 <InboxDropdown />
 
                 {/* Desktop: Projects Button */}
                 <button
                   onClick={() => navigate("/projects")}
-                  className="hidden flex items-center gap-1 md:flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-white/15 dark:bg-white/10 cursor-pointer transition-all duration-200"
+                  className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 >
                   <Folders size={18}/>
                  My Projects
                 </button>
-
-               
 
                 {/* Desktop: Token Counter */}
                 <div className="hidden md:block">
@@ -192,21 +193,21 @@ const Navbar = ({ scrollContainerRef }) => {
                   <InboxDropdown />
                   <button
                     onClick={() => navigate("/login")}
-                    className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium text-sm px-3 py-2 transition-colors"
+                    className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                   >
                     Login
                   </button>
                   <button
                     onClick={() => navigate("/signup")}
-                    className="bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-100 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 shadow-lg shadow-gray-900/10 dark:shadow-white/10"
+                    className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 shadow-lg shadow-indigo-600/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   >
                     Join Waitlist
                   </button>
                 </div>
-                
+
                 {/* Mobile: Inbox (Logged Out) */}
                 <div className="md:hidden flex items-center gap-2">
-                    <InboxDropdown />
+                  <InboxDropdown />
                 </div>
               </>
             )}
@@ -265,26 +266,36 @@ const Navbar = ({ scrollContainerRef }) => {
                       <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-zinc-800/50 border border-gray-100 dark:border-zinc-800">
                         <CustomAvatar user={user?.name} size="sm" />
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm truncate">{user?.name}</p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
+                          <p className="font-semibold text-sm truncate">
+                            {user?.name}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                            {user?.email}
+                          </p>
                         </div>
                       </div>
 
                       {/* Token Counter (Mobile View) */}
                       <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-500/20">
-                         <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
-                            <Sparkles size={16} />
-                            <span className="text-sm font-medium">Tokens</span>
-                         </div>
-                         <TokenCounter />
+                        <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+                          <Sparkles size={16} />
+                          <span className="text-sm font-medium">Tokens</span>
+                        </div>
+                        <TokenCounter />
                       </div>
 
                       {/* Main Navigation */}
                       <div className="space-y-1">
-                        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider px-2 mb-2">Navigation</p>
+                        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider px-2 mb-2">
+                          Navigation
+                        </p>
                         <Link
                           to="/projects"
-                          className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors"
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                            location.pathname === "/projects"
+                              ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                              : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                          }`}
                         >
                           <LayoutDashboard size={18} />
                           <span className="font-medium text-sm">Projects</span>
@@ -293,10 +304,16 @@ const Navbar = ({ scrollContainerRef }) => {
                           <Link
                             key={index}
                             to={item.link}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors"
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                              location.pathname === item.link
+                                ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                                : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                            }`}
                           >
                             <item.icon size={18} />
-                            <span className="font-medium text-sm">{item.name}</span>
+                            <span className="font-medium text-sm">
+                              {item.name}
+                            </span>
                           </Link>
                         ))}
                       </div>
@@ -305,21 +322,23 @@ const Navbar = ({ scrollContainerRef }) => {
 
                       {/* Account Actions */}
                       <div className="space-y-1">
-                         <p className="text-xs font-medium text-gray-400 uppercase tracking-wider px-2 mb-2">Account</p>
-                         <button
-                            onClick={() => navigate("/settings")}
-                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors text-left"
-                         >
-                            <Settings size={18} />
-                            <span className="font-medium text-sm">Settings</span>
-                         </button>
-                         <button
-                            onClick={handleLogout}
-                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 transition-colors text-left"
-                         >
-                            <LogOut size={18} />
-                            <span className="font-medium text-sm">Sign Out</span>
-                         </button>
+                        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider px-2 mb-2">
+                          Account
+                        </p>
+                        <button
+                          onClick={() => navigate("/settings")}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors text-left"
+                        >
+                          <Settings size={18} />
+                          <span className="font-medium text-sm">Settings</span>
+                        </button>
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 transition-colors text-left"
+                        >
+                          <LogOut size={18} />
+                          <span className="font-medium text-sm">Sign Out</span>
+                        </button>
                       </div>
                     </>
                   ) : (
@@ -330,7 +349,11 @@ const Navbar = ({ scrollContainerRef }) => {
                           <Link
                             key={index}
                             to={item.link}
-                            className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors"
+                            className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
+                              location.pathname === item.link
+                                ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                                : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                            }`}
                           >
                             <item.icon size={18} />
                             <span className="font-medium">{item.name}</span>
@@ -343,13 +366,13 @@ const Navbar = ({ scrollContainerRef }) => {
                       <div className="space-y-3">
                         <button
                           onClick={() => navigate("/login")}
-                          className="w-full py-3 px-4 rounded-xl border border-gray-200 dark:border-zinc-700 font-semibold text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
+                          className="w-full py-3 px-4 rounded-xl border border-gray-200 dark:border-zinc-700 font-semibold text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         >
                           Login
                         </button>
                         <button
                           onClick={() => navigate("/signup")}
-                          className="w-full py-3 px-4 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-black font-semibold hover:shadow-lg transition-all"
+                          className="w-full py-3 px-4 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white font-semibold hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                         >
                           Join Waitlist
                         </button>

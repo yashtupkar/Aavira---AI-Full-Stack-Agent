@@ -362,38 +362,45 @@ const ProjectManagement = () => {
             onClick={fetchAllProjects}
             className="flex items-center justify-center px-4 py-2 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors shadow-sm text-sm font-medium"
           >
-            <RefreshCw size={18} className={`mr-2 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              size={18}
+              className={`mr-2 ${isLoading ? "animate-spin" : ""}`}
+            />
             Refresh
           </button>
         </div>
       }
     >
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-         <StatCard
-            title="Total Projects"
-            value={allProjects.length}
-            icon={<FolderOpen size={24} />}
-            iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
-         />
-         <StatCard
-            title="Active Projects"
-            value={allProjects.filter(p => p.status === 'active').length}
-            icon={<Activity size={24} />}
-            iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
-         />
-         <StatCard
-            title="Archived Projects"
-            value={allProjects.filter(p => p.status === 'archived').length}
-            icon={<Archive size={24} />}
-            iconClassName="text-yellow-600 bg-yellow-50 dark:bg-yellow-500/10 dark:text-yellow-400"
-         />
-         <StatCard
-            title="New This Month"
-            value={allProjects.filter(p => new Date(p.createdAt) > new Date(new Date().setDate(1))).length}
-            icon={<TrendingUp size={24} />}
-            iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
-         />
+      <div className="flex items-center flex-wrap gap-4 mb-6">
+        <StatCard
+          title="Total Projects"
+          value={allProjects.length}
+          icon={<FolderOpen size={24} />}
+          iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
+        />
+        <StatCard
+          title="Active Projects"
+          value={allProjects.filter((p) => p.status === "active").length}
+          icon={<Activity size={24} />}
+          iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
+        />
+        <StatCard
+          title="Archived Projects"
+          value={allProjects.filter((p) => p.status === "archived").length}
+          icon={<Archive size={24} />}
+          iconClassName="text-yellow-600 bg-yellow-50 dark:bg-yellow-500/10 dark:text-yellow-400"
+        />
+        <StatCard
+          title="New This Month"
+          value={
+            allProjects.filter(
+              (p) => new Date(p.createdAt) > new Date(new Date().setDate(1))
+            ).length
+          }
+          icon={<TrendingUp size={24} />}
+          iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
+        />
       </div>
 
       {/* Filters and Controls */}
@@ -501,7 +508,9 @@ const ProjectManagement = () => {
       ) : filteredProjects.length === 0 ? (
         <div className="text-center py-20 bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 shadow-sm">
           <FolderOpen className="mx-auto h-12 w-12 text-gray-300 dark:text-zinc-600 mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white">No projects found</h3>
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+            No projects found
+          </h3>
           <p className="text-gray-500 dark:text-gray-400 mt-1">
             Try adjusting your search or filters.
           </p>
@@ -557,7 +566,10 @@ const ProjectManagement = () => {
                           <Zap className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors cursor-pointer" onClick={() => handleViewProject(project)}>
+                          <div
+                            className="text-sm font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors cursor-pointer"
+                            onClick={() => handleViewProject(project)}
+                          >
                             {project.projectTitle}
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px]">
@@ -580,21 +592,24 @@ const ProjectManagement = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                       <div className="flex items-center gap-1.5">
-                          <Clock size={14} />
-                          {formatDate(project.createdAt)}
-                       </div>
+                      <div className="flex items-center gap-1.5">
+                        <Clock size={14} />
+                        {formatDate(project.createdAt)}
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-right">
                       <div className="flex items-center justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button 
-                           onClick={() => handleViewProject(project)}
-                           className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-lg transition-colors"
-                           title="View Details"
+                        <button
+                          onClick={() => handleViewProject(project)}
+                          className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-lg transition-colors"
+                          title="View Details"
                         >
                           <Eye size={16} />
                         </button>
-                        <button className="p-1.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors" title="Delete Project">
+                        <button
+                          className="p-1.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                          title="Delete Project"
+                        >
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -620,22 +635,22 @@ const ProjectManagement = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                     <input
-                       type="checkbox"
-                       checked={selectedProjects.includes(project._id)}
-                       onChange={() => toggleSelectProject(project._id)}
-                       className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                     />
-                     <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
-                       <MoreVertical size={16} />
-                     </button>
+                    <input
+                      type="checkbox"
+                      checked={selectedProjects.includes(project._id)}
+                      onChange={() => toggleSelectProject(project._id)}
+                      className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                      <MoreVertical size={16} />
+                    </button>
                   </div>
                 </div>
 
                 <div className="mb-4">
-                  <h3 
-                     className="text-base font-semibold text-gray-900 dark:text-white mb-1 truncate cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                     onClick={() => handleViewProject(project)}
+                  <h3
+                    className="text-base font-semibold text-gray-900 dark:text-white mb-1 truncate cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    onClick={() => handleViewProject(project)}
                   >
                     {project.projectTitle}
                   </h3>
@@ -652,26 +667,26 @@ const ProjectManagement = () => {
                     </span>
                   </div>
                   <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                     <Clock size={12} />
-                     {formatDate(project.createdAt)}
+                    <Clock size={12} />
+                    {formatDate(project.createdAt)}
                   </span>
                 </div>
               </div>
-              
+
               <div className="px-4 py-3 bg-gray-50 dark:bg-zinc-800/50 border-t border-gray-100 dark:border-zinc-800 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                 <button 
-                    onClick={() => handleViewProject(project)}
-                    className="p-1.5 text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-zinc-700 rounded-lg transition-colors shadow-sm"
-                    title="View Details"
-                 >
-                    <Eye size={14} />
-                 </button>
-                 <button 
-                    className="p-1.5 text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-zinc-700 rounded-lg transition-colors shadow-sm"
-                    title="Delete"
-                 >
-                    <Trash2 size={14} />
-                 </button>
+                <button
+                  onClick={() => handleViewProject(project)}
+                  className="p-1.5 text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-zinc-700 rounded-lg transition-colors shadow-sm"
+                  title="View Details"
+                >
+                  <Eye size={14} />
+                </button>
+                <button
+                  className="p-1.5 text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-zinc-700 rounded-lg transition-colors shadow-sm"
+                  title="Delete"
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             </div>
           ))}
@@ -697,7 +712,10 @@ const ProjectManagement = () => {
           <div className="bg-white dark:bg-zinc-900 rounded-xl w-full max-w-2xl shadow-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="px-6 py-4 border-b border-gray-200 dark:border-zinc-800 flex justify-between items-center bg-gray-50 dark:bg-zinc-800/50">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <Zap className="text-indigo-600 dark:text-indigo-400" size={20} />
+                <Zap
+                  className="text-indigo-600 dark:text-indigo-400"
+                  size={20}
+                />
                 Project Details
               </h2>
               <button
@@ -707,80 +725,102 @@ const ProjectManagement = () => {
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className="p-6 overflow-y-auto">
-               <div className="flex items-start gap-4 mb-6">
-                  <div className="bg-indigo-100 dark:bg-indigo-900/30 p-3 rounded-xl">
-                     <Zap className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+              <div className="flex items-start gap-4 mb-6">
+                <div className="bg-indigo-100 dark:bg-indigo-900/30 p-3 rounded-xl">
+                  <Zap className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
+                    {selectedProject.projectTitle}
+                  </h3>
+                  <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                    <span className="flex items-center gap-1">
+                      <Clock size={14} />
+                      Created {formatDate(selectedProject.createdAt)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Users size={14} />
+                      {selectedProject.userId?.name || "Unknown User"}
+                    </span>
                   </div>
-                  <div>
-                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{selectedProject.projectTitle}</h3>
-                     <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                        <span className="flex items-center gap-1">
-                           <Clock size={14} />
-                           Created {formatDate(selectedProject.createdAt)}
-                        </span>
-                        <span className="flex items-center gap-1">
-                           <Users size={14} />
-                           {selectedProject.userId?.name || "Unknown User"}
-                        </span>
-                     </div>
-                  </div>
-               </div>
+                </div>
+              </div>
 
-               <div className="space-y-6">
-                  <div>
-                     <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                        <FileText size={16} className="text-gray-400" />
-                        Description
-                     </h4>
-                     <div className="bg-gray-50 dark:bg-zinc-800/50 p-4 rounded-xl border border-gray-100 dark:border-zinc-800 text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
-                        {selectedProject.explanation || "No description provided."}
-                     </div>
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                    <FileText size={16} className="text-gray-400" />
+                    Description
+                  </h4>
+                  <div className="bg-gray-50 dark:bg-zinc-800/50 p-4 rounded-xl border border-gray-100 dark:border-zinc-800 text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+                    {selectedProject.explanation || "No description provided."}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-white dark:bg-zinc-800 p-4 rounded-xl border border-gray-200 dark:border-zinc-700">
+                    <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                      User Information
+                    </h4>
+                    <div className="flex items-center gap-3">
+                      <CustomAvatar
+                        user={selectedProject.userId || "Unknown"}
+                        size="small"
+                      />
+                      <div>
+                        <div className="font-medium text-gray-900 dark:text-white">
+                          {selectedProject.userId?.name || "Unknown User"}
+                        </div>
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                          {selectedProject.userId?.email || "No email"}
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                     <div className="bg-white dark:bg-zinc-800 p-4 rounded-xl border border-gray-200 dark:border-zinc-700">
-                        <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">User Information</h4>
-                        <div className="flex items-center gap-3">
-                           <CustomAvatar user={selectedProject.userId || "Unknown"} size="small" />
-                           <div>
-                              <div className="font-medium text-gray-900 dark:text-white">{selectedProject.userId?.name || "Unknown User"}</div>
-                              <div className="text-sm text-gray-500 dark:text-gray-400">{selectedProject.userId?.email || "No email"}</div>
-                           </div>
-                        </div>
-                     </div>
-                     
-                     <div className="bg-white dark:bg-zinc-800 p-4 rounded-xl border border-gray-200 dark:border-zinc-700">
-                        <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Project Stats</h4>
-                        <div className="space-y-2">
-                           <div className="flex justify-between text-sm">
-                              <span className="text-gray-600 dark:text-gray-400">Status</span>
-                              <span className="font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-500/10 px-2 py-0.5 rounded text-xs">Active</span>
-                           </div>
-                           <div className="flex justify-between text-sm">
-                              <span className="text-gray-600 dark:text-gray-400">Last Updated</span>
-                              <span className="font-medium text-gray-900 dark:text-white">{formatDate(selectedProject.updatedAt || selectedProject.createdAt)}</span>
-                           </div>
-                        </div>
-                     </div>
+                  <div className="bg-white dark:bg-zinc-800 p-4 rounded-xl border border-gray-200 dark:border-zinc-700">
+                    <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                      Project Stats
+                    </h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">
+                          Status
+                        </span>
+                        <span className="font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-500/10 px-2 py-0.5 rounded text-xs">
+                          Active
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">
+                          Last Updated
+                        </span>
+                        <span className="font-medium text-gray-900 dark:text-white">
+                          {formatDate(
+                            selectedProject.updatedAt ||
+                              selectedProject.createdAt
+                          )}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-               </div>
+                </div>
+              </div>
             </div>
 
             <div className="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-800/50 flex justify-end gap-3">
-               <button
-                  onClick={() => setShowProjectModal(false)}
-                  className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 rounded-lg transition-colors text-sm font-medium"
-               >
-                  Close
-               </button>
-               <button
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-sm text-sm font-medium flex items-center gap-2"
-               >
-                  <ExternalLink size={16} />
-                  Open Project
-               </button>
+              <button
+                onClick={() => setShowProjectModal(false)}
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 rounded-lg transition-colors text-sm font-medium"
+              >
+                Close
+              </button>
+              <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-sm text-sm font-medium flex items-center gap-2">
+                <ExternalLink size={16} />
+                Open Project
+              </button>
             </div>
           </div>
         </div>

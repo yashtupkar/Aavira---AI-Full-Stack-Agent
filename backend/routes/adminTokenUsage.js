@@ -3,6 +3,7 @@ const router = express.Router();
 const authMiddleware = require("../middleWares/authMiddleware");
 const TokenUsageLog = require("../models/TokenUsageLog");
 const User = require("../models/User");
+const AdminLog = require("../models/AdminLog");
 const mongoose = require("mongoose");
 
 /**
@@ -286,7 +287,6 @@ router.get(
           },
         },
         { $sort: { totalTokens: -1 } },
-        { $limit: 5 },
       ]);
 
       // Usage over time (last 7 days)
@@ -307,6 +307,48 @@ router.get(
           },
         },
         { $sort: { _id: 1 } },
+      ]);
+
+      // Top models Today
+      const topModelsToday = await TokenUsageLog.aggregate([
+        { $match: { createdAt: { $gte: today } } },
+        {
+          $group: {
+            _id: "$model",
+            totalTokens: { $sum: "$totalTokens" },
+            totalCost: { $sum: "$costUSD" },
+            requests: { $sum: 1 },
+          },
+        },
+        { $sort: { totalTokens: -1 } },
+      ]);
+
+      // Top models Week
+      const topModelsWeek = await TokenUsageLog.aggregate([
+        { $match: { createdAt: { $gte: weekAgo } } },
+        {
+          $group: {
+            _id: "$model",
+            totalTokens: { $sum: "$totalTokens" },
+            totalCost: { $sum: "$costUSD" },
+            requests: { $sum: 1 },
+          },
+        },
+        { $sort: { totalTokens: -1 } },
+      ]);
+
+      // Top models Month
+      const topModelsMonth = await TokenUsageLog.aggregate([
+        { $match: { createdAt: { $gte: monthAgo } } },
+        {
+          $group: {
+            _id: "$model",
+            totalTokens: { $sum: "$totalTokens" },
+            totalCost: { $sum: "$costUSD" },
+            requests: { $sum: 1 },
+          },
+        },
+        { $sort: { totalTokens: -1 } },
       ]);
 
       res.json({
@@ -333,7 +375,13 @@ router.get(
             totalRequests: 0,
           },
           topUsers,
-          topModels,
+          topModels, // Backward compatibility
+          modelUsage: {
+            today: topModelsToday,
+            week: topModelsWeek,
+            month: topModelsMonth,
+            lifetime: topModels,
+          },
           usageOverTime,
         },
       });
@@ -455,6 +503,18 @@ router.get(
       );
 
       res.send(csvContent);
+
+      // Log export action
+      try {
+        await AdminLog.create({
+            adminId: req.user.id || req.user._id,
+            action: "EXPORT_DATA",
+            details: "Exported token usage data",
+            ip: req.ip
+        });
+      } catch (logErr) {
+        console.error("Failed to log export action:", logErr);
+      }
     } catch (error) {
       console.error("Error exporting token usage:", error);
       res.status(500).json({

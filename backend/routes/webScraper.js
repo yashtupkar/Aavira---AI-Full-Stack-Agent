@@ -691,6 +691,7 @@ router.post("/scrape-and-clone/stream", async (req, res) => {
                   model: modelToUse,
                   usage: finalData.usage,
                   sessionId,
+                  requestType: "web_clone"
                 }
               );
             }

@@ -52,12 +52,12 @@ const AdminLayout = ({ children }) => {
       />
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Navbar */}
         <AdminNavbar toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Content area */}
-        <main className=" overflow-y-auto">
+        <main className="overflow-y-auto scrollbar-custom">
           <Outlet />
         </main>
       </div>

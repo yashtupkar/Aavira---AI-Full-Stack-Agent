@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -114,13 +112,6 @@ const Hero = () => {
     },
   ];
 
-  const templates = [
-    "Full Stack Template",
-    "Basic Template",
-    "API Template",
-    "Frontend Template",
-  ];
-
   const devKeywords = [
     "website",
     "web app",
@@ -146,8 +137,20 @@ const Hero = () => {
 
   // Handlers
   const handleModelSelect = (modelId) => {
+    if (activeTab === "search") return;
     setSelectedModel(modelId);
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
   };
+
+  useEffect(() => {
+    const stored =
+      typeof window !== "undefined" && window.localStorage
+        ? window.localStorage.getItem("selectedModel")
+        : null;
+    if (stored) setSelectedModel(stored);
+  }, []);
 
   const handleTemplateSelect = (templateId) => {
     setSelectedTemplate(templateId);
@@ -173,7 +176,6 @@ const Hero = () => {
       setIsPromptEnhancing(false);
     }
   };
-
 
   const handleGenerate = async () => {
     if (!user) {
@@ -572,9 +574,12 @@ const Hero = () => {
       <div className="relative overflow-hidden min-h-screen h-full flex flex-col items-center justify-center text-center px-2 sm:px-6 text-white">
         {/* Animated background elements - lowest z-index */}
         <div className="absolute w-full h-screen z-0">
-               <img src="/assets/hero-bg.png" alt="" className="w-full h-full object-cover" />
-                            <div className="absolute inset-0 bg-black/30"></div>
-      
+          <img
+            src="/assets/hero-bg.png"
+            alt=""
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/30"></div>
         </div>
 
         <motion.div
@@ -747,6 +752,7 @@ const Hero = () => {
                   <TemplateSelector
                     selectedTemplate={selectedTemplate}
                     onTemplateSelect={handleTemplateSelect}
+                    theme="light"
                   />
                 )}
                 <ModelSelectorDropdown
@@ -754,6 +760,7 @@ const Hero = () => {
                   onModelSelect={handleModelSelect}
                   theme="light"
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
+                  selectedModel={selectedModel}
                 />
               </div>
 
@@ -761,14 +768,14 @@ const Hero = () => {
                 {/* Settings Button with Tooltip */}
                 <div className="relative group">
                   <motion.label
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() =>
                       setIsAdvancedSettingPannelOpen(
                         !isAdvancedSettingPannelOpen
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-90 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-45 transition-all"
                   >
                     <SlidersHorizontal
                       size={18}
@@ -788,11 +795,7 @@ const Hero = () => {
                     disabled={loading}
                     whileHover={!loading ? { scale: 1.03 } : {}}
                     whileTap={!loading ? { scale: 0.97 } : {}}
-                    className={`px-5 py-3 text-sm cursor-pointer font-medium ${
-                      prompt
-                        ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
-                        : "bg-gray-100 text-gray-400"
-                    } rounded-full shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <>
@@ -800,7 +803,10 @@ const Hero = () => {
                         <span>Stop</span>
                       </>
                     ) : (
-                      <ArrowUpFromDot className="rotate-90" size={18} />
+                      <ArrowUpFromDot
+                        className="rotate-90 text-gray-600"
+                        size={18}
+                      />
                     )}
                   </motion.button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -823,10 +829,7 @@ const Hero = () => {
               <div className="bg-gray-50 w-full rounded-2xl md:rounded-3xl p-4 h-fit">
                 {isLoading ? (
                   <div className="w-20 h-20 md:w-28 md:h-28 bg-gray-200 rounded-xl flex items-center justify-center">
-                    <Loader
-                      size={26}
-                      className="animate-spin text-gray-600"
-                    />
+                    <Loader size={26} className="animate-spin text-gray-600" />
                   </div>
                 ) : (
                   previewUrl && (
@@ -880,14 +883,11 @@ const Hero = () => {
                 {/* Attach File Button with Tooltip */}
                 <div className="relative group">
                   <motion.label
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-45 transition-all"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-white hover:bg-gray-200 hover:rotate-45 transition-all"
                   >
-                    <Paperclip
-                      size={18}
-                      className="text-gray-600 -rotate-45 dark:text-zinc-300"
-                    />
+                    <Paperclip size={16} className="text-gray-500 -rotate-45" />
                     <input
                       type="file"
                       className="hidden"
@@ -905,6 +905,7 @@ const Hero = () => {
                   <TemplateSelector
                     selectedTemplate={selectedTemplate}
                     onTemplateSelect={handleTemplateSelect}
+                    theme="light"
                   />
                 )}
                 <ModelSelectorDropdown
@@ -918,6 +919,7 @@ const Hero = () => {
                   theme="light"
                   onModelSelect={handleModelSelect}
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
+                  selectedModel={selectedModel}
                 />
               </div>
 
@@ -936,13 +938,13 @@ const Hero = () => {
                         repeat: isPromptEnhancing ? Infinity : 0,
                         ease: "easeInOut",
                       }}
-                      className={`p-3 text-sm shadow-sm transition-all rounded-full flex items-center gap-2
+                      className={`p-3 text-sm shadow-lg transition-all rounded-full flex items-center gap-2
                 ${
                   !prompt
                     ? "bg-transparent text-gray-400 shadow-none"
                     : isPromptEnhancing
                     ? "bg-gradient-to-r from-blue-500 cursor-pointer via-cyan-500 to-teal-500 text-white"
-                    : "bg-gray-100 hover:bg-gray-200 cursor-pointer hover:rotate-12"
+                    : "bg-white hover:bg-gray-200 cursor-pointer hover:rotate-12"
                 }`}
                     >
                       {isPromptEnhancing ? (
@@ -954,23 +956,21 @@ const Hero = () => {
                             ease: "linear",
                           }}
                         >
-                          <Loader2 size={18} className="text-white" />
+                          <Loader2 size={16} className="text-gray-600" />
                         </motion.div>
                       ) : (
                         <WandSparkles
-                          size={18}
+                          size={16}
                           className={`${
-                            !prompt
-                              ? "text-gray-400"
-                              : "text-gray-600 dark:text-zinc-300"
+                            !prompt ? "text-gray-400" : "text-gray-500"
                           }`}
                         />
                       )}
                     </motion.div>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
                       {isPromptEnhancing
-                        ? "Enhancing prompt..."
-                        : "Enhance prompt"}
+                        ? "Optimizing prompt..."
+                        : "Optimize your prompt"}
                       <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
                     </div>
                   </div>
@@ -986,11 +986,11 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-90 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-white hover:bg-gray-200 hover:rotate-90 transition-all"
                   >
                     <SlidersHorizontal
-                      size={18}
-                      className="text-gray-600 dark:text-zinc-300"
+                      size={16}
+                      className="text-gray-500 "
                     />
                   </motion.label>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -1014,11 +1014,11 @@ const Hero = () => {
                   >
                     {loading ? (
                       <>
-                        <Loader2 size={18} className="animate-spin" />
+                        <Loader2 size={16} className="animate-spin" />
                         <span>Stop</span>
                       </>
                     ) : (
-                      <ArrowUpFromDot className="rotate-90" size={18} />
+                      <ArrowUpFromDot className="rotate-90" size={16} />
                     )}
                   </motion.button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">

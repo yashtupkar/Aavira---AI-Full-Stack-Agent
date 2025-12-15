@@ -17,12 +17,14 @@ import {
   Clock,
   Zap,
   Cpu,
-  Layers
+  Layers,
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import AdminPageLayout from "../../components/AdminComponents/AdminPageLayout";
 import StatCard from "../../components/AdminComponents/StatCard";
+
+import ModelUsageGraph from "../../components/AdminComponents/ModelUsageGraph";
 
 const TokenUsageManagement = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -59,7 +61,9 @@ const TokenUsageManagement = () => {
     today: () => {
       const today = new Date();
       return {
-        startDate: new Date(today.setHours(0, 0, 0, 0)).toISOString().split("T")[0],
+        startDate: new Date(today.setHours(0, 0, 0, 0))
+          .toISOString()
+          .split("T")[0],
         endDate: new Date().toISOString().split("T")[0],
       };
     },
@@ -90,7 +94,8 @@ const TokenUsageManagement = () => {
       if (filters.endDate) params.append("endDate", filters.endDate);
       if (filters.userId) params.append("userId", filters.userId);
       if (filters.model) params.append("model", filters.model);
-      if (filters.requestType) params.append("requestType", filters.requestType);
+      if (filters.requestType)
+        params.append("requestType", filters.requestType);
       params.append("page", filters.page);
       params.append("limit", filters.limit);
 
@@ -122,9 +127,12 @@ const TokenUsageManagement = () => {
   // Fetch statistics
   const fetchStats = useCallback(async () => {
     try {
-      const response = await axios.get(`${apiURL}/api/admin/token-usage/stats`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await axios.get(
+        `${apiURL}/api/admin/token-usage/stats`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       if (response.data.success) {
         setStats(response.data.data);
@@ -144,9 +152,12 @@ const TokenUsageManagement = () => {
   // Fetch available models
   const fetchModels = useCallback(async () => {
     try {
-      const response = await axios.get(`${apiURL}/api/admin/token-usage/models`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await axios.get(
+        `${apiURL}/api/admin/token-usage/models`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       if (response.data.success) {
         setAvailableModels(response.data.data || []);
@@ -159,9 +170,12 @@ const TokenUsageManagement = () => {
   // Fetch available users
   const fetchUsers = useCallback(async () => {
     try {
-      const response = await axios.get(`${apiURL}/api/admin/token-usage/users`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await axios.get(
+        `${apiURL}/api/admin/token-usage/users`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       if (response.data.success) {
         setAvailableUsers(response.data.data || []);
@@ -180,7 +194,8 @@ const TokenUsageManagement = () => {
       if (filters.endDate) params.append("endDate", filters.endDate);
       if (filters.userId) params.append("userId", filters.userId);
       if (filters.model) params.append("model", filters.model);
-      if (filters.requestType) params.append("requestType", filters.requestType);
+      if (filters.requestType)
+        params.append("requestType", filters.requestType);
 
       const response = await axios.get(
         `${apiURL}/api/admin/token-usage/export?${params.toString()}`,
@@ -268,7 +283,7 @@ const TokenUsageManagement = () => {
       subtitle="Monitor and manage OpenRouter API token usage"
       actions={
         <div className="flex gap-3">
-           <button
+          <button
             onClick={() => {
               fetchLogs();
               fetchStats();
@@ -299,17 +314,17 @@ const TokenUsageManagement = () => {
     >
       {/* Statistics Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="flex items-center flex-wrap gap-4 mb-6">
           <StatCard
             title="Today"
             value={formatNumber(stats.today?.totalTokens || 0)}
             icon={<Activity size={24} />}
             iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
           >
-             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
-                <span>Cost: {formatCurrency(stats.today?.totalCost)}</span>
-                <span>Reqs: {formatNumber(stats.today?.totalRequests)}</span>
-             </div>
+            <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
+              <span>Cost: {formatCurrency(stats.today?.totalCost)}</span>
+              <span>Reqs: {formatNumber(stats.today?.totalRequests)}</span>
+            </div>
           </StatCard>
           <StatCard
             title="This Week"
@@ -317,10 +332,10 @@ const TokenUsageManagement = () => {
             icon={<TrendingUp size={24} />}
             iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
           >
-             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
-                <span>Cost: {formatCurrency(stats.week?.totalCost)}</span>
-                <span>Reqs: {formatNumber(stats.week?.totalRequests)}</span>
-             </div>
+            <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
+              <span>Cost: {formatCurrency(stats.week?.totalCost)}</span>
+              <span>Reqs: {formatNumber(stats.week?.totalRequests)}</span>
+            </div>
           </StatCard>
           <StatCard
             title="This Month"
@@ -328,10 +343,10 @@ const TokenUsageManagement = () => {
             icon={<BarChart3 size={24} />}
             iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
           >
-             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
-                <span>Cost: {formatCurrency(stats.month?.totalCost)}</span>
-                <span>Reqs: {formatNumber(stats.month?.totalRequests)}</span>
-             </div>
+            <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
+              <span>Cost: {formatCurrency(stats.month?.totalCost)}</span>
+              <span>Reqs: {formatNumber(stats.month?.totalRequests)}</span>
+            </div>
           </StatCard>
           <StatCard
             title="Lifetime"
@@ -339,13 +354,16 @@ const TokenUsageManagement = () => {
             icon={<DollarSign size={24} />}
             iconClassName="text-orange-600 bg-orange-50 dark:bg-orange-500/10 dark:text-orange-400"
           >
-             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
-                <span>Cost: {formatCurrency(stats.lifetime?.totalCost)}</span>
-                <span>Reqs: {formatNumber(stats.lifetime?.totalRequests)}</span>
-             </div>
+            <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 flex justify-between">
+              <span>Cost: {formatCurrency(stats.lifetime?.totalCost)}</span>
+              <span>Reqs: {formatNumber(stats.lifetime?.totalRequests)}</span>
+            </div>
           </StatCard>
         </div>
       )}
+
+      {/* Model Usage Graph */}
+      <ModelUsageGraph stats={stats} loading={!stats} />
 
       {/* Filters */}
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-6 mb-6 shadow-sm">
@@ -424,7 +442,13 @@ const TokenUsageManagement = () => {
                 ))}
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-400">
-                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                <svg
+                  className="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
               </div>
             </div>
           </div>
@@ -448,7 +472,13 @@ const TokenUsageManagement = () => {
                 ))}
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-400">
-                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                <svg
+                  className="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
               </div>
             </div>
           </div>
@@ -475,7 +505,13 @@ const TokenUsageManagement = () => {
                 <option value="other">Other</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 dark:text-gray-400">
-                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                <svg
+                  className="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
               </div>
             </div>
           </div>
@@ -493,13 +529,21 @@ const TokenUsageManagement = () => {
 
         {loading ? (
           <div className="p-12 text-center">
-            <Loader2 className="animate-spin mx-auto mb-4 text-indigo-600 dark:text-indigo-400" size={32} />
+            <Loader2
+              className="animate-spin mx-auto mb-4 text-indigo-600 dark:text-indigo-400"
+              size={32}
+            />
             <p className="text-gray-600 dark:text-gray-400">Loading logs...</p>
           </div>
         ) : logs.length === 0 ? (
           <div className="p-12 text-center">
-            <FileText className="mx-auto mb-4 text-gray-300 dark:text-zinc-600" size={48} />
-            <p className="text-gray-500 dark:text-zinc-500">No logs found matching your criteria</p>
+            <FileText
+              className="mx-auto mb-4 text-gray-300 dark:text-zinc-600"
+              size={48}
+            />
+            <p className="text-gray-500 dark:text-zinc-500">
+              No logs found matching your criteria
+            </p>
           </div>
         ) : (
           <>
@@ -514,22 +558,19 @@ const TokenUsageManagement = () => {
                       User
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Mode
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Model
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Prompt
+                      Bill (USD)
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Completion
+                      Request Cost
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Total
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Cost (USD)
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Type
+                      Source
                     </th>
                   </tr>
                 </thead>
@@ -545,34 +586,47 @@ const TokenUsageManagement = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                         <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-medium text-xs">
-                            {(log.userId?.username || log.userId?.name || log.username || "?").charAt(0).toUpperCase()}
+                            {(
+                              log.userId?.username ||
+                              log.userId?.name ||
+                              log.username ||
+                              "?"
+                            )
+                              .charAt(0)
+                              .toUpperCase()}
                           </div>
                           <div>
-                            <div className="font-medium">{log.userId?.username || log.userId?.name || log.username || "Unknown"}</div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400">{log.userId?.email || ""}</div>
+                            <div className="font-medium">
+                              {log.userId?.username ||
+                                log.userId?.name ||
+                                log.username ||
+                                "Unknown"}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                              {log.userId?.email || ""}
+                            </div>
                           </div>
                         </div>
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-500/20">
+                          {log.requestType || "other"}
+                        </span>
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                         <span className="px-2 py-1 bg-gray-100 dark:bg-zinc-800 rounded text-xs font-mono border border-gray-200 dark:border-zinc-700">
-                           {log.model}
+                          {log.model}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                        {formatNumber(log.promptTokens)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                        {formatNumber(log.completionTokens)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                        {formatNumber(log.totalTokens)}
+                        N/A
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-emerald-600 dark:text-emerald-400">
                         {formatCurrency(log.costUSD)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-500/20">
-                          {log.requestType}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <span className="capitalize">
+                          {log.subscriptionPlan || "free"} Plan
                         </span>
                       </td>
                     </tr>
@@ -585,9 +639,12 @@ const TokenUsageManagement = () => {
             {pagination.pages > 1 && (
               <div className="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-800/30">
                 <div className="text-sm text-gray-500 dark:text-gray-400">
-                  Showing {((pagination.page - 1) * pagination.limit) + 1} to{" "}
-                  {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
-                  {formatNumber(pagination.total)} entries
+                  Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
+                  {Math.min(
+                    pagination.page * pagination.limit,
+                    pagination.total
+                  )}{" "}
+                  of {formatNumber(pagination.total)} entries
                 </div>
                 <div className="flex gap-2">
                   <button

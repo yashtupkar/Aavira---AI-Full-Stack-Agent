@@ -134,6 +134,7 @@ app.use("/api/openrouter", openrouterRoute);
 app.use("/api/web-search", webSearchRoute);
 app.use("/api/admin", adminTokenUsageRoute);
 app.use("/api/admin", adminPaymentsRoute);
+app.use("/api/admin", require("./routes/adminDashboard"));
 app.use("/api", collaboratorsRoute);
 
 app.get("/", (req, res) => {

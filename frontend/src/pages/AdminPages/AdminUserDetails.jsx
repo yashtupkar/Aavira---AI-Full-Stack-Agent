@@ -147,26 +147,36 @@ const AdminUserDetails = () => {
       {/* User Profile Header */}
       <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-gray-200 dark:border-zinc-800 shadow-sm mb-6">
         <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-          <CustomAvatar user={user.name} size="xl" className="w-24 h-24 text-3xl" />
+          <CustomAvatar
+            user={user.name}
+            size="xl"
+            className="w-24 h-24 text-3xl"
+          />
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{user.name}</h1>
-              <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                user.role === 'admin' 
-                  ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
-                  : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-              }`}>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {user.name}
+              </h1>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  user.role === "admin"
+                    ? "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
+                    : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                }`}
+              >
                 {user.role?.toUpperCase()}
               </span>
-              <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                user.isAccountVerified
-                  ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                  : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-              }`}>
-                {user.isAccountVerified ? 'VERIFIED' : 'UNVERIFIED'}
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  user.isAccountVerified
+                    ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                    : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
+                }`}
+              >
+                {user.isAccountVerified ? "VERIFIED" : "UNVERIFIED"}
               </span>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-gray-500 dark:text-gray-400">
               <div className="flex items-center gap-2">
                 <Mail size={16} />
@@ -178,7 +188,10 @@ const AdminUserDetails = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Clock size={16} />
-                Last Active: {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                Last Active:{" "}
+                {user.lastLogin
+                  ? new Date(user.lastLogin).toLocaleDateString()
+                  : "Never"}
               </div>
               <div className="flex items-center gap-2">
                 <Shield size={16} />
@@ -190,7 +203,7 @@ const AdminUserDetails = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <div className="flex items-center flex-wrap gap-4 mb-6">
         <StatCard
           title="Total Spent"
           value={`₹${totalSpent.toFixed(2)}`}
@@ -199,13 +212,21 @@ const AdminUserDetails = () => {
         />
         <StatCard
           title="Current Plan"
-          value={subscription.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : "Free"}
+          value={
+            subscription.plan
+              ? subscription.plan.charAt(0).toUpperCase() +
+                subscription.plan.slice(1)
+              : "Free"
+          }
           icon={getPlanIcon(subscription.plan)}
           iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
         />
         <StatCard
           title="Tokens Used"
-          value={`${((subscription.tokensUsed / (subscription.tokensAllocated || 1)) * 100).toFixed(1)}%`}
+          value={`${(
+            (subscription.tokensUsed / (subscription.tokensAllocated || 1)) *
+            100
+          ).toFixed(1)}%`}
           subtitle={`${subscription.tokensUsed?.toLocaleString()} / ${subscription.tokensAllocated?.toLocaleString()}`}
           icon={<Activity size={24} />}
           iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
@@ -225,39 +246,61 @@ const AdminUserDetails = () => {
             <CreditCard size={20} className="text-indigo-600" />
             Subscription Details
           </h2>
-          
+
           <div className="space-y-4">
             <div className="flex justify-between py-3 border-b border-gray-100 dark:border-zinc-800">
-              <span className="text-gray-500 dark:text-gray-400">Current Plan</span>
-              <span className="font-medium text-gray-900 dark:text-white capitalize">{subscription.plan || 'Free'}</span>
+              <span className="text-gray-500 dark:text-gray-400">
+                Current Plan
+              </span>
+              <span className="font-medium text-gray-900 dark:text-white capitalize">
+                {subscription.plan || "Free"}
+              </span>
             </div>
             <div className="flex justify-between py-3 border-b border-gray-100 dark:border-zinc-800">
               <span className="text-gray-500 dark:text-gray-400">Status</span>
-              <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
-                subscription.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-              }`}>
-                {subscription.status || 'Inactive'}
+              <span
+                className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                  subscription.status === "active"
+                    ? "bg-green-100 text-green-800"
+                    : "bg-gray-100 text-gray-800"
+                }`}
+              >
+                {subscription.status || "Inactive"}
               </span>
             </div>
             <div className="flex justify-between py-3 border-b border-gray-100 dark:border-zinc-800">
-              <span className="text-gray-500 dark:text-gray-400">Billing Cycle</span>
-              <span className="font-medium text-gray-900 dark:text-white capitalize">{subscription.billingCycle || 'Monthly'}</span>
-            </div>
-            <div className="flex justify-between py-3 border-b border-gray-100 dark:border-zinc-800">
-              <span className="text-gray-500 dark:text-gray-400">Subscribed At</span>
-              <span className="font-medium text-gray-900 dark:text-white">
-                {subscription.subscribedAt ? new Date(subscription.subscribedAt).toLocaleDateString() : 'N/A'}
+              <span className="text-gray-500 dark:text-gray-400">
+                Billing Cycle
+              </span>
+              <span className="font-medium text-gray-900 dark:text-white capitalize">
+                {subscription.billingCycle || "Monthly"}
               </span>
             </div>
             <div className="flex justify-between py-3 border-b border-gray-100 dark:border-zinc-800">
-              <span className="text-gray-500 dark:text-gray-400">Next Billing</span>
+              <span className="text-gray-500 dark:text-gray-400">
+                Subscribed At
+              </span>
               <span className="font-medium text-gray-900 dark:text-white">
-                {subscription.expiresAt ? new Date(subscription.expiresAt).toLocaleDateString() : 'N/A'}
+                {subscription.subscribedAt
+                  ? new Date(subscription.subscribedAt).toLocaleDateString()
+                  : "N/A"}
+              </span>
+            </div>
+            <div className="flex justify-between py-3 border-b border-gray-100 dark:border-zinc-800">
+              <span className="text-gray-500 dark:text-gray-400">
+                Next Billing
+              </span>
+              <span className="font-medium text-gray-900 dark:text-white">
+                {subscription.expiresAt
+                  ? new Date(subscription.expiresAt).toLocaleDateString()
+                  : "N/A"}
               </span>
             </div>
             <div className="flex justify-between py-3">
               <span className="text-gray-500 dark:text-gray-400">Amount</span>
-              <span className="font-medium text-gray-900 dark:text-white">₹{(subscription.amount || 0) / 100}</span>
+              <span className="font-medium text-gray-900 dark:text-white">
+                ₹{(subscription.amount || 0) / 100}
+              </span>
             </div>
           </div>
         </div>
@@ -283,13 +326,14 @@ const AdminUserDetails = () => {
                 </thead>
                 <tbody>
                   {paymentHistory.map((payment) => (
-                    <tr key={payment.id} className="bg-white border-b dark:bg-zinc-900 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50">
+                    <tr
+                      key={payment.id}
+                      className="bg-white border-b dark:bg-zinc-900 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50"
+                    >
                       <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
                         {formatDate(payment.date)}
                       </td>
-                      <td className="px-6 py-4 capitalize">
-                        {payment.plan}
-                      </td>
+                      <td className="px-6 py-4 capitalize">{payment.plan}</td>
                       <td className="px-6 py-4">
                         ₹{(payment.amount / 100).toFixed(2)}
                       </td>

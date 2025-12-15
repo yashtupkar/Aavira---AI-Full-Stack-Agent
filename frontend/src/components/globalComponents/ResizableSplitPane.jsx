@@ -118,7 +118,7 @@ const ResizableSplitPane = ({
       <div
         ref={dividerRef}
         onMouseDown={handleMouseDown}
-        className={`relative w-0.5 ml-2 cursor-col-resize rounded-full bg-gray-200 dark:bg-zinc-800 transition-all duration-200 ease-out group ${
+        className={`relative w-0.5  cursor-col-resize rounded-full bg-gray-200 dark:bg-zinc-800 transition-all duration-200 ease-out group ${
           isDragging
             ? "bg-blue-500 dark:bg-blue-500"
             : "hover:bg-blue-500/60 dark:hover:bg-blue-500/60"

@@ -291,10 +291,6 @@ router.post("/start-chat", async (req, res) => {
             (aiResponse.details && aiResponse.details.includes("401")) ||
             aiResponse.apiErrorDetails?.error?.code === 401
           ) {
-            console.log(
-              "Claude API authentication failed, falling back to Gemini:",
-              aiResponse.details
-            );
             aiResponse = await generateCodeFromGemini(prompt);
           } else {
             const funcError = new Error(aiResponse.details || aiResponse.error);
@@ -310,10 +306,6 @@ router.post("/start-chat", async (req, res) => {
           claudeError.message?.includes("401") ||
           claudeError.code === "HTTP_401"
         ) {
-          console.log(
-            "Claude API authentication failed, falling back to Gemini:",
-            claudeError.response?.error?.message || claudeError.message
-          );
           aiResponse = await generateCodeFromGemini(prompt);
         } else {
           throw claudeError;
@@ -326,12 +318,6 @@ router.post("/start-chat", async (req, res) => {
         throw aiError;
       }
     } catch (error) {
-      console.error("AI Service Error:", {
-        message: error.message,
-        stack: error.stack,
-        code: error.code || "UNKNOWN_AI_ERROR",
-        response: error.response?.error || error.response || error.details,
-      });
       aiError = error;
     }
 
@@ -424,12 +410,6 @@ router.post("/start-chat", async (req, res) => {
         : null,
     });
   } catch (error) {
-    console.error("Chat Endpoint Error:", {
-      name: error.name,
-      message: error.message,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-    });
-
     return res.status(error.name === "ValidationError" ? 400 : 500).json({
       success: false,
       error: "Internal server error",
@@ -504,10 +484,6 @@ router.post("/generate", async (req, res) => {
             (aiResponse.details && aiResponse.details.includes("401")) ||
             aiResponse.apiErrorDetails?.error?.code === 401
           ) {
-            console.log(
-              "Claude API authentication failed, falling back to Gemini:",
-              aiResponse.details
-            );
             aiResponse = await generateCodeFromGemini(prompt);
           } else {
             const funcError = new Error(aiResponse.details || aiResponse.error);
@@ -523,10 +499,6 @@ router.post("/generate", async (req, res) => {
           claudeError.message?.includes("401") ||
           claudeError.code === "HTTP_401"
         ) {
-          console.log(
-            "Claude API authentication failed, falling back to Gemini:",
-            claudeError.response?.error?.message || claudeError.message
-          );
           aiResponse = await generateCodeFromGemini(prompt);
         } else {
           throw claudeError;
@@ -539,12 +511,6 @@ router.post("/generate", async (req, res) => {
         throw aiError;
       }
     } catch (error) {
-      console.error("AI Service Error:", {
-        message: error.message,
-        stack: error.stack,
-        code: error.code || "UNKNOWN_AI_ERROR",
-        response: error.response?.error || error.response || error.details,
-      });
       aiError = error;
     }
 
@@ -637,12 +603,6 @@ router.post("/generate", async (req, res) => {
         : null,
     });
   } catch (error) {
-    console.error("Chat Endpoint Error:", {
-      name: error.name,
-      message: error.message,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-    });
-
     return res.status(error.name === "ValidationError" ? 400 : 500).json({
       success: false,
       error: "Internal server error",
@@ -654,7 +614,6 @@ router.post("/generate", async (req, res) => {
 
 // Create session for full stack generation with streaming
 router.post("/create-fullstack-session", async (req, res) => {
-  console.log("✅ create-fullstack-session route hit!");
   try {
     const {
       userId,
@@ -766,7 +725,7 @@ router.post("/create-fullstack-session", async (req, res) => {
       projectId: savedProject._id,
     });
   } catch (error) {
-    console.error("Error creating fullstack session:", error);
+    // Error creating fullstack session
     return res.status(500).json({
       success: false,
       error: "Internal server error",
@@ -864,7 +823,7 @@ async function updateProjectIncremental(sessionId, data) {
       new: true,
     });
   } catch (error) {
-    console.error("Error updating project incrementally:", error);
+    // Error updating project incrementally
     throw error;
   }
 }
@@ -971,7 +930,6 @@ router.post("/generate-code/stream", async (req, res) => {
               updates: streamedData.updates,
               response: streamedData.response,
             }).catch((err) => {
-              console.error("Error updating project in database:", err);
             });
           }
         },
@@ -1052,7 +1010,6 @@ router.post("/generate-code/stream", async (req, res) => {
               );
             }
           } catch (error) {
-            console.error("Error in final database update:", error);
           }
         }
       );
@@ -1065,7 +1022,7 @@ router.post("/generate-code/stream", async (req, res) => {
       });
       res.end();
     } catch (innerError) {
-      console.error("Error in streaming:", innerError);
+      // Error in streaming
       if (!res.headersSent) {
         sendEvent({
           type: "error",
@@ -1075,7 +1032,7 @@ router.post("/generate-code/stream", async (req, res) => {
       }
     }
   } catch (error) {
-    console.error("Error generating code:", error);
+    // Error generating code
     // Check if headers are already sent before trying to send error
     if (!res.headersSent) {
       return res.status(500).json({
@@ -1107,7 +1064,6 @@ router.post("/generate-code/stream", async (req, res) => {
         { new: true }
       );
     } catch (dbError) {
-      console.error("Error updating database with error:", dbError);
     }
 
     res.end();
@@ -1201,7 +1157,7 @@ router.post("/unified-agent", async (req, res) => {
             stage: "converting",
           });
         } catch (scrapeError) {
-          console.error("Error scraping website:", scrapeError);
+          // Error scraping website
           sendEvent({
             type: "error",
             message: `Failed to scrape website: ${scrapeError.message}`,
@@ -1330,7 +1286,6 @@ router.post("/unified-agent", async (req, res) => {
               updates: streamedData.updates,
               response: streamedData.response,
             }).catch((err) => {
-              console.error("Error updating project in database:", err);
             });
           }
         },
@@ -1513,7 +1468,6 @@ router.post("/unified-agent", async (req, res) => {
               );
             }
           } catch (error) {
-            console.error("Error in final database update:", error);
           }
         },
       });
@@ -1526,7 +1480,7 @@ router.post("/unified-agent", async (req, res) => {
       });
       res.end();
     } catch (innerError) {
-      console.error("Error in unified agent streaming:", innerError);
+      // Error in unified agent streaming
       if (!res.headersSent) {
         sendEvent({
           type: "error",
@@ -1536,7 +1490,7 @@ router.post("/unified-agent", async (req, res) => {
       }
     }
   } catch (error) {
-    console.error("Error in unified agent:", error);
+    // Error in unified agent
     // Check if headers are already sent before trying to send error
     if (!res.headersSent) {
       return res.status(500).json({
@@ -1572,7 +1526,7 @@ router.post("/unified-agent", async (req, res) => {
         );
       }
     } catch (dbError) {
-      console.error("Error updating database with error:", dbError);
+      // Error updating database with error
     }
 
     res.end();
@@ -1635,12 +1589,7 @@ router.post("/enhance-chat", async (req, res) => {
         throw new Error("AI response did not contain enhanced files");
       }
     } catch (error) {
-      console.error("AI Enhancement Error:", {
-        sessionId,
-        error: error.message,
-        code: error.code || "AI_ENHANCEMENT_FAILED",
-        stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-      });
+      // AI Enhancement Error
       aiError = error;
     }
 
@@ -1730,11 +1679,7 @@ router.post("/enhance-chat", async (req, res) => {
       }),
     });
   } catch (error) {
-    console.error("Enhance Chat Endpoint Error:", {
-      error: error.message,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-      timestamp: new Date().toISOString(),
-    });
+    // Enhance Chat Endpoint Error
 
     return res.status(500).json({
       success: false,
@@ -1760,7 +1705,7 @@ router.get("/chats/:sessionId", async (req, res) => {
 
     res.json({ messages: chat.messages });
   } catch (error) {
-    console.error("Error fetching chat history:", error);
+    // Error fetching chat history
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1836,7 +1781,7 @@ router.get("/chatHistory/:id", async (req, res) => {
 
     res.json(optimizedChats);
   } catch (error) {
-    console.error("Error fetching chat history:", error);
+    // Error fetching chat history
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1861,7 +1806,7 @@ router.get("/projects/:sessionId", async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error fetching project files:", error);
+    // Error fetching project files
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1873,7 +1818,7 @@ router.put("/projects/:sessionId", async (req, res) => {
     const { files, templateType, supabaseConfig } = req.body;
 
     // Validation - files is optional if only updating config
-    if (files !== undefined && (!Array.isArray(files))) {
+    if (files !== undefined && !Array.isArray(files)) {
       return res.status(400).json({
         success: false,
         message: "Files must be an array if provided",
@@ -2001,7 +1946,7 @@ router.put("/projects/:sessionId", async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error updating project:", error);
+    // Error updating project
     return res.status(500).json({
       success: false,
       message: "Server error while updating project",
@@ -2022,7 +1967,7 @@ router.get("/project/:id", async (req, res) => {
 
     res.json({ project });
   } catch (error) {
-    console.error("Error fetching project files:", error);
+    // Error fetching project files
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -2072,7 +2017,7 @@ router.delete("/delete-project/:id", async (req, res) => {
 
     res.json({ message: "Project and associated chat deleted successfully!" });
   } catch (error) {
-    console.error("Error deleting project:", error);
+    // Error deleting project
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -2099,7 +2044,7 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
 
     res.status(200).json(responseData);
   } catch (error) {
-    console.error("Error fetching project details:", error);
+    // Error fetching project details
     res.status(500).json({
       success: false,
       error: "Internal server error",
@@ -2363,6 +2308,21 @@ router.post("/chatResponse", async (req, res) => {
         },
       ]);
 
+      // Deduct tokens for non-streaming response
+      if (result.usage?.total_tokens) {
+        deductUserTokens(
+          userId,
+          tokenCheck.subscription,
+          result.usage.total_tokens,
+          {
+            model,
+            usage: result.usage,
+            requestType: "chat",
+            sessionId: chatSession._id,
+          }
+        );
+      }
+
       chatSession.updatedAt = new Date();
       await chatSession.save();
 
@@ -2373,7 +2333,7 @@ router.post("/chatResponse", async (req, res) => {
         usage: result.usage,
       });
     } catch (error) {
-      console.error("Chat error:", error);
+      // Chat error
       return res.status(500).json({ error: "Failed to generate response" });
     }
   }
@@ -2420,23 +2380,19 @@ router.post("/chatResponse", async (req, res) => {
         );
       } else if (parsed.type === "complete") {
         usageData = parsed.usage;
-        console.log("📊 STREAMING USAGE STATS:", {
-          model: usageData?.model || model,
-          prompt_tokens: usageData?.prompt_tokens || 0,
-          completion_tokens: usageData?.completion_tokens || 0,
-          total_tokens: usageData?.total_tokens || 0,
-          credit_cost: usageData?.credit_cost || 0,
-          timestamp: new Date().toISOString(),
-          user_prompt_length: prompt.length,
-          response_length: parsed.content?.length || 0,
-        });
+
 
         if (usageData?.total_tokens) {
           deductUserTokens(
             userId,
             tokenCheck.subscription,
             usageData.total_tokens,
-            { model, usage: usageData }
+            {
+              model,
+              usage: usageData,
+              requestType: "chat",
+              sessionId: chatSession._id,
+            }
           );
         }
 
@@ -2473,14 +2429,14 @@ router.post("/chatResponse", async (req, res) => {
     });
 
     streamResponse.on("error", (err) => {
-      console.error("Stream error:", err);
+      // Stream error
       res.write(
         `data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`
       );
       res.end();
     });
   } catch (err) {
-    console.error("Stream setup failed:", err);
+    // Stream setup failed
     res.status(500).json({ error: "Stream initialization failed" });
   }
 });
@@ -2494,7 +2450,7 @@ router.get("/chat-sessions/:sessionId", async (req, res) => {
     });
     res.json({ messages });
   } catch (error) {
-    console.error("Failed to load session:", error);
+    // Failed to load session
     res.status(500).json({ error: "Failed to load session" });
   }
 });
@@ -2508,7 +2464,7 @@ router.get("/chat-sessions/user/:userId", async (req, res) => {
     });
     res.json({ sessions });
   } catch (error) {
-    console.error("Failed to load user sessions:", error);
+    // Failed to load user sessions
     res.status(500).json({ error: "Failed to load user sessions" });
   }
 });
@@ -2527,7 +2483,7 @@ router.get("/fetch-all-projects", async (req, res) => {
 
     res.json({ projects });
   } catch (error) {
-    console.error("Error fetching all projects:", error);
+    // Error fetching all projects
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -2582,7 +2538,7 @@ router.delete("/delete-project-by-session/:sessionId", async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error deleting project:", error);
+    // Error deleting project
     res.status(500).json({
       success: false,
       error: "Internal Server Error",
@@ -2729,9 +2685,7 @@ router.delete("/bulk-delete-projects", async (req, res) => {
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
-
-    console.error("Error bulk deleting projects:", error);
-
+    // Error bulk deleting projects
     res.status(500).json({
       success: false,
       error: "Internal Server Error",

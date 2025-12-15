@@ -87,9 +87,9 @@ export default function OpenRouterDashboard() {
   }, []);
 
   const OverviewTab = () => (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="flex items-center flex-wrap gap-4">
         <StatCard
           icon={<Wallet size={24} />}
           title="Current Balance"
@@ -122,12 +122,12 @@ export default function OpenRouterDashboard() {
 
       {/* Account Info Card */}
       {activitiesData && (
-        <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-zinc-800">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+        <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-zinc-800">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <Info className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             Account Information
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <div className="text-sm text-gray-500 dark:text-gray-400">
                 Account Label
@@ -170,8 +170,8 @@ export default function OpenRouterDashboard() {
 
       {/* Usage Breakdown */}
       {activitiesData?.activities?.recentUsage && (
-        <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-zinc-800">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+        <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-zinc-800">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             Usage Breakdown
           </h3>
@@ -217,8 +217,8 @@ export default function OpenRouterDashboard() {
 
       {/* Quick Stats */}
       {activitiesData?.statistics && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-indigo-50 dark:bg-indigo-500/5 rounded-xl p-6 border border-indigo-100 dark:border-indigo-500/10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-indigo-50 dark:bg-indigo-500/5 rounded-xl p-4 border border-indigo-100 dark:border-indigo-500/10">
             <div className="text-sm font-medium text-indigo-600 dark:text-indigo-400 mb-2">
               Usage Percentage
             </div>
@@ -229,7 +229,7 @@ export default function OpenRouterDashboard() {
               of total credits added
             </div>
           </div>
-          <div className="bg-emerald-50 dark:bg-emerald-500/5 rounded-xl p-6 border border-emerald-100 dark:border-emerald-500/10">
+          <div className="bg-emerald-50 dark:bg-emerald-500/5 rounded-xl p-4 border border-emerald-100 dark:border-emerald-500/10">
             <div className="text-sm font-medium text-emerald-600 dark:text-emerald-400 mb-2">
               Total Added
             </div>
@@ -240,7 +240,7 @@ export default function OpenRouterDashboard() {
               lifetime credits purchased
             </div>
           </div>
-          <div className="bg-amber-50 dark:bg-amber-500/5 rounded-xl p-6 border border-amber-100 dark:border-amber-500/10">
+          <div className="bg-amber-50 dark:bg-amber-500/5 rounded-xl p-4 border border-amber-100 dark:border-amber-500/10">
             <div className="text-sm font-medium text-amber-600 dark:text-amber-400 mb-2">
               Daily Average
             </div>
@@ -257,11 +257,11 @@ export default function OpenRouterDashboard() {
   );
 
   const ActivitiesTab = () => (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Credit History */}
       {activitiesData?.activities?.creditHistory && (
-        <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-zinc-800">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+        <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-zinc-800">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             Credit History
           </h3>
@@ -301,12 +301,12 @@ export default function OpenRouterDashboard() {
   );
 
   const AnalyticsTab = () => (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {analyticsData && (
         <>
           {/* Projections */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-zinc-800">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-zinc-800">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <Zap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               Usage Projections
             </h3>
@@ -347,8 +347,8 @@ export default function OpenRouterDashboard() {
           </div>
 
           {/* Recommendations */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-zinc-800">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-zinc-800">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <AlertCircle className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               Recommendations
             </h3>
@@ -402,7 +402,7 @@ export default function OpenRouterDashboard() {
       }
     >
       {/* Tabs */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-1 mb-6 inline-flex shadow-sm">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-1 mb-4 inline-flex shadow-sm">
          {["overview", "activities", "analytics"].map((tab) => (
             <button
                key={tab}

@@ -154,7 +154,12 @@ router.post("/search", async (req, res) => {
         userId,
         tokenCheck.subscription,
         result.results.usage.total_tokens,
-        { model: result.results.model, usage: result.results.usage }
+        { 
+          model: result.results.model, 
+          usage: result.results.usage,
+          requestType: "other",
+          sessionId: chatSession._id 
+        }
       );
     }
 
