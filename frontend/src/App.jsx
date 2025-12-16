@@ -58,6 +58,7 @@ import StreamingCodeGenerator from "./pages/StreamingCodeGemerator";
 import InviteAccept from "./pages/InviteAccept";
 import PaymentSuccessPopup from "./components/globalComponents/PaymentSuccessPopup";
 import SettingsPage from "./pages/SettingsPage";
+import WebContainerPlayground from "./pages/webcontainer";
 
 const App = () => {
   return (
@@ -132,6 +133,7 @@ const AppContent = () => {
         <Route path="/checkout" element={<PaymentCheckoutPage />} />
         <Route path="/join-waitlist" element={<JoinWaitListPage />} />
         <Route path="/enterprise" element={<EnterpriseContact />} />
+        <Route path="/webcontainer" element={<WebContainerPlayground />} />
         {/* For testing */}
         <Route path="/generator" element={<StreamingCodeGenerator />} />
         <Route path="/admin" element={<AdminLayout />}>
