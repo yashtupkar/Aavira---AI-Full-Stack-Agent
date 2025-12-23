@@ -18,7 +18,7 @@ import {
   ArrowUpRight,
   Clock,
   AlertTriangle,
-  CreditCard
+  CreditCard,
 } from "lucide-react";
 import StatCard from "../../components/AdminComponents/StatCard";
 import AdminPageLayout from "../../components/AdminComponents/AdminPageLayout";
@@ -52,6 +52,7 @@ ChartJS.register(
 
 import axios from "axios";
 import ModelUsageGraph from "../../components/AdminComponents/ModelUsageGraph";
+import ServiceHealthWidget from "../../components/AdminComponents/ServiceHealth/ServiceHealthWidget";
 import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 
@@ -66,33 +67,32 @@ const AdminDashboard = () => {
 
   const fetchDashboardData = async () => {
     try {
-        setLoading(true);
-        const [tokenRes, dashboardRes] = await Promise.all([
-            axios.get(`${apiURL}/api/admin/token-usage/stats`, {
-                headers: { Authorization: `Bearer ${token}` },
-            }),
-            axios.get(`${apiURL}/api/admin/dashboard/stats`, {
-                headers: { Authorization: `Bearer ${token}` },
-            })
-        ]);
+      setLoading(true);
+      const [tokenRes, dashboardRes] = await Promise.all([
+        axios.get(`${apiURL}/api/admin/token-usage/stats`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${apiURL}/api/admin/dashboard/stats`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
 
-        if (tokenRes.data.success) {
-            setTokenStats(tokenRes.data.data);
-        }
-        if (dashboardRes.data.success) {
-            setDashboardData(dashboardRes.data.data);
-        }
+      if (tokenRes.data.success) {
+        setTokenStats(tokenRes.data.data);
+      }
+      if (dashboardRes.data.success) {
+        setDashboardData(dashboardRes.data.data);
+      }
     } catch (error) {
-        console.error("Error fetching dashboard data:", error);
+      console.error("Error fetching dashboard data:", error);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchDashboardData();
   }, [apiURL, token]);
-
 
   // Prepare Traffic Data
   const trafficData = {
@@ -112,7 +112,7 @@ const AdminDashboard = () => {
       },
     ],
   };
-  
+
   // Prepare Revenue Data
   const revenueData = {
     labels: dashboardData?.charts?.revenue?.labels || [],
@@ -133,26 +133,29 @@ const AdminDashboard = () => {
   };
 
   // Prepare Subscription Data
-  const subDataRaw = dashboardData?.charts?.subscriptions || { free: 0, starter: 0, business: 0, enterprise: 0 };
-  const subscriptionData = {
-      labels: Object.keys(subDataRaw).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
-      datasets: [
-          {
-              data: Object.values(subDataRaw),
-              backgroundColor: [
-                  "#94a3b8", // Free - Gray
-                  "#6366f1", // Starter - Indigo
-                  "#f59e0b", // Business - Amber
-                  "#ec4899", // Enterprise - Pink
-              ],
-              borderWidth: 0,
-          }
-      ]
+  const subDataRaw = dashboardData?.charts?.subscriptions || {
+    free: 0,
+    starter: 0,
+    business: 0,
+    enterprise: 0,
   };
-
-
-
-
+  const subscriptionData = {
+    labels: Object.keys(subDataRaw).map(
+      (k) => k.charAt(0).toUpperCase() + k.slice(1)
+    ),
+    datasets: [
+      {
+        data: Object.values(subDataRaw),
+        backgroundColor: [
+          "#94a3b8", // Free - Gray
+          "#6366f1", // Starter - Indigo
+          "#f59e0b", // Business - Amber
+          "#ec4899", // Enterprise - Pink
+        ],
+        borderWidth: 0,
+      },
+    ],
+  };
 
   const chartOptions = {
     responsive: true,
@@ -185,7 +188,10 @@ const AdminDashboard = () => {
       },
       y: {
         grid: { color: "rgba(0, 0, 0, 0.05)", drawBorder: false },
-        ticks: { font: { size: 11, family: "'Inter', sans-serif" }, padding: 10 },
+        ticks: {
+          font: { size: 11, family: "'Inter', sans-serif" },
+          padding: 10,
+        },
       },
     },
   };
@@ -196,9 +202,10 @@ const AdminDashboard = () => {
       subtitle="Here's what's happening with your platform today."
       actions={
         <div className="flex gap-3">
-          <button 
-           onClick={fetchDashboardData}
-           className="p-2 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shadow-sm">
+          <button
+            onClick={fetchDashboardData}
+            className="p-2 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shadow-sm"
+          >
             <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
           </button>
         </div>
@@ -209,40 +216,57 @@ const AdminDashboard = () => {
         <StatCard
           icon={<Users size={24} />}
           title="Total Users"
-          value={dashboardData?.cards?.totalUsers?.value?.toLocaleString() || "0"}
-          change={`+${dashboardData?.cards?.totalUsers?.change || 0} this month`}
+          value={
+            dashboardData?.cards?.totalUsers?.value?.toLocaleString() || "0"
+          }
+          change={`+${
+            dashboardData?.cards?.totalUsers?.change || 0
+          } this month`}
           isPositive={true}
         />
         <StatCard
           icon={<FileText size={24} />}
           title="Total Projects"
-          value={dashboardData?.cards?.totalProjects?.value?.toLocaleString() || "0"}
-          change={`+${dashboardData?.cards?.totalProjects?.change || 0} this month`}
+          value={
+            dashboardData?.cards?.totalProjects?.value?.toLocaleString() || "0"
+          }
+          change={`+${
+            dashboardData?.cards?.totalProjects?.change || 0
+          } this month`}
           isPositive={true}
         />
         <StatCard
           icon={<Cpu size={24} />}
           title="Tokens Used (Today)"
-          value={dashboardData?.cards?.tokensUsedToday?.value?.toLocaleString() || "0"}
+          value={
+            dashboardData?.cards?.tokensUsedToday?.value?.toLocaleString() ||
+            "0"
+          }
           change="Daily Usage"
           isPositive={true} // Neutral/Informational
         />
         <StatCard
-            icon={<Cpu size={24} />}
-            title="Active Subscriptions"
-            value={dashboardData?.cards?.subscriptions?.total?.toLocaleString() || "0"}
-            change="Paid Users"
-            isPositive={true}
+          icon={<Cpu size={24} />}
+          title="Active Subscriptions"
+          value={
+            dashboardData?.cards?.subscriptions?.total?.toLocaleString() || "0"
+          }
+          change="Paid Users"
+          isPositive={true}
         />
-         <StatCard
-          icon={<ActivityIcon value={dashboardData?.cards?.activeUsers?.value} />}
+        <StatCard
+          icon={
+            <ActivityIcon value={dashboardData?.cards?.activeUsers?.value} />
+          }
           title="Active Users (7d)"
-          value={dashboardData?.cards?.activeUsers?.value?.toLocaleString() || "0"}
+          value={
+            dashboardData?.cards?.activeUsers?.value?.toLocaleString() || "0"
+          }
           change="Unique users"
           isPositive={true}
         />
       </div>
-       {/* Quick Actions */}
+      {/* Quick Actions */}
       <motion.div
         className="rounded-xl p-4 mt-4"
         initial={{ opacity: 0, y: 20 }}
@@ -258,8 +282,9 @@ const AdminDashboard = () => {
               icon: CreditCard,
               label: "Refunds",
               link: "/admin/payments",
-              color: "text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400",
-              badge: dashboardData?.cards?.pendingRefunds?.value
+              color:
+                "text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400",
+              badge: dashboardData?.cards?.pendingRefunds?.value,
             },
             {
               icon: Users,
@@ -288,44 +313,40 @@ const AdminDashboard = () => {
           ].map((action, index) => (
             <button
               key={index}
-              onClick={() => action.link && (window.location.href = action.link)}
+              onClick={() =>
+                action.link && (window.location.href = action.link)
+              }
               className="flex flex-col items-center justify-center py-2 px-4 rounded-lg bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 transition-all group border border-transparent hover:border-gray-200 dark:hover:border-zinc-700 relative"
             >
               {action.badge > 0 && (
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-white dark:ring-zinc-900">
-                    {action.badge}
-                  </span>
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-white dark:ring-zinc-900">
+                  {action.badge}
+                </span>
               )}
-              
+
               <div className="flex items-center gap-2 justify-center">
-              <action.icon size={14} />
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                {action.label}
-              </span>
+                <action.icon size={14} />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {action.label}
+                </span>
               </div>
             </button>
           ))}
         </div>
       </motion.div>
 
-
-
       {/* Main Analytics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mt-4">
-
-         {/* Model Usage Graph */}
+        {/* Model Usage Graph */}
         <motion.div
           className=" lg:col-span-2 "
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-             <ModelUsageGraph stats={tokenStats} loading={loading} />
+          <ModelUsageGraph stats={tokenStats} loading={loading} />
         </motion.div>
 
-        
-
-        
         {/* Traffic/User Growth Chart */}
         <motion.div
           className=" bg-white h-fit dark:bg-zinc-900 rounded-xl p-4 border border-gray-200 dark:border-zinc-800 shadow-sm"
@@ -342,67 +363,47 @@ const AdminDashboard = () => {
             <Line data={trafficData} options={chartOptions} />
           </div>
         </motion.div>
-
-       
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-          <motion.div
-           className="bg-white dark:bg-zinc-900 rounded-xl p-4 border border-gray-200 dark:border-zinc-800 shadow-sm"
-           initial={{ opacity: 0, y: 20 }}
-           animate={{ opacity: 1, y: 0 }}
-           transition={{ delay: 0.4 }}
-         >
-           <div className="flex justify-between items-center mb-4">
-             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-               Recent Admin Activities
-             </h2>
-           </div>
-           <div className="space-y-4 max-h-[300px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-zinc-700">
-             {dashboardData?.recentActivities?.map((activity, index) => (
-               <div key={index} className="flex items-start gap-4">
-                 <div className={`p-2 rounded-lg 
-                     ${activity.type === 'admin_action' ? 'text-orange-600 bg-orange-50 dark:bg-orange-500/10' : 'text-gray-600 bg-gray-50'}
-                 `}>
-                   {activity.type === 'admin_action' ? <Settings size={16} /> : <Users size={16} />}
-                 </div>
-                 <div className="flex-1 min-w-0">
-                   <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                     {activity.title}
-                   </p>
-                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                     {activity.description}
-                   </p>
-                 </div>
-                 <span className="text-xs text-gray-400 whitespace-nowrap">
-                    {format(new Date(activity.time), "MMM d, HH:mm")}
-                 </span>
-               </div>
-             ))}
-             {(!dashboardData?.recentActivities || dashboardData.recentActivities.length === 0) && (
-                 <p className="text-sm text-gray-500 text-center py-4">No recent activities found.</p>
-             )}
-           </div>
-         </motion.div>
+        
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="col-span-1"
+        >
+          <ServiceHealthWidget />
+        </motion.div>
       </div>
-
-
-
-
-      
-
-
-     
     </AdminPageLayout>
   );
 };
 
 const ActivityIcon = ({ value }) => {
-    return <Users size={24} />
-}
+  return <Users size={24} />;
+};
 
 const IndianRupeeSymbol = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-indian-rupee"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5-10"/><path d="M6 13h3"/><path d="M9 13c6.627 0 12 5.373 12 12"/></svg>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="lucide lucide-indian-rupee"
+  >
+    <path d="M6 3h12" />
+    <path d="M6 8h12" />
+    <path d="m6 13 8.5-10" />
+    <path d="M6 13h3" />
+    <path d="M9 13c6.627 0 12 5.373 12 12" />
+  </svg>
 );
 
 export default AdminDashboard;

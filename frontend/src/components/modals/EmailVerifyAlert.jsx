@@ -14,11 +14,13 @@ const EmailVerifyAlert = () => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const userId = user?._id;
+
+      if (!userId) return;
+
       const { data } = await axios.post(`${apiURL}/auth/user`, { userId });
 
       if (data) {
         setUser(data.user);
-      
       } else {
         console.log("Error");
       }
@@ -35,6 +37,12 @@ const EmailVerifyAlert = () => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const userId = user?._id;
+
+      if (!userId) {
+        toast.error("User not found. Please login again.");
+        return;
+      }
+
       const { data } = await axios.post(
         `${apiURL}/auth/send-verification-otp`,
         { userId }

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { 
-  CreditCard, 
-  DollarSign, 
-  TrendingUp, 
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import {
+  CreditCard,
+  DollarSign,
+  TrendingUp,
   Calendar,
   Search,
   Filter,
@@ -21,25 +21,25 @@ import {
   ChevronRight,
   BarChart2,
   RefreshCw,
-  Gem
-} from 'lucide-react';
+  Gem,
+} from "lucide-react";
 
-import UserGrowthChart from '../../components/AdminComponents/UserGrowthChart';
-import PlanUsageChart from '../../components/AdminComponents/PlanUsageChart';
-import SubscriptionUsageChart from '../../components/AdminComponents/SubscriptionUsageChart';
-import RevenueGrowthChart from '../../components/AdminComponents/RevenueGrowthChart';
-import CustomAvatar from '../../components/globalComponents/CustomAvatar';
-import AdminPageLayout from '../../components/AdminComponents/AdminPageLayout';
-import StatCard from '../../components/AdminComponents/StatCard';
-import SubscriptionUpdateModal from '../../components/AdminComponents/modals/SubscriptionUpdateModal';
+import UserGrowthChart from "../../components/AdminComponents/UserGrowthChart";
+import PlanUsageChart from "../../components/AdminComponents/PlanUsageChart";
+import SubscriptionUsageChart from "../../components/AdminComponents/SubscriptionUsageChart";
+import RevenueGrowthChart from "../../components/AdminComponents/RevenueGrowthChart";
+import CustomAvatar from "../../components/globalComponents/CustomAvatar";
+import AdminPageLayout from "../../components/AdminComponents/AdminPageLayout";
+import StatCard from "../../components/AdminComponents/StatCard";
+import SubscriptionUpdateModal from "../../components/AdminComponents/modals/SubscriptionUpdateModal";
 
 const SubscriptionManagement = () => {
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('All');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'card'
+  const [viewMode, setViewMode] = useState("table"); // 'table' or 'card'
   const [selectedSubscription, setSelectedSubscription] = useState(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -51,189 +51,189 @@ const SubscriptionManagement = () => {
   const [allTimeRevenue, setAllTimeRevenue] = useState(0);
 
   const apiURL = import.meta.env.VITE_BASE_URL;
-//   const fetchSubscriptions = async () => {
-//     try {
-//       setIsRefreshing(true);
-//       setError(null);
-//       setLoading(true);
-      
-//       const token = localStorage.getItem("token");
-//       const config = token ? {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       } : {};
-      
-//       const response = await axios.get(`${apiURL}/api/subscription/all`, config);
-      
-//       // Handle different response structures
-//       let subscriptionData = [];
-//       if (response.data) {
-//         if (Array.isArray(response.data)) {
-//           subscriptionData = response.data;
-//         } else if (response.data.subscriptions && Array.isArray(response.data.subscriptions)) {
-//           subscriptionData = response.data.subscriptions;
-//         } else if (response.data.data && Array.isArray(response.data.data)) {
-//           subscriptionData = response.data.data;
-//         } else if (response.data.success && Array.isArray(response.data.data)) {
-//           subscriptionData = response.data.data;
-//         }
-//       }
-      
-//       console.log("Subscription data received:", subscriptionData);
-      
-//       const formattedData = subscriptionData.map((sub) => {
-//         const userId = sub.userId._id;
-//         const userName = userId?.name || sub.userName || "Unknown User";
-//         const userEmail = userId?.email || sub.userEmail || "No Email";
-//         const userAvatar = userId?.avatar || null;
-        
-//         // Ensure tokensAllocated is at least 1 to avoid division by zero
-//         const tokensAllocated = sub.tokensAllocated || 1;
-//         const tokensUsed = sub.tokensUsed || 0;
-        
-//         return {
-//           id: sub._id || sub.id,
-//           user: userName,
-//           email: userEmail,
-//           userId: userId,
-//           tokensAllocated: tokensAllocated,
-//           tokensUsed: tokensUsed,
-//           plan: sub.plan || "free",
-//           status: sub.status || "active",
-//           amount: parseFloat(sub.amount || 0) / 100,
-//           billingCycle: sub.billingCycle || "monthly",
-//           nextBilling: sub.nextBilling || sub.expiresAt || new Date().toISOString().split("T")[0],
-//           subscribedAt: sub.subscribedAt || new Date().toISOString(),          lastPayment: sub.lastPayment || null,
-//         };
-//       });
-      
-//       setSubscriptions(formattedData);
-//       setError(null);
-//     } catch (err) {
-//       console.error("Error fetching subscriptions:", err);
-//       const errorMessage = err.response?.data?.message || err.message || 'Failed to fetch subscriptions';
-//       setError(`Failed to fetch subscriptions: ${errorMessage}`);
-//       setSubscriptions([]);
-//     } finally {
-//       setIsRefreshing(false);
-//       setLoading(false);
-//     }
-//   };
+  //   const fetchSubscriptions = async () => {
+  //     try {
+  //       setIsRefreshing(true);
+  //       setError(null);
+  //       setLoading(true);
 
-   const fetchSubscriptions = async () => {
-  try {
-    setIsRefreshing(true);
-    setError(null);
-    setLoading(true);
+  //       const token = localStorage.getItem("token");
+  //       const config = token ? {
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       } : {};
 
-    const token = localStorage.getItem("token");
+  //       const response = await axios.get(`${apiURL}/api/subscription/all`, config);
 
-    const config = token
-      ? {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      : {};
+  //       // Handle different response structures
+  //       let subscriptionData = [];
+  //       if (response.data) {
+  //         if (Array.isArray(response.data)) {
+  //           subscriptionData = response.data;
+  //         } else if (response.data.subscriptions && Array.isArray(response.data.subscriptions)) {
+  //           subscriptionData = response.data.subscriptions;
+  //         } else if (response.data.data && Array.isArray(response.data.data)) {
+  //           subscriptionData = response.data.data;
+  //         } else if (response.data.success && Array.isArray(response.data.data)) {
+  //           subscriptionData = response.data.data;
+  //         }
+  //       }
 
-    const response = await axios.get(`${apiURL}/api/subscription/all`, config);
+  //       console.log("Subscription data received:", subscriptionData);
 
-    // Our backend always returns: { success, data, count }
-    const subscriptionData = Array.isArray(response.data?.data)
-      ? response.data.data
-      : [];
+  //       const formattedData = subscriptionData.map((sub) => {
+  //         const userId = sub.userId._id;
+  //         const userName = userId?.name || sub.userName || "Unknown User";
+  //         const userEmail = userId?.email || sub.userEmail || "No Email";
+  //         const userAvatar = userId?.avatar || null;
 
-    console.log("Subscription data received:", subscriptionData);
+  //         // Ensure tokensAllocated is at least 1 to avoid division by zero
+  //         const tokensAllocated = sub.tokensAllocated || 1;
+  //         const tokensUsed = sub.tokensUsed || 0;
 
-    const formattedData = subscriptionData.map((sub) => {
-      // sub.userId is populated object: { _id, name, email, avatar? }
-      const userObj =
-        sub.userId && typeof sub.userId === "object" ? sub.userId : {};
+  //         return {
+  //           id: sub._id || sub.id,
+  //           user: userName,
+  //           email: userEmail,
+  //           userId: userId,
+  //           tokensAllocated: tokensAllocated,
+  //           tokensUsed: tokensUsed,
+  //           plan: sub.plan || "free",
+  //           status: sub.status || "active",
+  //           amount: parseFloat(sub.amount || 0) / 100,
+  //           billingCycle: sub.billingCycle || "monthly",
+  //           nextBilling: sub.nextBilling || sub.expiresAt || new Date().toISOString().split("T")[0],
+  //           subscribedAt: sub.subscribedAt || new Date().toISOString(),          lastPayment: sub.lastPayment || null,
+  //         };
+  //       });
 
-      const userId = userObj._id || sub.userId || sub.user_id;
-      const userName = userObj.name || sub.userName || "Unknown User";
-      const userEmail = userObj.email || sub.userEmail || "No Email";
-      const userAvatar = userObj.avatar || sub.userAvatar || null;
+  //       setSubscriptions(formattedData);
+  //       setError(null);
+  //     } catch (err) {
+  //       console.error("Error fetching subscriptions:", err);
+  //       const errorMessage = err.response?.data?.message || err.message || 'Failed to fetch subscriptions';
+  //       setError(`Failed to fetch subscriptions: ${errorMessage}`);
+  //       setSubscriptions([]);
+  //     } finally {
+  //       setIsRefreshing(false);
+  //       setLoading(false);
+  //     }
+  //   };
 
-      const tokensAllocated = Number(sub.tokensAllocated) || 1; // avoid 0
-      const tokensUsed = Number(sub.tokensUsed) || 0;
-
-      return {
-        id: sub._id || sub.id,
-        user: userName,
-        email: userEmail,
-        userId: userId,
-        avatar: userAvatar,
-
-        tokensAllocated,
-        tokensUsed,
-
-        plan: sub.plan || "free",
-        status: sub.status || "active",
-
-        // ⚠️ Choose ONE of these based on how you store amount:
-
-        // 1) If DB stores amount in RUPEES (e.g. 2331.68):
-        amount:  parseFloat(sub.amount || 0) / 100,
-
-        // 2) If DB stores amount in PAISE (e.g. 233168) → comment above line and use:
-        // amount: (Number(sub.amount) || 0) / 100,
-
-        billingCycle: sub.billingCycle || "monthly",
-        nextBilling:
-          sub.nextBilling ||
-          sub.expiresAt ||
-          null,
-        subscribedAt: sub.subscribedAt || null,
-        lastPayment: sub.lastPayment || null,
-      };
-    });
-
-    setSubscriptions(formattedData);
+  const fetchSubscriptions = async () => {
     try {
-      const token2 = localStorage.getItem("token");
-      if (token2) {
-        const uniqueUserIds = Array.from(
-          new Set(
-            formattedData
-              .map((s) => s.userId)
-              .filter((id) => Boolean(id))
-          )
-        );
-        const calls = uniqueUserIds.map((uid) =>
-          axios
-            .get(`${apiURL}/api/subscription/user/${uid}/payment-history`, {
-              headers: { Authorization: `Bearer ${token2}` },
-            })
-            .then((res) => (Array.isArray(res.data?.data) ? res.data.data : []))
-            .catch(() => [])
-        );
-        const histories = await Promise.all(calls);
-        const totalPaise = histories
-          .flat()
-          .reduce((sum, item) => sum + (Number(item?.amount) || 0), 0);
-        setAllTimeRevenue(totalPaise / 100);
-      } else {
+      setIsRefreshing(true);
+      setError(null);
+      setLoading(true);
+
+      const token = localStorage.getItem("token");
+
+      const config = token
+        ? {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        : {};
+
+      const response = await axios.get(
+        `${apiURL}/api/subscription/all`,
+        config
+      );
+
+      // Our backend always returns: { success, data, count }
+      const subscriptionData = Array.isArray(response.data?.data)
+        ? response.data.data
+        : [];
+
+      console.log("Subscription data received:", subscriptionData);
+
+      const formattedData = subscriptionData.map((sub) => {
+        // sub.userId is populated object: { _id, name, email, avatar? }
+        const userObj =
+          sub.userId && typeof sub.userId === "object" ? sub.userId : {};
+
+        const userId = userObj._id || sub.userId || sub.user_id;
+        const userName = userObj.name || sub.userName || "Unknown User";
+        const userEmail = userObj.email || sub.userEmail || "No Email";
+        const userAvatar = userObj.avatar || sub.userAvatar || null;
+
+        const tokensAllocated = Number(sub.tokensAllocated) || 1; // avoid 0
+        const tokensUsed = Number(sub.tokensUsed) || 0;
+
+        return {
+          id: sub._id || sub.id,
+          user: userName,
+          email: userEmail,
+          userId: userId,
+          avatar: userAvatar,
+
+          tokensAllocated,
+          tokensUsed,
+
+          plan: sub.plan || "free",
+          status: sub.status || "active",
+
+          // ⚠️ Choose ONE of these based on how you store amount:
+
+          // 1) If DB stores amount in RUPEES (e.g. 2331.68):
+          amount: parseFloat(sub.amount || 0) / 100,
+
+          // 2) If DB stores amount in PAISE (e.g. 233168) → comment above line and use:
+          // amount: (Number(sub.amount) || 0) / 100,
+
+          billingCycle: sub.billingCycle || "monthly",
+          nextBilling: sub.nextBilling || sub.expiresAt || null,
+          subscribedAt: sub.subscribedAt || null,
+          lastPayment: sub.lastPayment || null,
+        };
+      });
+
+      setSubscriptions(formattedData);
+      try {
+        const token2 = localStorage.getItem("token");
+        if (token2) {
+          const uniqueUserIds = Array.from(
+            new Set(
+              formattedData.map((s) => s.userId).filter((id) => Boolean(id))
+            )
+          );
+          const calls = uniqueUserIds.map((uid) =>
+            axios
+              .get(`${apiURL}/api/subscription/user/${uid}/payment-history`, {
+                headers: { Authorization: `Bearer ${token2}` },
+              })
+              .then((res) =>
+                Array.isArray(res.data?.data) ? res.data.data : []
+              )
+              .catch(() => [])
+          );
+          const histories = await Promise.all(calls);
+          const totalPaise = histories
+            .flat()
+            .reduce((sum, item) => sum + (Number(item?.amount) || 0), 0);
+          setAllTimeRevenue(totalPaise / 100);
+        } else {
+          setAllTimeRevenue(0);
+        }
+      } catch {
         setAllTimeRevenue(0);
       }
-    } catch {
-      setAllTimeRevenue(0);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching subscriptions:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch subscriptions";
+      setError(`Failed to fetch subscriptions: ${errorMessage}`);
+      setSubscriptions([]);
+    } finally {
+      setIsRefreshing(false);
+      setLoading(false);
     }
-    setError(null);
-  } catch (err) {
-    console.error("Error fetching subscriptions:", err);
-    const errorMessage =
-      err.response?.data?.message ||
-      err.message ||
-      "Failed to fetch subscriptions";
-    setError(`Failed to fetch subscriptions: ${errorMessage}`);
-    setSubscriptions([]);
-  } finally {
-    setIsRefreshing(false);
-    setLoading(false);
-  }
-};
+  };
 
   useEffect(() => {
     fetchSubscriptions();
@@ -249,23 +249,30 @@ const SubscriptionManagement = () => {
   };
 
   const handleDeleteSubscription = async (subscriptionId) => {
-    if (!window.confirm('Are you sure you want to delete this subscription?')) return;
-    
+    if (!window.confirm("Are you sure you want to delete this subscription?"))
+      return;
+
     try {
       const token = localStorage.getItem("token");
       if (!token) {
-        setError('Authentication required. Please log in.');
+        setError("Authentication required. Please log in.");
         return;
       }
-      
-      await axios.delete(`${apiURL}/api/subscription/delete/${subscriptionId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+
+      await axios.delete(
+        `${apiURL}/api/subscription/delete/${subscriptionId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       fetchSubscriptions(); // Refresh the list
     } catch (err) {
-      const errorMessage = err.response?.data?.message || err.message || 'Failed to delete subscription';
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to delete subscription";
       setError(`Failed to delete subscription: ${errorMessage}`);
     }
   };
@@ -273,40 +280,41 @@ const SubscriptionManagement = () => {
   // Mock data for development - remove when API is ready
   const mockSubscriptions = [
     {
-      id: 'sub_001',
-      user: 'Sarah Johnson',
-      email: 'sarah.johnson@email.com',
-      plan: 'Pro',
-      status: 'Active',
+      id: "sub_001",
+      user: "Sarah Johnson",
+      email: "sarah.johnson@email.com",
+      plan: "Pro",
+      status: "Active",
       amount: 29.99,
-      billingCycle: 'Monthly',
-      nextBilling: '2024-03-15',
-      subscribedAt: '2024-01-15',
-      paymentMethod: 'visa',
-      lastPayment: '2024-02-15',
-      usage: 85
+      billingCycle: "Monthly",
+      nextBilling: "2024-03-15",
+      subscribedAt: "2024-01-15",
+      paymentMethod: "visa",
+      lastPayment: "2024-02-15",
+      usage: 85,
     },
     {
-      id: 'sub_002',
-      user: 'Mike Chen',
-      email: 'mike.chen@email.com',
-      plan: 'Enterprise',
-      status: 'Active',
+      id: "sub_002",
+      user: "Mike Chen",
+      email: "mike.chen@email.com",
+      plan: "Enterprise",
+      status: "Active",
       amount: 499.99,
-      billingCycle: 'Yearly',
-      nextBilling: '2024-11-20',
-      subscribedAt: '2023-11-20',
-      paymentMethod: 'mastercard',
-      lastPayment: '2023-11-20',
-      usage: 42
+      billingCycle: "Yearly",
+      nextBilling: "2024-11-20",
+      subscribedAt: "2023-11-20",
+      paymentMethod: "mastercard",
+      lastPayment: "2023-11-20",
+      usage: 42,
     },
-];
+  ];
 
   // Filter subscriptions based on search and status
   // Use real data in production, mock data only in development
-  const isDevelopment = !apiURL || apiURL.includes('localhost');
-  const currentData = isDevelopment && loading ? mockSubscriptions : (subscriptions || []);
-  const filteredSubscriptions = currentData.filter(sub => {
+  const isDevelopment = !apiURL || apiURL.includes("localhost");
+  const currentData =
+    isDevelopment && loading ? mockSubscriptions : subscriptions || [];
+  const filteredSubscriptions = currentData.filter((sub) => {
     if (!sub) return false;
     const matchesSearch =
       (sub.user?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -314,23 +322,27 @@ const SubscriptionManagement = () => {
         sub.plan?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         sub.id?.toLowerCase().includes(searchTerm.toLowerCase())) ??
       false;
-    
-      const userPlan = sub?.plan || "free";
 
-    const matchesStatus = filterStatus === 'All' || sub.status?.toLowerCase() === filterStatus.toLowerCase();
+    const userPlan = sub?.plan || "free";
+
+    const matchesStatus =
+      filterStatus === "All" ||
+      sub.status?.toLowerCase() === filterStatus.toLowerCase();
     const matchesPlan =
       filterPlan === "All" || userPlan === filterPlan.toLowerCase();
     return matchesSearch && matchesStatus && matchesPlan;
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredSubscriptions.length / subscriptionsPerPage);
+  const totalPages = Math.ceil(
+    filteredSubscriptions.length / subscriptionsPerPage
+  );
   const paginatedSubscriptions = filteredSubscriptions.slice(
     (currentPage - 1) * subscriptionsPerPage,
     currentPage * subscriptionsPerPage
-   );
-   
-   console.log("paginatedSubscriptions", paginatedSubscriptions);
+  );
+
+  console.log("paginatedSubscriptions", paginatedSubscriptions);
 
   const handleRefresh = () => {
     fetchSubscriptions();
@@ -338,16 +350,28 @@ const SubscriptionManagement = () => {
 
   const getStatusIcon = (status) => {
     switch (status.toLowerCase()) {
-      case 'active':
-        return <CheckCircle className="text-green-500 dark:text-green-400" size={16} />;
-      case 'cancelled':
+      case "active":
+        return (
+          <CheckCircle
+            className="text-green-500 dark:text-green-400"
+            size={16}
+          />
+        );
+      case "cancelled":
         return <XCircle className="text-red-500 dark:text-red-400" size={16} />;
-      case 'pastdue':
-        return <AlertCircle className="text-yellow-500 dark:text-yellow-400" size={16} />;
-      case 'trialing':
+      case "pastdue":
+        return (
+          <AlertCircle
+            className="text-yellow-500 dark:text-yellow-400"
+            size={16}
+          />
+        );
+      case "trialing":
         return <Zap className="text-blue-500 dark:text-blue-400" size={16} />;
       default:
-        return <AlertCircle className="text-gray-500 dark:text-gray-400" size={16} />;
+        return (
+          <AlertCircle className="text-gray-500 dark:text-gray-400" size={16} />
+        );
     }
   };
 
@@ -435,38 +459,55 @@ const SubscriptionManagement = () => {
 
   const getPaymentMethodIcon = (method) => {
     switch (method) {
-      case 'visa':
-        return 'VISA';
-      case 'mastercard':
-        return 'MC';
-      case 'amex':
-        return 'AMEX';
-      case 'paypal':
-        return 'PP';
+      case "visa":
+        return "VISA";
+      case "mastercard":
+        return "MC";
+      case "amex":
+        return "AMEX";
+      case "paypal":
+        return "PP";
       default:
-        return 'CC';
+        return "CC";
     }
   };
 
-  const currentSubscriptions = loading ? mockSubscriptions : (subscriptions || []);
+  const currentSubscriptions = loading
+    ? mockSubscriptions
+    : subscriptions || [];
 
   const totalRevenue = currentSubscriptions
-    .filter(sub => {
+    .filter((sub) => {
       const status = sub?.status?.toLowerCase();
-      return status === 'active' || status === 'past due';
+      return status === "active" || status === "past due";
     })
     .reduce((sum, sub) => sum + (sub?.amount || 0), 0);
 
   const mrr = currentSubscriptions
-    .filter(sub => {
+    .filter((sub) => {
       const status = sub?.status?.toLowerCase();
-      return status === 'active' || status === 'past due';
+      return status === "active" || status === "past due";
     })
-    .reduce((sum, sub) => sum + (sub?.billingCycle?.toLowerCase() === 'monthly' ? (sub?.amount || 0) : (sub?.amount || 0) / 12), 0);
+    .reduce(
+      (sum, sub) =>
+        sum +
+        (sub?.billingCycle?.toLowerCase() === "monthly"
+          ? sub?.amount || 0
+          : (sub?.amount || 0) / 12),
+      0
+    );
 
-  const activeSubscriptions = currentSubscriptions.filter(sub => sub?.status?.toLowerCase() === 'active').length;
+  const activeSubscriptions = currentSubscriptions.filter(
+    (sub) => sub?.status?.toLowerCase() === "active"
+  ).length;
   const totalSubs = currentSubscriptions.length || 1; // Prevent division by zero
-  const churnRate = (currentSubscriptions.filter(sub => sub?.status?.toLowerCase() === 'cancelled').length / totalSubs * 100).toFixed(1);
+  const churnRate = (
+    (currentSubscriptions.filter(
+      (sub) => sub?.status?.toLowerCase() === "cancelled"
+    ).length /
+      totalSubs) *
+    100
+  ).toFixed(1);
 
   return (
     <AdminPageLayout
@@ -716,7 +757,11 @@ const SubscriptionManagement = () => {
                       <td className="px-3 py-2 whitespace-nowrap truncate">
                         <div className="flex items-center">
                           <CustomAvatar
-                            user={subscription?.user || subscription?.email}
+                            user={{
+                              name: subscription.user,
+                              email: subscription.email,
+                              avatar: subscription.avatar,
+                            }}
                             size="xs"
                           />
                           <div className="ml-3">
@@ -847,7 +892,11 @@ const SubscriptionManagement = () => {
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center space-x-3">
                       <CustomAvatar
-                        user={subscription?.user || subscription?.email}
+                        user={{
+                          name: subscription.user,
+                          email: subscription.email,
+                          avatar: subscription.avatar,
+                        }}
                         size="xs"
                       />
                       <div>

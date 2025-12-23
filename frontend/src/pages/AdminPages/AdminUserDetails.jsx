@@ -148,7 +148,7 @@ const AdminUserDetails = () => {
       <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-gray-200 dark:border-zinc-800 shadow-sm mb-6">
         <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
           <CustomAvatar
-            user={user.name}
+            user={user}
             size="xl"
             className="w-24 h-24 text-3xl"
           />

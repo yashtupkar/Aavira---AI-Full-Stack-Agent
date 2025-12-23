@@ -322,7 +322,16 @@ router.post("/start-chat", async (req, res) => {
     }
 
     const messages = [
-      { role: "user", content: prompt },
+      {
+        role: "user",
+        content: prompt,
+        senderInfo: {
+          userId: ExistingUser._id,
+          name: ExistingUser.name,
+          email: ExistingUser.email,
+          avatar: ExistingUser.avatar,
+        },
+      },
       {
         role: "assistant",
         content: aiError ? `Error: ${aiError.message}` : aiResponse.response,
@@ -515,7 +524,16 @@ router.post("/generate", async (req, res) => {
     }
 
     const messages = [
-      { role: "user", content: prompt },
+      { 
+        role: "user", 
+        content: prompt,
+        senderInfo: {
+          userId: ExistingUser._id,
+          name: ExistingUser.name,
+          email: ExistingUser.email,
+          avatar: ExistingUser.avatar
+        }
+      },
       {
         role: "assistant",
         content: aiError ? `Error: ${aiError.message}` : aiResponse.response,
@@ -664,6 +682,12 @@ router.post("/create-fullstack-session", async (req, res) => {
         {
           role: "user",
           content: prompt,
+          senderInfo: {
+            userId: existingUser._id,
+            name: existingUser.name,
+            email: existingUser.email,
+            avatar: existingUser.avatar,
+          },
         },
       ],
       metadata: {
@@ -1168,10 +1192,11 @@ router.post("/unified-agent", async (req, res) => {
       }
     }
 
-    // Fetch project and chat history for context
-    const [project, chat] = await Promise.all([
+    // Fetch project, chat history, and user details for context
+    const [project, chat, userDetails] = await Promise.all([
       Project.findOne({ sessionId }).lean(),
       Chat.findOne({ sessionId }).lean(),
+      User.findById(userId).select("name email avatar").lean(),
     ]);
 
     // Prepare conversation history
@@ -1360,6 +1385,12 @@ router.post("/unified-agent", async (req, res) => {
                   role: "user",
                   content: prompt,
                   timestamp: new Date(),
+                  senderInfo: userDetails ? {
+                    userId: userDetails._id,
+                    name: userDetails.name,
+                    email: userDetails.email,
+                    avatar: userDetails.avatar
+                  } : undefined
                 });
               }
               messagesToAdd.push(chatMessage);
@@ -1392,7 +1423,17 @@ router.post("/unified-agent", async (req, res) => {
                 userId: new mongoose.Types.ObjectId(userId),
                 sessionId: sessionId,
                 messages: [
-                  { role: "user", content: prompt, timestamp: new Date() },
+                  { 
+                    role: "user", 
+                    content: prompt, 
+                    timestamp: new Date(),
+                    senderInfo: userDetails ? {
+                      userId: userDetails._id,
+                      name: userDetails.name,
+                      email: userDetails.email,
+                      avatar: userDetails.avatar
+                    } : undefined
+                  },
                   chatMessage,
                 ],
                 metadata: {
@@ -1955,6 +1996,51 @@ router.put("/projects/:sessionId", async (req, res) => {
   }
 });
 
+// Rename project route
+router.put("/projects/:sessionId/rename", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { projectTitle } = req.body;
+
+    // Validation
+    if (!projectTitle || typeof projectTitle !== "string" || projectTitle.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Project title must be a non-empty string",
+      });
+    }
+
+    // Find the project
+    const project = await Project.findOne({ sessionId });
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    // Update the project title
+    project.projectTitle = projectTitle.trim();
+    await project.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Project renamed successfully",
+      data: {
+        sessionId: project.sessionId,
+        projectTitle: project.projectTitle,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Server error while renaming project",
+      error: error.message,
+    });
+  }
+});
+
 router.get("/project/:id", async (req, res) => {
   try {
     const id = req.params.id;
@@ -2027,7 +2113,9 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
     const { sessionId } = req.params;
 
     // Select only necessary fields for security
-    const project = await Project.findOne({ sessionId });
+    const project = await Project.findOne({ sessionId })
+      .populate("collaborators.userId", "name email avatar")
+      .populate("userId", "name email avatar");
 
     if (!project) {
       return res.status(404).json({
@@ -2690,6 +2778,103 @@ router.delete("/bulk-delete-projects", async (req, res) => {
       success: false,
       error: "Internal Server Error",
       ...(process.env.NODE_ENV === "development" && { details: error.message }),
+    });
+  }
+});
+
+// Stop generation endpoint
+router.post("/stop-generation", async (req, res) => {
+  try {
+    const { sessionId } = req.body;
+
+    if (!sessionId) {
+      return res.status(400).json({ error: "Session ID is required" });
+    }
+
+    const chat = await Chat.findOne({ sessionId });
+    if (!chat) {
+      return res.status(404).json({ error: "Chat not found" });
+    }
+
+    // Mark as stopped in metadata
+    chat.metadata = chat.metadata || {};
+    chat.metadata.stopped = true;
+    chat.metadata.streaming = false;
+    
+    // Update the last message to indicate it was stopped
+    if (chat.messages && chat.messages.length > 0) {
+      const lastMessage = chat.messages[chat.messages.length - 1];
+      if (lastMessage.role === "assistant") {
+        // Appending to existing assistant message
+        if (!lastMessage.content.includes(" Response stopped by user")) {
+           lastMessage.content += "\n\n> Response stopped by user.";
+        }
+      } else {
+        // If last message was user (e.g. stopped before any content generated), add assistant message
+        chat.messages.push({
+          role: "assistant",
+          content: "> Response stopped by user.",
+          timestamp: new Date(),
+        });
+      }
+    }
+
+    await chat.save();
+
+    res.json({ success: true, message: "Generation stopped recorded" });
+  } catch (error) {
+    console.error("Error stopping generation:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// Rename project
+router.put("/chats/projects/:sessionId/rename", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { projectTitle } = req.body;
+
+    // Validate input
+    if (!projectTitle || typeof projectTitle !== "string" || projectTitle.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Project title must be a non-empty string",
+      });
+    }
+
+    // Find and update the project
+    const project = await Project.findOne({ sessionId });
+    
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    // Update the project title
+    project.projectTitle = projectTitle.trim();
+    await project.save();
+
+    // Log the activity
+    await createLog({
+      userId: project.userId,
+      activity: "PROJECT_RENAME",
+      description: `Project renamed to: ${projectTitle.trim()}`,
+      status: "success",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Project renamed successfully",
+      projectTitle: project.projectTitle,
+    });
+  } catch (error) {
+    console.error("Error renaming project:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      details: error.message,
     });
   }
 });

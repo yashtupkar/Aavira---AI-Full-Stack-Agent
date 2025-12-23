@@ -90,12 +90,16 @@ const ProfileSettings = () => {
         username: userData?.username || "",
         name: userData?.name || "",
         email: userData?.email || "",
+        avatar:
+          userData?.avatar || userData?.image || userData?.profilePicture || "",
       });
 
       setEditData({
         username: userData?.username || "",
         name: userData?.name || "",
         email: userData?.email || "",
+        avatar:
+          userData?.avatar || userData?.image || userData?.profilePicture || "",
       });
 
       setIsLoading(false);
@@ -308,13 +312,11 @@ const ProfileSettings = () => {
                   <div className="lg:col-span-4">
                     <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 shadow-sm text-center sticky top-24">
                       <div className="relative inline-block mb-6">
-                        <div className="p-1 rounded-full bg-gradient-to-br from-zinc-200 to-zinc-100 dark:from-zinc-700 dark:to-zinc-800">
                           <CustomAvatar
-                            user={profileData.name}
+                            user={profileData}
                             size="large"
                             className="w-24 h-24 text-3xl"
                           />
-                        </div>
                       </div>
                       <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-1">
                         {profileData.name || "User"}

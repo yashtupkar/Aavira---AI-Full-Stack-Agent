@@ -191,7 +191,7 @@ function AboutUs() {
     {
       name: "DeepJoy Roy",
       role: "Founder & CEO",
-      image: "/assets/Deepjoy_pf.jpg",
+      image: "/assets/TeamMemberProfilePic/Deepjoy@Devplex.jpg",
       color: "bg-emerald-100 dark:bg-emerald-900/30",
       bio: "Former co-founder of Opendoor. Early staff at Spotify and Clearbit.",
       socialLinks: [
@@ -204,7 +204,7 @@ function AboutUs() {
     {
       name: "Himanshu Raj",
       role: "Co-Founder",
-      image: "/assets/Himanshu_pf.jpg",
+      image: "/assets/TeamMemberProfilePic/Himanshu@Devplex.jpg",
       color: "bg-orange-100 dark:bg-orange-900/30",
       bio: "Lead engineering teams at Netflix, Pitch, and Protocol Labs.",
       socialLinks: [
@@ -215,15 +215,15 @@ function AboutUs() {
 
   const teamMembers = [
     {
-      name: "Divya Agarwal",
+      name: "Trushti Patel",
       role: "Data Engineer",
-      image: "/assets/Divya_pf.jpg",
+      image: "/assets/TeamMemberProfilePic/Trushti@Devplex.jpeg",
       color: "bg-pink-100 dark:bg-pink-900/30",
       bio: "Founding design team at Figma. Former Pleo, Stripe, and Tile.",
       socialLinks: [
         {
           icon: "linkedin",
-          url: "https://www.linkedin.com/in/divyaagarwal9082/",
+          url: "https://www.linkedin.com/in/trushti-patel-1502012a9/",
         },
       ],
     },
@@ -231,7 +231,7 @@ function AboutUs() {
     {
       name: "Yash Tupkar",
       role: "Software Engineer",
-      image: "/assets/yash_pf.jpg",
+      image: "/assets/TeamMemberProfilePic/Yash@Devplex.jpeg",
       color: "bg-yellow-100 dark:bg-yellow-900/30",
       bio: "Former frontend dev for Linear, Coinbase, and Postscript.",
       socialLinks: [
@@ -242,9 +242,22 @@ function AboutUs() {
       ],
     },
     {
+      name: "Nilanchala Sahu",
+      role: "Backend Developer",
+      image: "/assets/TeamMemberProfilePic/Nilanchala@Devplex.jpeg",
+      color: "bg-blue-100 dark:bg-blue-900/30",
+      bio: "Lead user researcher for Notion, Contractor for Google.",
+      socialLinks: [
+        {
+          icon: "linkedin",
+          url: "https://www.linkedin.com/in/nilanchala-sahu-ab1100307/",
+        },
+      ],
+    },
+    {
       name: "Nitin Kumar Singh",
       role: "AI/ML Engineer",
-      image: "/assets/Nitin_pf.jpg",
+      image: "/assets/TeamMemberProfilePic/Nitin@Devplex.jpg",
       color: "bg-blue-100 dark:bg-blue-900/30",
       bio: "Lead user researcher for Notion, Contractor for Google.",
       socialLinks: [
@@ -257,7 +270,7 @@ function AboutUs() {
     {
       name: "Tirthabrata Sahu",
       role: "Backend Developer",
-      image: "/assets/Tirthabrata.jpg",
+      image: "/assets/TeamMemberProfilePic/Tirthabrata@Devplex.jpg",
       color: "bg-purple-100 dark:bg-purple-900/30",
       bio: "Backend specialist with a focus on scalable architecture.",
       socialLinks: [

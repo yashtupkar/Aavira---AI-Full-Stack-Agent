@@ -26,7 +26,7 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  Grid
+  Grid,
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -269,10 +269,9 @@ const UserManagement = () => {
     setCurrentUser(user);
     setIsEditModalOpen(true);
   };
-   const openAddUserModal = () => {
-  
-     setIsAddUserModalOpen(true);
-   };
+  const openAddUserModal = () => {
+    setIsAddUserModalOpen(true);
+  };
 
   const openDeleteModal = (user) => {
     setCurrentUser(user);
@@ -451,7 +450,7 @@ const UserManagement = () => {
     <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 hover:shadow-lg transition-all">
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center space-x-3">
-          <CustomAvatar user={user?.name || user?.email} size="xs" />
+          <CustomAvatar user={user} size="xs" />
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               {user.name}
@@ -830,10 +829,7 @@ const UserManagement = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <CustomAvatar
-                          user={user?.name || user?.email}
-                          size="xs"
-                        />
+                        <CustomAvatar user={user} size="xs" />
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900 dark:text-white">
                             {user.name}

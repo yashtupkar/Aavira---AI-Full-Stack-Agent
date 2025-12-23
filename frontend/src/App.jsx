@@ -59,6 +59,7 @@ import InviteAccept from "./pages/InviteAccept";
 import PaymentSuccessPopup from "./components/globalComponents/PaymentSuccessPopup";
 import SettingsPage from "./pages/SettingsPage";
 import WebContainerPlayground from "./pages/webcontainer";
+import ServiceHealthPage from "./components/AdminComponents/ServiceHealth/ServiceHealthPage";
 
 const App = () => {
   return (
@@ -152,6 +153,7 @@ const AppContent = () => {
             element={<AdminOpenrouterDashboard />}
           />
           <Route path="token-usage" element={<TokenUsageManagement />} />
+          <Route path="service-health" element={<ServiceHealthPage />} />
         </Route>
         <Route path="/faq" element={<FAQ />} />
         <Route path="/contact" element={<ContactForm />} />

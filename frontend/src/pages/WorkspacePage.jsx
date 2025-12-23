@@ -41,6 +41,8 @@ import {
   RefreshCw,
   Share2,
   ChevronDown,
+  CloudDownload,
+  Globe,
 } from "lucide-react";
 import { Check } from "lucide-react";
 import { Users } from "lucide-react";
@@ -76,365 +78,9 @@ import {
 import { RiSupabaseLine } from "react-icons/ri";
 import { BsLayoutSidebar } from "react-icons/bs";
 import { BsLayoutSidebarInset } from "react-icons/bs";
-
-// Helper function to detect language from filename
-const getLanguageFromFilename = (filename) => {
-  const ext = filename.split(".").pop()?.toLowerCase();
-  const langMap = {
-    js: "javascript",
-    jsx: "jsx",
-    ts: "typescript",
-    tsx: "tsx",
-    py: "python",
-    java: "java",
-    cpp: "cpp",
-    c: "c",
-    css: "css",
-    html: "html",
-    json: "json",
-    xml: "xml",
-    md: "markdown",
-    sh: "bash",
-    sql: "sql",
-    php: "php",
-    rb: "ruby",
-    go: "go",
-    rs: "rust",
-    vue: "vue",
-    svelte: "svelte",
-  };
-  return langMap[ext] || "javascript";
-};
-
-// Optimized Streaming Code Viewer Component with React.memo
-const StreamingCodeViewer = React.memo(
-  ({ streamingFiles, currentGeneratingFile }) => {
-    const codeEndRef = useRef(null);
-    const containerRefs = useRef({});
-    const scrollTimeoutRef = useRef(null);
-    const scrollAnimationFrameRef = useRef(null);
-    const mainContainerRef = useRef(null);
-    const fileElementRefs = useRef({});
-    const previousFilesCountRef = useRef(0);
-    const lastScrollTopRef = useRef({});
-
-    // Auto-scroll main container when new file starts generating
-    useEffect(() => {
-      const fileKeys = Object.keys(streamingFiles);
-      const currentFilesCount = fileKeys.length;
-      const previousFilesCount = previousFilesCountRef.current;
-
-      // If a new file was added, scroll to it
-      if (currentFilesCount > previousFilesCount && currentGeneratingFile) {
-        // Use requestIdleCallback for non-critical scroll operations
-        const scrollToNewFile = () => {
-          const normalizedCurrentFile = currentGeneratingFile.startsWith("/")
-            ? currentGeneratingFile
-            : `/${currentGeneratingFile}`;
-
-          // Try both normalized and original filename
-          const newFileElement =
-            fileElementRefs.current[normalizedCurrentFile] ||
-            fileElementRefs.current[currentGeneratingFile] ||
-            fileElementRefs.current[normalizedCurrentFile.slice(1)];
-
-          if (newFileElement && mainContainerRef.current) {
-            // Use single requestAnimationFrame for better performance
-            requestAnimationFrame(() => {
-              newFileElement.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-                inline: "nearest",
-              });
-            });
-          }
-        };
-
-        // Use shorter timeout for more responsive UI
-        const timeoutId = setTimeout(scrollToNewFile, 50);
-        return () => clearTimeout(timeoutId);
-      }
-
-      previousFilesCountRef.current = currentFilesCount;
-    }, [streamingFiles, currentGeneratingFile]);
-
-    // Optimized smooth auto-scroll with throttling
-    useEffect(() => {
-      // Cancel any pending scroll operations
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-      if (scrollAnimationFrameRef.current) {
-        cancelAnimationFrame(scrollAnimationFrameRef.current);
-      }
-
-      // Throttle scroll updates for better performance (50ms instead of 150ms)
-      scrollTimeoutRef.current = setTimeout(() => {
-        scrollAnimationFrameRef.current = requestAnimationFrame(() => {
-          Object.entries(streamingFiles).forEach(([filename, code]) => {
-            const container = containerRefs.current[filename];
-            if (!container) return;
-
-            // Check if this is the currently generating file
-            const isCurrentlyGenerating =
-              currentGeneratingFile &&
-              (filename === currentGeneratingFile ||
-                filename === currentGeneratingFile.replace(/^\//, "") ||
-                currentGeneratingFile === `/${filename}`);
-
-            // Always auto-scroll for currently generating file during streaming
-            if (isCurrentlyGenerating) {
-              const { scrollHeight, clientHeight, scrollTop } = container;
-              const newScrollTop = scrollHeight - clientHeight;
-
-              // Only scroll if position changed significantly (avoid micro-scrolls)
-              if (
-                Math.abs(
-                  newScrollTop - (lastScrollTopRef.current[filename] || 0)
-                ) > 5
-              ) {
-                container.scrollTo({
-                  top: newScrollTop,
-                  behavior: "smooth",
-                });
-                lastScrollTopRef.current[filename] = newScrollTop;
-              }
-            }
-          });
-        });
-      }, 50); // Reduced debounce for more responsive scrolling
-
-      return () => {
-        if (scrollTimeoutRef.current) {
-          clearTimeout(scrollTimeoutRef.current);
-        }
-        if (scrollAnimationFrameRef.current) {
-          cancelAnimationFrame(scrollAnimationFrameRef.current);
-        }
-      };
-    }, [streamingFiles, currentGeneratingFile]);
-
-    // Memoize file entries to prevent unnecessary re-renders
-    const fileEntries = React.useMemo(() => {
-      return Object.entries(streamingFiles);
-    }, [streamingFiles]);
-
-    // Memoized code file component to prevent re-renders
-    const CodeFile = React.useMemo(() => {
-      return fileEntries.map(([filename, code]) => {
-        const isCurrentlyGenerating =
-          currentGeneratingFile &&
-          (filename === currentGeneratingFile ||
-            filename === currentGeneratingFile.replace(/^\//, "") ||
-            currentGeneratingFile === `/${filename}`);
-
-        const language = getLanguageFromFilename(filename);
-        const lineCount = code.split("\n").length;
-
-        return (
-          <div
-            key={filename}
-            ref={(el) => {
-              if (el) fileElementRefs.current[filename] = el;
-            }}
-            className={`bg-zinc-900 rounded-lg overflow-hidden border-2 ${
-              isCurrentlyGenerating
-                ? "border-blue-500/70 shadow-lg shadow-blue-500/20"
-                : "border-zinc-800"
-            } transition-all duration-200 will-change-transform`}
-            style={{
-              willChange: isCurrentlyGenerating ? "transform, opacity" : "auto",
-            }}
-          >
-            {/* File Header */}
-            <div className="bg-zinc-800 px-4 py-2.5 font-mono text-sm text-zinc-200 flex items-center gap-2 border-b border-zinc-700">
-              {isCurrentlyGenerating ? (
-                <div
-                  className="w-4 h-4 flex-shrink-0 relative"
-                  style={{ willChange: "transform" }}
-                >
-                  <Loader2 className="w-4 h-4 text-blue-400 animate-spin" />
-                </div>
-              ) : (
-                <FileCode className="w-4 h-4 text-green-400 flex-shrink-0" />
-              )}
-              <span className="truncate flex-1">{filename}</span>
-              {isCurrentlyGenerating && (
-                <span
-                  className="text-xs text-blue-300 font-semibold px-2 py-0.5 bg-blue-700/50 rounded border border-blue-600/50"
-                  style={{
-                    animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-                    willChange: "opacity",
-                  }}
-                >
-                  STREAMING
-                </span>
-              )}
-              {!isCurrentlyGenerating && (
-                <span className="text-xs text-green-300 font-semibold px-2 py-0.5 bg-green-700/50 rounded border border-green-600/50">
-                  COMPLETE
-                </span>
-              )}
-            </div>
-
-            {/* Code Content with Syntax Highlighting */}
-            <div
-              ref={(el) => {
-                if (el) containerRefs.current[filename] = el;
-              }}
-              className="relative max-h-[500px] overflow-y-auto scrollbar-custom bg-[#1e1e1e]"
-              style={{
-                willChange: isCurrentlyGenerating ? "scroll-position" : "auto",
-              }}
-            >
-              <SyntaxHighlighter
-                language={language}
-                style={vscDarkPlus}
-                customStyle={{
-                  margin: 0,
-                  padding: "1rem",
-                  background: "#1e1e1e",
-                  fontSize: "0.875rem",
-                  lineHeight: "1.5",
-                  willChange: isCurrentlyGenerating ? "contents" : "auto",
-                }}
-                wrapLongLines={true}
-                showLineNumbers={true}
-                lineNumberStyle={{
-                  minWidth: "3em",
-                  paddingRight: "1em",
-                  color: "#858585",
-                  userSelect: "none",
-                }}
-                PreTag="div"
-              >
-                {code}
-              </SyntaxHighlighter>
-              {isCurrentlyGenerating && (
-                <div
-                  className="absolute bottom-4 right-4 flex items-center gap-2 bg-zinc-800/90 px-3 py-1.5 rounded-lg border border-zinc-700 z-10 backdrop-blur-sm"
-                  style={{
-                    willChange: "opacity, transform",
-                  }}
-                >
-                  <span
-                    className="inline-block w-2 h-4 bg-blue-500"
-                    style={{
-                      animation:
-                        "pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-                      willChange: "opacity",
-                    }}
-                  />
-                  <span className="text-xs text-blue-400 font-medium">
-                    Typing...
-                  </span>
-                </div>
-              )}
-              {/* Invisible div at the end for scroll reference */}
-              <div
-                ref={(el) => {
-                  if (isCurrentlyGenerating && el) {
-                    codeEndRef.current = el;
-                  }
-                }}
-                className="h-1"
-              />
-            </div>
-
-            {/* File Stats */}
-            <div className="px-4 py-2 bg-zinc-800 border-t border-zinc-700 flex items-center justify-between text-xs text-zinc-400">
-              <span>{lineCount} lines</span>
-              <span>{code.length} characters</span>
-              <span className="text-zinc-500">{language}</span>
-            </div>
-          </div>
-        );
-      });
-    }, [fileEntries, currentGeneratingFile]);
-
-    return (
-      <div className="w-full h-full bg-zinc-950 text-zinc-100 rounded-lg flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="bg-zinc-900 px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div
-              className="w-5 h-5 relative"
-              style={{ willChange: "transform" }}
-            >
-              <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
-            </div>
-            <h3 className="text-lg font-semibold text-white">
-              Streaming Code Generation
-            </h3>
-          </div>
-          <span
-            className="text-xs text-blue-300 font-semibold px-3 py-1 bg-blue-700/50 rounded-full border border-blue-600/50"
-            style={{
-              animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-              willChange: "opacity",
-            }}
-          >
-            LIVE STREAMING
-          </span>
-        </div>
-
-        {/* Streaming Files Container */}
-        <div
-          ref={mainContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-custom bg-zinc-950"
-          style={{ willChange: "scroll-position" }}
-        >
-          {fileEntries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-zinc-400">
-              <div
-                className="w-12 h-12 relative"
-                style={{ willChange: "transform" }}
-              >
-                <Loader2 className="w-12 h-12 animate-spin text-blue-500 mb-4" />
-              </div>
-              <p className="text-sm">Waiting for code to stream...</p>
-            </div>
-          ) : (
-            CodeFile
-          )}
-        </div>
-      </div>
-    );
-  },
-  (prevProps, nextProps) => {
-    // Custom comparison function for React.memo
-    // Returns true if props are equal (skip re-render), false if different (re-render)
-    const prevFiles = Object.keys(prevProps.streamingFiles);
-    const nextFiles = Object.keys(nextProps.streamingFiles);
-
-    // Check if files changed
-    if (prevFiles.length !== nextFiles.length) return false;
-    if (prevFiles.some((f) => !nextFiles.includes(f))) return false;
-
-    // Check if current generating file changed
-    if (prevProps.currentGeneratingFile !== nextProps.currentGeneratingFile)
-      return false;
-
-    // Check if any file content changed significantly (only check currently generating file)
-    if (prevProps.currentGeneratingFile) {
-      const currentFile = prevProps.currentGeneratingFile;
-      const prevCode = prevProps.streamingFiles[currentFile] || "";
-      const nextCode = nextProps.streamingFiles[currentFile] || "";
-      // Only re-render if content changed significantly (more than 10 chars difference)
-      if (Math.abs(prevCode.length - nextCode.length) > 10) return false;
-    }
-
-    // Check all files for significant changes
-    for (const filename of prevFiles) {
-      const prevCode = prevProps.streamingFiles[filename] || "";
-      const nextCode = nextProps.streamingFiles[filename] || "";
-      // Re-render if content changed significantly
-      if (Math.abs(prevCode.length - nextCode.length) > 10) return false;
-    }
-
-    return true; // Props are equal, skip re-render
-  }
-);
+import StreamingCodeViewer from "../components/workspace/StreamingCodeViewer";
+import CollaboratorPopup from "../components/workspace/CollaboratorPopup";
+import { DropdownMenu } from "../components/globalComponents/Dropdown";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
@@ -443,6 +89,8 @@ const WorkspacePageContent = () => {
   const workspaceNav = useWorkspaceNav();
   const [newPrompt, setNewPrompt] = useState("");
   const [refetch, setRefetch] = useState(false);
+  const [isCollaboratorPopupOpen, setIsCollaboratorPopupOpen] = useState(false);
+  const collaboratorPopupRef = useRef(null);
   const [projectData, setProjectData] = useState(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -1997,21 +1645,13 @@ const WorkspacePageContent = () => {
       <Helmet>
         <title>Workspace - Devplex</title>
       </Helmet>
-      <ExportProjectModal
-        isOpen={isExportPopupOpen}
-        onClose={handleExportClosePopup}
-        sessionId={sessionId}
-      />
+
       <GitHubExportModal
         isOpen={isGitHubExportPopupOpen}
         onClose={() => setIsGitHubExportPopupOpen(false)}
         sessionId={sessionId}
       />
-      <DeployProjectModal
-        isOpen={isDeployPopupOpen}
-        onClose={handleDeployClosePopup}
-        sessionId={sessionId}
-      />
+
       <UpgradePopup isOpen={isUpgradePopupOpen} onClose={handleClosePopup} />
       {showSupabaseModal && (
         <SupabaseCredentialsModal
@@ -2191,9 +1831,12 @@ const WorkspacePageContent = () => {
                       duration: 0.6,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className="flex flex-col mb-4 md:mb-0 items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white/70 dark:bg-zinc-800/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-700 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all overflow-visible"
+                    // Layout Fix: Removed w-full to prevent overlap with right panel.
+                    // Using mx-2/mx-4 with flex-col (stretch) ensures proper containment within the left panel.
+                    className="flex flex-col mb-2 items-center bg-white/70 dark:bg-zinc-800/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-700 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 md:mx-2 relative z-20 transition-all "
                   >
                     <textarea
+                      aria-label="Ask Devplex"
                       type="text"
                       placeholder="Ask Devplex..."
                       value={newPrompt}
@@ -2314,7 +1957,7 @@ const WorkspacePageContent = () => {
                 transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
               >
                 {/* code editor nav */}
-                <div className="w-full flex items-center justify-between p-2 h-fit">
+                <div className="w-full flex items-center justify-between  h-fit">
                   {/* Project Title Section - Hidden by default */}
                   <div
                     className={` ${
@@ -2388,40 +2031,19 @@ const WorkspacePageContent = () => {
                     </div>
                   </div>
 
-                  {/* Code / Preview / Supabase Toggle + Refresh */}
+                  {/* Code / Preview / database /payments  */}
                   <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
                     {/* Segmented Toggle */}
-                    <div className="relative inline-flex items-center rounded-lg p-1 bg-gray-200 dark:bg-zinc-800 ring-1 ring-zinc-300 dark:ring-zinc-700">
-                      <div className="grid grid-cols-3">
-                        <button
-                          onClick={() => workspaceNav?.setActiveTab("code")}
-                          className="relative z-10 min-w-[100px] flex items-center justify-center gap-1.5 py-1 px-2 text-xs font-medium text-gray-800 dark:text-gray-200"
-                        >
-                          {workspaceNav?.activeTab === "code" && (
-                            <motion.span
-                              layoutId="workspaceTabIndicator"
-                              className="absolute inset-0 rounded-md bg-white dark:bg-blue-600 cursor-pointer shadow"
-                              transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                              }}
-                            />
-                          )}
-                          <span className="relative flex items-center cursor-pointer gap-1.5">
-                            <Code size={14} />
-                            Code
-                          </span>
-                        </button>
-
+                    <div className="relative inline-flex items-center ">
+                      <div className="flex items-center justify-center">
                         <button
                           onClick={() => workspaceNav?.setActiveTab("preview")}
-                          className="relative z-10 min-w-[100px] flex items-center justify-center gap-1.5 py-1 px-2 text-xs font-medium text-gray-800 dark:text-gray-200"
+                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
                         >
                           {workspaceNav?.activeTab === "preview" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0 rounded-md bg-white dark:bg-blue-600 cursor-pointer shadow"
+                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2430,8 +2052,26 @@ const WorkspacePageContent = () => {
                             />
                           )}
                           <span className="relative flex items-center cursor-pointer gap-1.5">
-                            <GalleryThumbnails size={14} />
                             Preview
+                          </span>
+                        </button>
+                        <button
+                          onClick={() => workspaceNav?.setActiveTab("code")}
+                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
+                        >
+                          {workspaceNav?.activeTab === "code" && (
+                            <motion.span
+                              layoutId="workspaceTabIndicator"
+                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
+                              transition={{
+                                type: "spring",
+                                stiffness: 300,
+                                damping: 30,
+                              }}
+                            />
+                          )}
+                          <span className="relative font-medium flex items-center cursor-pointer gap-1.5">
+                            Code
                           </span>
                         </button>
 
@@ -2439,12 +2079,12 @@ const WorkspacePageContent = () => {
                           onClick={() => {
                             workspaceNav?.setActiveTab("supabase");
                           }}
-                          className="relative z-10 min-w-[100px] flex items-center justify-center gap-1.5 py-1 px-2 text-xs font-medium text-gray-800 dark:text-gray-200"
+                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
                         >
                           {workspaceNav?.activeTab === "supabase" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0 rounded-md bg-white dark:bg-blue-600  shadow"
+                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2453,7 +2093,26 @@ const WorkspacePageContent = () => {
                             />
                           )}
                           <span className="relative flex items-center cursor-pointer gap-1.5">
-                            <RiSupabaseLine size={14} /> Supabase
+                            Dataabase
+                          </span>
+                        </button>
+                        <button
+                          onClick={() => workspaceNav?.setActiveTab("payments")}
+                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
+                        >
+                          {workspaceNav?.activeTab === "payments" && (
+                            <motion.span
+                              layoutId="workspaceTabIndicator"
+                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
+                              transition={{
+                                type: "spring",
+                                stiffness: 300,
+                                damping: 30,
+                              }}
+                            />
+                          )}
+                          <span className="relative font-medium flex items-center cursor-pointer gap-1.5">
+                            Payments
                           </span>
                         </button>
                       </div>
@@ -2461,7 +2120,7 @@ const WorkspacePageContent = () => {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
+                  <div className="flex w-fit items-center  flex-wrap shrink-0">
                     {/* Refresh Button */}
                     <button
                       onClick={() => {
@@ -2471,26 +2130,10 @@ const WorkspacePageContent = () => {
                           setRefetch((prev) => !prev);
                         }
                       }}
-                      className="text-gray-700 text-xs dark:text-gray-300 cursor-pointer flex items-center gap-1.5 bg-gray-200 dark:bg-zinc-800 py-2 px-3 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors ring-1 ring-zinc-300 dark:ring-zinc-700"
+                      className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                     >
-                      <RefreshCw size={14} />
-                      <span>Refresh</span>
+                      <RefreshCw size={16} />
                     </button>{" "}
-                    {/* Export Button */}
-                    <div className="relative group inline-block">
-                      <button
-                        onClick={() => {
-                          setIsExportPopupOpen(true);
-                        }}
-                        className="text-xs flex gap-1.5 items-center text-gray-800 dark:text-white cursor-pointer bg-gray-200 hover:bg-gray-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 py-2 px-4 rounded-lg transition-colors ring-1 ring-zinc-300 dark:ring-zinc-700"
-                      >
-                        <span className="hidden md:block">Export</span>
-                      </button>
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Export project
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
-                    </div>
                     {/* GitHub Button */}
                     <div
                       className="relative inline-block"
@@ -2501,7 +2144,7 @@ const WorkspacePageContent = () => {
                           onClick={() => {
                             workspaceNav?.setActiveTab("github");
                           }}
-                          className="text-xs flex gap-1.5 items-center text-white cursor-pointer bg-zinc-800 hover:bg-zinc-700 py-2 px-4 rounded-lg transition-colors ring-1 ring-zinc-700"
+                          className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                         >
                           <FaGithub size={16} />
                         </button>
@@ -2531,51 +2174,86 @@ const WorkspacePageContent = () => {
                               }}
                               className="px-4 py-2 bg-white text-black rounded-lg text-sm font-medium hover:bg-zinc-100 flex items-center gap-2"
                             >
-                              <Github className="w-4 h-4" />
+                              <FaGithub className="w-4 h-4" />
                               Connect GitHub
                             </button>
                           </div>
                         </div>
                       )}
                     </div>
+                    {/* Collaborators */}
+                    <div
+                      className="relative group inline-block"
+                      ref={collaboratorPopupRef}
+                    >
+                      <button
+                        onClick={() =>
+                          setIsCollaboratorPopupOpen(!isCollaboratorPopupOpen)
+                        }
+                        className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <Users size={16} />
+                      </button>
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
+                        Invite Collaborators
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
+                      </div>
+                      <CollaboratorPopup
+                        isOpen={isCollaboratorPopupOpen}
+                        onClose={() => setIsCollaboratorPopupOpen(false)}
+                        projectData={projectData}
+                        user={user}
+                        workspaceNav={workspaceNav}
+                        token={token}
+                        apiURL={apiURL}
+                        sessionId={sessionId}
+                        fetchProject={fetchProject}
+                      />
+                    </div>
+                    {/* Export Button */}
+                    <div className="relative group inline-block">
+                      <button
+                        onClick={() => {
+                          setIsExportPopupOpen(!isExportPopupOpen);
+                        }}
+                        className="text-purple-400 h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <CloudDownload size={16} />
+                      </button>
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
+                        Export project
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
+                      </div>
+                      <ExportProjectModal
+                        isOpen={isExportPopupOpen}
+                        onClose={() => setIsExportPopupOpen(false)}
+                        sessionId={sessionId}
+                      />
+                    </div>
                     {/* Publish Button */}
                     <div className="relative group inline-block">
                       <button
                         onClick={() => {
-                          setIsDeployPopupOpen(true);
+                          setIsDeployPopupOpen(!isDeployPopupOpen);
                         }}
-                        className="text-xs flex gap-1.5 items-center text-white cursor-pointer bg-blue-600 hover:bg-blue-700 py-2 px-4 rounded-lg transition-colors ring-1 ring-blue-700"
+                        className=" h-8 w-10 text-xs text-teal-400 cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                       >
-                        <span className="hidden md:block">Publish</span>
+                        <Globe size={16} />
                       </button>
                       <div className="absolute text-xs top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
                         Publish your project
                         <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
                       </div>
-                    </div>
-                    {/* Collaborators Button (replaces Share popup) */}
-                    <div className="relative inline-block">
-                      <div className="relative group inline-block">
-                        <button
-                          onClick={() =>
-                            workspaceNav?.setActiveTab("collaborators")
-                          }
-                          className="flex items-center gap-1.5 text-xs bg-gray-200 dark:bg-zinc-800 text-gray-800 dark:text-white py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors ring-1 ring-zinc-300 dark:ring-zinc-700"
-                        >
-                          <Users size={14} />
-                        </button>
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                          Manage collaborators
-                          <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                        </div>
-                      </div>
+                      <DeployProjectModal
+                        isOpen={isDeployPopupOpen}
+                        onClose={() => setIsDeployPopupOpen(false)}
+                        sessionId={sessionId}
+                      />
                     </div>
                     {/* User Avatar */}
-                    <CustomAvatar
-                      user={user?.name || user?.email}
-                      size="xs"
-                      className="ml-1"
-                    />
+                    <div className="text-gray-700 h-8 w-10 text-xs dark:text-gray-300 cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors">
+                      <DropdownMenu user={user} size="xxs" />
+                    </div>
                   </div>
                 </div>
 

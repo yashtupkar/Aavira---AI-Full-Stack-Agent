@@ -135,7 +135,20 @@ app.use("/api/web-search", webSearchRoute);
 app.use("/api/admin", adminTokenUsageRoute);
 app.use("/api/admin", adminPaymentsRoute);
 app.use("/api/admin", require("./routes/adminDashboard"));
+app.use("/api/admin/service-health", require("./routes/adminServiceHealth"));
 app.use("/api", collaboratorsRoute);
+
+const ServiceHealthService = require("./services/ServiceHealthService");
+setInterval(() => {
+  ServiceHealthService.checkAllServices().catch((err) =>
+    console.error("Scheduled health check failed:", err)
+  );
+}, 5 * 60 * 1000);
+setTimeout(() => {
+  ServiceHealthService.checkAllServices().catch((err) =>
+    console.error("Initial health check failed:", err)
+  );
+}, 10000);
 
 app.get("/", (req, res) => {
   res.send("Hello, Devplex-AI!");

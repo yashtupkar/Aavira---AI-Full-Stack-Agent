@@ -34,8 +34,14 @@ const CodeEditor = ({
   activeTab: externalActiveTab,
   onActiveTabChange,
   onRefresh,
+  readOnly = false,
 }) => {
   const [internalActiveTab, setInternalActiveTab] = useState("code");
+  // ... (keeping existing code) ...
+
+  // (This replacement is too large to do efficiently with one block if I include everything.
+  // I will split it into chunks.)
+
   const activeTab =
     externalActiveTab !== undefined ? externalActiveTab : internalActiveTab;
   const setActiveTab = onActiveTabChange || setInternalActiveTab;
@@ -558,6 +564,7 @@ const CodeEditor = ({
               }`}
             >
               Code <Code size={18} />
+              {readOnly && <span className="text-[10px] bg-zinc-700 px-1 rounded ml-1 text-zinc-300">View Only</span>}
             </h2>
 
             <h2
@@ -662,6 +669,7 @@ const CodeEditor = ({
                       showLineNumbers
                       showInlineErrors
                       showTabs
+                      readOnly={readOnly}
                     />
                   </div>
                 </>
@@ -680,6 +688,7 @@ const CodeEditor = ({
                     showLineNumbers
                     showInlineErrors
                     showTabs
+                    readOnly={readOnly}
                   />
                 </>
               )}

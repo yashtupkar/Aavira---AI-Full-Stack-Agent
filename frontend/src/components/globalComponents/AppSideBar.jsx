@@ -786,7 +786,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
                   }}
                   className="flex items-center gap-3 bg-gray-100 dark:bg-gray-900 px-3 py-2 rounded-lg cursor-pointer"
                 >
-                  <CustomAvatar user={user?.name} />
+                  <CustomAvatar user={user} />
                   <div>
                     <div className="text-gray-800 dark:text-gray-200 truncate text-sm max-w-[180px]">
                       {user?.email}

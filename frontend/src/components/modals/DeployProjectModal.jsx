@@ -1,7 +1,7 @@
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { Upload, X, Check, Cloud, Loader2, Globe } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 
@@ -12,7 +12,24 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployComplete, setDeployComplete] = useState(false);
   const [deploymentUrl, setDeploymentUrl] = useState("");
+  const dropdownRef = useRef(null);
   const apiURL = import.meta.env.VITE_BASE_URL;
+
+  // Close when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        onClose();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, onClose]);
 
   const fetchProject = async () => {
     try {
@@ -66,122 +83,59 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
   }, [isOpen, sessionId]);
 
   const navigate = useNavigate();
-  if (!isOpen) return null;
 
   return (
-  <AnimatePresence>
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
-      className="fixed inset-0 bg-black/60 dark:bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-    >
-      <motion.div
-        initial={{ scale: 0.95, y: 20, opacity: 0 }}
-        animate={{ scale: 1, y: 0, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        transition={{
-          type: "spring",
-          damping: 20,
-          stiffness: 300,
-          delay: 0.1,
-        }}
-        className="relative bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700/50 rounded-2xl shadow-xl overflow-hidden w-full max-w-md"
-      >
-        {/* Glow effect */}
+    <AnimatePresence>
+      {isOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
-          transition={{ delay: 0.4 }}
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(20,184,166,0.3) 0%, rgba(0,0,0,0) 60%)",
-          }}
-        />
-
-        <div className="relative p-6 sm:p-8">
-          <button
-            onClick={onClose}
-            className="absolute cursor-pointer top-5 right-5 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-            disabled={isDeploying}
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          <motion.div
-            initial={{ scale: 0, rotate: -30 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{
-              type: "spring",
-              delay: 0.2,
-              stiffness: 300,
-              damping: 15,
-            }}
-            className="flex justify-center mb-4"
-          >
-            <div className="p-3 border bg-teal-100 dark:bg-teal-500/20 border-teal-200 dark:border-teal-300 rounded-xl shadow-lg">
-              {deployComplete ? (
-                <Check size={40} className="text-teal-500 dark:text-teal-400" />
-              ) : (
-                <Globe size={40} className="text-teal-500 dark:text-teal-400" />
-              )}
+          ref={dropdownRef}
+          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 10, scale: 0.95 }}
+          transition={{ duration: 0.2 }}
+          className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl z-50 overflow-hidden origin-top-right"
+        >
+          <div className="p-3">
+            <div className="flex flex-col gap-0.5 mb-3">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                Deploy to Netlify
+              </h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                {projectData?.projectTitle || "Untitled Project"}
+              </p>
             </div>
-          </motion.div>
 
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center h-40">
-              <Loader2 className="w-8 h-8 text-teal-500 dark:text-teal-400 animate-spin" />
-              <p className="mt-3 text-gray-500 dark:text-gray-400">Loading project details...</p>
-            </div>
-          ) : error ? (
-            <div className="text-center py-8">
-              <p className="text-red-500 dark:text-red-400 mb-3">{error}</p>
-              <button
-                onClick={fetchProject}
-                className="text-teal-500 dark:text-teal-400 hover:text-teal-600 dark:hover:text-teal-300 text-sm font-medium"
-              >
-                Retry
-              </button>
-            </div>
-          ) : (
-            <>
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="text-center mb-6"
-              >
-                <span className="inline-block bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full mb-3">
-                  DEPLOY TO NETLIFY
-                </span>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  {projectData?.projectTitle || "Untitled Project"}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 truncate text-sm">
-                  {deployComplete
-                    ? "Deployment successful!"
-                    : "Ready to deploy to Netlify"}
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-4">
+                <Loader2 className="w-5 h-5 text-teal-500 animate-spin mb-1" />
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                  Loading details...
                 </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="mb-6 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-200 dark:border-gray-800"
-              >
+              </div>
+            ) : error ? (
+              <div className="text-center py-2">
+                <p className="text-red-500 text-xs mb-1">{error}</p>
+                <button
+                  onClick={fetchProject}
+                  className="text-[10px] text-teal-500 hover:text-teal-600 font-medium"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <>
                 {!deployComplete ? (
                   <>
-                    <div className="flex items-center justify-center gap-3 mb-4 p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                      <Globe className="w-5 h-5 text-teal-500 dark:text-teal-400" />
+                    <div className="flex items-center gap-2 mb-3 p-2 bg-gray-50 dark:bg-zinc-800 rounded-md">
+                      <div className="p-1.5 bg-teal-100 dark:bg-teal-500/20 rounded-full">
+                        <Globe className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                      </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">
+                        <p className="text-xs font-medium text-gray-900 dark:text-white">
                           Netlify
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          Fast, reliable web hosting
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                          Static Site Hosting
                         </p>
                       </div>
                     </div>
@@ -189,12 +143,12 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
                     <button
                       onClick={deployToNetlify}
                       disabled={isDeploying}
-                      className="w-full py-2.5 px-4 rounded-lg cursor-pointer bg-teal-500 hover:bg-teal-600 dark:bg-teal-600/90 dark:hover:bg-teal-500 border border-teal-500 dark:border-teal-500 text-white font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="w-full py-1.5 px-3 rounded-md bg-teal-500 hover:bg-teal-600 text-white font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed text-xs"
                     >
                       {isDeploying ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Upload className="w-4 h-4" />
+                        <Upload className="w-3.5 h-3.5" />
                       )}
                       <span>
                         {isDeploying ? "Deploying..." : "Deploy to Netlify"}
@@ -202,45 +156,30 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
                     </button>
                   </>
                 ) : (
-                  <motion.div
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex flex-col items-center justify-center py-4"
-                  >
-                    <Check className="w-12 h-12 text-teal-500 dark:text-teal-400 mb-4" />
-                    <p className="text-teal-500 dark:text-teal-400 font-medium mb-2">
-                      Deployment complete!
+                  <div className="flex flex-col items-center justify-center py-3">
+                    <Check className="w-8 h-8 text-teal-500 dark:text-teal-400 mb-2" />
+                    <p className="text-teal-500 dark:text-teal-400 font-medium text-sm mb-2">
+                      Deployed!
                     </p>
                     {deploymentUrl && (
                       <a
                         href={deploymentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-gray-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-300 text-sm underline"
+                        className="text-gray-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-300 text-xs underline"
                       >
                         View your site
                       </a>
                     )}
-                  </motion.div>
+                  </div>
                 )}
-              </motion.div>
-            </>
-          )}
-
-          {error && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-red-500 dark:text-red-400 text-sm mb-4"
-            >
-              {error}
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
-    </motion.div>
-  </AnimatePresence>
-);
+              </>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 };
 
 export default DeployProjectModal;

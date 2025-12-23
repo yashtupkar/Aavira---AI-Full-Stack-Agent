@@ -523,4 +523,92 @@ router.patch(
   }
 );
 
+// Get current user's role for a project
+router.get(
+  "/projects/:sessionId/my-role",
+  authMiddleware,
+  async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const project = await Project.findOne({ sessionId })
+        .populate("collaborators.userId", "name email avatar")
+        .populate("userId", "name email avatar");
+      
+      if (!project) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Project not found" });
+      }
+
+      const uid = (req.user.id || req.user._id || "").toString();
+      const ownerId = (project.userId?._id || project.userId || "").toString();
+      
+      // Check if user is owner
+      if (ownerId === uid) {
+        return res.json({
+          success: true,
+          role: "owner",
+          canEdit: true,
+          canManage: true,
+          userInfo: {
+            userId: req.user.id || req.user._id,
+            name: req.user.name,
+            email: req.user.email,
+            avatar: req.user.avatar,
+          }
+        });
+      }
+
+      // Check if user is a collaborator
+      const collaborator = (project.collaborators || []).find((c) => {
+        const cid = (c.userId?._id || c.userId || "").toString();
+        return cid === uid;
+      });
+
+      if (collaborator) {
+        const role = collaborator.role || "viewer";
+        return res.json({
+          success: true,
+          role,
+          canEdit: role === "editor",
+          canManage: false,
+          userInfo: {
+            userId: req.user.id || req.user._id,
+            name: req.user.name,
+            email: req.user.email,
+            avatar: req.user.avatar,
+          }
+        });
+      }
+
+      // If public project, user can view but not edit
+      if (project.visibility === "public") {
+        return res.json({
+          success: true,
+          role: "viewer",
+          canEdit: false,
+          canManage: false,
+          isPublicAccess: true,
+          userInfo: {
+            userId: req.user.id || req.user._id,
+            name: req.user.name,
+            email: req.user.email,
+            avatar: req.user.avatar,
+          }
+        });
+      }
+
+      // No access
+      return res
+        .status(403)
+        .json({ success: false, message: "Access denied" });
+    } catch (error) {
+      console.error("Error getting user role:", error);
+      res
+        .status(500)
+        .json({ success: false, message: "Internal server error" });
+    }
+  }
+);
+
 module.exports = router;

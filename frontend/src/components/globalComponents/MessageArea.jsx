@@ -22,6 +22,7 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import TokenUsageBadge from "../ChatAsistantComponent/TokenUsageBadge";
 import { getModelInfo } from "../../utils/modelConfig";
+import CustomAvatar from "./CustomAvatar";
 
 const MessageArea = ({
   chatHistory,
@@ -61,12 +62,75 @@ const MessageArea = ({
     });
   }, [isStreaming, chatHistory]);
 
+  // Auto-scroll logic with limits to prevent fighting the user
+  const shouldAutoScrollRef = React.useRef(true);
+  const prevScrollTopRef = React.useRef(undefined);
+  const localBottomRef = React.useRef(null);
+  const scrollContainerRef = React.useRef(null);
+
+  // Combine refs to ensure we have access to the DOM node while respecting parent's ref
+  const setBottomRef = React.useCallback(
+    (node) => {
+      localBottomRef.current = node;
+      if (typeof bottomRef === "function") {
+        bottomRef(node);
+      } else if (bottomRef) {
+        bottomRef.current = node;
+      }
+    },
+    [bottomRef]
+  );
+
+  const handleScroll = (e) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.target;
+    const isAtBottom = scrollHeight - scrollTop - clientHeight < 100;
+    if (prevScrollTopRef.current === undefined) {
+      prevScrollTopRef.current = scrollTop;
+    }
+    prevScrollTopRef.current = scrollTop;
+    shouldAutoScrollRef.current = isAtBottom;
+  };
+
+  React.useEffect(() => {
+    if (!shouldAutoScrollRef.current) return;
+    const behavior = isStreaming ? "auto" : "smooth";
+    const bottomEl = localBottomRef.current;
+    const sc = scrollContainerRef.current;
+    if (bottomEl && sc) {
+      if (isStreaming) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            bottomEl.scrollIntoView({ behavior, block: "end" });
+          });
+        });
+      } else {
+        bottomEl.scrollIntoView({ behavior, block: "end" });
+      }
+    } else if (sc) {
+      sc.scrollTo({
+        top: sc.scrollHeight,
+        behavior,
+      });
+    }
+  }, [
+    chatHistory,
+    streamingUpdates,
+    isStreaming,
+    currentGeneratingFile,
+    loading,
+    expandedMessages,
+    expandedFileUpdates,
+    expandedTitleExplanations,
+  ]);
+
   return (
     <motion.div
+      ref={scrollContainerRef}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="flex flex-col gap-6 h-[80vh] md:h-[75vh] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent p-4 md:pr-2"
+      onScroll={handleScroll}
+      className="flex flex-col gap-6 h-[80vh] md:h-[75vh] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent px-4 pt-4 pb-2 md:pr-2"
     >
       {error && (
         <motion.div
@@ -119,12 +183,13 @@ const MessageArea = ({
                 className="flex flex-col items-end gap-2"
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600">
-                    <User size={12} className="text-white" />
-                  </div>
+                <span className="text-zinc-600">----------------------</span>
                   <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                    {chat.name || "You"}
+                    {chat.senderInfo?.name || "User"}
                   </span>
+                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600">
+                    <CustomAvatar user={chat.senderInfo?.name || "User" } size="xxs" />
+                  </div>
                 </div>
                 <div className="relative">
                   <div className="relative bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-2xl px-4 py-3 shadow-sm">
@@ -617,7 +682,7 @@ const MessageArea = ({
                                           className="w-5 h-5 object-contain"
                                         />
                                       )}
-                                      <span className="text-gray-500 dark:text-gray-400">
+                                      <span className="text-gray-500 truncate max-w-[100px] dark:text-gray-400">
                                         {data.name}
                                       </span>
                                     </>
@@ -725,7 +790,7 @@ const MessageArea = ({
         </motion.div>
       )}
 
-      <div ref={bottomRef} className="h-0" />
+      <div ref={setBottomRef} className="h-0" />
     </motion.div>
   );
 };

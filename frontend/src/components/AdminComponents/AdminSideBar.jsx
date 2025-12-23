@@ -12,6 +12,7 @@ import {
   Users,
   Coins,
   DollarSign,
+  Server,
 } from "lucide-react";
 import Logo from "../../components/globalComponents/Logo";
 
@@ -90,6 +91,12 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       text: "Openrouter",
       gradient: "from-violet-500 to-fuchsia-500",
     },
+    {
+      to: "/admin/service-health",
+      icon: Server,
+      text: "Service Health",
+      gradient: "from-cyan-500 to-blue-500",
+    },
   ];
 
   return (
@@ -111,7 +118,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
               transition={{ duration: 0.2 }}
               className="flex items-center gap-3"
             >
-              <Logo  />
+              <Logo />
               <div className="flex flex-col">
                 <span className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
                   Devplex
@@ -130,7 +137,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
               transition={{ duration: 0.2 }}
               className="mx-auto"
             >
-              <Logo  />
+              <Logo />
             </motion.div>
           )}
         </AnimatePresence>
@@ -182,14 +189,18 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
     >
       {({ isActive }) => (
         <>
-          <div className={`relative flex items-center justify-center ${!isOpen && "mx-auto"}`}>
-             <Icon
-                className={`w-5 h-5 transition-colors duration-200 ${
-                  isActive
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200"
-                }`}
-              />
+          <div
+            className={`relative flex items-center justify-center ${
+              !isOpen && "mx-auto"
+            }`}
+          >
+            <Icon
+              className={`w-5 h-5 transition-colors duration-200 ${
+                isActive
+                  ? "text-indigo-600 dark:text-indigo-400"
+                  : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200"
+              }`}
+            />
           </div>
 
           {isOpen && (
@@ -203,7 +214,7 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
             </motion.span>
           )}
 
-           {isActive && (
+          {isActive && (
             <motion.div
               layoutId="activeIndicator"
               className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-indigo-600 dark:bg-indigo-500 rounded-r-full"

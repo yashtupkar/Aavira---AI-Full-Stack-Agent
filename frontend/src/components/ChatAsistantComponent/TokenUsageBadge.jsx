@@ -66,7 +66,7 @@ const TokenUsageBadge = ({ usage }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute bottom-full mb-2 right-0 w-60 bg-gray-900 dark:bg-zinc-900 border border-gray-700 dark:border-zinc-700 rounded-xl shadow-2xl z-50 overflow-hidden text-white"
+            className="absolute bottom-full mb-2 left-[50%] -translate-x-1/2  w-60 bg-gray-900 dark:bg-zinc-900 border border-gray-700 dark:border-zinc-700 rounded-xl shadow-2xl z-50 overflow-hidden text-white"
           >
             <div className="p-3 space-y-2.5">
               {/* Input | Output Token (Total) */}

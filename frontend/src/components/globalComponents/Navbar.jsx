@@ -172,8 +172,8 @@ const Navbar = ({ scrollContainerRef }) => {
                   onClick={() => navigate("/projects")}
                   className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 >
-                  <Folders size={18}/>
-                 My Projects
+                  <Folders size={18} />
+                  My Projects
                 </button>
 
                 {/* Desktop: Token Counter */}
@@ -183,7 +183,7 @@ const Navbar = ({ scrollContainerRef }) => {
 
                 {/* Desktop: User Dropdown */}
                 <div className="hidden md:block">
-                  <DropdownMenu username={user?.name} />
+                  <DropdownMenu user={user} />
                 </div>
               </>
             ) : (
@@ -264,7 +264,7 @@ const Navbar = ({ scrollContainerRef }) => {
                     <>
                       {/* User Profile Card */}
                       <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-zinc-800/50 border border-gray-100 dark:border-zinc-800">
-                        <CustomAvatar user={user?.name} size="sm" />
+                        <CustomAvatar user={user} size="sm" />
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-sm truncate">
                             {user?.name}

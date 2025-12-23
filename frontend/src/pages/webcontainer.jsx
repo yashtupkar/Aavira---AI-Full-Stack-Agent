@@ -236,14 +236,14 @@ export default function WebContainerPlayground() {
         if (root?.includes("pnpm-lock.yaml")) {
           return {
             program: "pnpm",
-            installArgs: ["install"],
+            installArgs: ["i"],
             devArgs: ["run", "dev"],
           };
         }
       } catch {}
       return {
         program: "npm",
-        installArgs: ["install"],
+        installArgs: ["i"],
         devArgs: ["run", "dev"],
       };
     };
