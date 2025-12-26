@@ -81,6 +81,8 @@ import { BsLayoutSidebarInset } from "react-icons/bs";
 import StreamingCodeViewer from "../components/workspace/StreamingCodeViewer";
 import CollaboratorPopup from "../components/workspace/CollaboratorPopup";
 import { DropdownMenu } from "../components/globalComponents/Dropdown";
+import WorkspaceHeaderDropdown from "../components/globalComponents/WorkspaceHeaderDropdown";
+import RenameProjectModal from "../components/globalComponents/RenameProjectModal";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
@@ -349,8 +351,9 @@ const WorkspacePageContent = () => {
   }, [isTokensLow]);
 
   // Projects dropdown state and helpers for navbar title
-  const [isProjectsDropdownOpen, setIsProjectsDropdownOpen] = useState(false);
-  const projectsMenuRef = useRef(null);
+  const [activeDropdownAnchor, setActiveDropdownAnchor] = useState(null);
+  const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+
   const projects = useMemo(() => {
     if (!userDetails?.projects) return [];
     return [...userDetails.projects].sort((a, b) => {
@@ -360,20 +363,21 @@ const WorkspacePageContent = () => {
     });
   }, [userDetails?.projects]);
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (
-        projectsMenuRef.current &&
-        !projectsMenuRef.current.contains(e.target)
-      ) {
-        setIsProjectsDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  const handleRenameProject = async (newTitle) => {
+    try {
+      await axios.patch(
+        `${apiURL}/api/projects/${sessionId}`,
+        { projectTitle: newTitle },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setProjectData((prev) => ({ ...prev, projectTitle: newTitle }));
+      // Optionally trigger a refresh of the user details/projects list
+      // workspaceNav?.onRefresh();
+    } catch (err) {
+      console.error("Failed to rename project", err);
+      throw err;
+    }
+  };
 
   const fetchProject = async () => {
     try {
@@ -1653,6 +1657,21 @@ const WorkspacePageContent = () => {
       />
 
       <UpgradePopup isOpen={isUpgradePopupOpen} onClose={handleClosePopup} />
+      <RenameProjectModal
+        isOpen={isRenameModalOpen}
+        onClose={() => setIsRenameModalOpen(false)}
+        currentTitle={projectData?.projectTitle}
+        onRename={handleRenameProject}
+      />
+      <WorkspaceHeaderDropdown
+        isOpen={!!activeDropdownAnchor}
+        onClose={() => setActiveDropdownAnchor(null)}
+        anchorRef={{ current: activeDropdownAnchor }}
+        projects={projects}
+        currentProject={projectData ? { ...projectData, sessionId } : null}
+        onRename={() => setIsRenameModalOpen(true)}
+        onVisibilityChange={updateProjectVisibility}
+      />
       {showSupabaseModal && (
         <SupabaseCredentialsModal
           isOpen={showSupabaseModal}
@@ -1699,59 +1718,28 @@ const WorkspacePageContent = () => {
               {isChatSectionHide ? null : (
                 <div className="h-full  flex flex-col  overflow-visible ">
                   <div className="w-full bg-zinc-900 border-b border-zinc-800 flex items-center justify-between p-1  h-fit ">
-                    <div className="px-2 flex items-center gap-2 py-2 rounded">
+                    <div
+                      onClick={(e) => {
+                            e.stopPropagation();
+                            const current = e.currentTarget;
+                            setActiveDropdownAnchor((prev) =>
+                              prev === current ? null : current
+                            );
+                          }} className="px-2 bg-zinc-800 rounded-sm flex items-center gap-2 py-1.5 ">
                       <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
-                        <Logo width={8} height={8} className="rounded-sm" />
-                        <span className="truncate max-w-[150px] md:max-w-[200px]">
+                        <Logo width={6} height={6} className="rounded" />
+                        <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
                           {projectData?.projectTitle}
                         </span>
                       </h1>
-                      <div className="relative" ref={projectsMenuRef}>
+                      <div className="relative">
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsProjectsDropdownOpen((v) => !v);
-                          }}
+                        
                           className="p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
                           aria-label="Open projects"
                         >
                           <ChevronDown size={16} />
                         </button>
-                        {isProjectsDropdownOpen && (
-                          <div className="absolute left-0 mt-2 w-72 max-h-64 scrollbar-custom overflow-y-auto z-30 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg">
-                            <div className="p-2">
-                              <h4 className="px-2 py-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                All Projects
-                              </h4>
-                              <div className="space-y-1">
-                                {projects.length ? (
-                                  projects.map((project) => (
-                                    <button
-                                      key={project._id}
-                                      onClick={() => {
-                                        navigate(
-                                          `/workspace/${project.sessionId}`
-                                        );
-                                        setIsProjectsDropdownOpen(false);
-                                      }}
-                                      className="w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
-                                    >
-                                      <FileCode size={16} />
-                                      <span className="truncate max-w-[220px]">
-                                        {project.projectTitle ||
-                                          "Untitled Project"}
-                                      </span>
-                                    </button>
-                                  ))
-                                ) : (
-                                  <div className="px-2 py-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                    No projects found
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </div>
 
@@ -1971,52 +1959,20 @@ const WorkspacePageContent = () => {
                           {projectData?.projectTitle}
                         </span>
                       </h1>
-                      <div className="relative" ref={projectsMenuRef}>
+                      <div className="relative">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            setIsProjectsDropdownOpen((v) => !v);
+                            const current = e.currentTarget;
+                            setActiveDropdownAnchor((prev) =>
+                              prev === current ? null : current
+                            );
                           }}
                           className="p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
                           aria-label="Open projects"
                         >
                           <ChevronDown size={16} />
                         </button>
-                        {isProjectsDropdownOpen && (
-                          <div className="absolute left-0 mt-2 w-72 max-h-64 scrollbar-custom overflow-y-auto z-30 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg">
-                            <div className="p-2">
-                              <h4 className="px-2 py-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                All Projects
-                              </h4>
-                              <div className="space-y-1">
-                                {projects.length ? (
-                                  projects.map((project) => (
-                                    <button
-                                      key={project._id}
-                                      onClick={() => {
-                                        navigate(
-                                          `/workspace/${project.sessionId}`
-                                        );
-                                        setIsProjectsDropdownOpen(false);
-                                      }}
-                                      className="w-full flex items-center gap-2 text-left px-2 py-2 rounded-md text-sm text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
-                                    >
-                                      <FileCode size={16} />
-                                      <span className="truncate max-w-[220px]">
-                                        {project.projectTitle ||
-                                          "Untitled Project"}
-                                      </span>
-                                    </button>
-                                  ))
-                                ) : (
-                                  <div className="px-2 py-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                    No projects found
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )}
                       </div>
                       <button
                         onClick={handleChatSectionToogle}

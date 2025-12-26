@@ -866,11 +866,13 @@ export default function PaymentCheckoutPage() {
                       </>
                     )}
                   </button>
-                  <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-4 flex items-center justify-center gap-1">
-                    <Lock className="w-3 h-3" />
-                    Payments are secure and encrypted
+                  <div className="flex items-center justify-center gap-2 mt-4">
+                  <p className="text-center text-sm text-gray-500 dark:text-gray-400  flex items-center justify-center gap-1">
+                   
+                    Powred by 
                   </p>
-                </div>
+                  <img src="/assets/PayU-logo.png" alt="PayU Logo" className="w-12 rounded h-auto" />
+                </div></div>
               </form>
             </div>
           </div>

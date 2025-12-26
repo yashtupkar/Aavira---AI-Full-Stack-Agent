@@ -131,11 +131,16 @@ const deductUserTokens = async (
         completionTokens:
           actualUsage.completion_tokens || actualUsage.completionTokens || 0,
         totalTokens: tokensUsed,
-        costUSD:
-          actualUsage.cost ||
-          actualUsage.total_cost ||
-          actualUsage.costUSD ||
-          0,
+        costUSD: (() => {
+          const c = actualUsage.cost;
+          if (typeof c === "number") return c;
+          if (c && typeof c.total_cost === "number") return c.total_cost;
+          if (typeof actualUsage.total_cost === "number")
+            return actualUsage.total_cost;
+          if (typeof actualUsage.costUSD === "number")
+            return actualUsage.costUSD;
+          return 0;
+        })(),
         subscriptionPlan: subscription.plan,
         requestType: requestType,
         sessionId: usageData.sessionId || null,

@@ -611,7 +611,7 @@ const CodeEditor = ({
 
       <SandpackProvider
         files={files}
-        theme={isDarkMode ? "dark" : "light"}
+        theme="dark"
         options={{
           activeFile: activeFile,
           externalResources: [

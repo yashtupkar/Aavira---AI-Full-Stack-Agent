@@ -41,6 +41,7 @@ import InfiniteScrollPrompts from "./InfiniteScrollPrompts";
 import ColorBends from "../../ReactBits/ColorBends";
 
 import { useSettings } from "../../hooks/useSettings";
+import LightPillar from "../../ReactBits/LightPillar";
 
 const Hero = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
@@ -573,14 +574,19 @@ const Hero = () => {
 
       <div className="relative overflow-hidden min-h-screen h-full flex flex-col items-center justify-center text-center px-2 sm:px-6 text-white">
         {/* Animated background elements - lowest z-index */}
-        <div className="absolute w-full h-screen z-0">
-          <img
-            src="/assets/hero-bg.png"
-            alt=""
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/30"></div>
-        </div>
+        <LightPillar
+          topColor="#9effdf"
+          bottomColor="#5227ff"
+          intensity={1.0}
+          rotationSpeed={1.0}
+          glowAmount={0.002}
+          pillarWidth={4.7}
+          pillarHeight={0.4}
+          noiseIntensity={2}
+          pillarRotation={68}
+          interactive={false}
+          mixBlendMode="normal"
+        />
 
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
@@ -632,7 +638,7 @@ const Hero = () => {
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex bg-black/40 backdrop-blur-md mb-2 rounded-full border border-white/10 p-1 shadow-lg z-20"
+          className="relative flex bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/10 mb-2 rounded-full  p-1 shadow-lg z-20"
         >
           {tabs.map((tab) => (
             <div key={tab.id} className="relative group">
@@ -643,7 +649,7 @@ const Hero = () => {
                 className={`relative px-4 py-2 rounded-full cursor-pointer text-xs font-medium transition-all duration-300 ease-out ${
                   activeTab === tab.id
                     ? "text-white"
-                    : "text-gray-300 hover:text-white"
+                    : "text-gray-200 hover:text-white"
                 }`}
               >
                 {activeTab === tab.id && (
@@ -710,7 +716,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white backdrop-blur-sm border border-white/20 rounded-2xl md:rounded-3xl shadow-2xl mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white dark:bg-zinc-900/70 backdrop-blur-sm border border-white/20 dark:border-zinc-700 rounded-2xl md:rounded-3xl shadow-2xl mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
             <div className="relative w-full h-32 flex items-start md:px-5 p-2 md:py-4">
@@ -822,11 +828,11 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white backdrop-blur-sm border border-white/20 rounded-2xl md:rounded-3xl shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* Image Preview */}
             {(isLoading || previewUrl) && (
-              <div className="bg-gray-50 w-full rounded-2xl md:rounded-3xl p-4 h-fit">
+              <div className="bg-gradient-to-br from-black/50 to-black/10 backdrop-blur-lg border border-white/10 w-full rounded-2xl md:rounded-3xl p-4 h-fit">
                 {isLoading ? (
                   <div className="w-20 h-20 md:w-28 md:h-28 bg-gray-200 rounded-xl flex items-center justify-center">
                     <Loader size={26} className="animate-spin text-gray-600" />
@@ -873,7 +879,7 @@ const Hero = () => {
               }}
               className={`w-full h-26 text-sm md:text-base md:h-32 ${
                 isPromptEnhancing ? "animate-pulse" : ""
-              } p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-400 text-gray-900 resize-none transition-all scrollbar-custom`}
+              } p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-300 text-gray-900 dark:text-white resize-none transition-all scrollbar-custom`}
               autoFocus
             />
 
@@ -885,9 +891,9 @@ const Hero = () => {
                   <motion.label
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-white hover:bg-gray-200 hover:rotate-45 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 hover:rotate-45 transition-all"
                   >
-                    <Paperclip size={16} className="text-gray-500 -rotate-45" />
+                    <Paperclip size={16} className="text-white -rotate-45" />
                     <input
                       type="file"
                       className="hidden"
@@ -905,7 +911,7 @@ const Hero = () => {
                   <TemplateSelector
                     selectedTemplate={selectedTemplate}
                     onTemplateSelect={handleTemplateSelect}
-                    theme="light"
+                    theme="dark"
                   />
                 )}
                 <ModelSelectorDropdown
@@ -916,7 +922,7 @@ const Hero = () => {
                       ? "search"
                       : "code"
                   }
-                  theme="light"
+                  theme="dark"
                   onModelSelect={handleModelSelect}
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
                   selectedModel={selectedModel}
@@ -941,10 +947,10 @@ const Hero = () => {
                       className={`p-3 text-sm shadow-lg transition-all rounded-full flex items-center gap-2
                 ${
                   !prompt
-                    ? "bg-transparent text-gray-400 shadow-none"
+                    ? "bg-transparent text-gray-300 shadow-none"
                     : isPromptEnhancing
                     ? "bg-gradient-to-r from-blue-500 cursor-pointer via-cyan-500 to-teal-500 text-white"
-                    : "bg-white hover:bg-gray-200 cursor-pointer hover:rotate-12"
+                    : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 cursor-pointer hover:rotate-12"
                 }`}
                     >
                       {isPromptEnhancing ? (
@@ -956,15 +962,10 @@ const Hero = () => {
                             ease: "linear",
                           }}
                         >
-                          <Loader2 size={16} className="text-gray-600" />
+                          <Loader2 size={16} className="text-gray-300" />
                         </motion.div>
                       ) : (
-                        <WandSparkles
-                          size={16}
-                          className={`${
-                            !prompt ? "text-gray-400" : "text-gray-500"
-                          }`}
-                        />
+                        <WandSparkles size={16} className={`text-white`} />
                       )}
                     </motion.div>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -986,12 +987,9 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-white hover:bg-gray-200 hover:rotate-90 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 hover:rotate-90 transition-all"
                   >
-                    <SlidersHorizontal
-                      size={16}
-                      className="text-gray-500 "
-                    />
+                    <SlidersHorizontal size={16} className="text-white " />
                   </motion.label>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
                     Advanced Settings
@@ -1009,7 +1007,7 @@ const Hero = () => {
                     className={`px-5 py-3 text-sm cursor-pointer font-medium ${
                       prompt
                         ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
-                        : "bg-gray-100 text-gray-400"
+                        : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 text-white"
                     } rounded-full shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                   >
                     {loading ? (

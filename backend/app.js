@@ -7,6 +7,7 @@ const passport = require("./config/passport");
 const authRoute = require("./routes/auth");
 const chatRoute = require("./routes/Chat");
 const deployRoute = require("./routes/deploy");
+const deployZipRoute = require("./routes/deployZipRoute");
 const exportRoute = require("./routes/exportRoute");
 const userRoute = require("./routes/userRoute");
 const apiRoute = require("./routes/apiRoute");
@@ -119,6 +120,7 @@ app.get(
 app.use("/auth", authRoute);
 app.use("/api", chatRoute);
 app.use("/api/deploy", deployRoute);
+
 app.use("/api/export", exportRoute);
 app.use("/api", userRoute);
 app.use("/api", apiRoute);
@@ -137,6 +139,7 @@ app.use("/api/admin", adminPaymentsRoute);
 app.use("/api/admin", require("./routes/adminDashboard"));
 app.use("/api/admin/service-health", require("./routes/adminServiceHealth"));
 app.use("/api", collaboratorsRoute);
+app.use("/api/deploy-zip", deployZipRoute);
 
 const ServiceHealthService = require("./services/ServiceHealthService");
 setInterval(() => {

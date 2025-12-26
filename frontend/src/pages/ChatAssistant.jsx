@@ -910,7 +910,8 @@ export default function ChatAssistant() {
 
       if (!response.ok) {
         if (response.status === 429) {
-          let limitMessage = "Too many requests. Please wait before trying again.";
+          let limitMessage =
+            "Too many requests. Please wait before trying again.";
 
           try {
             const data = await response.json();
@@ -1068,11 +1069,8 @@ export default function ChatAssistant() {
     try {
       setIsTyping(true);
       abortControllerRef.current = new AbortController();
-
-      // Create temporary message placeholders
       const tempUserMessageId = `user-${Date.now()}`;
       const tempAiMessageId = `ai-${Date.now()}`;
-
       setMessages((prev) => [
         ...prev,
         {
@@ -1099,91 +1097,167 @@ export default function ChatAssistant() {
           videos: [],
         },
       ]);
-
-      // Make search API request
-      const response = await axios.post(
-        `${apiURL}/api/web-search/search`,
-        {
+      const response = await fetch(`${apiURL}/api/web-search/stream`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({
           query: userPrompt,
           userId: user ? user._id : null,
           sessionId: currentSessionId,
           model: "sonar",
-          maxResults: 5,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-          signal: abortControllerRef.current.signal,
-        }
-      );
-
-      console.log("Search Response:", response.data);
-
-      const data = response.data;
-
-      if (data.success && data.data) {
-        const result = data.data;
-
-        // Update message with search results
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === tempAiMessageId
-              ? {
-                  ...msg,
-                  content: result.answer || "No answer found",
-                  streaming: false,
-                  sources: result.sources || [],
-                  images: result.images || [],
-                  videos: result.videos || [],
-                  model: result.model || "sonar",
-                  usage: result.usage,
-                  isSearch: true,
-                }
-              : msg
-          )
-        );
-
-        setIsTyping(false);
-
-        // Update session if new one was created
-        if (result.sessionId && result.sessionId !== currentSessionId) {
-          setCurrentSessionId(result.sessionId);
-          window.history.replaceState(null, "", `/chatbot/${result.sessionId}`);
-          setTimeout(() => {
-            loadSessionMessages(result.sessionId);
-          }, 500);
-        }
-      } else {
-        throw new Error(data.error || "Invalid response format");
+        }),
+        signal: abortControllerRef.current.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
       }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let usageRef = null;
+      let modelRef = null;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload) continue;
+          if (payload === "[DONE]") {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempAiMessageId
+                  ? {
+                      ...msg,
+                      streaming: false,
+                      model: modelRef,
+                      usage: usageRef,
+                    }
+                  : msg
+              )
+            );
+            setIsTyping(false);
+            continue;
+          }
+          let dataObj = null;
+          try {
+            dataObj = JSON.parse(payload);
+          } catch {
+            continue;
+          }
+          if (dataObj.event === "session" && dataObj.sessionId) {
+            setCurrentSessionId(dataObj.sessionId);
+            window.history.replaceState(
+              null,
+              "",
+              `/chatbot/${dataObj.sessionId}`
+            );
+            continue;
+          }
+          const choice = Array.isArray(dataObj.choices)
+            ? dataObj.choices[0]
+            : null;
+          const delta = choice && choice.delta ? choice.delta : null;
+          const contentDelta =
+            delta && typeof delta.content === "string" ? delta.content : null;
+          const fullMessage = choice && choice.message ? choice.message : null;
+          const contentFull =
+            fullMessage && typeof fullMessage.content === "string"
+              ? fullMessage.content
+              : null;
+          const appendText =
+            contentDelta ||
+            contentFull ||
+            (typeof dataObj.content === "string" ? dataObj.content : "");
+          if (appendText) {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempAiMessageId
+                  ? { ...msg, content: (msg.content || "") + appendText }
+                  : msg
+              )
+            );
+          }
+          const citations =
+            (fullMessage && fullMessage.citations) || dataObj.citations || [];
+          if (Array.isArray(citations) && citations.length > 0) {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempAiMessageId
+                  ? { ...msg, sources: citations }
+                  : msg
+              )
+            );
+          }
+          if (Array.isArray(dataObj.images) && dataObj.images.length > 0) {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempAiMessageId
+                  ? { ...msg, images: dataObj.images }
+                  : msg
+              )
+            );
+          }
+          if (Array.isArray(dataObj.videos) && dataObj.videos.length > 0) {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempAiMessageId
+                  ? { ...msg, videos: dataObj.videos }
+                  : msg
+              )
+            );
+          }
+          if (dataObj.model) {
+            modelRef = dataObj.model;
+          }
+          if (dataObj.usage) {
+            usageRef = dataObj.usage;
+          }
+          if (dataObj.event === "done") {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempAiMessageId
+                  ? {
+                      ...msg,
+                      streaming: false,
+                      model: modelRef,
+                      usage: usageRef,
+                    }
+                  : msg
+              )
+            );
+            setIsTyping(false);
+            if (currentSessionId) {
+              setTimeout(() => {
+                loadSessionMessages(currentSessionId);
+              }, 500);
+            }
+          }
+        }
+      }
+      setIsTyping(false);
     } catch (error) {
-      console.error("Failed to fetch search response:", error);
-
       if (error.name === "AbortError" || error.code === "ERR_CANCELED") {
         return;
       }
-
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
         error.message.includes("network")
           ? "Network error. Please check your connection and try again."
           : "Search failed. Please try again later.";
-
       setError(errorMessage);
       setIsTyping(false);
-
       setMessages((prev) =>
         prev.map((msg) =>
           msg.streaming
-            ? {
-                ...msg,
-                content: errorMessage,
-                streaming: false,
-                isError: true,
-              }
+            ? { ...msg, content: errorMessage, streaming: false, isError: true }
             : msg
         )
       );
@@ -1492,7 +1566,6 @@ export default function ChatAssistant() {
                         <ModelBadge modelId={msg.model} />
                         |
                         <TokenUsageBadge usage={msg.usage} />
-                      
                       </div>
                     )}
 

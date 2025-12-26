@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
+import LightPillar from "../ReactBits/LightPillar";
 
 const faqs = [
   {
@@ -97,16 +98,24 @@ function FAQ() {
       <Helmet>
         <title>FAQ's - Devplex</title>
       </Helmet>
-      
+
       <div className="min-h-screen relative overflow-hidden bg-black text-white">
         {/* Background Elements */}
         <div className="absolute inset-0 z-0">
-          <img 
-            src="/assets/hero-bg.png" 
-            alt="Background" 
-            className="w-full h-full object-cover opacity-60" 
+          <LightPillar
+            topColor="#9effdf"
+            bottomColor="#5227ff"
+            intensity={1.0}
+            rotationSpeed={1.0}
+            glowAmount={0.002}
+            pillarWidth={4.7}
+            pillarHeight={0.4}
+            noiseIntensity={2}
+            pillarRotation={68}
+            interactive={false}
+            mixBlendMode="normal"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/50 to-black"></div>
         </div>
 
         <div className="max-w-4xl mx-auto px-6 py-24 md:py-32 relative z-10">
@@ -135,18 +144,19 @@ function FAQ() {
                 Help Center
               </span>
             </motion.div>
-            
+
             <h1 className="text-4xl md:text-5xl  mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">
               Frequently Asked Questions
             </h1>
-            
+
             <motion.p
               className="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.6 }}
             >
-              Everything you need to know about Devplex AI and how it can help you build better software.
+              Everything you need to know about Devplex AI and how it can help
+              you build better software.
             </motion.p>
           </motion.div>
 

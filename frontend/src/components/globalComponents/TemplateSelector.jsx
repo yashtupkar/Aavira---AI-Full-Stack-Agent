@@ -126,7 +126,7 @@ export default function TemplateSelector({
                     ${
                       theme === "light"
                         ? "bg-white/70 text-gray-900 hover:bg-white"
-                        : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                        : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 text-white"
                     }`}
       >
         {selectedTemplateData?.icon &&
@@ -166,7 +166,7 @@ export default function TemplateSelector({
             }`}
           >
             <div className="flex items-center gap-4">
-             <p className="text-sm text-gray-800">Templates</p>
+              <p className="text-sm text-gray-800">Templates</p>
             </div>
           </div>
           {/* Templates List */}

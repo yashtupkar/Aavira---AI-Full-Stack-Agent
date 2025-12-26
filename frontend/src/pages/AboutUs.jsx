@@ -216,7 +216,7 @@ function AboutUs() {
   const teamMembers = [
     {
       name: "Trushti Patel",
-      role: "Data Engineer",
+      role: "ML Engineer",
       image: "/assets/TeamMemberProfilePic/Trushti@Devplex.jpeg",
       color: "bg-pink-100 dark:bg-pink-900/30",
       bio: "Founding design team at Figma. Former Pleo, Stripe, and Tile.",

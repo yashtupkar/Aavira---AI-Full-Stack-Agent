@@ -260,7 +260,7 @@ export default function ModelSelectorDropdown({
                     ${
                       theme === "light"
                         ? "bg-white/70 text-gray-900 hover:bg-white"
-                        : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                        : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 text-white"
                     }`}
         >
           {selectedModelData?.icon ? (

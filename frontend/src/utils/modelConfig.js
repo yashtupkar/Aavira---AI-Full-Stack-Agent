@@ -103,8 +103,8 @@ export const MODEL_CONFIG = {
     iconColor: "#4285F4",
     logo: "/assets/AiProvidersIcons/gemini.png",
   },
-  "perplexity/sonar": {
-    id: "perplexity/sonar",
+  "sonar": {
+    id: "sonar",
     name: "Perplexity Sonar",
     provider: "Perplexity",
     description: "Real-time search and answers",
