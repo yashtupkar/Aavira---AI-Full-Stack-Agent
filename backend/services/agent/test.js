@@ -9,6 +9,8 @@ require("dotenv").config({
 });
 
 const UnifiedAgentV2 = require("./UnifiedAgentV2");
+const fs = require("fs");
+const path = require("path");
 
 // Mock data for testing
 const testPrompt =
@@ -27,6 +29,15 @@ async function runTest() {
 
     const streamEvents = [];
     let lastEventType = null;
+    let chunkCounter = 0;
+    let detailedLog = [];
+
+    // Add timestamp to log
+    detailedLog.push(`Test Started: ${new Date().toISOString()}`);
+    detailedLog.push(`Prompt: ${testPrompt}`);
+    detailedLog.push(`Session: ${testSessionId}`);
+    detailedLog.push("=".repeat(80));
+    detailedLog.push("");
 
     const result = await UnifiedAgentV2({
       userPrompt: testPrompt,
@@ -36,8 +47,54 @@ async function runTest() {
       onStream: (streamData) => {
         // Track unique event types
         if (streamData.type !== lastEventType) {
-          console.log(`\n✓ ${streamData.type}`);
+          const eventMsg = `\n✓ ${streamData.type}`;
+          console.log(eventMsg);
+          detailedLog.push(eventMsg.trim());
           lastEventType = streamData.type;
+          chunkCounter = 0;
+        }
+
+        // Print exact chunk responses for code generation
+        if (streamData.type === "code_chunk" && streamData.chunk) {
+          chunkCounter++;
+          // Print chunk with line breaks for readability
+          const chunkHeader = `\n  [Chunk #${chunkCounter}]:`;
+          console.log(chunkHeader);
+          console.log("  " + "-".repeat(58));
+
+          detailedLog.push(chunkHeader.trim());
+          detailedLog.push("-".repeat(60));
+
+          // Split chunk into lines and print each with indentation
+          const lines = streamData.chunk.split("\n");
+          lines.forEach((line, idx) => {
+            if (idx < 10 || lines.length <= 15) {
+              // Show first 10 lines or all if short
+              const lineOutput = `  | ${line}`;
+              console.log(lineOutput);
+              detailedLog.push(lineOutput);
+            } else if (idx === 10) {
+              const ellipsis = `  | ... (${lines.length - 10} more lines)`;
+              console.log(ellipsis);
+              detailedLog.push(ellipsis);
+            }
+          });
+
+          // Log full chunk to file (not truncated)
+          detailedLog.push(`\n[FULL CHUNK #${chunkCounter}]:`);
+          detailedLog.push(streamData.chunk);
+          detailedLog.push("");
+
+          if (streamData.file) {
+            const fileInfo = `  └─ File: ${streamData.file}`;
+            console.log(fileInfo);
+            detailedLog.push(fileInfo);
+          }
+        }
+
+        // Print step progress chunks
+        if (streamData.type === "step_progress" && streamData.content) {
+          process.stdout.write("."); // Progress indicator
         }
 
         // Show key data for certain events
@@ -45,20 +102,42 @@ async function runTest() {
           console.log(
             `  └─ Intent: ${streamData.reasoning.intent.projectType} (${streamData.reasoning.intent.complexity})`
           );
+          console.log(
+            `  └─ Explanation: ${streamData.reasoning.userFriendlyExplanation.substring(
+              0,
+              80
+            )}...`
+          );
         } else if (streamData.type === "planning_complete") {
           console.log(
             `  └─ Plan: ${streamData.plan.plan.totalSteps} steps, ~${streamData.plan.estimates.estimatedTime}`
+          );
+          console.log(
+            `  └─ Estimated Tokens: ${streamData.plan.estimates.totalTokens}`
+          );
+        } else if (streamData.type === "step_start") {
+          console.log(`  └─ ${streamData.step.description}`);
+        } else if (streamData.type === "file_start") {
+          console.log(`  └─ Generating: ${streamData.file}`);
+        } else if (streamData.type === "file_complete") {
+          console.log(
+            `  └─ ✓ ${streamData.file} (${streamData.code.length} chars)`
           );
         } else if (streamData.type === "step_complete") {
           console.log(
             `  └─ Step ${streamData.result.stepId}: ${
               Object.keys(streamData.result.files).length
-            } files`
+            } files generated`
           );
         } else if (streamData.type === "reflection_complete") {
           console.log(
             `  └─ Quality: ${streamData.reflection.qualityScore.overall}/100`
           );
+          if (streamData.reflection.codeAnalysis.strengths.length > 0) {
+            console.log(
+              `  └─ Strengths: ${streamData.reflection.codeAnalysis.strengths[0]}`
+            );
+          }
         }
 
         streamEvents.push(streamData);
@@ -70,6 +149,25 @@ async function runTest() {
 
     console.log("\n" + "=".repeat(60));
     console.log("\n✅ TEST PASSED\n");
+
+    // Save detailed log to file
+    const logFilePath = path.join(__dirname, `test-log-${testSessionId}.txt`);
+    detailedLog.push("");
+    detailedLog.push("=".repeat(80));
+    detailedLog.push("TEST SUMMARY");
+    detailedLog.push("=".repeat(80));
+    detailedLog.push(`Files Generated: ${Object.keys(result.files).length}`);
+    detailedLog.push(`Total Tokens: ${result.metadata.totalTokens}`);
+    detailedLog.push(`Execution Time: ${result.metadata.executionTime}s`);
+    detailedLog.push(`Quality Score: ${result.metadata.qualityScore}/100`);
+    detailedLog.push("");
+    detailedLog.push("Generated Files:");
+    Object.keys(result.files).forEach((file) => {
+      detailedLog.push(`  - ${file} (${result.files[file].length} chars)`);
+    });
+
+    fs.writeFileSync(logFilePath, detailedLog.join("\n"), "utf-8");
+    console.log(`\n📄 Detailed log saved to: ${logFilePath}\n`);
 
     // Print summary
     console.log("📊 SUMMARY:");
@@ -108,6 +206,20 @@ async function runTest() {
     console.error("\n❌ TEST FAILED\n");
     console.error("Error:", error.message);
     console.error("\nStack:", error.stack);
+
+    // Save error log
+    try {
+      const errorLogPath = path.join(__dirname, `test-error-${Date.now()}.txt`);
+      fs.writeFileSync(
+        errorLogPath,
+        `Error: ${error.message}\n\nStack:\n${error.stack}`,
+        "utf-8"
+      );
+      console.log(`\n📄 Error log saved to: ${errorLogPath}\n`);
+    } catch (e) {
+      // Ignore file write errors
+    }
+
     return false;
   }
 }

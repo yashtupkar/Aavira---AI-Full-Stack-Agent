@@ -161,7 +161,37 @@ IMPORTANT PLANNING RULES:
 7. Mark critical path steps
 8. Identify risks and challenges
 9. Keep steps focused and single-purpose
-10. Consider existing files when planning modifications`;
+10. Consider existing files when planning modifications
+
+CRITICAL FILE PLANNING RULES:
+✅ FILES TO PLAN FOR:
+- App.jsx (main component, root level, .jsx extension ONLY)
+- index.js (entry point, root level, .js extension ONLY)
+- index.css (styles, root level)
+- components/*.jsx (all components with .jsx extension)
+- hooks/*.js (custom hooks with .js extension)
+- contexts/*.jsx (context providers with .jsx extension)
+- utils/*.js (utility functions with .js extension)
+
+❌ FILES TO NEVER PLAN FOR:
+- tailwind.config.js (already exists)
+- postcss.config.js (already exists)
+- vite.config.js (already exists)
+- package.json (already exists)
+- App.css (use index.css instead)
+- public/index.html (already exists)
+- src/ folder files (use root-level structure)
+- Duplicate files with different extensions (no App.js AND App.jsx)
+
+FILE NAMING CONSISTENCY:
+- Use ONLY App.jsx (never App.js)
+- Use ONLY index.js (never main.jsx or index.jsx)
+- Use ONLY index.css (never App.css or styles.css)
+- Components always end in .jsx
+- Hooks and utilities always end in .js
+- No src/ folder in paths
+
+Ensure all steps follow these file naming conventions and never plan to generate excluded files.`;
 }
 
 /**

@@ -1,8 +1,3 @@
-/**
- * ExecutionEngine - Executes the plan step-by-step with validation
- * This is the third step in the multi-step agent workflow
- */
-
 const axios = require("axios");
 
 /**
@@ -257,8 +252,10 @@ IMPORTANT INSTRUCTIONS:
 2. Generate complete, working code for each file
 3. Use proper imports and exports
 4. Follow React best practices
-5. Use Tailwind CSS for styling
+5. Use Tailwind CSS for styling (classes only, no config files)
 6. Ensure code is production-ready
+7. DO NOT generate duplicate files with different extensions (e.g., both App.js and App.jsx)
+8. Use consistent file naming throughout the project
 
 OUTPUT FORMAT:
 For each file you create/modify, use this format:
@@ -278,18 +275,71 @@ function App() {
 export default App;
 FILE_END: App.jsx
 
-CRITICAL REQUIREMENTS:
-- Use App.jsx (not App.js) for the main component
-- Use default exports for components
+CRITICAL FILE GENERATION RULES:
+
+✅ FILES TO GENERATE:
+- App.jsx (main application component - USE .jsx EXTENSION ONLY)
+- index.js (entry point - USE .js EXTENSION ONLY)
+- index.css (main styles - USE .css EXTENSION ONLY)
+- components/*.jsx (all component files with .jsx extension)
+- hooks/*.js (custom hooks with .js extension)
+- contexts/*.jsx (context providers with .jsx extension)
+- utils/*.js (utility functions with .js extension)
+
+❌ FILES TO NEVER GENERATE:
+- tailwind.config.js (already configured in base project)
+- postcss.config.js (already configured in base project)
+- vite.config.js (already configured in base project)
+- package.json (already exists in base project)
+- App.css (use index.css instead or inline Tailwind classes)
+- public/index.html (already exists in base project)
+- Any duplicate files (e.g., don't create both App.js and App.jsx)
+- src/ folder files (use root-level structure: App.jsx at root, not src/App.jsx)
+
+🎯 FILE NAMING CONVENTIONS:
+- Main component: App.jsx (NOT App.js, NOT src/App.jsx, NOT src/App.js)
+- Entry point: index.js (NOT main.jsx, NOT index.jsx)
+- Styles: index.css (NOT App.css, NOT styles.css)
+- Components: components/ComponentName.jsx (always .jsx for components)
+- Hooks: hooks/useHookName.js (always .js for hooks)
+- Utils: utils/utilityName.js (always .js for utilities)
+
+⚠️ AVOID COMMON MISTAKES:
+- Don't create both App.js and App.jsx - use ONLY App.jsx
+- Don't create files in src/ folder - use root level structure
+- Don't generate config files that already exist
+- Don't create App.css - use index.css or Tailwind classes
+- Ensure all imports use correct file paths (./components/Header, not ./src/components/Header)
+
+EXAMPLE CORRECT PROJECT STRUCTURE:
+Root/
+  App.jsx (Main component at root level)
+  index.js (Entry point)
+  index.css (Global styles)
+  components/
+    Header.jsx (Component files)
+    Footer.jsx
+  hooks/
+    useCounter.js (Custom hooks)
+  contexts/
+    ThemeContext.jsx (Context providers)
+
+REQUIREMENTS:
+- Use default exports for all components
 - Use proper file extensions (.jsx for components, .js for utilities, .css for styles)
-- Include all necessary imports
+- Include all necessary imports at the top of each file
 - Ensure no syntax errors
 - Make code readable and well-structured
+- Use Tailwind CSS classes for styling (NOT custom CSS files)
+- Import React where needed
+- Follow React hooks best practices
 
 Generate ONLY the files specified for this step: ${[
     ...filesToCreate,
     ...filesToModify,
-  ].join(", ")}`;
+  ].join(", ")}
+
+Remember: Generate each file ONCE with the correct extension. Do not create duplicate versions.`;
 }
 
 /**
