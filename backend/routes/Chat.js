@@ -17,6 +17,7 @@ const {
 const fullStackGeneratorAgent = require("../services/FullStackService");
 const FullStackGenerator = require("../services/FullStackGeneratorWithStreaming");
 const UnifiedAgent = require("../services/UnifiedAgentService");
+const UnifiedAgentV2 = require("../services/agent/UnifiedAgentV2");
 const { scrapeWebsite } = require("../webScrapper/scraper");
 
 const router = express.Router();
@@ -524,15 +525,15 @@ router.post("/generate", async (req, res) => {
     }
 
     const messages = [
-      { 
-        role: "user", 
+      {
+        role: "user",
         content: prompt,
         senderInfo: {
           userId: ExistingUser._id,
           name: ExistingUser.name,
           email: ExistingUser.email,
-          avatar: ExistingUser.avatar
-        }
+          avatar: ExistingUser.avatar,
+        },
       },
       {
         role: "assistant",
@@ -953,8 +954,7 @@ router.post("/generate-code/stream", async (req, res) => {
               files: streamedData.files,
               updates: streamedData.updates,
               response: streamedData.response,
-            }).catch((err) => {
-            });
+            }).catch((err) => {});
           }
         },
         async (finalData) => {
@@ -1033,8 +1033,7 @@ router.post("/generate-code/stream", async (req, res) => {
                 }
               );
             }
-          } catch (error) {
-          }
+          } catch (error) {}
         }
       );
 
@@ -1087,8 +1086,7 @@ router.post("/generate-code/stream", async (req, res) => {
         },
         { new: true }
       );
-    } catch (dbError) {
-    }
+    } catch (dbError) {}
 
     res.end();
   }
@@ -1310,8 +1308,7 @@ router.post("/unified-agent", async (req, res) => {
               files: streamedData.files,
               updates: streamedData.updates,
               response: streamedData.response,
-            }).catch((err) => {
-            });
+            }).catch((err) => {});
           }
         },
         onFinal: async (finalData) => {
@@ -1385,12 +1382,14 @@ router.post("/unified-agent", async (req, res) => {
                   role: "user",
                   content: prompt,
                   timestamp: new Date(),
-                  senderInfo: userDetails ? {
-                    userId: userDetails._id,
-                    name: userDetails.name,
-                    email: userDetails.email,
-                    avatar: userDetails.avatar
-                  } : undefined
+                  senderInfo: userDetails
+                    ? {
+                        userId: userDetails._id,
+                        name: userDetails.name,
+                        email: userDetails.email,
+                        avatar: userDetails.avatar,
+                      }
+                    : undefined,
                 });
               }
               messagesToAdd.push(chatMessage);
@@ -1423,16 +1422,18 @@ router.post("/unified-agent", async (req, res) => {
                 userId: new mongoose.Types.ObjectId(userId),
                 sessionId: sessionId,
                 messages: [
-                  { 
-                    role: "user", 
-                    content: prompt, 
+                  {
+                    role: "user",
+                    content: prompt,
                     timestamp: new Date(),
-                    senderInfo: userDetails ? {
-                      userId: userDetails._id,
-                      name: userDetails.name,
-                      email: userDetails.email,
-                      avatar: userDetails.avatar
-                    } : undefined
+                    senderInfo: userDetails
+                      ? {
+                          userId: userDetails._id,
+                          name: userDetails.name,
+                          email: userDetails.email,
+                          avatar: userDetails.avatar,
+                        }
+                      : undefined,
                   },
                   chatMessage,
                 ],
@@ -1508,8 +1509,7 @@ router.post("/unified-agent", async (req, res) => {
                 }
               );
             }
-          } catch (error) {
-          }
+          } catch (error) {}
         },
       });
 
@@ -1568,6 +1568,320 @@ router.post("/unified-agent", async (req, res) => {
       }
     } catch (dbError) {
       // Error updating database with error
+    }
+
+    res.end();
+  }
+});
+
+// Enhanced Unified Agent V2 - Multi-Step Reasoning (Reasoning → Planning → Execution → Reflection)
+router.post("/unified-agent-v2", async (req, res) => {
+  const {
+    sessionId,
+    prompt,
+    userId,
+    model = "anthropic/claude-sonnet-4.5",
+    templateType = "frontend",
+    supabaseConfig = null,
+  } = req.body;
+
+  if (!prompt) {
+    return res.status(400).json({ error: "Prompt is required" });
+  }
+
+  if (!sessionId) {
+    return res.status(400).json({ error: "SessionId is required" });
+  }
+
+  if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+    return res.status(400).json({ error: "Valid userId is required" });
+  }
+
+  // Check user tokens before processing
+  try {
+    const tokenCheck = await checkUserTokens(userId, 0);
+    if (!tokenCheck.success) {
+      return res.status(tokenCheck.error?.status || 403).json({
+        error: tokenCheck.error?.message || "Token check failed",
+        data: tokenCheck.error?.data,
+      });
+    }
+
+    // Set headers for SSE
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+
+    // Function to send SSE events
+    const sendEvent = (data) => {
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    };
+
+    // Send initial connection message
+    sendEvent({
+      type: "connected",
+      message: "Enhanced agent V2 stream started",
+    });
+
+    // Store subscription for token deduction later
+    const userSubscription = tokenCheck.subscription;
+    let finalResult = null;
+
+    try {
+      // Get existing project if any
+      const project = await Project.findOne({ sessionId });
+
+      // Get conversation history
+      const chat = await Chat.findOne({ sessionId });
+      const conversationHistory = chat?.messages || [];
+
+      // Get user details for chat
+      const userDetails = await User.findById(userId).select(
+        "name email avatar"
+      );
+
+      // Call enhanced agent V2 with streaming
+      finalResult = await UnifiedAgentV2({
+        userPrompt: prompt,
+        project: project,
+        conversationHistory: conversationHistory,
+        model: model,
+        onStream: (streamData) => {
+          // Forward all stream events to client
+          sendEvent(streamData);
+        },
+        userId: userId,
+        sessionId: sessionId,
+        templateType: templateType,
+      });
+
+      // Save to database
+      try {
+        // Build assistant message content
+        const introText = finalResult.response || "";
+        const titleText = finalResult.projectTitle || "";
+        const explanationText = finalResult.explanation || "";
+
+        let fullContent = introText;
+        if (titleText) {
+          fullContent += fullContent
+            ? `\n\n## ${titleText}`
+            : `## ${titleText}`;
+        }
+        if (explanationText) {
+          fullContent += fullContent
+            ? `\n\n${explanationText}`
+            : explanationText;
+        }
+
+        const chatMessage = {
+          role: "assistant",
+          content: fullContent || "Code generated successfully",
+          timestamp: new Date(),
+          updates: finalResult.updates || [],
+        };
+
+        // Update or create chat
+        const existingChat = await Chat.findOne({ sessionId });
+        if (existingChat) {
+          await Chat.findOneAndUpdate(
+            { sessionId },
+            {
+              $push: {
+                messages: {
+                  $each: [
+                    {
+                      role: "user",
+                      content: prompt,
+                      timestamp: new Date(),
+                      senderInfo: userDetails
+                        ? {
+                            userId: userDetails._id,
+                            name: userDetails.name,
+                            email: userDetails.email,
+                            avatar: userDetails.avatar,
+                          }
+                        : undefined,
+                    },
+                    chatMessage,
+                  ],
+                },
+              },
+              $set: {
+                "metadata.aiSuccess": true,
+                "metadata.model": model,
+                "metadata.agentVersion": "v2",
+                ...(finalResult.metadata && {
+                  "metadata.tokensUsed": finalResult.metadata.totalTokens || 0,
+                  "metadata.executionTime":
+                    finalResult.metadata.executionTime || 0,
+                  "metadata.qualityScore":
+                    finalResult.metadata.qualityScore || 0,
+                }),
+              },
+            },
+            { new: true }
+          );
+        } else {
+          await Chat.create({
+            userId: new mongoose.Types.ObjectId(userId),
+            sessionId: sessionId,
+            messages: [
+              {
+                role: "user",
+                content: prompt,
+                timestamp: new Date(),
+                senderInfo: userDetails
+                  ? {
+                      userId: userDetails._id,
+                      name: userDetails.name,
+                      email: userDetails.email,
+                      avatar: userDetails.avatar,
+                    }
+                  : undefined,
+              },
+              chatMessage,
+            ],
+            metadata: {
+              model: model,
+              aiSuccess: true,
+              agentVersion: "v2",
+              ...(finalResult.metadata && {
+                tokensUsed: finalResult.metadata.totalTokens || 0,
+                executionTime: finalResult.metadata.executionTime || 0,
+                qualityScore: finalResult.metadata.qualityScore || 0,
+              }),
+            },
+          });
+        }
+
+        // Update or create project
+        let projectDoc = await Project.findOne({ sessionId });
+        if (projectDoc) {
+          projectDoc.response = finalResult.response || "";
+          projectDoc.updates = finalResult.updates || [];
+          projectDoc.projectTitle = finalResult.projectTitle || "";
+          projectDoc.explanation = finalResult.explanation || "";
+          projectDoc.setupInstructions = finalResult.setupInstructions || "";
+          projectDoc.files = Object.entries(finalResult.files || {}).map(
+            ([filename, code]) => ({
+              filename,
+              code: typeof code === "string" ? code : code.code || "",
+            })
+          );
+          await projectDoc.save();
+        } else {
+          projectDoc = await Project.create({
+            sessionId: sessionId,
+            userId: new mongoose.Types.ObjectId(userId),
+            response: finalResult.response || "",
+            updates: finalResult.updates || [],
+            projectTitle: finalResult.projectTitle || "",
+            explanation: finalResult.explanation || "",
+            setupInstructions: finalResult.setupInstructions || "",
+            templateType: templateType || "frontend",
+            supabaseConfig: supabaseConfig
+              ? {
+                  url: supabaseConfig.url || "",
+                  anonKey: supabaseConfig.anonKey || "",
+                  configured: supabaseConfig.configured || false,
+                }
+              : { url: "", anonKey: "", configured: false },
+            files: Object.entries(finalResult.files || {}).map(
+              ([filename, code]) => ({
+                filename,
+                code: typeof code === "string" ? code : code.code || "",
+              })
+            ),
+          });
+
+          // Update user with project reference
+          await User.findByIdAndUpdate(
+            userId,
+            {
+              $push: { projects: projectDoc._id },
+              $set: { lastActivity: new Date() },
+            },
+            { new: true }
+          );
+        }
+
+        // Deduct tokens after completion
+        if (
+          finalResult.metadata &&
+          finalResult.metadata.totalTokens &&
+          userSubscription
+        ) {
+          await deductUserTokens(
+            userId,
+            userSubscription,
+            finalResult.metadata.totalTokens,
+            {
+              model: model,
+              usage: { total_tokens: finalResult.metadata.totalTokens },
+              sessionId: sessionId,
+            }
+          );
+        }
+      } catch (dbError) {
+        console.error("❌ Database error:", dbError.message);
+      }
+
+      // Send completion event
+      sendEvent({
+        type: "done",
+        message: "Enhanced agent V2 processing complete",
+        metadata: finalResult.metadata || null,
+      });
+      res.end();
+    } catch (innerError) {
+      console.error("❌ Enhanced agent V2 error:", innerError.message);
+      if (!res.headersSent) {
+        sendEvent({
+          type: "error",
+          message: innerError.message || "Stream error occurred",
+        });
+        res.end();
+      }
+    }
+  } catch (error) {
+    console.error("❌ Enhanced agent V2 error:", error.message);
+    if (!res.headersSent) {
+      return res.status(500).json({
+        error: error.message || "Failed to process request",
+      });
+    }
+    sendEvent({
+      type: "error",
+      message: error.message || "Failed to process request",
+    });
+    res.end();
+
+    // Update database with error state
+    try {
+      const existingChat = await Chat.findOne({ sessionId });
+      if (existingChat) {
+        await Chat.findOneAndUpdate(
+          { sessionId },
+          {
+            $push: {
+              messages: {
+                role: "assistant",
+                content: `Error: ${error.message}`,
+                timestamp: new Date(),
+              },
+            },
+            $set: {
+              "metadata.aiSuccess": false,
+              "metadata.error": error.message,
+            },
+          },
+          { new: true }
+        );
+      }
+    } catch (dbError) {
+      console.error("❌ Database error:", dbError.message);
     }
 
     res.end();
@@ -2003,7 +2317,11 @@ router.put("/projects/:sessionId/rename", async (req, res) => {
     const { projectTitle } = req.body;
 
     // Validation
-    if (!projectTitle || typeof projectTitle !== "string" || projectTitle.trim() === "") {
+    if (
+      !projectTitle ||
+      typeof projectTitle !== "string" ||
+      projectTitle.trim() === ""
+    ) {
       return res.status(400).json({
         success: false,
         message: "Project title must be a non-empty string",
@@ -2469,7 +2787,6 @@ router.post("/chatResponse", async (req, res) => {
       } else if (parsed.type === "complete") {
         usageData = parsed.usage;
 
-
         if (usageData?.total_tokens) {
           deductUserTokens(
             userId,
@@ -2800,14 +3117,14 @@ router.post("/stop-generation", async (req, res) => {
     chat.metadata = chat.metadata || {};
     chat.metadata.stopped = true;
     chat.metadata.streaming = false;
-    
+
     // Update the last message to indicate it was stopped
     if (chat.messages && chat.messages.length > 0) {
       const lastMessage = chat.messages[chat.messages.length - 1];
       if (lastMessage.role === "assistant") {
         // Appending to existing assistant message
         if (!lastMessage.content.includes(" Response stopped by user")) {
-           lastMessage.content += "\n\n> Response stopped by user.";
+          lastMessage.content += "\n\n> Response stopped by user.";
         }
       } else {
         // If last message was user (e.g. stopped before any content generated), add assistant message
@@ -2835,7 +3152,11 @@ router.put("/chats/projects/:sessionId/rename", async (req, res) => {
     const { projectTitle } = req.body;
 
     // Validate input
-    if (!projectTitle || typeof projectTitle !== "string" || projectTitle.trim() === "") {
+    if (
+      !projectTitle ||
+      typeof projectTitle !== "string" ||
+      projectTitle.trim() === ""
+    ) {
       return res.status(400).json({
         success: false,
         message: "Project title must be a non-empty string",
@@ -2844,7 +3165,7 @@ router.put("/chats/projects/:sessionId/rename", async (req, res) => {
 
     // Find and update the project
     const project = await Project.findOne({ sessionId });
-    
+
     if (!project) {
       return res.status(404).json({
         success: false,
