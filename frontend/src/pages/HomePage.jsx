@@ -44,7 +44,7 @@ const Home = () => {
         <Hero />
         <HowItWorks />
         <Feature />
-        <ProjectSlider />
+        {/* <ProjectSlider /> */}
      
         <Testimonials />
         <JoinWaitlist />

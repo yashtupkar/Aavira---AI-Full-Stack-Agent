@@ -16,7 +16,7 @@ const { createLog } = require("../utils/activityLogger.js");
 
 const router = express.Router();
 
-//google login
+
 //google login
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;

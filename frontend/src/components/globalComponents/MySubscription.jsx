@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   Check,
@@ -161,7 +162,7 @@ const MySubscription = () => {
         const formattedHistory = response.data.data.map((item) => ({
           ...item,
           date: formatDateTime(item.date),
-          amount: formatCurrency(item.amount, true), // item.amount is already in paise
+                    amount: formatCurrency(item.amount, true), // item.amount is in paise
         }));
         setPaymentHistory(formattedHistory);
       }
@@ -831,7 +832,7 @@ const MySubscription = () => {
                         }
                       </div>
                       <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-                        /{subscriptionData?.billingCycle}ly
+                        /{subscriptionData?.billingCycle}
                       </div>
                     </div>
                   )}
@@ -861,15 +862,17 @@ const MySubscription = () => {
                   </div>
                 </div>
 
-                {/* Progress Bar */}
+                {/* Progress Bar - Shows remaining tokens (starts full, reduces to remaining) */}
                 <div className="relative h-3 w-full bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-                  <div
-                    className={`absolute h-full rounded-full transition-all duration-500 ${
-                      usedPercentage > 90
+                  <motion.div
+                    className={`absolute left-0 h-full rounded-full ${
+                      remainingPercentage < 10
                         ? "bg-gradient-to-r from-red-500 to-orange-500"
                         : "bg-gradient-to-r from-emerald-500 to-teal-500"
                     }`}
-                    style={{ width: `${usedPercentage}%` }}
+                    initial={{ width: "100%" }}
+                    animate={{ width: `${remainingPercentage}%` }}
+                    transition={{ duration: 1, ease: "easeOut" }}
                   />
                 </div>
               </div>
@@ -1099,21 +1102,7 @@ const MySubscription = () => {
                                     : item.status}
                                 </span>
 
-                                {item.denialReason && (
-                                  <div className="group relative flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium cursor-help mt-1">
-                                    <AlertCircle size={12} />
-                                    <span>Refund Denied</span>
-
-                                    <div className="absolute bottom-full left-0 mb-2 w-64 p-3 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-xl hidden group-hover:block z-50">
-                                      <p className="text-xs font-semibold text-zinc-900 dark:text-white mb-1">
-                                        Denial Reason:
-                                      </p>
-                                      <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-normal">
-                                        {item.denialReason}
-                                      </p>
-                                    </div>
-                                  </div>
-                                )}
+                                
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -1123,11 +1112,11 @@ const MySubscription = () => {
                                   item.status === "Refund Processing" ||
                                   item.status === "REFUND_REQUESTED") && (
                                   <button
-                                    className="p-2 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-all"
+                                    className="p-2 flex hover:underline item-center gap-1 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-all"
                                     title="Download Invoice"
                                     onClick={() => handleDownloadInvoice(item)}
                                   >
-                                    <Download className="h-4 w-4" />
+                                    <Download className="h-4 w-4" /><span className=" text-sm ">Obtain Invoice</span>
                                   </button>
                                 )}
                                 {/* Refund button - only for completed PayU orders within 24 hours */}

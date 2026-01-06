@@ -184,12 +184,11 @@ const MessageArea = ({
               >
                 <div className="flex items-center gap-2 mb-1">
                 <span className="text-zinc-600">----------------------</span>
-                  <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-500">
                     {chat.senderInfo?.name || "User"}
                   </span>
-                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600">
-                    <CustomAvatar user={chat.senderInfo?.name || "User" } size="xxs" />
-                  </div>
+                    <CustomAvatar user={chat.senderInfo} size="xs" className="rounded-sm " />
+               
                 </div>
                 <div className="relative">
                   <div className="relative bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-2xl px-4 py-3 shadow-sm">

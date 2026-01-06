@@ -5,7 +5,7 @@ const CustomAvatar = ({
   size = "small",
   showStatus = false,
   isOnline = false,
-  className = "",
+  className = "rounded-full",
   onClick,
 }) => {
   const [imgError, setImgError] = useState(false);
@@ -121,7 +121,7 @@ const CustomAvatar = ({
       <div
         className={`
           w-full h-full flex items-center justify-center 
-          rounded-full overflow-hidden border border-zinc-600
+          ${className} overflow-hidden border border-zinc-600
           shadow-sm group-hover:shadow-md transition-all duration-300
           ${!hasValidImage ? bgColor : "bg-gray-100"} 
           ${!hasValidImage ? "text-white font-semibold uppercase" : ""}

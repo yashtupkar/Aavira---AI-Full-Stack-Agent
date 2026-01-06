@@ -315,7 +315,7 @@ const ProfileSettings = () => {
                           <CustomAvatar
                             user={profileData}
                             size="large"
-                            className="w-24 h-24 text-3xl"
+                            className="w-24 h-24 text-3xl rounded-full"
                           />
                       </div>
                       <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-1">

@@ -82,6 +82,8 @@ const Hero = () => {
   //active tab state
   const [activeTab, setActiveTab] = useState("builder");
 
+  
+
   const tabs = [
     {
       id: "builder",
@@ -716,12 +718,12 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white dark:bg-zinc-900/70 backdrop-blur-sm border border-white/20 dark:border-zinc-700 rounded-2xl md:rounded-3xl shadow-2xl mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
             <div className="relative w-full h-32 flex items-start md:px-5 p-2 md:py-4">
               <div
-                className={`absolute left-5 flex text-sm items-center text-gray-600 border border-gray-200 bg-gray-50 md:px-3 py-1 px-2 md:py-2 rounded-lg md:rounded-xl md:text-base transition-all duration-300 ${
+                className={`absolute left-5 flex text-sm items-center text-white bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 md:px-3 py-1 px-2 md:py-2 rounded-lg md:rounded-xl md:text-base transition-all duration-300 ${
                   prompt.startsWith("https://") ? "opacity-100" : "opacity-50"
                 }`}
               >
@@ -745,7 +747,7 @@ const Hero = () => {
                     if (!loading) handleGenerate();
                   }
                 }}
-                className={`w-full text-sm md:text-base pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-400 text-gray-900 text-md transition-all rounded-2xl ${
+                className={`w-full text-sm md:text-base pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-200 text-gray-900 text-md text-white transition-all rounded-2xl ${
                   isPromptEnhancing ? "animate-pulse" : ""
                 }`}
               />
@@ -764,7 +766,7 @@ const Hero = () => {
                 <ModelSelectorDropdown
                   agent={activeTab === "chat" ? "chat" : "code"}
                   onModelSelect={handleModelSelect}
-                  theme="light"
+                  theme="dark"
                   onUpgradeRequest={() => setUpgradeModalOpen(true)}
                   selectedModel={selectedModel}
                 />
@@ -781,7 +783,7 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 hover:rotate-45 transition-all"
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 hover:rotate-45 transition-all"
                   >
                     <SlidersHorizontal
                       size={18}
@@ -801,7 +803,7 @@ const Hero = () => {
                     disabled={loading}
                     whileHover={!loading ? { scale: 1.03 } : {}}
                     whileTap={!loading ? { scale: 0.97 } : {}}
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gray-100 hover:bg-gray-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <>

@@ -191,7 +191,7 @@ function AboutUs() {
     {
       name: "DeepJoy Roy",
       role: "Founder & CEO",
-      image: "/assets/TeamMemberProfilePic/Deepjoy@Devplex.jpg",
+      image: "/assets/TeamMemberProfilePic/Deepjoy@Devplex.jpeg",
       color: "bg-emerald-100 dark:bg-emerald-900/30",
       bio: "Former co-founder of Opendoor. Early staff at Spotify and Clearbit.",
       socialLinks: [
@@ -204,7 +204,7 @@ function AboutUs() {
     {
       name: "Himanshu Raj",
       role: "Co-Founder",
-      image: "/assets/TeamMemberProfilePic/Himanshu@Devplex.jpg",
+      image: "/assets/TeamMemberProfilePic/Himanshu@Devplex.png",
       color: "bg-orange-100 dark:bg-orange-900/30",
       bio: "Lead engineering teams at Netflix, Pitch, and Protocol Labs.",
       socialLinks: [

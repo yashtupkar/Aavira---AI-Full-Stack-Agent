@@ -1729,6 +1729,11 @@ const WorkspacePageContent = () => {
                       <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
                         <Logo width={6} height={6} className="rounded" />
                         <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
+                          {projectData?.projectTitle ?
+                            <span className="truncate max-w-[150px]">{projectData?.projectTitle}</span>
+                            : <span className="animate-pulse">New Project</span>}
+                        </span> 
+                        <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
                           {projectData?.projectTitle}
                         </span>
                       </h1>
