@@ -4,7 +4,6 @@ const Project = require("../models/ProjectSchema");
 const ChatSession = require("../models/ChatSessionSchema");
 const ChatMessage = require("../models/ChatMessageSchema");
 const { v4: uuidv4 } = require("uuid");
-const generateCodeFromAI = require("../services/ClaudeService");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
@@ -14,7 +13,6 @@ const {
   checkUserTokens,
   deductUserTokens,
 } = require("../utils/userTokenManager");
-const fullStackGeneratorAgent = require("../services/FullStackService");
 const FullStackGenerator = require("../services/FullStackGeneratorWithStreaming");
 const UnifiedAgent = require("../services/UnifiedAgentService");
 const UnifiedAgentV2 = require("../services/agent/UnifiedAgentV2");

@@ -303,16 +303,12 @@ function EmptyState({ searchMode, isTyping, onSuggestionClick }) {
   );
 }
 
-// ============================================================================
-// COMPONENT: MessageAvatar
-// Displays user or AI avatar
-// ============================================================================
 function MessageAvatar({ role, user }) {
   if (role === "user") {
     return (
       <div className="flex-shrink-0 hidden sm:block rounded-2xl p-0 md:p-1 bg-blue-100 dark:bg-blue-900/30">
         {user?.name ? (
-          <CustomAvatar user={user?.name} />
+          <CustomAvatar user={user} size="xs" />
         ) : (
           <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
             <CustomAvatar user="user" />
@@ -324,17 +320,13 @@ function MessageAvatar({ role, user }) {
 
   return (
     <div className="flex-shrink-0 hidden sm:block rounded-2xl p-0 md:p-1 bg-gray-100 dark:bg-gray-800">
-      <div className="bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 rounded-xl">
-        <Logo />
+      <div className="">
+        <Logo width={8} height={8} />
       </div>
     </div>
   );
 }
 
-// ============================================================================
-// COMPONENT: SearchImages
-// Displays related images from search results
-// ============================================================================
 function SearchImages({ images }) {
   if (!images || images.length === 0) return null;
 
@@ -365,10 +357,6 @@ function SearchImages({ images }) {
   );
 }
 
-// ============================================================================
-// COMPONENT: HtmlPreviewModal
-// Modal for previewing HTML code with tabs and viewport controls
-// ============================================================================
 function HtmlPreviewModal({
   htmlPreview,
   previewIframeRef,
@@ -517,10 +505,7 @@ function HtmlPreviewModal({
   );
 }
 
-// ============================================================================
-// MAIN COMPONENT: ChatAssistant
-// Main chat interface with AI and web search capabilities
-// ============================================================================
+
 export default function ChatAssistant() {
   // ========== Router & API Setup ==========
   const location = useLocation();
@@ -617,7 +602,7 @@ export default function ChatAssistant() {
           };
         });
 
-        console.log("Loaded messages:", formattedMessages);
+       
         setMessages(formattedMessages);
       }
     } catch (error) {
@@ -1404,7 +1389,6 @@ export default function ChatAssistant() {
 
   return (
     <>
-      <AppSideBar defaultTab="chats" />
       <Helmet>
         <title>Chat Assistant - Devplex</title>
       </Helmet>
@@ -1432,297 +1416,301 @@ export default function ChatAssistant() {
         }
       />
 
-      {/* Main Chat Interface */}
-      <div className="fixed w-full h-screen md:pl-20 lg:pl-0 bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
-        <div className="flex flex-col flex-1 max-w-5xl mx-auto h-full overflow-hidden p-4">
-          {/* Header */}
-          <div className="flex items-center bg-gray-100 dark:bg-zinc-900 p-2 rounded-full justify-between mb-2">
-            <button
-              onClick={handleNewChat}
-              className="flex items-center gap-2 appearance-none text-sm px-4 py-3 shadow-lg rounded-full
+      <div className="flex items-center">
+    
+        <AppSideBar />
+        {/* Main Chat Interface */}
+        <div className=" w-full h-screen  bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
+          <div className="flex flex-col flex-1 max-w-5xl mx-auto h-full overflow-hidden p-4">
+            {/* Header */}
+            <div className="flex items-center bg-gray-100 dark:bg-zinc-900 p-2 rounded-full justify-between mb-2">
+              <button
+                onClick={handleNewChat}
+                className="flex items-center gap-2 appearance-none text-sm px-4 py-3 shadow-lg rounded-full
                     text-gray-900 dark:text-zinc-300 font-medium
                    bg-gray-50 dark:bg-zinc-800 transition-all duration-200 hover:shadow-lg"
-            >
-              <CircleFadingPlus size={18} />
-              <span className="hidden sm:inline">New Chat</span>
-            </button>
+              >
+                <CircleFadingPlus size={18} />
+                <span className="hidden sm:inline">New Chat</span>
+              </button>
 
-            <div className="flex items-center gap-2">
-              <TokenCounter />
-              <DropdownMenu username={user?.name} />
-            </div>
-          </div>
-
-          {error && (
-            <div className="mb-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 shadow-sm dark:border-orange-900/40 dark:bg-orange-900/30 dark:text-orange-200">
-              <div className="flex items-start gap-3">
-                <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-                <p className="flex-1 leading-relaxed">{error}</p>
-                <button
-                  type="button"
-                  onClick={() => setError(null)}
-                  className="rounded-full p-1 text-orange-700/80 transition-colors hover:text-orange-900 dark:text-orange-300 dark:hover:text-orange-100"
-                  aria-label="Dismiss warning"
-                >
-                  <X size={16} />
-                </button>
+              <div className="flex items-center gap-2">
+                <TokenCounter />
+                <DropdownMenu  />
               </div>
             </div>
-          )}
 
-          {/* Messages Area */}
-          <main
-            ref={messagesContainerRef}
-            onScroll={handleScroll}
-            className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent p-3 md:p-4 space-y-4 md:space-y-6 bg-white dark:bg-black"
-          >
-            {/* Empty State */}
-            {messages.length === 0 && (
-              <EmptyState
-                searchMode={searchMode}
-                isTyping={isTyping}
-                onSuggestionClick={setInput}
-              />
-            )}
-
-            {/* Message List */}
-            {messages.map((msg, idx) => (
-              <div
-                key={msg.id || idx}
-                className={`flex ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
-                }`}
-              >
-                <div
-                  className={`flex max-w-[95%] sm:max-w-[90%] md:max-w-[85%] ${
-                    msg.role === "user" ? "flex-row-reverse" : "flex-row"
-                  } items-start gap-3 md:gap-4`}
-                >
-                  {/* Avatar */}
-                  <MessageAvatar role={msg.role} user={user} />
-
-                  <div
-                    className={`flex flex-col ${
-                      msg.role === "user" ? "items-end" : "items-start"
-                    }`}
+            {error && (
+              <div className="mb-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 shadow-sm dark:border-orange-900/40 dark:bg-orange-900/30 dark:text-orange-200">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+                  <p className="flex-1 leading-relaxed">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => setError(null)}
+                    className="rounded-full p-1 text-orange-700/80 transition-colors hover:text-orange-900 dark:text-orange-300 dark:hover:text-orange-100"
+                    aria-label="Dismiss warning"
                   >
-                    {/* Sources (shown first for search results) */}
-                    {msg.role === "ai" &&
-                      msg.isSearch &&
-                      msg.sources &&
-                      msg.sources.length > 0 && (
-                        <div className="mb-3 w-full">
-                          <SourceSlider sources={msg.sources} />
-                        </div>
-                      )}
-
-                    {/* Message Content */}
-                    <div
-                      className={`max-w-lg md:max-w-2xl lg:max-w-4xl rounded-xl ${
-                        msg.role === "user"
-                          ? "bg-white px-4 py-3 md:px-8 md:py-3 dark:bg-zinc-800 shadow-sm"
-                          : msg.isError
-                          ? "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50"
-                          : "bg-transparent"
-                      } backdrop-blur-sm`}
-                    >
-                      {msg.role === "ai" ? (
-                        <div
-                          className={`prose prose-invert max-w-none text-sm md:text-base ${
-                            msg.isError
-                              ? "text-red-700 dark:text-red-300"
-                              : "text-gray-800 dark:text-gray-200"
-                          }`}
-                        >
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={markdownComponents}
-                          >
-                            {msg.content || ""}
-                          </ReactMarkdown>
-
-                          {/* Search Result Images */}
-                          <SearchImages
-                            images={msg.isSearch ? msg.images : null}
-                          />
-                        </div>
-                      ) : (
-                        <div className="whitespace-pre-line text-sm md:text-base text-gray-900 dark:text-gray-100">
-                          {msg.content}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Model Badge and Usage Info */}
-                    {msg.role === "ai" && msg.model && !msg.streaming && (
-                      <div className="flex  items-center  gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
-                        <div className="flex items-center justify-center gap-1">
-                          <FaCircleCheck className="w-4 h-4 text-green-500 dark:text-emerald-300 shrink-0" />
-                          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                            Completed
-                          </p>
-                        </div>
-                        |
-                        <ModelBadge modelId={msg.model} />
-                        |
-                        <TokenUsageBadge usage={msg.usage} />
-                      </div>
-                    )}
-
-                    {/* Message Actions */}
-                    <MessageActions
-                      message={msg}
-                      isTyping={isTyping}
-                      onCopy={handleCopy}
-                      onLike={handleLike}
-                      onDislike={handleDislike}
-                      onShare={handleShare}
-                    />
-
-                    {/* Typing Indicator */}
-                    {isTyping &&
-                      idx === messages.length - 1 &&
-                      msg.role === "ai" &&
-                      msg.streaming && (
-                        <div className="mt-2">
-                          <TypingIndicator searchMode={searchMode} />
-                        </div>
-                      )}
-                  </div>
+                    <X size={16} />
+                  </button>
                 </div>
               </div>
-            ))}
+            )}
 
-            {/* Typing Indicator for New Messages */}
-            {isTyping &&
-              messages.length > 0 &&
-              messages[messages.length - 1].role === "user" && (
-                <div className="flex justify-start">
-                  <div className="flex max-w-[85%] flex-row items-start gap-3 md:gap-4">
-                    <div className="flex-shrink-0 mt-1 rounded-2xl p-1.5 md:p-2 bg-gray-100 dark:bg-gray-800">
-                      <div className="bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 rounded-xl">
-                        <Logo />
+            {/* Messages Area */}
+            <main
+              ref={messagesContainerRef}
+              onScroll={handleScroll}
+              className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent p-3 md:p-4 space-y-4 md:space-y-6 bg-white dark:bg-black"
+            >
+              {/* Empty State */}
+              {messages.length === 0 && (
+                <EmptyState
+                  searchMode={searchMode}
+                  isTyping={isTyping}
+                  onSuggestionClick={setInput}
+                />
+              )}
+
+              {/* Message List */}
+              {messages.map((msg, idx) => (
+                <div
+                  key={msg.id || idx}
+                  className={`flex ${
+                    msg.role === "user" ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <div
+                    className={`flex max-w-[95%] sm:max-w-[90%] md:max-w-[85%] ${
+                      msg.role === "user" ? "flex-row-reverse" : "flex-row"
+                    } items-start gap-3 md:gap-4`}
+                  >
+                    {/* Avatar */}
+                    <MessageAvatar role={msg.role} user={user} />
+
+                    <div
+                      className={`flex flex-col ${
+                        msg.role === "user" ? "items-end" : "items-start"
+                      }`}
+                    >
+                      {/* Sources (shown first for search results) */}
+                      {msg.role === "ai" &&
+                        msg.isSearch &&
+                        msg.sources &&
+                        msg.sources.length > 0 && (
+                          <div className="mb-3 w-full">
+                            <SourceSlider sources={msg.sources} />
+                          </div>
+                        )}
+
+                      {/* Message Content */}
+                      <div
+                        className={`max-w-lg md:max-w-2xl lg:max-w-4xl rounded-xl ${
+                          msg.role === "user"
+                            ? "bg-white px-4 py-3 md:px-8 md:py-3 dark:bg-zinc-800 shadow-sm"
+                            : msg.isError
+                              ? "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50"
+                              : "bg-transparent"
+                        } backdrop-blur-sm`}
+                      >
+                        {msg.role === "ai" ? (
+                          <div
+                            className={`prose prose-invert max-w-none text-sm md:text-base ${
+                              msg.isError
+                                ? "text-red-700 dark:text-red-300"
+                                : "text-gray-800 dark:text-gray-200"
+                            }`}
+                          >
+                            <ReactMarkdown
+                              remarkPlugins={[remarkGfm]}
+                              components={markdownComponents}
+                            >
+                              {msg.content || ""}
+                            </ReactMarkdown>
+
+                            {/* Search Result Images */}
+                            <SearchImages
+                              images={msg.isSearch ? msg.images : null}
+                            />
+                          </div>
+                        ) : (
+                          <div className="whitespace-pre-line text-sm md:text-base text-gray-900 dark:text-gray-100">
+                            {msg.content}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    <div className="px-4 py-3 md:px-5 md:py-4 rounded-2xl bg-transparent backdrop-blur-sm">
-                      <TypingIndicator searchMode={false} />
+
+                      {/* Model Badge and Usage Info */}
+                      {msg.role === "ai" && msg.model && !msg.streaming && (
+                        <div className="flex  items-center  gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center justify-center gap-1">
+                            <FaCircleCheck className="w-4 h-4 text-green-500 dark:text-emerald-300 shrink-0" />
+                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                              Completed
+                            </p>
+                          </div>
+                          |
+                          <ModelBadge modelId={msg.model} />
+                          |
+                          <TokenUsageBadge usage={msg.usage} />
+                        </div>
+                      )}
+
+                      {/* Message Actions */}
+                      <MessageActions
+                        message={msg}
+                        isTyping={isTyping}
+                        onCopy={handleCopy}
+                        onLike={handleLike}
+                        onDislike={handleDislike}
+                        onShare={handleShare}
+                      />
+
+                      {/* Typing Indicator */}
+                      {isTyping &&
+                        idx === messages.length - 1 &&
+                        msg.role === "ai" &&
+                        msg.streaming && (
+                          <div className="mt-2">
+                            <TypingIndicator searchMode={searchMode} />
+                          </div>
+                        )}
                     </div>
                   </div>
+                </div>
+              ))}
+
+              {/* Typing Indicator for New Messages */}
+              {isTyping &&
+                messages.length > 0 &&
+                messages[messages.length - 1].role === "user" && (
+                  <div className="flex justify-start">
+                    <div className="flex max-w-[85%] flex-row items-start gap-3 md:gap-4">
+                      <div className="flex-shrink-0 mt-1 rounded-2xl p-1.5 md:p-2 bg-gray-100 dark:bg-gray-800">
+                        <div className="bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 rounded-xl">
+                          <Logo />
+                        </div>
+                      </div>
+                      <div className="px-4 py-3 md:px-5 md:py-4 rounded-2xl bg-transparent backdrop-blur-sm">
+                        <TypingIndicator searchMode={false} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              {/* Scroll to Bottom Button */}
+              {!shouldAutoScroll && messages.length > 0 && (
+                <div className="absolute bottom-20 md:bottom-34 left-[50%]">
+                  <button
+                    onClick={scrollToBottom}
+                    className="p-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white rounded-full shadow-lg transition-colors"
+                    title="Scroll to bottom"
+                  >
+                    <ArrowDown size={20} />
+                  </button>
                 </div>
               )}
 
-            {/* Scroll to Bottom Button */}
-            {!shouldAutoScroll && messages.length > 0 && (
-              <div className="absolute bottom-20 md:bottom-34 left-[50%]">
-                <button
-                  onClick={scrollToBottom}
-                  className="p-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white rounded-full shadow-lg transition-colors"
-                  title="Scroll to bottom"
-                >
-                  <ArrowDown size={20} />
-                </button>
-              </div>
-            )}
+              <div ref={messagesEndRef} />
+            </main>
 
-            <div ref={messagesEndRef} />
-          </main>
-
-          {/* Input Area */}
-          <div className="p-2 md:px-8 md:py-4 bg-white shadow-lg dark:bg-zinc-900 w-full rounded-3xl">
-            <div className="flex gap-2 items-center">
-              <textarea
-                ref={(el) => {
-                  inputRef.current = el;
-                  textareaRef.current = el;
-                }}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                rows={1}
-                className="w-full relative p-2 md:p-0 resize-none focus:outline-none text-sm md:text-base text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all"
-                placeholder={
-                  isTyping
-                    ? searchMode
-                      ? "Searching the web..."
-                      : "AI is responding..."
-                    : searchMode
-                    ? "Search the web..."
-                    : "Ask anything..."
-                }
-                style={{
-                  minHeight: isMobile ? "48px" : "56px",
-                  maxHeight: "200px",
-                }}
-                disabled={isTyping}
-              />
-            </div>
-
-            <div className="flex mt-2 items-center justify-between gap-3">
-              {/* Left Side Controls */}
-              <div className="flex items-center gap-2">
-                {/* File Attachment */}
-                <motion.label
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-45 transition-all"
-                >
-                  <Paperclip
-                    size={18}
-                    className="text-gray-600 -rotate-45 dark:text-zinc-300"
-                  />
-                  <input type="file" className="hidden" ref={fileInputRef} />
-                </motion.label>
-
-                {/* Search Mode Toggle */}
-                <button
-                  onClick={() => setSearchMode(!searchMode)}
-                  className={`flex cursor-pointer items-center gap-2 appearance-none text-sm px-4 py-3 shadow-lg rounded-full font-medium transition-all duration-200 ${
-                    searchMode
-                      ? "bg-blue-600 text-white hover:bg-blue-700"
-                      : "bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-zinc-300 hover:shadow-lg"
-                  }`}
-                  title={
-                    searchMode ? "Switch to AI Chat" : "Switch to Web Search"
+            {/* Input Area */}
+            <div className="p-2 md:px-8 md:py-4 bg-white shadow-lg dark:bg-[#1d1e1d] border border-zinc-700 w-full rounded-xl">
+              <div className="flex gap-2 items-center">
+                <textarea
+                  ref={(el) => {
+                    inputRef.current = el;
+                    textareaRef.current = el;
+                  }}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  rows={1}
+                  className="w-full relative p-2 md:p-0 resize-none focus:outline-none text-sm md:text-base text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all"
+                  placeholder={
+                    isTyping
+                      ? searchMode
+                        ? "Searching the web..."
+                        : "AI is responding..."
+                      : searchMode
+                        ? "Search the web..."
+                        : "Ask anything..."
                   }
-                >
-                  <Globe size={18} />
-                  <span className="hidden sm:inline">Search</span>
-                </button>
-
-                {/* Model Selector */}
-                <ModelSelectorDropdown
-                  agent={searchMode ? "search" : "chat"}
-                  onModelSelect={handleModelSelect}
-                  onUpgradeRequest={() => setUpgradeModalOpen(true)}
+                  style={{
+                    minHeight: isMobile ? "48px" : "56px",
+                    maxHeight: "200px",
+                  }}
+                  disabled={isTyping}
                 />
               </div>
 
-              {/* Right Side Controls */}
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="flex items-center">
-                  {isTyping ? (
-                    <button
-                      onClick={handleStop}
-                      className="flex items-center shadow-lg gap-2 px-3 py-3 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-full transition-colors text-sm"
-                    >
-                      <CircleStop size={18} />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleSend}
-                      disabled={!input.trim()}
-                      className={`flex text-sm shadow-lg md:text-base items-center gap-2 px-5 py-3 md:px-5 md:py-3 rounded-full transition-colors ${
-                        input.trim()
-                          ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] cursor-pointer text-white"
-                          : "bg-gray-200 dark:bg-zinc-800 text-gray-400 dark:text-gray-600 cursor-not-allowed"
-                      }`}
-                    >
-                      <ArrowUpFromDot
-                        className="rotate-90"
-                        size={isMobile ? 16 : 20}
-                      />
-                    </button>
-                  )}
+              <div className="flex mt-2 items-center justify-between gap-3">
+                {/* Left Side Controls */}
+                <div className="flex items-center gap-2">
+                  {/* File Attachment */}
+                  <motion.label
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-gray-50 dark:bg-zinc-900 hover:bg-gray-300 border border-zinc-700 dark:hover:bg-zinc-800 hover:rotate-45 transition-all"
+                  >
+                    <Paperclip
+                      size={14}
+                      className="text-gray-600 -rotate-45 dark:text-zinc-300"
+                    />
+                    <input type="file" className="hidden" ref={fileInputRef} />
+                  </motion.label>
+
+                  {/* Search Mode Toggle */}
+                  <button
+                    onClick={() => setSearchMode(!searchMode)}
+                    className={`flex cursor-pointer items-center gap-2 appearance-none text-sm px-4 py-2 shadow-lg rounded-full font-medium transition-all duration-200 ${
+                      searchMode
+                        ? "bg-blue-600 text-white hover:bg-blue-700"
+                        : "bg-gray-50 dark:bg-zinc-900 text-gray-900 dark:text-zinc-300 hover:shadow-lg border border-zinc-700"
+                    }`}
+                    title={
+                      searchMode ? "Switch to AI Chat" : "Switch to Web Search"
+                    }
+                  >
+                    <Globe size={14} />
+                    <span className="hidden sm:inline text-xs">Search</span>
+                  </button>
+
+                  {/* Model Selector */}
+                  <ModelSelectorDropdown
+                    agent={searchMode ? "search" : "chat"}
+                    onModelSelect={handleModelSelect}
+                    onUpgradeRequest={() => setUpgradeModalOpen(true)}
+                  />
+                </div>
+
+                {/* Right Side Controls */}
+                <div className="flex items-center gap-3 md:gap-4">
+                  <div className="flex items-center">
+                    {isTyping ? (
+                      <button
+                        onClick={handleStop}
+                        className="flex items-center shadow-lg gap-2 px-3 py-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-full transition-colors text-sm"
+                      >
+                        <CircleStop size={14} />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleSend}
+                        disabled={!input.trim()}
+                        className={`flex text-sm shadow-lg md:text-base items-center gap-2 px-5 py-2 md:px-5 md:py-2 rounded-lg transition-colors ${
+                          input.trim()
+                            ? "bg-white cursor-pointer text-black"
+                            : "bg-gray-200 dark:bg-zinc-900 text-gray-400 dark:text-gray-600 cursor-not-allowed border border-zinc-700"
+                        }`}
+                      >
+                        <ArrowUpFromDot
+                          className="rotate-90"
+                          size={isMobile ? 16 : 14}
+                        />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

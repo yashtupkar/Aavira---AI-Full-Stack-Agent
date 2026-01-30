@@ -17,7 +17,6 @@ import {
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout, setUser } from "../../../redux/authSlice";
-import { toast } from "react-hot-toast";
 import { fetchUserData } from "../../../redux/authActions";
 import { DropdownMenu } from "./Dropdown";
 import { userData } from "../../context/UserDetailContext";
@@ -82,14 +81,12 @@ const Navbar = ({ scrollContainerRef }) => {
       dispatch(logout());
       const response = await axios.post(`${apiURL}/auth/logout`, { user });
       if (response.data.success) {
-        toast.success("Sign Out Successfully");
         setTimeout(() => {
           window.location.href = "/";
         }, 1000);
       }
     } catch (error) {
       console.error("Logout error:", error);
-      toast.error("Error during logout. Please try again.");
     }
   };
 

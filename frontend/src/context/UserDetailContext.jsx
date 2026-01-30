@@ -37,6 +37,8 @@
 // export const userData = () => useContext(UserContext);
 import React, { createContext, useEffect, useState, useContext, useRef } from "react";
 import axios from "axios";
+import { useDispatch } from "react-redux";
+import { setUser } from "../../redux/authSlice";
 
 const UserContext = createContext();
 
@@ -47,6 +49,7 @@ export const UserProvider = ({ children }) => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const lastFetchRef = useRef(null);
   const isFetchingRef = useRef(false);
+  const dispatch = useDispatch();
 
   // Helper function to deep compare projects arrays
   const projectsEqual = (projects1, projects2) => {
@@ -91,6 +94,9 @@ export const UserProvider = ({ children }) => {
         },
       });
       
+      // Update Redux store to keep it in sync
+      dispatch(setUser({ user: response.data, token }));
+
       // Only update state if data actually changed (especially projects)
       setUserDetails(prev => {
         if (!prev) return response.data;
@@ -124,23 +130,24 @@ export const UserProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    if (!id || !token) return;
+    if (!id || !token) {
+      setUserDetails(null);
+      return;
+    }
 
-    // Fetch immediately once
+    // Fetch immediately when id or token changes (including after login)
     fetchUser();
 
-    // Poll every 30 seconds instead of 2 seconds (much more reasonable)
-    // This reduces API calls by 93% (from 30 calls/min to 2 calls/min)
+    // Poll every 30 seconds
     const interval = setInterval(() => {
-      // Only fetch if last fetch was more than 25 seconds ago (prevent overlapping)
       const timeSinceLastFetch = Date.now() - (lastFetchRef.current || 0);
       if (timeSinceLastFetch >= 25000) {
         fetchUser();
       }
-    }, 30000); // 30 seconds
+    }, 30000);
 
-    return () => clearInterval(interval); // Cleanup on unmount
-  }, [id, token]);
+    return () => clearInterval(interval);
+  }, [id, token, apiURL]);
 
   return (
     <UserContext.Provider value={{ userDetails, setUserDetails, refetchUser: fetchUser }}>

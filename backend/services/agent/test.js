@@ -94,51 +94,83 @@ async function runTest() {
 
         // Print step progress chunks
         if (streamData.type === "step_progress" && streamData.content) {
-          process.stdout.write("."); // Progress indicator
+          // process.stdout.write("."); // Progress indicator - REMOVED
+        }
+
+        // Reasoning streaming
+        if (streamData.type === "reasoning_chunk" && streamData.content) {
+          process.stdout.write(streamData.content);
+        }
+
+        // Planning streaming
+        if (streamData.type === "planning_chunk" && streamData.content) {
+          process.stdout.write(streamData.content);
+        }
+
+        // Reflection streaming
+        if (streamData.type === "reflection_chunk" && streamData.content) {
+          process.stdout.write(streamData.content);
         }
 
         // Show key data for certain events
-        if (streamData.type === "reasoning_complete") {
-          console.log(
-            `  └─ Intent: ${streamData.reasoning.intent.projectType} (${streamData.reasoning.intent.complexity})`
-          );
-          console.log(
-            `  └─ Explanation: ${streamData.reasoning.userFriendlyExplanation.substring(
-              0,
-              80
-            )}...`
-          );
-        } else if (streamData.type === "planning_complete") {
-          console.log(
-            `  └─ Plan: ${streamData.plan.plan.totalSteps} steps, ~${streamData.plan.estimates.estimatedTime}`
-          );
-          console.log(
-            `  └─ Estimated Tokens: ${streamData.plan.estimates.totalTokens}`
-          );
-        } else if (streamData.type === "step_start") {
-          console.log(`  └─ ${streamData.step.description}`);
-        } else if (streamData.type === "file_start") {
-          console.log(`  └─ Generating: ${streamData.file}`);
-        } else if (streamData.type === "file_complete") {
-          console.log(
-            `  └─ ✓ ${streamData.file} (${streamData.code.length} chars)`
-          );
-        } else if (streamData.type === "step_complete") {
-          console.log(
-            `  └─ Step ${streamData.result.stepId}: ${
-              Object.keys(streamData.result.files).length
-            } files generated`
-          );
-        } else if (streamData.type === "reflection_complete") {
-          console.log(
-            `  └─ Quality: ${streamData.reflection.qualityScore.overall}/100`
-          );
-          if (streamData.reflection.codeAnalysis.strengths.length > 0) {
-            console.log(
-              `  └─ Strengths: ${streamData.reflection.codeAnalysis.strengths[0]}`
-            );
-          }
-        }
+        // if (streamData.type === "reasoning_complete") {
+        //   console.log(
+        //     `  └─ Intent: ${streamData.reasoning.intent.projectType} (${streamData.reasoning.intent.complexity})`
+        //   );
+        //   console.log(
+        //     `  └─ Explanation: ${streamData.reasoning.userFriendlyExplanation.substring(
+        //       0,
+        //       80
+        //     )}...`
+        //   );
+        // } else if (streamData.type === "planning_complete") {
+        //   console.log(
+        //     `  └─ Plan: ${streamData.plan.plan.totalSteps} steps, ~${streamData.plan.estimates.estimatedTime}`
+        //   );
+        //   console.log(
+        //     `  └─ Estimated Tokens: ${streamData.plan.estimates.totalTokens}`
+        //   );
+        // } else if (streamData.type === "reasoning_stream_complete") {
+        //   console.log(
+        //     `  └─ Reasoning Preview: ${streamData.reasoningPreview.substring(
+        //       0,
+        //       120
+        //     )}...`
+        //   );
+        // } else if (streamData.type === "planning_stream_complete") {
+        //   console.log(
+        //     `  └─ Plan Preview: ${streamData.planPreview.substring(0, 120)}...`
+        //   );
+        // } else if (streamData.type === "reflection_stream_complete") {
+        //   console.log(
+        //     `  └─ Reflection Summary: ${
+        //       streamData.summary ? streamData.summary.substring(0, 120) : "n/a"
+        //     }`
+        //   );
+        // } else if (streamData.type === "step_start") {
+        //   console.log(`  └─ ${streamData.step.description}`);
+        // } else if (streamData.type === "file_start") {
+        //   console.log(`  └─ Generating: ${streamData.file}`);
+        // } else if (streamData.type === "file_complete") {
+        //   console.log(
+        //     `  └─ ✓ ${streamData.file} (${streamData.code.length} chars)`
+        //   );
+        // } else if (streamData.type === "step_complete") {
+        //   console.log(
+        //     `  └─ Step ${streamData.result.stepId}: ${
+        //       Object.keys(streamData.result.files).length
+        //     } files generated`
+        //   );
+        // } else if (streamData.type === "reflection_complete") {
+        //   console.log(
+        //     `  └─ Quality: ${streamData.reflection.qualityScore.overall}/100`
+        //   );
+        //   if (streamData.reflection.codeAnalysis.strengths.length > 0) {
+        //     console.log(
+        //       `  └─ Strengths: ${streamData.reflection.codeAnalysis.strengths[0]}`
+        //     );
+        //   }
+        // }
 
         streamEvents.push(streamData);
       },

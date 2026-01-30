@@ -117,7 +117,7 @@ export default function TemplateSelector({
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`appearance-none text-sm px-4 py-3 shadow-lg rounded-full
+        className={`relative group text-xs px-3 h-8 shadow-lg rounded-lg
                     font-medium
                     focus:outline-none
                     transition-all cursor-pointer
@@ -126,7 +126,7 @@ export default function TemplateSelector({
                     ${
                       theme === "light"
                         ? "bg-white/70 text-gray-900 hover:bg-white"
-                        : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 text-white"
+                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white hover:bg-zinc-800"
                     }`}
       >
         {selectedTemplateData?.icon &&
@@ -143,20 +143,24 @@ export default function TemplateSelector({
             isOpen ? "rotate-180" : ""
           }`}
         />
+        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
+          Switch templates
+          <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
+        </div>
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[70vw] max-w-70
+          className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[60vw] max-w-60
                       -translate-x-1/2 md:translate-x-0
                       ${
                         theme === "light"
                           ? "bg-white border-gray-200"
-                          : "bg-zinc-900 border-zinc-700"
+                          : "bg-zinc-900 border-zinc-800"
                       }
                       border
-                      rounded-xl shadow-xl
+                      rounded-lg shadow-xl
                       overflow-hidden z-50
                      animate-in fade-in slide-in-from-top-2 duration-200`}
         >
@@ -166,7 +170,7 @@ export default function TemplateSelector({
             }`}
           >
             <div className="flex items-center gap-4">
-              <p className="text-sm text-gray-800">Templates</p>
+              <p className="text-xs text-white">Templates</p>
             </div>
           </div>
           {/* Templates List */}
@@ -195,8 +199,8 @@ export default function TemplateSelector({
                               ${
                                 selectedTemplate === template.id
                                   ? theme === "light"
-                                    ? "bg-blue-50"
-                                    : "bg-blue-900/20"
+                                    ? "bg-emerald-50"
+                                    : "bg-emerald-900/40"
                                   : ""
                               }
                              `}
@@ -218,7 +222,7 @@ export default function TemplateSelector({
                     {selectedTemplate === template.id && (
                       <div
                         className={`absolute -top-1 -right-1 rounded-full p-0.5 ${
-                          theme === "light" ? "bg-blue-600" : "bg-blue-400"
+                          theme === "light" ? "bg-emerald-600" : "bg-emerald-500"
                         }`}
                       >
                         <Check className="w-3 h-3 text-white" />
@@ -228,7 +232,7 @@ export default function TemplateSelector({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center  ">
                       <span
-                        className={`font-semibold text-sm ${
+                        className={`text-xs ${
                           theme === "light" ? "text-gray-900" : "text-white"
                         }`}
                       >

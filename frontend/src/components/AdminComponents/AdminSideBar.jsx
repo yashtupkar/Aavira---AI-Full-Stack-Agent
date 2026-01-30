@@ -118,12 +118,12 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
               transition={{ duration: 0.2 }}
               className="flex items-center gap-3"
             >
-              <Logo />
+              <Logo width={8} height={8}/>
               <div className="flex flex-col">
-                <span className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
+                <span className="text-lg  text-gray-900 dark:text-white tracking-tight">
                   Devplex
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-300 dark:text-gray-300">
                   Admin Portal
                 </span>
               </div>
@@ -137,7 +137,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
               transition={{ duration: 0.2 }}
               className="mx-auto"
             >
-              <Logo />
+              <Logo width={8} height={8} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -180,10 +180,10 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
+        `relative flex items-center gap-2 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
           isActive
             ? "bg-gray-100 dark:bg-zinc-800/80 text-gray-900 dark:text-white"
-            : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-800/50 hover:text-gray-900 dark:hover:text-white"
+            : "text-gray-600 dark:text-white hover:bg-gray-50 dark:hover:bg-zinc-800/50 hover:text-gray-900 dark:hover:text-white"
         }`
       }
     >
@@ -195,10 +195,10 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
             }`}
           >
             <Icon
-              className={`w-5 h-5 transition-colors duration-200 ${
+              className={`w-4 h-4 transition-colors duration-200 ${
                 isActive
                   ? "text-indigo-600 dark:text-indigo-400"
-                  : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200"
+                  : "text-gray-500 dark:text-white group-hover:text-gray-700 dark:group-hover:text-gray-200"
               }`}
             />
           </div>
@@ -208,7 +208,7 @@ const NavItem = ({ to, icon: Icon, text, gradient, isOpen, index }) => {
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-md "
+              className="text-sm "
             >
               {text}
             </motion.span>

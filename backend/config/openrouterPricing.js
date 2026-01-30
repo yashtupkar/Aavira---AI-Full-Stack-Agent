@@ -137,9 +137,7 @@ async function refreshPricing() {
 async function initializePricing() {
   try {
     const modelCount = Object.keys(MODEL_PRICING).length;
-    console.log(
-      `OpenRouter pricing initialized with ${modelCount} hardcoded models`
-    );
+  
   } catch (error) {
     console.error("Failed to initialize pricing:", error.message);
   }

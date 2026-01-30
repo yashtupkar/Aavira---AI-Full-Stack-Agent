@@ -1,88 +1,62 @@
-import React from "react";
+import React, { useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
 import ColorBends from "../ReactBits/ColorBends";
 import {
-  Briefcase,
-  Users,
-  Heart,
-  ShieldCheck,
-  Zap,
-  Globe,
-  Laptop,
-  GraduationCap,
-  ArrowRight,
-  Mail
+  ArrowUpRight,
+  Clock,
+  MapPin,
+  Sparkles,
+  Search
 } from "lucide-react";
 
 export default function Careers() {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("View all");
 
-  const values = [
-    {
-      icon: Heart,
-      title: "Customer Obsession",
-      description: "We build products that make founders and developers faster.",
-      color: "text-pink-600 dark:text-pink-400",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Trust & Security",
-      description: "We ship secure defaults and respect user data.",
-      color: "text-emerald-600 dark:text-emerald-400",
-    },
-    {
-      icon: Zap,
-      title: "Bias for Action",
-      description: "We move quickly and iterate with quality.",
-      color: "text-yellow-600 dark:text-yellow-400",
-    },
-    {
-      icon: Globe,
-      title: "Remote-First",
-      description: "Distributed team across timezones with async-first culture.",
-      color: "text-indigo-600 dark:text-indigo-400",
-    },
-  ];
-
-  const benefits = [
-    { icon: Briefcase, title: "Competitive Compensation", description: "Salary + performance bonuses" },
-    { icon: Laptop, title: "Top Tools", description: "Mac or PC, your choice" },
-    { icon: Users, title: "Inclusive Team", description: "Collaborative, supportive culture" },
-    { icon: GraduationCap, title: "Learning Budget", description: "Conferences, courses, books" },
-  ];
-
+  // Flattened roles for easier filtering, ensuring we keep the original data structure's intent
   const roles = [
     {
-      team: "Engineering",
-      openings: [
-        { title: "Frontend Engineer", location: "Remote", type: "Full-time" },
-        { title: "Backend Engineer", location: "Remote", type: "Full-time" },
-        { title: "AI/ML Engineer", location: "Remote", type: "Full-time" },
-      ],
+      id: 1,
+      title: "Frontend Architect / UX Engineer",
+      team: "Development",
+      description: "We're looking for a mid-level wrapper for our frontend team.",
+      type: "Full-time",
+      location: "Bangalore",
+      slug: "frontend-architect",
+      experience: "1-3 yrs"
     },
     {
-      team: "Design",
-      openings: [
-        { title: "Product Designer", location: "Remote", type: "Full-time" },
-        { title: "Brand Designer", location: "Remote", type: "Contract" },
-      ],
+      id: 2,
+      title: "AI Engineer (LLM Operations & RAG)",
+      team: "Development",
+      description: "We're looking for an experienced AI engineer to join our team.",
+      type: "Full-time",
+      location: "Bangalore",
+      slug: "ai-engineer",
+      experience: "1-3 yrs"
     },
     {
-      team: "Product",
-      openings: [
-        { title: "Product Manager", location: "Remote", type: "Full-time" },
-      ],
-    },
-    {
-      team: "Partnerships",
-      openings: [
-        { title: "University Partnerships", location: "Remote", type: "Contract" },
-      ],
-    },
+      id: 3,
+      title: "Cloud & DevOps Engineer",
+      team: "Cloud",
+      description: "We're looking for a DevOps engineer to join our team.",
+      type: "Full-time",
+      location: "Bangalore",
+      slug: "devops-engineer",
+      experience: "1-3 yrs"
+    }
+  
   ];
+
+  const categories = ["View all", "Development","Cloud", "Design", "Marketing", "Customer Service",  "Management"];
+
+  const filteredRoles = activeTab === "View all"
+    ? roles
+    : roles.filter(role => role.team === activeTab);
 
   return (
     <Layout>
@@ -90,129 +64,142 @@ export default function Careers() {
         <title>Careers – Devplex</title>
       </Helmet>
 
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <ColorBends />
-          <div className="absolute inset-0 bg-black/60" />
-        </div>
+      <div className="relative bg-black min-h-screen pt-32 pb-20 overflow-hidden">
+        {/* Ambient Background */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-900/20 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-5xl md:text-7xl text-white tracking-tight mb-8">Join Devplex</h1>
-          <p className="max-w-2xl mx-auto text-lg md:text-xl text-zinc-300 mb-10">
-            Help build the AI-powered future of software creation.
-          </p>
-          <div className="flex items-center justify-center gap-3">
-            <button
-              onClick={() => navigate("/join-us")}
-              className="px-5 py-3 rounded-full bg-white text-black font-medium hover:bg-gray-100 transition-all"
+        <div className="max-w-5xl mx-auto px-6 lg:px-8 relative z-10">
+
+          {/* Header Section */}
+          <div className="mb-16">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-800 bg-zinc-900/50 text-xs font-medium text-white mb-6"
             >
-              View Open Roles
-            </button>
-            <Link
-              to="/contact"
-              className="px-5 py-3 rounded-full bg-transparent border border-white/30 text-white hover:bg-white/10 transition-all flex items-center gap-2"
+              We're hiring!
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-5xl md:text-6xl font-semibold text-white tracking-tight mb-6"
             >
-              <Mail size={16} />
-              Contact Hiring
-            </Link>
-          </div>
-        </div>
-      </section>
+              Be part of our mission
+            </motion.h1>
 
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-black">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((v, i) => (
-              <div key={i} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-                <div className={`${v.color} mb-4`}>
-                  <v.icon className="w-6 h-6" />
-                </div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{v.title}</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">{v.description}</div>
-              </div>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-xl text-zinc-400 max-w-2xl leading-relaxed"
+            >
+              We're looking for passionate people to join us on our mission. We value flat hierarchies, clear communication, and full ownership and responsibility.
+            </motion.p>
+          </div>
+
+          {/* Filter Tabs */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="flex flex-wrap gap-3 mb-16"
+          >
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveTab(cat)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${activeTab === cat
+                    ? "bg-white text-black border-white"
+                    : "bg-transparent text-zinc-400 border-zinc-800 hover:border-zinc-600 hover:text-white"
+                  } `}
+              >
+                {cat}
+              </button>
             ))}
-          </div>
-        </div>
-      </section>
+          </motion.div>
 
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-zinc-950">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-2xl font-bold text-gray-900 dark:text-white mb-8">Benefits</div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {benefits.map((b, i) => (
-              <div key={i} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-                <div className="text-indigo-600 dark:text-indigo-400 mb-4">
-                  <b.icon className="w-6 h-6" />
-                </div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{b.title}</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">{b.description}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-black">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-2xl font-bold text-gray-900 dark:text-white mb-8">Open Roles</div>
-          <div className="grid grid-cols-1 gap-8">
-            {roles.map((group, gi) => (
-              <div key={gi} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-lg font-semibold text-gray-900 dark:text-white">{group.team}</div>
-                  <div className="text-xs px-2 py-1 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-400">
-                    {group.openings.length} roles
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {group.openings.map((r, ri) => (
-                    <div key={ri} className="flex items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-zinc-800">
-                      <div>
-                        <div className="font-medium text-gray-900 dark:text-white">{r.title}</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-400">{r.location} • {r.type}</div>
+          {/* Job List */}
+          <motion.div
+            layout
+            className="space-y-0"
+          >
+            <div className="w-full h-px bg-zinc-800 mb-8" />
+            <AnimatePresence mode="popLayout">
+              {filteredRoles.map((role) => (
+                <motion.div
+                  layout
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.3 }}
+                  key={role.id}
+                  className="group relative border-b border-zinc-800 py-8 first:pt-0"
+                >
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                    <div className="flex-1">
+                      <h3 className="text-2xl font-semibold text-white mb-3 group-hover:text-indigo-400 transition-colors">
+                        {role.title}
+                      </h3>
+                      <p className="text-zinc-400 mb-6 text-lg">
+                        {role.description}
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-700 text-zinc-300 text-sm font-medium">
+                          <MapPin size={14} />
+                          {role.location}
+                        </div>
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-700 text-zinc-300 text-sm font-medium">
+                          <Clock size={14} />
+                          {role.type}
+                        </div>
                       </div>
+                    </div>
+
+                    <div className="md:pt-1">
                       <Link
-                        to="/join-us"
-                        className="text-indigo-600 dark:text-indigo-400 text-sm font-medium inline-flex items-center gap-1"
+                        to={`/join-us?role=${role.slug}`}
+                        className="inline-flex items-center gap-2 text-lg font-medium text-white group-hover:text-indigo-400 transition-colors"
                       >
-                        Apply
-                        <ArrowRight size={14} />
+                        Apply <ArrowUpRight size={20} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </Link>
                     </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
 
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-black">
-        <div className="max-w-6xl mx-auto">
-          <div className="rounded-3xl border border-zinc-800 p-10 bg-gradient-to-r from-indigo-900/40 to-purple-900/40">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-white mb-3">Don’t see the perfect role?</div>
-              <div className="text-zinc-300 mb-6">We’re always excited to meet talented people. Reach out.</div>
-              <div className="flex items-center justify-center gap-3">
-                <button
-                  onClick={() => navigate("/join-us")}
-                  className="px-5 py-3 rounded-full bg-white text-black font-medium hover:bg-gray-100"
-                >
-                  Join Us
-                </button>
-                <Link
-                  to="/contact"
-                  className="px-5 py-3 rounded-full bg-transparent border border-white/30 text-white hover:bg-white/10 flex items-center gap-2"
-                >
-                  <Mail size={16} />
-                  Contact Hiring
-                </Link>
+            {filteredRoles.length === 0 && (
+              <div className="py-20 text-center">
+                <div className="text-zinc-500 text-lg">No openings in this department right now.</div>
               </div>
+            )}
+          </motion.div>
+
+
+          {/* Bottom Testimonial Section */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="mt-32 mb-20 text-center"
+          >
+            <h2 className="text-3xl md:text-4xl font-semibold text-white mb-4 leading-tight">
+              Devplex truly values work-life balance. We work hard<br className="hidden md:block" /> and deliver, but at the end of the day you can switch off.
+            </h2>
+            <div className="mt-12 flex flex-col items-center">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-yellow-400 to-orange-500 mb-4 overflow-hidden border-2 border-zinc-900">
+                <img src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="Avatar" className="w-full h-full object-cover" />
+              </div>
+              <div className="text-white font-medium">Frankie Sullivan</div>
+              <div className="text-zinc-500 text-sm">Web Developer, Devplex</div>
             </div>
-          </div>
-        </div>
-      </section>
+          </motion.div>
 
+        </div>
+      </div>
       <Footer />
     </Layout>
   );

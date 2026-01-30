@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import axios from "axios";
 import {
   MessageSquareWarning,
   FolderOpen,
@@ -22,7 +23,6 @@ import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
 import Footer from "./Footer";
 import Layout from "../../layout/layout";
-import { userData } from "../../context/UserDetailContext";
 import DeleteProjectModal from "../modals/DeleteModal";
 import CustomAvatar from "./CustomAvatar";
 import { TbBrandSupabase } from "react-icons/tb";
@@ -176,25 +176,25 @@ const ProjectCard = ({
       onClick={onClick}
       className={`group relative w-full cursor-pointer overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl dark:bg-zinc-900/50 dark:backdrop-blur-md dark:hover:bg-zinc-900 ${
         isShared
-          ? "border-purple-200 hover:border-purple-500/30 hover:shadow-purple-500/10 dark:border-purple-500/20"
-          : "border-zinc-200 hover:border-blue-300 hover:shadow-blue-500/10 dark:border-zinc-800 dark:hover:border-blue-700/50"
-      }`}
+        ? "border-purple-200 hover:border-purple-500/30 hover:shadow-purple-500/10 dark:border-purple-500/20"
+        : "border-zinc-200 hover:border-blue-300 hover:shadow-blue-500/10 dark:border-zinc-800 dark:hover:border-blue-700/50"
+        }`}
     >
       <div
         className={`absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${
           isShared
-            ? "bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5"
-            : "bg-gradient-to-br from-blue-500/5 via-transparent to-indigo-500/5"
-        }`}
+          ? "bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5"
+          : "bg-gradient-to-br from-blue-500/5 via-transparent to-indigo-500/5"
+          }`}
       />
 
       <div className="relative z-10 mb-4 flex items-start justify-between">
         <div
           className={`flex h-12 w-12 items-center justify-center rounded-xl ring-1 transition-all duration-300 group-hover:scale-110 dark:ring-zinc-800 ${
             isShared
-              ? "bg-purple-50 text-purple-600 ring-purple-100 group-hover:bg-purple-100 dark:bg-purple-500/10 dark:text-purple-400 dark:group-hover:from-purple-500/20 dark:group-hover:to-pink-500/20 dark:group-hover:text-purple-300"
-              : "bg-blue-50 text-blue-600 ring-blue-100 group-hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:group-hover:text-blue-300"
-          }`}
+            ? "bg-purple-50 text-purple-600 ring-purple-100 group-hover:bg-purple-100 dark:bg-purple-500/10 dark:text-purple-400 dark:group-hover:from-purple-500/20 dark:group-hover:to-pink-500/20 dark:group-hover:text-purple-300"
+            : "bg-blue-50 text-blue-600 ring-blue-100 group-hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:group-hover:text-blue-300"
+            }`}
         >
           <FolderOpen size={24} />
         </div>
@@ -355,37 +355,50 @@ const StatsCard = ({ title, value, icon: Icon, color }) => (
 
 export default function MyProjects() {
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
-  const { userDetails, refetchUser } = userData();
-  const hasRequestedRef = useRef(false);
+  const { user, token } = useSelector((state) => state.auth);
+  const [fetchedProjects, setFetchedProjects] = useState([]);
+  const [isProjectsLoading, setIsProjectsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState("list"); // "grid" or "list"
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState(null);
-
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const projectsPerPage = 9;
 
-  useEffect(() => {
-    if (!user?._id || !refetchUser || userDetails || hasRequestedRef.current) {
-      return;
-    }
-    hasRequestedRef.current = true;
-    refetchUser();
-  }, [user?._id, userDetails, refetchUser]);
+  const apiURL = import.meta.env.VITE_BASE_URL;
 
-  const isLoading = !userDetails;
+  // Fetch projects function
+  const fetchProjects = async () => {
+    if (!user?._id) return;
+    
+    try {
+      setIsProjectsLoading(true);
+      const response = await axios.get(`${apiURL}/auth/user/${user._id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setFetchedProjects(response.data.projects || []);
+    } catch (error) {
+      console.error("Failed to fetch projects:", error);
+    } finally {
+      setIsProjectsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProjects();
+  }, [user?._id, token, apiURL]);
+
+  const isLoading = isProjectsLoading;
 
   const projects = useMemo(() => {
-    if (!userDetails?.projects) return [];
+    if (!fetchedProjects) return [];
 
-    return [...userDetails.projects].sort((a, b) => {
+    return [...fetchedProjects].sort((a, b) => {
       const dateA = new Date(a.createdAt || 0).getTime();
       const dateB = new Date(b.createdAt || 0).getTime();
       return dateB - dateA;
     });
-  }, [userDetails?.projects]);
+  }, [fetchedProjects]);
 
   const { ownedProjects, sharedProjects } = useMemo(() => {
     const owned = [];
@@ -441,7 +454,7 @@ export default function MyProjects() {
   };
 
   const handleDeleteSuccess = () => {
-    refetchUser();
+    fetchProjects();
   };
 
   return (
@@ -545,9 +558,9 @@ export default function MyProjects() {
                   onClick={() => setViewMode("grid")}
                   className={`rounded-md p-1.5 transition-all ${
                     viewMode === "grid"
-                      ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400"
-                      : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
-                  }`}
+                    ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400"
+                    : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                    }`}
                 >
                   <LayoutGrid size={18} />
                 </button>
@@ -555,9 +568,9 @@ export default function MyProjects() {
                   onClick={() => setViewMode("list")}
                   className={`rounded-md p-1.5 transition-all ${
                     viewMode === "list"
-                      ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400"
-                      : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
-                  }`}
+                    ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400"
+                    : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                    }`}
                 >
                   <List size={18} />
                 </button>
@@ -581,7 +594,7 @@ export default function MyProjects() {
           ) : (
             <AnimatePresence mode="wait">
               {filteredOwnedProjects.length === 0 &&
-              filteredSharedProjects.length === 0 ? (
+                filteredSharedProjects.length === 0 ? (
                 <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700">
                   <div className="mb-4 rounded-full bg-zinc-100 p-4 dark:bg-zinc-800">
                     <Search className="h-8 w-8 text-zinc-400 dark:text-zinc-500" />
@@ -603,9 +616,9 @@ export default function MyProjects() {
                       <div
                         className={`grid gap-4 ${
                           viewMode === "grid"
-                            ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                            : "grid-cols-1"
-                        }`}
+                          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                          : "grid-cols-1"
+                          }`}
                       >
                         {filteredSharedProjects.map((project, index) => (
                           <ProjectCard
@@ -639,9 +652,9 @@ export default function MyProjects() {
                       <div
                         className={`grid gap-4 ${
                           viewMode === "grid"
-                            ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                            : "grid-cols-1"
-                        }`}
+                          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                          : "grid-cols-1"
+                          }`}
                       >
                         {currentProjects.map((project, index) => (
                           <ProjectCard
@@ -675,9 +688,9 @@ export default function MyProjects() {
                                 onClick={() => handlePageChange(i + 1)}
                                 className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                                   currentPage === i + 1
-                                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                                    : "text-zinc-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
-                                }`}
+                                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                                  : "text-zinc-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+                                  }`}
                               >
                                 {i + 1}
                               </button>

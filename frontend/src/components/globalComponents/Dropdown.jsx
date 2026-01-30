@@ -19,7 +19,6 @@ import CustomAvatar from "./CustomAvatar";
 import { userData } from "../../context/UserDetailContext";
 
 export function DropdownMenu({
-  user,
   username,
   userDetails: propUserDetails,
   size = "xs",
@@ -35,11 +34,11 @@ export function DropdownMenu({
 
   // Get userDetails from context if not provided as prop
   const { userDetails: contextUserDetails } = userData();
-  const { user: reduxUser } = useSelector((state) => state.auth);
+  const { user } = useSelector((state) => state.auth);
 
   // Prioritize passed user prop, then propUserDetails, then context, then redux
   const userDetails =
-    user || propUserDetails || contextUserDetails || reduxUser;
+    user || propUserDetails || contextUserDetails ;
 
   const displayUsername =
     username || userDetails?.name || userDetails?.username || "User";
@@ -78,9 +77,7 @@ export function DropdownMenu({
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
-    localStorage.removeItem("user");
     dispatch(logout());
-    toast.success("Signed out successfully");
     setIsLogout(true);
     setTimeout(() => navigate("/"), 2000);
   };
@@ -165,7 +162,7 @@ export function DropdownMenu({
           aria-haspopup="true"
         >
           <CustomAvatar
-            user={userDetails}
+            user={user}
             isOnline={true}
             showStatus={true}
             size={size}

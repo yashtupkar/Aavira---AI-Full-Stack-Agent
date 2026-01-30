@@ -16,7 +16,6 @@ const { createLog } = require("../utils/activityLogger.js");
 
 const router = express.Router();
 
-
 //google login
 router.post("/google-login", async (req, res) => {
   const { sub, name, email, picture } = req.body;
@@ -36,17 +35,23 @@ router.post("/google-login", async (req, res) => {
 
       await user.save();
 
-      // Create subscription for new user
-      const subscription = new Subscription({
-        userId: user._id,
-        plan: "free",
-        tokensAllocated: 500000,
-        tokensUsed: 0,
-        subscribedAt: new Date(),
-        status: "active",
-      });
+      // ⚠️ SECURITY FIX: Create free subscription with consistent token amount
+      // Check if subscription already exists to prevent duplication
+      let subscription = await Subscription.findOne({ userId: user._id });
 
-      await subscription.save();
+      if (!subscription) {
+        subscription = new Subscription({
+          userId: user._id,
+          plan: "free",
+          tokensAllocated: 10000, // Consistent free tier tokens (was 500k)
+          tokensUsed: 0,
+          remainingTokens: 10000,
+          subscribedAt: new Date(),
+          status: "active",
+        });
+
+        await subscription.save();
+      }
 
       // Link subscription to user
       user.subscription = subscription._id;
@@ -60,21 +65,25 @@ router.post("/google-login", async (req, res) => {
         await user.save();
       }
 
-      // If no subscription exists, create free one
+      // If no subscription exists, create free one (but don't overwrite existing)
       if (!user.subscription) {
-        const subscription = new Subscription({
-          userId: user._id,
-          plan: "free",
-          tokensAllocated: 500000,
-          tokensUsed: 0,
-          subscribedAt: new Date(),
-          status: "active",
-        });
+        let subscription = await Subscription.findOne({ userId: user._id });
 
-        await subscription.save();
+        if (!subscription) {
+          subscription = new Subscription({
+            userId: user._id,
+            plan: "free",
+            tokensAllocated: 10000, // Consistent amount
+            tokensUsed: 0,
+            remainingTokens: 10000,
+            subscribedAt: new Date(),
+            status: "active",
+          });
 
-        user.subscription = subscription._id;
-        await user.save();
+          await subscription.save();
+          user.subscription = subscription._id;
+          await user.save();
+        }
       }
     }
 
@@ -99,6 +108,7 @@ router.post("/google-login", async (req, res) => {
     delete safeUser.resetPassOtp;
     delete safeUser.resetPassOtpExpireAt;
     delete safeUser.githubAccessToken;
+
 
     res.status(200).json({
       message: "Login successful",
@@ -142,18 +152,23 @@ router.post("/github-login", async (req, res) => {
 
     // Ensure subscription exists
     if (!user.subscription) {
-      const subscription = new Subscription({
-        userId: user._id,
-        plan: "free",
-        tokensAllocated: 500000,
-        tokensUsed: 0,
-        subscribedAt: new Date(),
-        status: "active",
-      });
+      let subscription = await Subscription.findOne({ userId: user._id });
 
-      await subscription.save();
-      user.subscription = subscription._id;
-      await user.save();
+      if (!subscription) {
+        subscription = new Subscription({
+          userId: user._id,
+          plan: "free",
+          tokensAllocated: 10000, // ⚠️ SECURITY FIX: Consistent free tier tokens
+          tokensUsed: 0,
+          remainingTokens: 10000,
+          subscribedAt: new Date(),
+          status: "active",
+        });
+
+        await subscription.save();
+        user.subscription = subscription._id;
+        await user.save();
+      }
     }
 
     // Create JWT
@@ -166,8 +181,9 @@ router.post("/github-login", async (req, res) => {
       userId: user._id,
       username: user.username || user.name || user.email,
       activity: "LOGIN",
-      description: `${user.username || user.name || user.email
-        } logged in via GitHub`,
+      description: `${
+        user.username || user.name || user.email
+      } logged in via GitHub`,
       status: "success",
     });
 
@@ -219,13 +235,51 @@ router.get("/github/status", authMiddleware, async (req, res) => {
 //local signup
 router.post("/sign-up", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { name, email, password } = req.body;
 
-    // Basic validation
-    if (!email || !password) {
+    // ⚠️ SECURITY FIX: Comprehensive input validation
+    if (!name || !email || !password) {
       return res
         .status(400)
-        .json({ error: "Email and password are required." });
+        .json({ error: "Name, email, and password are required." });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ error: "Invalid email format." });
+    }
+
+    // Validate password complexity
+    if (password.length < 8) {
+      return res.status(400).json({
+        error: "Password must be at least 8 characters long.",
+      });
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      return res.status(400).json({
+        error: "Password must contain at least one uppercase letter.",
+      });
+    }
+
+    if (!/[a-z]/.test(password)) {
+      return res.status(400).json({
+        error: "Password must contain at least one lowercase letter.",
+      });
+    }
+
+    if (!/[0-9]/.test(password)) {
+      return res
+        .status(400)
+        .json({ error: "Password must contain at least one number." });
+    }
+
+    if (!/[!@#$%^&*]/.test(password)) {
+      return res.status(400).json({
+        error:
+          "Password must contain at least one special character (!@#$%^&*).",
+      });
     }
 
     const existingUser = await User.findOne({ email });
@@ -233,7 +287,7 @@ router.post("/sign-up", async (req, res) => {
     if (existingUser) {
       if (!existingUser.password && existingUser.googleId) {
         return res.status(403).json({
-          message: "Email is registered via Google. Please use Google Sign-In.",
+          message: "Email is already registered. Try to Login",
         });
       }
       return res.status(400).json({ error: "Email already exists." });
@@ -245,10 +299,12 @@ router.post("/sign-up", async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
     const newUser = new User({
+      name,
       email,
       password: hashedPassword,
       verifyOtp: otp,
       verifyOtpExpireAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+      isAccountVerified: false, // ⚠️ SECURITY FIX: Require email verification
     });
 
     await newUser.save();
@@ -263,8 +319,8 @@ router.post("/sign-up", async (req, res) => {
       "Account Verification OTP",
       EMAIL_VERIFY_TEMPLATE.replace("{{otp}}", otp).replace(
         "{{email}}",
-        newUser.email
-      )
+        newUser.email,
+      ),
     );
 
     // ✅ Log successful signup
@@ -272,7 +328,7 @@ router.post("/sign-up", async (req, res) => {
       userId: newUser._id,
       username: newUser.username || newUser.email,
       activity: "SIGNUP",
-      description: `New account created for ${newUser.email}`,
+      description: `New account created for ${newUser.email} (pending email verification)`,
       status: "success",
     });
 
@@ -290,6 +346,7 @@ router.post("/sign-up", async (req, res) => {
       token,
       user: safeUser,
       isNewUser: true,
+      note: "Please verify your email with the OTP sent to complete registration.",
     });
   } catch (error) {
     // ✅ Log failed signup attempt (use email from request)
@@ -330,8 +387,8 @@ router.post("/send-verification-otp", async (req, res) => {
       "Account Verification OTP",
       EMAIL_VERIFY_TEMPLATE.replace("{{otp}}", otp).replace(
         "{{email}}",
-        user.email
-      )
+        user.email,
+      ),
     );
 
     res.json({ success: true, message: "Verification OTP Sent on Email." });
@@ -393,8 +450,8 @@ router.post("/send-reset-pass-otp", async (req, res) => {
       "Password Reset OTP",
       PASSWORD_RESET_TEMPLATE.replace("{{otp}}", otp).replace(
         "{{email}}",
-        user.email
-      )
+        user.email,
+      ),
     );
 
     res.json({ success: true, message: "Reset OTP Sent to your Email." });
@@ -472,8 +529,9 @@ router.post("/sign-in", async (req, res) => {
           userId: user._id,
           username: user.username || user.email,
           activity: "LOGIN",
-          description: `${user.username || user.email
-            } failed to login (invalid credentials)`,
+          description: `${
+            user.username || user.email
+          } failed to login (invalid credentials)`,
           status: "failed",
         });
       }
@@ -494,19 +552,23 @@ router.post("/sign-in", async (req, res) => {
 
     // ✅ ensure subscription exists
     if (!user.subscription) {
-      const subscription = new Subscription({
-        userId: user._id,
-        plan: "free",
-        tokensAllocated: 1000,
-        tokensUsed: 0,
-        subscribedAt: new Date(),
-        status: "active",
-      });
+      let subscription = await Subscription.findOne({ userId: user._id });
 
-      await subscription.save();
+      if (!subscription) {
+        subscription = new Subscription({
+          userId: user._id,
+          plan: "free",
+          tokensAllocated: 10000, // ⚠️ SECURITY FIX: Consistent free tier tokens
+          tokensUsed: 0,
+          remainingTokens: 10000,
+          subscribedAt: new Date(),
+          status: "active",
+        });
 
-      user.subscription = subscription._id;
-      await user.save();
+        await subscription.save();
+        user.subscription = subscription._id;
+        await user.save();
+      }
     }
 
     // ✅ log success
@@ -544,8 +606,9 @@ router.post("/sign-in", async (req, res) => {
           userId: failedUser._id,
           username: failedUser.username || failedUser.email,
           activity: "LOGIN",
-          description: `${failedUser.username || failedUser.email
-            } login attempt failed due to server error`,
+          description: `${
+            failedUser.username || failedUser.email
+          } login attempt failed due to server error`,
           status: "failed",
         });
       }
@@ -598,7 +661,7 @@ router.post("/admin-signin", async (req, res) => {
       "Admin Login Verification OTP",
       ADMIN_VERIFY_TEMPLATE.replace("{{otp}}", otp)
         .replace("{{email}}", admin.email)
-        .replace("{{expiry}}", "10 minutes")
+        .replace("{{expiry}}", "10 minutes"),
     );
 
     const safeAdmin = admin.toObject();
@@ -667,7 +730,7 @@ router.post("/admin-verification", async (req, res) => {
         role: admin.role,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "8h" }
+      { expiresIn: "8h" },
     );
 
     await createLog({
@@ -778,7 +841,6 @@ router.get("/user/:id", async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
-
     // Optimize project population - only fetch fields needed for sidebar
     const user = await User.findById(id)
       .populate("subscription")
@@ -788,12 +850,12 @@ router.get("/user/:id", async (req, res) => {
         populate: [
           {
             path: "userId",
-            select: "name avatar email" // Populate owner details
+            select: "name avatar email", // Populate owner details
           },
           {
             path: "collaborators.userId",
-            select: "name avatar email" // Populate collaborator details
-          }
+            select: "name avatar email", // Populate collaborator details
+          },
         ],
         options: {
           sort: { createdAt: -1 }, // Sort by newest first
@@ -816,6 +878,70 @@ router.get("/user/:id", async (req, res) => {
     res.json(safeUser);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+// ⚠️ SECURITY FIX: Refresh Token Endpoint
+router.post("/refresh-token", authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id || req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Issue a new access token
+    const newToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    res.json({
+      success: true,
+      message: "Token refreshed successfully",
+      token: newToken,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to refresh token",
+      error: error.message,
+    });
+  }
+});
+
+// ⚠️ SECURITY FIX: Logout Endpoint (invalidate session)
+router.post("/logout", authMiddleware, async (req, res) => {
+  try {
+    // In production, add token to blacklist or revoke in database
+    // For now, just clear client-side
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+    });
+
+    // Log logout activity
+    await createLog({
+      userId: req.user._id || req.user.id,
+      username: req.user.email || "unknown",
+      activity: "LOGOUT",
+      description: `User logged out successfully`,
+      status: "success",
+    });
+
+    res.json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Logout failed",
+      error: error.message,
+    });
   }
 });
 

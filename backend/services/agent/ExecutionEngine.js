@@ -11,6 +11,173 @@ const axios = require("axios");
  * @param {string} params.model - AI model to use
  * @returns {Promise<Object>} Execution result with generated code
  */
+/**
+ * Executes the entire plan in one go based on natural language
+ * @param {Object} params
+ * @param {Object} params.plan - Natural language plan
+ * @param {Object} params.reasoning - Reasoning output
+ * @param {string} params.userPrompt - Original user request
+ * @param {Object} params.project - Existing project (if any)
+ * @param {Function} params.onStream - Streaming callback
+ * @param {string} params.model - AI model to use
+ * @returns {Promise<Object>} Execution result with all generated files
+ */
+async function executePlan({
+  plan,
+  reasoning,
+  userPrompt,
+  project = null,
+  onStream = null,
+  model = "tngtech/deepseek-r1t2-chimera:free",
+}) {
+  const API_KEY = process.env.OPENROUTER_API_KEY;
+  const API_URL = `https://openrouter.ai/api/v1/chat/completions`;
+
+  if (onStream) {
+    onStream({
+      type: "execution_start",
+      message: "Generating all files based on plan...",
+    });
+  }
+
+  const prompt = `You are an expert React developer. 
+  
+  TASK: Generate the COMPLETE codebase for the project based on the plan below.
+  
+  USER REQUEST: "${userPrompt}"
+  
+  PLAN:
+  ${plan.raw}
+  
+  REASONING:
+  ${reasoning.raw}
+  
+  EXISTING FILES:
+  ${project?.files?.map(f => f.filename).join(", ") || "None"}
+  
+  INSTRUCTIONS:
+  1. Generate ALL necessary files described in the plan.
+  2. For EACH file, use the format:
+     FILE_START: filename.ext
+     [file content]
+     FILE_END: filename.ext
+  3. Use best practices, modern React, and Tailwind CSS.
+  4. Ensure all files are complete and functional.
+  5. Do NOT skip any files mentioned in the plan.
+  `;
+
+  const messages = [
+    {
+      role: "system",
+      content: "You are a senior full-stack developer. Generate complete, production-ready code.",
+    },
+    {
+      role: "user",
+      content: prompt,
+    },
+  ];
+
+  try {
+    const response = await axios.post(
+      API_URL,
+      {
+        model: model,
+        messages: messages,
+        stream: true,
+        temperature: 0.4,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${API_KEY}`,
+          "HTTP-Referer": "https://www.devplex.in",
+          "X-Title": "Devplex",
+          "Content-Type": "application/json",
+        },
+        responseType: "stream",
+      }
+    );
+
+    return new Promise((resolve, reject) => {
+      let buffer = "";
+      let fullContent = "";
+      let generatedFiles = {};
+      let processedFiles = new Set();
+      let currentFile = null;
+      let currentFileContent = "";
+
+      response.data.on("data", (chunk) => {
+        buffer += chunk.toString();
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            const data = line.slice(6);
+            if (data === "[DONE]") continue;
+
+            try {
+              const parsed = JSON.parse(data);
+              const content = parsed.choices?.[0]?.delta?.content || "";
+
+              if (content) {
+                fullContent += content;
+                
+                 if (onStream) {
+                    onStream({
+                      type: "execution_progress",
+                      content: content
+                    });
+                 }
+
+                // Process files
+                processFilesInContent(
+                  fullContent,
+                  { files: generatedFiles },
+                  onStream,
+                  { currentFile, currentFileContent, processedFiles },
+                  (newState) => {
+                    currentFile = newState.currentFile;
+                    currentFileContent = newState.currentFileContent;
+                  }
+                );
+              }
+            } catch (e) {
+              // ignore parse errors
+            }
+          }
+        }
+      });
+
+      response.data.on("end", () => {
+         // Handle any unclosed file
+        if (currentFile && currentFileContent) {
+          const cleanCode = cleanFileContent(currentFileContent, currentFile);
+          generatedFiles[currentFile] = cleanCode;
+          
+           if (onStream && !processedFiles.has(currentFile)) {
+            onStream({
+              type: "file_complete",
+              file: currentFile,
+              code: cleanCode,
+            });
+          }
+        }
+        
+        resolve({
+            files: generatedFiles,
+            fullResponse: fullContent
+        });
+      });
+
+      response.data.on("error", (err) => reject(err));
+    });
+
+  } catch (error) {
+    console.error("Execution error:", error);
+    throw error;
+  }
+}
+
 async function executeStep({
   step,
   plan,
@@ -503,4 +670,5 @@ function validateStepOutput(step, stepResult) {
 
 module.exports = {
   executeStep,
+  executePlan,
 };

@@ -13,16 +13,16 @@ const AdminLayout = ({ children }) => {
   // Check if the user is an admin
   if (!user || user.role !== "admin") {
  return (
-   <div className="flex flex-col items-center justify-center h-screen bg-gray-100 dark:bg-gray-900 text-center p-6">
+   <div className="flex flex-col items-center justify-center h-screen bg-gray-100 dark:bg-black text-center p-6">
      <div className="max-w-md w-full">
-       <div className="bg-white dark:bg-gray-800 p-8  transform hover:scale-105 transition-transform duration-300">
+       <div className="bg-white dark:bg-zinc-900 p-8 rounded-xl  transform hover:scale-105 transition-transform duration-300">
          <div className="mb-6 w-fit mx-auto">
            <Logo />
          </div>
-         <h1 className="text-4xl font-extrabold text-gray-800 dark:text-white mb-3">
+         <h1 className="text-4xl font-extrabold text-zinc-800 dark:text-white mb-3">
            Access Denied
          </h1>
-         <p className="text-gray-600 dark:text-gray-300 mb-8">
+         <p className="text-zinc-700 dark:text-gray-300 mb-8">
            You do not have the necessary permissions to view this page. This
            area is restricted to administrators only.
          </p>

@@ -1,3 +1,4 @@
+import axios from "axios";
 import {
   PlusCircle,
   Zap,
@@ -25,28 +26,41 @@ const Skeleton = ({ className }) => (
 const TokenCounter = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [fetchedSubscription, setFetchedSubscription] = useState(null);
+  const [isSubscriptionLoading, setIsSubscriptionLoading] = useState(true);
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
-  const { userDetails, refetchUser } = userData();
+  const { user, token } = useSelector((state) => state.auth);
   const popupRef = useRef(null);
-  const hasRequestedRef = useRef(false);
+  const apiURL = import.meta.env.VITE_BASE_URL;
 
-  // Trigger immediate fetch if userDetails is not yet loaded
-  useEffect(() => {
-    if (!user?._id || !refetchUser || userDetails || hasRequestedRef.current) {
-      return;
+  const fetchSubscriptionDetails = async () => {
+    if (!user?._id) return;
+    
+    try {
+      setIsSubscriptionLoading(true);
+      const response = await axios.get(`${apiURL}/auth/user/${user._id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setFetchedSubscription(response.data.subscription || null);
+    } catch (error) {
+      console.error("Failed to fetch subscription:", error);
+    } finally {
+      setIsSubscriptionLoading(false);
     }
-    hasRequestedRef.current = true;
-    refetchUser();
-  }, [user?._id, userDetails, refetchUser]);
+  };
+
+  // Trigger fetch when user logs in
+  useEffect(() => {
+    fetchSubscriptionDetails();
+  }, [user?._id, token, apiURL]);
 
   // Loading state
-  const isLoading = !!user && !userDetails;
+  const isLoading = isSubscriptionLoading;
 
   // Subscription details
   const subscriptionDetails = useMemo(() => {
-    return userDetails?.subscription || user?.subscription || null;
-  }, [userDetails?.subscription, user?.subscription]);
+    return fetchedSubscription || user?.subscription || null;
+  }, [fetchedSubscription, user?.subscription]);
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -73,7 +87,7 @@ const TokenCounter = () => {
   const remainingTokens =
     subscriptionDetails?.remainingTokens ?? tokensAllocated - tokensUsed;
   const availableTokens = Math.max(0, remainingTokens);
-  
+
   const remainingPercentage =
     tokensAllocated > 0
       ? Math.min(100, (availableTokens / tokensAllocated) * 100)
@@ -142,10 +156,10 @@ const TokenCounter = () => {
             group relative flex items-center gap-2 cursor-pointer outline-none
             pl-2 pr-3 py-1.5 rounded-full
             transition-all duration-300 border
-            ${isLoading 
-              ? "opacity-75 cursor-not-allowed bg-gray-100/50 dark:bg-zinc-800/50 border-gray-200/50 dark:border-zinc-700/50" 
-              : `bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600`
-            }
+            ${isLoading
+            ? "opacity-75 cursor-not-allowed bg-gray-100/50 dark:bg-zinc-800/50 border-gray-200/50 dark:border-zinc-700/50"
+            : `bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600`
+          }
         `}
       >
         {isLoading ? (
@@ -161,7 +175,7 @@ const TokenCounter = () => {
             `}>
               <PlanIcon size={12} strokeWidth={2.5} />
             </div>
-            
+
             <div className="flex flex-col items-start leading-none gap-0.5">
               <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200 tabular-nums">
                 {formatTokens(availableTokens)}
@@ -195,19 +209,18 @@ const TokenCounter = () => {
                   <PlanIcon size={14} strokeWidth={2.5} />
                 </div>
                 <div className="flex flex-col">
-                    <h3 className="text-sm font-semibold text-zinc-900 dark:text-white capitalize flex items-center gap-1.5">
-                      {currentPlan}
-                      {currentPlan === 'enterprise' && <Crown size={10} className="text-yellow-500" fill="currentColor" />}
-                    </h3>
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-white capitalize flex items-center gap-1.5">
+                    {currentPlan}
+                    {currentPlan === 'enterprise' && <Crown size={10} className="text-yellow-500" fill="currentColor" />}
+                  </h3>
                 </div>
               </div>
               <button
                 onClick={async (e) => {
                   e.stopPropagation();
-                  if (!refetchUser) return;
                   try {
                     setIsRefreshing(true);
-                    await refetchUser();
+                    await fetchSubscriptionDetails();
                   } finally {
                     setIsRefreshing(false);
                   }
@@ -233,58 +246,58 @@ const TokenCounter = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                    <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-zinc-900 dark:text-white">
-                            {formatTokens(tokensUsed)} used
-                        </span>
-                        <span className="text-zinc-500">
-                            {formatTokens(tokensAllocated)} limit
-                        </span>
-                    </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="font-semibold text-zinc-900 dark:text-white">
+                      {formatTokens(tokensUsed)} used
+                    </span>
+                    <span className="text-zinc-500">
+                      {formatTokens(tokensAllocated)} limit
+                    </span>
+                  </div>
 
-                    <div className="h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                     <motion.div
-                        className={`h-full rounded-full bg-gradient-to-r ${config.gradient}`}
-                        initial={{ width: "100%" }}
-                        animate={{ width: `${remainingPercentage}%` }}
-                        transition={{ duration: 1, ease: "easeOut" }}
+                      className={`h-full rounded-full bg-gradient-to-r ${config.gradient}`}
+                      initial={{ width: "100%" }}
+                      animate={{ width: `${remainingPercentage}%` }}
+                      transition={{ duration: 1, ease: "easeOut" }}
                     />
-                    </div>
+                  </div>
                 </div>
 
                 <div className="flex p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 items-start gap-2.5">
-                   <div className={`p-1 mt-0.5 rounded-full ${config.bg} ${config.color}`}>
-                      <PlanIcon size={12} strokeWidth={2.5} />
-                   </div>
-                   <div>
-                       <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                           You have <strong className="text-zinc-900 dark:text-white">{formatTokens(availableTokens)}</strong> tokens remaining in your current billing cycle.
-                       </p>
-                   </div>
+                  <div className={`p-1 mt-0.5 rounded-full ${config.bg} ${config.color}`}>
+                    <PlanIcon size={12} strokeWidth={2.5} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                      You have <strong className="text-zinc-900 dark:text-white">{formatTokens(availableTokens)}</strong> tokens remaining in your current billing cycle.
+                    </p>
+                  </div>
                 </div>
               </div>
 
               {/* Upgrade CTA */}
               {currentPlan !== "enterprise" && (
-                <div 
-                    onClick={() => {
-                        navigate("/pricing");
-                        setShowPopup(false);
-                    }}
-                    className="group cursor-pointer relative overflow-hidden rounded-lg bg-emerald-500 text-white  py-2.5 px-3 flex items-center justify-between"
+                <div
+                  onClick={() => {
+                    navigate("/pricing");
+                    setShowPopup(false);
+                  }}
+                  className="group cursor-pointer relative overflow-hidden rounded-lg bg-emerald-500 text-white  py-2.5 px-3 flex items-center justify-between"
                 >
-                   <div className="flex items-center gap-2.5 relative z-10">
-                      <Gem size={14} className="text-zinc-300 dark:text-white" />
-                      <span className="text-xs font-bold">Upgrade Plan</span>
-                   </div>
-                   <ChevronRight size={14} className="opacity-60 group-hover:translate-x-0.5 transition-transform relative z-10" />
-                   
-                   <motion.div 
-                      className="absolute inset-0 bg-white/10 dark:bg-black/5"
-                      initial={{ x: "-100%" }}
-                      whileHover={{ x: "100%" }}
-                      transition={{ duration: 0.5 }}
-                    />
+                  <div className="flex items-center gap-2.5 relative z-10">
+                    <Gem size={14} className="text-zinc-300 dark:text-white" />
+                    <span className="text-xs font-bold">Upgrade Plan</span>
+                  </div>
+                  <ChevronRight size={14} className="opacity-60 group-hover:translate-x-0.5 transition-transform relative z-10" />
+
+                  <motion.div
+                    className="absolute inset-0 bg-white/10 dark:bg-black/5"
+                    initial={{ x: "-100%" }}
+                    whileHover={{ x: "100%" }}
+                    transition={{ duration: 0.5 }}
+                  />
                 </div>
               )}
             </div>

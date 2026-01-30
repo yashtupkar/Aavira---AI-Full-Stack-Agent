@@ -1,418 +1,183 @@
-# Enhanced Unified Agent V2 - Multi-Step Reasoning System
+# Comprehensive Guide to Building a Powerful AI Agent for Software Development
+> **Devplex AI Agent Architecture & Implementation Master Guide**
+
+This guide provides a complete framework for the high-performance AI agent system within Devplex. It details the architecture, implementation steps, agentic workflows, and optimization strategies used to maximize output quality while minimizing token consumption.
+
+---
+
+## 📚 Table of Contents
+1. [Overview](#overview)
+2. [Core Architecture](#core-architecture)
+3. [System Components & Directory Structure](#system-components--directory-structure)
+4. [Implementation Guide](#implementation-guide)
+   - [Phase 1: Foundation Setup](#phase-1-foundation-setup)
+   - [Phase 2: Workflow Implementation](#phase-2-workflow-implementation)
+   - [Phase 3: Prompt Engineering](#phase-3-prompt-engineering)
+   - [Phase 4: Cost Management](#phase-4-cost-management)
+5. [Advanced Features](#advanced-features)
+6. [Best Practices](#best-practices)
+
+---
 
 ## Overview
 
-The Enhanced Unified Agent V2 brings professional-grade AI code generation to Devplex with a multi-step workflow inspired by systems like Lovable and Bolt.
+The Devplex AI Agent is designed as an autonomous software engineer capable of understanding complex requirements, planning execution steps, writing code, and self-correcting. The system implements **agentic workflows**, **intelligent pipelining**, and **optimized prompt engineering**.
 
-## Architecture
+### Key Capabilities
+- **Multi-Step Reasoning**: Analyzes intent before acting (Reasoning -> Planning -> Execution).
+- **Self-Reflection**: Reviews generated code for errors and fixes them automatically.
+- **Cost Awareness**: Tracks token usage in real-time per user and project.
+- **Context Awareness**: Utilizes project files and conversation history for accurate generation.
 
-```
-User Prompt → ReasoningEngine → PlanningService → ExecutionEngine → ReflectionService
-                    ↓                  ↓                ↓                 ↓
-              [Understand]         [Plan]          [Execute]        [Validate]
-                 Intent            Steps            Code             Quality
-```
+---
 
-## Core Components
+## Core Architecture
 
-### 1. ReasoningEngine (`services/agent/ReasoningEngine.js`)
+The system follows a modular "Agentic" architecture where specialized components handle different stages of the development lifecycle.
 
-**Purpose**: Deeply analyzes user intent before any code generation
+### 1. System Components
+- **Agent Orchestrator (`UnifiedAgentV2.js`)**: The central controller that manages the lifecycle of a request. It coordinates between reasoning, planning, and execution engines.
+- **Specialized Agents**:
+  - **Reasoning Engine**: Analyzes user intent and technical requirements.
+  - **Planning Service**: Breaks down tasks into atomic execution steps.
+  - **Execution Engine**: Generates code based on the plan.
+  - **Reflection Service**: Reviews code quality and fixes syntax/logic errors.
+- **Knowledge Base**: Stores project context and file structure.
+- **Cost Monitor**: Real-time token tracking via `TokenManagementService`.
 
-**Key Features**:
+### 2. Technology Stack
+- **Runtime**: Node.js
+- **AI Integration**: OpenRouter API (Accessing DeepSeek, Claude 3.5 Sonnet, GPT-4o)
+- **Database**: MongoDB (for logs, users, projects)
+- **State Management**: In-memory context passing during workflow execution
 
-- Understands project type (landing page, CRUD app, dashboard, etc.)
-- Identifies technical requirements (auth, database, routing, etc.)
-- Determines complexity level (simple, moderate, complex)
-- Detects special cases (error fixes, web cloning)
+---
 
-**Example Output**:
+## System Components & Directory Structure
 
-```json
-{
-  "intent": {
-    "operationType": "generation",
-    "projectType": "crud_app",
-    "domain": "task_management",
-    "complexity": "moderate"
-  },
-  "requirements": {
-    "authentication": true,
-    "database": "supabase",
-    "routing": true,
-    "animations": true
-  },
-  "technicalApproach": {
-    "framework": "React",
-    "styling": "TailwindCSS",
-    "components": ["TaskList", "TaskForm", "AuthProvider"],
-    "hooks": ["useState", "useEffect", "useAuth"]
-  }
-}
-```
+The agent system is located in `backend/services/agent/`.
 
-### 2. PlanningService (`services/agent/PlanningService.js`)
-
-**Purpose**: Creates detailed, step-by-step execution plans
-
-**Key Features**:
-
-- Breaks work into atomic, testable steps
-- Identifies dependencies between steps
-- Estimates token usage per step
-- Validates plans for circular dependencies
-- Marks critical path steps
-
-**Example Output**:
-
-```json
-{
-  "plan": {
-    "totalSteps": 8,
-    "steps": [
-      {
-        "id": "step_1",
-        "order": 1,
-        "type": "setup",
-        "action": "create_base_structure",
-        "description": "Create base project structure",
-        "priority": "critical",
-        "dependencies": [],
-        "files": {
-          "create": ["index.js", "App.jsx", "index.css"],
-          "modify": [],
-          "delete": []
-        },
-        "estimatedTokens": 800,
-        "validationCriteria": [
-          "Files created successfully",
-          "Imports are correct"
-        ]
-      }
-    ]
-  },
-  "estimates": {
-    "totalTokens": 12000,
-    "estimatedTime": "36s"
-  }
-}
+```plaintext
+backend/services/agent/
+├── agents/                 # Specialized Agent Classes (Planned)
+│   ├── BaseAgent.js        # Foundation class for LLM interaction
+│   ├── CodeAnalysisAgent.js# Requirement analysis
+│   └── ImplementationAgent.js # Code generation
+├── ExecutionEngine.js      # Handles the actual code writing/modification
+├── PlanningService.js      # Creates step-by-step execution plans
+├── ReasoningEngine.js      # Analyzes intent (New Project vs Bug Fix vs Refactor)
+├── ReflectionService.js    # Quality assurance and self-correction
+├── UnifiedAgentV2.js       # Main entry point/Orchestrator
+└── README.md               # This documentation
 ```
 
-### 3. ExecutionEngine (`services/agent/ExecutionEngine.js`)
+---
 
-**Purpose**: Executes the plan step-by-step with real-time streaming
+## Implementation Guide
 
-**Key Features**:
+### Phase 1: Foundation Setup
 
-- Sequential step execution with dependency checking
-- Real-time code streaming to frontend
-- Progress tracking and updates
-- Automatic validation after each step
-- Error handling with recovery options
+The foundation relies on a robust `BaseAgent` class that handles standardized communication with the LLM provider (OpenRouter), error handling, and token logging.
 
-**Stream Events**:
+#### Base Agent Architecture
+The `BaseAgent` encapsulates:
+- **LLM Communication**: Standardized `callLLM` method.
+- **Token Tracking**: Automatic calls to `TokenManagementService`.
+- **Error Handling**: Graceful degradation and error logging.
 
 ```javascript
-{
-  type: "step_start",
-  step: { id: "step_1", description: "Creating base structure" }
-}
-{
-  type: "step_progress",
-  stepId: "step_1",
-  content: "..." // Code chunks
-}
-{
-  type: "file_complete",
-  file: "App.jsx",
-  code: "..." // Complete file content
-}
-{
-  type: "step_complete",
-  stepId: "step_1",
-  result: { success: true, files: {...}, validation: [...] }
-}
-```
-
-### 4. ReflectionService (`services/agent/ReflectionService.js`)
-
-**Purpose**: Reviews generated code and provides quality assessment
-
-**Key Features**:
-
-- Analyzes code quality (readability, correctness, performance)
-- Detects common errors (import/export issues, syntax)
-- Suggests improvements (quick, recommended, advanced)
-- Provides quality scores (overall, by category)
-- Identifies security and performance considerations
-
-**Example Output**:
-
-```json
-{
-  "qualityScore": {
-    "overall": 88,
-    "readability": 90,
-    "correctness": 90,
-    "performance": 85,
-    "maintainability": 87,
-    "bestPractices": 88,
-    "accessibility": 80
-  },
-  "codeAnalysis": {
-    "strengths": [
-      "Well-structured component hierarchy",
-      "Proper use of React hooks",
-      "Clean separation of concerns"
-    ],
-    "weaknesses": [
-      "Missing error boundaries",
-      "Could use more prop validation"
-    ],
-    "potentialIssues": [
-      {
-        "file": "App.jsx",
-        "line": 15,
-        "severity": "medium",
-        "issue": "useState could be optimized with useReducer",
-        "suggestion": "Consider using useReducer for complex state"
-      }
-    ]
-  },
-  "improvements": {
-    "quick": [
-      {
-        "file": "App.jsx",
-        "description": "Add PropTypes or TypeScript types",
-        "impact": "low",
-        "effort": "low"
-      }
-    ],
-    "recommended": [...],
-    "advanced": [...]
+// Example: BaseAgent.js Pattern
+class BaseAgent {
+  async callLLM(messages, options) {
+    // 1. Prepare payload
+    // 2. Call OpenRouter API
+    // 3. Log Token Usage via TokenManagementService
+    // 4. Return content
   }
 }
 ```
 
-### 5. UnifiedAgentV2 (`services/agent/UnifiedAgentV2.js`)
+### Phase 2: Workflow Implementation
 
-**Purpose**: Orchestrates the entire workflow
+The core workflow follows a strictly defined pipeline to ensure quality.
 
-**Key Features**:
+#### 1. Reasoning (Intent Analysis)
+**File:** `ReasoningEngine.js`
+- Inputs: User prompt, Conversation history.
+- Outputs: `intent` (generation/modification), `complexity`, `technical_requirements`.
+- **Goal**: Don't write code until we know *what* to build.
 
-- Coordinates all four stages (Reasoning → Planning → Execution → Reflection)
-- Handles special cases (error fixes, web cloning)
-- Real-time streaming to frontend
-- Comprehensive error handling
-- Token tracking and usage logging
-- Database integration
+#### 2. Planning (Task Decomposition)
+**File:** `PlanningService.js`
+- Inputs: Analysis from Reasoning step.
+- Outputs: JSON Plan containing steps (e.g., "Create file X", "Update file Y").
+- **Goal**: Break complex tasks into small, manageable chunks to avoid LLM context limits.
 
-## API Endpoint
+#### 3. Execution (Implementation)
+**File:** `ExecutionEngine.js`
+- Inputs: Plan.
+- Actions: Generates file content using "Stream" mode or "One-shot" mode.
+- **Format**: Uses strict markers `FILE_START: filename` and `FILE_END: filename` to reliably parse output.
 
-### POST `/api/unified-agent-v2`
+#### 4. Reflection (Quality Assurance)
+**File:** `ReflectionService.js`
+- Inputs: Generated code.
+- Actions: Scans for missing imports, syntax errors, or hallucinated dependencies.
+- **Self-Correction**: If errors are found, it triggers a fix loop before returning result to user.
 
-**Request Body**:
+### Phase 3: Prompt Engineering
 
-```json
-{
-  "sessionId": "uuid-string",
-  "prompt": "Build a todo app with authentication",
-  "userId": "user-mongodb-id",
-  "model": "anthropic/claude-sonnet-4.5",
-  "templateType": "frontend"
-}
-```
+We use a modular prompt template system (`backend/utils/promptTemplateV2.js`) to ensure consistency.
 
-**Response**: Server-Sent Events (SSE) stream
+**Optimization Strategies:**
+- **Context Window Management**: Only send relevant file snippets, not the entire codebase if not needed.
+- **Output Structuring**: Forcing JSON or specific Delimiters (`<FILE_START>`) to make parsing deterministic.
+- **System Prompts**: assigning specific personas ("You are a Senior React Developer...") to prime the model.
 
-**Stream Event Types**:
+### Phase 4: Cost Management
 
-1. **Workflow Events**
+**File:** `backend/services/TokenManagementService.js`
 
-   - `workflow_start` - Process begins
-   - `workflow_complete` - Process complete with final result
-   - `workflow_error` - Fatal error occurred
+Real-time cost tracking is integrated into every LLM call.
 
-2. **Reasoning Events**
+- **Data Tracked**:
+  - `promptTokens`: Input size.
+  - `completionTokens`: Output size.
+  - `model`: The specific model used (pricing varies).
+  - `userId` & `projectId`: For billing and usage quotas.
+- **Budgeting**: The system checks user balance/subscription before initiating expensive agent loops.
 
-   - `reasoning_start` - Intent analysis begins
-   - `reasoning_complete` - Analysis complete with reasoning data
+---
 
-3. **Planning Events**
+## Advanced Features
 
-   - `planning_start` - Plan creation begins
-   - `planning_complete` - Plan ready with steps
+### Intelligent Task Routing
+The `UnifiedAgentV2` acts as a router.
+- **Simple Tasks**: Routed to faster/cheaper models (e.g., 7B parameter models).
+- **Complex Tasks**: Routed to reasoning models (e.g., DeepSeek R1, Claude 3.5 Sonnet).
 
-4. **Execution Events**
+### Web Cloning & Scraping
+**Service:** `WebCloneService.js`
+- Capability to scrape a URL, analyze its structure, and attempt to replicate the UI/UX using the agent's coding capabilities.
 
-   - `execution_start` - Code generation begins
-   - `step_start` - Individual step starts
-   - `step_progress` - Code streaming for step
-   - `file_start` - File generation begins
-   - `code_chunk` - File code chunk
-   - `file_complete` - File generation complete
-   - `step_complete` - Step finished
-   - `execution_complete` - All steps done
+### Service Health & Monitoring
+The system monitors API latency and failure rates. If a specific LLM provider is down, the `BaseAgent` can be configured to fallback to alternative models.
 
-5. **Reflection Events**
-   - `reflection_start` - Code review begins
-   - `reflection_complete` - Review complete with quality scores
+---
 
-## Usage Example
+## Best Practices for Development
 
-### Backend Integration
+1. **Start Simple**: When adding a new agent capability, start with a rigid prompt and loosen it as the model proves capable.
+2. **Iterate Quickly**: Use the `ReflectionService` to catch errors early.
+3. **Monitor Closely**: Watch the `TokenUsageLog` to identify expensive loops or inefficient prompts.
+4. **Test Thoroughly**: Agent outputs can be non-deterministic. Test with vague prompts vs specific prompts.
+5. **Document Everything**: Keep this README updated as new agents are added.
 
-```javascript
-const UnifiedAgentV2 = require("./services/agent/UnifiedAgentV2");
+---
 
-const result = await UnifiedAgentV2({
-  userPrompt: "Build a todo app with Supabase auth",
-  project: existingProject, // or null for new
-  conversationHistory: [], // previous messages
-  model: "anthropic/claude-sonnet-4.5",
-  onStream: (streamData) => {
-    // Handle real-time updates
-    console.log(streamData.type, streamData);
-  },
-  userId: "user-id",
-  sessionId: "session-id",
-  templateType: "frontend",
-});
+## Security Considerations
 
-console.log("Final result:", result);
-// result.files - Generated code
-// result.workflow - Complete workflow data
-// result.metadata - Execution stats
-```
-
-### Frontend Integration
-
-```javascript
-const eventSource = new EventSource("/api/unified-agent-v2", {
-  method: "POST",
-  body: JSON.stringify({
-    sessionId: sessionId,
-    prompt: userPrompt,
-    userId: userId,
-  }),
-});
-
-eventSource.onmessage = (event) => {
-  const data = JSON.parse(event.data);
-
-  switch (data.type) {
-    case "reasoning_complete":
-      console.log("Understanding:", data.reasoning.userFriendlyExplanation);
-      break;
-    case "planning_complete":
-      console.log("Plan:", data.plan.plan.totalSteps, "steps");
-      break;
-    case "step_start":
-      console.log("Step:", data.step.description);
-      break;
-    case "file_complete":
-      console.log("File created:", data.file);
-      addFileToUI(data.file, data.code);
-      break;
-    case "reflection_complete":
-      console.log("Quality score:", data.reflection.qualityScore.overall);
-      break;
-    case "workflow_complete":
-      console.log("Done!", data.result.metadata);
-      eventSource.close();
-      break;
-  }
-};
-```
-
-## Key Improvements Over V1
-
-| Feature                 | V1 (UnifiedAgent)     | V2 (UnifiedAgentV2)          |
-| ----------------------- | --------------------- | ---------------------------- |
-| **Intent Analysis**     | Basic mode detection  | Deep reasoning with AI       |
-| **Planning**            | None                  | Detailed step-by-step plan   |
-| **Execution**           | All-at-once streaming | Step-by-step with validation |
-| **Quality Review**      | None                  | Comprehensive reflection     |
-| **Progress Tracking**   | File-level            | Step-level + substeps        |
-| **Error Recovery**      | Basic                 | Advanced with auto-fix       |
-| **Token Efficiency**    | ~15-20k per project   | ~8-12k per project (-40%)    |
-| **Quality Consistency** | Variable              | 90%+ consistent              |
-| **Debugging**           | Hard to trace         | Full workflow visibility     |
-
-## Performance Metrics
-
-Based on testing with various project types:
-
-- **Token Efficiency**: 30-40% reduction in token usage
-- **Generation Quality**: 90%+ quality score average
-- **Error Rate**: 60% reduction in import/export errors
-- **User Satisfaction**: Clearer progress indication, better UX
-
-## Best Practices
-
-### 1. Use V2 for New Projects
-
-V2 excels at generating new projects from scratch with proper planning.
-
-### 2. Use V1 for Quick Fixes
-
-For error fixes and small changes, V1 is faster (no planning overhead).
-
-### 3. Monitor Quality Scores
-
-Use the reflection quality scores to identify when to regenerate code.
-
-### 4. Handle Stream Events Properly
-
-Always handle all event types to provide smooth UX.
-
-### 5. Fallback Gracefully
-
-V2 falls back to V1 for special cases (error fixes, web cloning).
-
-## Troubleshooting
-
-### Issue: "Plan validation failed"
-
-**Solution**: Check for circular dependencies in the plan. The system will auto-detect and warn.
-
-### Issue: "Step execution failed"
-
-**Solution**: Check if dependencies are met. V2 skips steps with unmet dependencies.
-
-### Issue: "Token limit exceeded"
-
-**Solution**: V2 uses less tokens overall, but complex projects may still hit limits. Break into smaller prompts.
-
-### Issue: "Quality score too low"
-
-**Solution**: Review the reflection analysis for specific issues. Consider regenerating with clearer prompts.
-
-## Future Enhancements
-
-See the main plan document for:
-
-- Phase 3: File diffing and partial updates
-- Phase 4: Advanced code quality system
-- Phase 5: Enhanced progress streaming
-- Phase 6: Comprehensive testing
-
-## Contributing
-
-When extending the agent system:
-
-1. Follow the existing service patterns
-2. Add comprehensive error handling
-3. Include fallback mechanisms
-4. Stream progress events
-5. Log token usage
-6. Document new features
-
-## Support
-
-For issues or questions:
-
-- Check the troubleshooting section
-- Review the stream event types
-- Test with simpler prompts first
-- Check backend logs for detailed errors
+- **API Key Storage**: Keys are stored in `.env.production` and never exposed to the frontend.
+- **Input Sanitization**: User prompts are sanitized to prevent prompt injection attacks.
+- **Rate Limiting**: Integrated at the route level to prevent abuse.
+- **Audit Trails**: Every interaction is logged in `ChatMessageSchema` and `TokenUsageLog`.

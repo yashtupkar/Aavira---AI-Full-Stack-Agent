@@ -43,6 +43,7 @@ import {
   ChevronDown,
   CloudDownload,
   Globe,
+  ArrowLeft,
 } from "lucide-react";
 import { Check } from "lucide-react";
 import { Users } from "lucide-react";
@@ -64,6 +65,7 @@ import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ModelSelectorDropdown from "../components/globalComponents/modelSelectorDropdown";
+import AgentModeSelector from "../components/globalComponents/AgentModeSelector";
 import ResizableSplitPane from "../components/globalComponents/ResizableSplitPane";
 import MessageArea from "../components/globalComponents/MessageArea";
 import SupabaseCredentialsModal from "../components/modals/SupabaseCredentialsModal";
@@ -90,6 +92,7 @@ const WorkspacePageContent = () => {
   const { user, token } = useSelector((state) => state.auth);
   const workspaceNav = useWorkspaceNav();
   const [newPrompt, setNewPrompt] = useState("");
+  const [agentMode, setAgentMode] = useState("agent");
   const [refetch, setRefetch] = useState(false);
   const [isCollaboratorPopupOpen, setIsCollaboratorPopupOpen] = useState(false);
   const collaboratorPopupRef = useRef(null);
@@ -447,7 +450,6 @@ const WorkspacePageContent = () => {
       }
 
       setChatHistory(data.messages);
-      console.log("chathistory:", data.messages);
       setIsCodeEditorOpen(true);
 
       // Return prompt and model for auto-generation check
@@ -539,7 +541,7 @@ const WorkspacePageContent = () => {
         model || selectedModel || "anthropic/claude-opus-4.5";
       const modelToSend =
         !allowFreeModel &&
-        modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
+          modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
           ? "anthropic/claude-opus-4.5"
           : modelToSendRaw;
 
@@ -725,7 +727,7 @@ const WorkspacePageContent = () => {
         model || selectedModel || "anthropic/claude-opus-4.5";
       const modelToSend =
         !allowFreeModel &&
-        modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
+          modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
           ? "anthropic/claude-opus-4.5"
           : modelToSendRaw;
 
@@ -1286,16 +1288,16 @@ const WorkspacePageContent = () => {
                 return prev.map((msg, idx) =>
                   idx === prev.length - 1
                     ? {
-                        ...msg,
-                        updates: [
-                          ...existingUpdates,
-                          {
-                            operation: data.operation,
-                            file: cleanFile,
-                            status: "pending",
-                          },
-                        ],
-                      }
+                      ...msg,
+                      updates: [
+                        ...existingUpdates,
+                        {
+                          operation: data.operation,
+                          file: cleanFile,
+                          status: "pending",
+                        },
+                      ],
+                    }
                     : msg
                 );
               }
@@ -1305,9 +1307,9 @@ const WorkspacePageContent = () => {
               // If there's content from streaming metadata, include it
               const content = streamingMetadata.intro
                 ? streamingMetadata.intro +
-                  (streamingMetadata.explanation
-                    ? "\n\n" + streamingMetadata.explanation
-                    : "")
+                (streamingMetadata.explanation
+                  ? "\n\n" + streamingMetadata.explanation
+                  : "")
                 : "";
               return [
                 ...prev,
@@ -1386,13 +1388,13 @@ const WorkspacePageContent = () => {
             return prev.map((msg, idx) =>
               idx === prev.length - 1
                 ? {
-                    ...msg,
-                    streaming: false,
-                    content: finalContent,
-                    title: streamingMetadata.title || null,
-                    explanation: streamingMetadata.explanation || null,
-                    updates: updatedUpdates,
-                  }
+                  ...msg,
+                  streaming: false,
+                  content: finalContent,
+                  title: streamingMetadata.title || null,
+                  explanation: streamingMetadata.explanation || null,
+                  updates: updatedUpdates,
+                }
                 : msg
             );
           }
@@ -1544,7 +1546,7 @@ const WorkspacePageContent = () => {
               const metaModel = chatMetadata.model;
               const sanitizedMetaModel =
                 !allowFreeModel &&
-                metaModel === "tngtech/deepseek-r1t2-chimera:free"
+                  metaModel === "tngtech/deepseek-r1t2-chimera:free"
                   ? "anthropic/claude-opus-4.5"
                   : metaModel;
               if (!userSelectedModelRef.current) {
@@ -1558,7 +1560,7 @@ const WorkspacePageContent = () => {
             const metaModel = chatMetadata.model;
             const sanitizedMetaModel =
               !allowFreeModel &&
-              metaModel === "tngtech/deepseek-r1t2-chimera:free"
+                metaModel === "tngtech/deepseek-r1t2-chimera:free"
                 ? "anthropic/claude-opus-4.5"
                 : metaModel;
             if (!userSelectedModelRef.current) {
@@ -1716,30 +1718,51 @@ const WorkspacePageContent = () => {
               {/* Left Panel - Message Area */}
 
               {isChatSectionHide ? null : (
-                <div className="h-full  flex flex-col  overflow-visible ">
-                  <div className="w-full bg-zinc-900 border-b border-zinc-800 flex items-center justify-between p-1  h-fit ">
+                <div className="h-full  flex flex-col justify-between pb-2 overflow-visible ">
+                  <div className="w-full bg-zinc-900 border-b border-zinc-800 flex items-center gap-1  p-1  h-fit ">
+                    <div>
+                      <button
+                        onClick={() => navigate(-1)}
+                        className="p-2 rounded-sm cursor-pointer hover:bg-zinc-800"
+                      >
+                        <ArrowLeft size={14} />
+                      </button>
+                    </div>
+                    <div>
+                      <button
+                        onClick={handleChatSectionToogle}
+                        className="p-1 rounded-sm cursor-pointer hover:bg-zinc-800"
+                      >
+                        {isChatSectionHide ? (
+                          <BsLayoutSidebarInset size={12} />
+                        ) : (
+                          <BsLayoutSidebar size={12} />
+                        )}
+                      </button>
+                    </div>
                     <div
                       onClick={(e) => {
-                            e.stopPropagation();
-                            const current = e.currentTarget;
-                            setActiveDropdownAnchor((prev) =>
-                              prev === current ? null : current
-                            );
-                          }} className="px-2 bg-zinc-800 rounded-sm flex items-center gap-2 py-1.5 ">
+                        e.stopPropagation();
+                        const current = e.currentTarget;
+                        setActiveDropdownAnchor((prev) =>
+                          prev === current ? null : current
+                        );
+                      }}
+                      className="cursor-pointer hover:bg-zinc-800 rounded-sm px-3 flex items-center gap-2  "
+                    >
                       <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
-                        <Logo width={6} height={6} className="rounded" />
                         <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
-                          {projectData?.projectTitle ?
-                            <span className="truncate max-w-[150px]">{projectData?.projectTitle}</span>
-                            : <span className="animate-pulse">New Project</span>}
-                        </span> 
-                        <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
-                          {projectData?.projectTitle}
+                          {projectData?.projectTitle ? (
+                            <span className="truncate max-w-[150px]">
+                              {projectData?.projectTitle}
+                            </span>
+                          ) : (
+                            <span className="animate-pulse">New Project</span>
+                          )}
                         </span>
                       </h1>
                       <div className="relative">
                         <button
-                        
                           className="p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
                           aria-label="Open projects"
                         >
@@ -1748,18 +1771,7 @@ const WorkspacePageContent = () => {
                       </div>
                     </div>
 
-                    <div>
-                      <button
-                        onClick={handleChatSectionToogle}
-                        className="p-2 rounded-sm cursor-pointer bg-zinc-800"
-                      >
-                        {isChatSectionHide ? (
-                          <BsLayoutSidebarInset size={14} />
-                        ) : (
-                          <BsLayoutSidebar size={14} />
-                        )}
-                      </button>
-                    </div>
+
                   </div>
                   {/* Chat Section */}
                   <MessageArea
@@ -1826,7 +1838,7 @@ const WorkspacePageContent = () => {
                     }}
                     // Layout Fix: Removed w-full to prevent overlap with right panel.
                     // Using mx-2/mx-4 with flex-col (stretch) ensures proper containment within the left panel.
-                    className="flex flex-col mb-2 items-center bg-white/70 dark:bg-zinc-800/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-700 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 md:mx-2 relative z-20 transition-all "
+                    className="flex flex-col  items-center bg-white/70 dark:bg-[#1d1e1d] backdrop-blur-sm border border-gray-300 dark:border-zinc-700 rounded-xl  shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all "
                   >
                     <textarea
                       aria-label="Ask Devplex"
@@ -1842,7 +1854,7 @@ const WorkspacePageContent = () => {
                           }
                         }
                       }}
-                      className={`w-full h-26 text-md md:h-16 p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
+                      className={`w-full h-26 text-sm md:h-16 p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
                       autoFocus
                     />
 
@@ -1852,17 +1864,15 @@ const WorkspacePageContent = () => {
                         {/* Attach File Button with Tooltip */}
                         <div className="relative group">
                           <motion.label
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            htmlFor="file-upload-workspace"
-                            className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-45 transition-all"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.97 }}
+                            className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-45 transition-all"
                           >
                             <Paperclip
-                              size={18}
-                              className="text-gray-600 -rotate-45 dark:text-zinc-300"
+                              size={14}
+                              className="text-white -rotate-45"
                             />
                             <input
-                              id="file-upload-workspace"
                               type="file"
                               className="hidden"
                               onChange={(e) => {
@@ -1876,6 +1886,11 @@ const WorkspacePageContent = () => {
                             <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
                           </div>
                         </div>
+
+                        <AgentModeSelector
+                          selectedMode={agentMode}
+                          onModeSelect={setAgentMode}
+                        />
 
                         <ModelSelectorDropdown
                           agent="code"
@@ -1916,19 +1931,19 @@ const WorkspacePageContent = () => {
                                 ? { scale: 0.97 }
                                 : {}
                             }
-                            className={`px-5 py-3 text-sm cursor-pointer font-medium ${
+                            className={`px-4 py-2 text-sm cursor-pointer font-medium  ${
                               newPrompt.trim()
-                                ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                                : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                            } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                              ? "bg-white text-black"
+                              : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white"
+                              } rounded-lg shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                           >
                             {loading ? (
                               <>
-                                <Loader2 size={18} className="animate-spin" />
+                                <Loader2 size={14} className="animate-spin" />
                                 <span>Stop</span>
                               </>
                             ) : (
-                              <ArrowUpFromDot className="rotate-90" size={18} />
+                              <ArrowUpFromDot className="rotate-90" size={14} />
                             )}
                           </motion.button>
                           <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -1950,47 +1965,68 @@ const WorkspacePageContent = () => {
                 transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
               >
                 {/* code editor nav */}
-                <div className="w-full flex items-center justify-between  h-fit">
+                <div className="w-full flex items-center justify-between m-0 h-fit">
                   {/* Project Title Section - Hidden by default */}
+
+
                   <div
-                    className={` ${
-                      isChatSectionHide ? "flex" : "hidden"
-                    } items-center w-fit pr-4 h-fit`}
+                    className={` ${isChatSectionHide ? "flex" : "hidden"
+                      } items-center w-fit pr-4 h-fit`}
                   >
-                    <div className="px-2 flex items-center gap-2 py-2 rounded">
+                    <div>
+                      <button
+                        onClick={() => navigate(-1)}
+                        className="p-2 rounded-sm cursor-pointer hover:bg-zinc-800"
+                      >
+                        <ArrowLeft size={14} />
+                      </button>
+                    </div>
+                    <div>
+                      <button
+                        onClick={handleChatSectionToogle}
+                        className="p-1 rounded-sm cursor-pointer hover:bg-zinc-800"
+                      >
+                        {isChatSectionHide ? (
+                          <BsLayoutSidebarInset size={12} />
+                        ) : (
+                          <BsLayoutSidebar size={12} />
+                        )}
+                      </button>
+                    </div>
+
+
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const current = e.currentTarget;
+                        setActiveDropdownAnchor((prev) =>
+                          prev === current ? null : current
+                        );
+                      }}
+                      className="cursor-pointer hover:bg-zinc-800 rounded-sm px-2 flex items-center gap-1  "
+                    >
                       <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
-                        <Logo width={8} height={8} className="rounded-sm" />
-                        <span className="truncate max-w-[150px] md:max-w-[200px]">
-                          {projectData?.projectTitle}
+                        <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
+                          {projectData?.projectTitle ? (
+                            <span className="truncate max-w-[150px]">
+                              {projectData?.projectTitle}
+                            </span>
+                          ) : (
+                            <span className="animate-pulse">New Project</span>
+                          )}
                         </span>
                       </h1>
                       <div className="relative">
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const current = e.currentTarget;
-                            setActiveDropdownAnchor((prev) =>
-                              prev === current ? null : current
-                            );
-                          }}
                           className="p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
                           aria-label="Open projects"
                         >
                           <ChevronDown size={16} />
                         </button>
                       </div>
-                      <button
-                        onClick={handleChatSectionToogle}
-                        className="p-2 rounded-sm cursor-pointer bg-zinc-800"
-                      >
-                        {isChatSectionHide ? (
-                          <BsLayoutSidebarInset size={14} />
-                        ) : (
-                          <BsLayoutSidebar size={14} />
-                        )}
-                      </button>
                     </div>
                   </div>
+
 
                   {/* Code / Preview / database /payments  */}
                   <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
@@ -2304,9 +2340,9 @@ const WorkspacePageContent = () => {
                     key={index}
                     className={` ${
                       chat.role === "user"
-                        ? "bg-blue-50 dark:bg-zinc-800 border w-[80%] self-end border-blue-200 dark:border-zinc-500/40 flex items-start gap-3 shadow-sm md:py-3 p-3 md:px-4 md:rounded-t-xl md:rounded-bl-xl"
-                        : "w-full" // No styling for assistant messages
-                    } transition-all duration-200`}
+                      ? "bg-blue-50 dark:bg-zinc-800 border w-[80%] self-end border-blue-200 dark:border-zinc-500/40 flex items-start gap-3 shadow-sm md:py-3 p-3 md:px-4 md:rounded-t-xl md:rounded-bl-xl"
+                      : "w-full" // No styling for assistant messages
+                      } transition-all duration-200`}
                   >
                     <div
                       className={
@@ -2339,227 +2375,226 @@ const WorkspacePageContent = () => {
                       {/* Content - Show even if empty during streaming */}
                       {(chat.content ||
                         (chat.role === "assistant" && isStreaming)) && (
-                        <div className="mb-3 w-full overflow-hidden">
-                          {chat.content && chat.content.trim().length > 0 ? (
-                            <>
-                              {chat.role === "assistant" ? (
-                                <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 w-full max-w-full min-w-0 overflow-x-auto">
-                                  <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                    <ReactMarkdown
-                                      remarkPlugins={[remarkGfm]}
-                                      components={{
-                                        code: ({
-                                          node,
-                                          inline,
-                                          className,
-                                          children,
-                                          ...props
-                                        }) => {
-                                          const match = /language-(\w+)/.exec(
-                                            className || ""
-                                          );
-                                          const language = match
-                                            ? match[1]
-                                            : "";
-                                          const code = String(children).replace(
-                                            /\n$/,
-                                            ""
-                                          );
-
-                                          if (inline) {
-                                            return (
-                                              <code
-                                                className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                {...props}
-                                              >
-                                                {children}
-                                              </code>
+                          <div className="mb-3 w-full overflow-hidden">
+                            {chat.content && chat.content.trim().length > 0 ? (
+                              <>
+                                {chat.role === "assistant" ? (
+                                  <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 w-full max-w-full min-w-0 overflow-x-auto">
+                                    <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
+                                      <ReactMarkdown
+                                        remarkPlugins={[remarkGfm]}
+                                        components={{
+                                          code: ({
+                                            node,
+                                            inline,
+                                            className,
+                                            children,
+                                            ...props
+                                          }) => {
+                                            const match = /language-(\w+)/.exec(
+                                              className || ""
                                             );
-                                          }
+                                            const language = match
+                                              ? match[1]
+                                              : "";
+                                            const code = String(children).replace(
+                                              /\n$/,
+                                              ""
+                                            );
 
-                                          return (
-                                            <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700 max-w-full">
-                                              <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                                <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                                  {language || "code"}
-                                                </span>
-                                              </div>
-                                              <div className="overflow-x-auto">
-                                                <SyntaxHighlighter
-                                                  language={language}
-                                                  style={vscDarkPlus}
-                                                  customStyle={{
-                                                    margin: 0,
-                                                    padding: "1rem",
-                                                    borderRadius: 0,
-                                                    background: "#1e1e1e",
-                                                    fontSize: "0.85rem",
-                                                    maxWidth: "100%",
-                                                  }}
-                                                  wrapLongLines={true}
-                                                  wrapLines={true}
+                                            if (inline) {
+                                              return (
+                                                <code
+                                                  className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
+                                                  {...props}
                                                 >
-                                                  {code}
-                                                </SyntaxHighlighter>
+                                                  {children}
+                                                </code>
+                                              );
+                                            }
+
+                                            return (
+                                              <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700 max-w-full">
+                                                <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
+                                                  <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
+                                                    {language || "code"}
+                                                  </span>
+                                                </div>
+                                                <div className="overflow-x-auto">
+                                                  <SyntaxHighlighter
+                                                    language={language}
+                                                    style={vscDarkPlus}
+                                                    customStyle={{
+                                                      margin: 0,
+                                                      padding: "1rem",
+                                                      borderRadius: 0,
+                                                      background: "#1e1e1e",
+                                                      fontSize: "0.85rem",
+                                                      maxWidth: "100%",
+                                                    }}
+                                                    wrapLongLines={true}
+                                                    wrapLines={true}
+                                                  >
+                                                    {code}
+                                                  </SyntaxHighlighter>
+                                                </div>
                                               </div>
-                                            </div>
-                                          );
-                                        },
-                                        h1: ({ node, ...props }) => (
-                                          <h1
-                                            className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        h2: ({ node, ...props }) => (
-                                          <h2
-                                            className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        h3: ({ node, ...props }) => (
-                                          <h3
-                                            className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white break-words max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        p: ({ node, ...props }) => (
-                                          <p
-                                            className="mb-2 text-gray-800 dark:text-gray-200 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        ul: ({ node, ...props }) => (
-                                          <ul
-                                            className="list-disc pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        ol: ({ node, ...props }) => (
-                                          <ol
-                                            className="list-decimal pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        li: ({ node, ...props }) => (
-                                          <li
-                                            className="text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        strong: ({ node, ...props }) => (
-                                          <strong
-                                            className="font-semibold text-gray-900 dark:text-white"
-                                            {...props}
-                                          />
-                                        ),
-                                        em: ({ node, ...props }) => (
-                                          <em
-                                            className="italic text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        blockquote: ({ node, ...props }) => (
-                                          <blockquote
-                                            className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-2 text-gray-700 dark:text-gray-300"
-                                            {...props}
-                                          />
-                                        ),
-                                        pre: ({ node, ...props }) => (
-                                          <pre
-                                            className="overflow-x-auto max-w-full my-4"
-                                            {...props}
-                                          />
-                                        ),
-                                        table: ({ node, ...props }) => (
-                                          <div className="overflow-x-auto my-4">
-                                            <table
-                                              className="min-w-full border-collapse"
+                                            );
+                                          },
+                                          h1: ({ node, ...props }) => (
+                                            <h1
+                                              className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white break-words max-w-full"
                                               {...props}
                                             />
-                                          </div>
-                                        ),
-                                      }}
-                                    >
-                                      {chat.content}
-                                    </ReactMarkdown>
+                                          ),
+                                          h2: ({ node, ...props }) => (
+                                            <h2
+                                              className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white break-words max-w-full"
+                                              {...props}
+                                            />
+                                          ),
+                                          h3: ({ node, ...props }) => (
+                                            <h3
+                                              className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white break-words max-w-full"
+                                              {...props}
+                                            />
+                                          ),
+                                          p: ({ node, ...props }) => (
+                                            <p
+                                              className="mb-2 text-gray-800 dark:text-gray-200 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
+                                              {...props}
+                                            />
+                                          ),
+                                          ul: ({ node, ...props }) => (
+                                            <ul
+                                              className="list-disc pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
+                                              {...props}
+                                            />
+                                          ),
+                                          ol: ({ node, ...props }) => (
+                                            <ol
+                                              className="list-decimal pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
+                                              {...props}
+                                            />
+                                          ),
+                                          li: ({ node, ...props }) => (
+                                            <li
+                                              className="text-gray-800 dark:text-gray-200"
+                                              {...props}
+                                            />
+                                          ),
+                                          strong: ({ node, ...props }) => (
+                                            <strong
+                                              className="font-semibold text-gray-900 dark:text-white"
+                                              {...props}
+                                            />
+                                          ),
+                                          em: ({ node, ...props }) => (
+                                            <em
+                                              className="italic text-gray-800 dark:text-gray-200"
+                                              {...props}
+                                            />
+                                          ),
+                                          blockquote: ({ node, ...props }) => (
+                                            <blockquote
+                                              className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-2 text-gray-700 dark:text-gray-300"
+                                              {...props}
+                                            />
+                                          ),
+                                          pre: ({ node, ...props }) => (
+                                            <pre
+                                              className="overflow-x-auto max-w-full my-4"
+                                              {...props}
+                                            />
+                                          ),
+                                          table: ({ node, ...props }) => (
+                                            <div className="overflow-x-auto my-4">
+                                              <table
+                                                className="min-w-full border-collapse"
+                                                {...props}
+                                              />
+                                            </div>
+                                          ),
+                                        }}
+                                      >
+                                        {chat.content}
+                                      </ReactMarkdown>
+                                    </div>
+                                    {isStreaming && chat.role === "assistant" && (
+                                      <span className="inline-block w-2 h-4 ml-1 bg-blue-500 animate-pulse" />
+                                    )}
                                   </div>
-                                  {isStreaming && chat.role === "assistant" && (
-                                    <span className="inline-block w-2 h-4 ml-1 bg-blue-500 animate-pulse" />
-                                  )}
-                                </div>
-                              ) : (
-                                <>
-                                  {(() => {
-                                    const isLongMessage =
-                                      chat.content && chat.content.length > 200;
-                                    const isExpanded =
-                                      expandedMessages.has(index);
-                                    const shouldShowExpandButton =
-                                      isLongMessage && !isStreaming;
+                                ) : (
+                                  <>
+                                    {(() => {
+                                      const isLongMessage =
+                                        chat.content && chat.content.length > 200;
+                                      const isExpanded =
+                                        expandedMessages.has(index);
+                                      const shouldShowExpandButton =
+                                        isLongMessage && !isStreaming;
 
-                                    return (
-                                      <div className="w-full">
-                                        <p
-                                          className={`text-gray-800 dark:text-gray-100 text-sm leading-relaxed break-words whitespace-pre-wrap ${
-                                            isLongMessage && !isExpanded
+                                      return (
+                                        <div className="w-full">
+                                          <p
+                                            className={`text-gray-800 dark:text-gray-100 text-sm leading-relaxed break-words whitespace-pre-wrap ${isLongMessage && !isExpanded
                                               ? "line-clamp-5"
                                               : ""
-                                          }`}
-                                        >
-                                          {chat.content}
-                                        </p>
-                                        {shouldShowExpandButton && (
-                                          <button
-                                            onClick={() => {
-                                              setExpandedMessages((prev) => {
-                                                const newSet = new Set(prev);
-                                                if (isExpanded) {
-                                                  newSet.delete(index);
-                                                } else {
-                                                  newSet.add(index);
-                                                }
-                                                return newSet;
-                                              });
-                                            }}
-                                            className="mt-3 flex ml-auto items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/50 hover:bg-zinc-200 dark:hover:bg-zinc-700/70 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-200 shadow-sm hover:shadow"
+                                              }`}
                                           >
-                                            {isExpanded ? (
-                                              <>
-                                                <ChevronsUp
-                                                  size={14}
-                                                  className="text-zinc-500 dark:text-zinc-400"
-                                                />
-                                                <span>Show less</span>
-                                              </>
-                                            ) : (
-                                              <>
-                                                <ChevronsDown
-                                                  size={14}
-                                                  className="text-zinc-500 dark:text-zinc-400"
-                                                />
-                                                <span>Show more</span>
-                                              </>
-                                            )}
-                                          </button>
-                                        )}
-                                      </div>
-                                    );
-                                  })()}
-                                </>
-                              )}
-                            </>
-                          ) : isStreaming ? (
-                            // Show placeholder cursor during streaming when content is empty
-                            <div className="flex items-center gap-2">
-                              <span className="text-gray-400 dark:text-gray-500 text-sm">
-                                Waiting for content...
-                              </span>
-                              <span className="inline-block w-2 h-4 bg-blue-500 animate-pulse" />
-                            </div>
-                          ) : null}
-                        </div>
-                      )}
+                                            {chat.content}
+                                          </p>
+                                          {shouldShowExpandButton && (
+                                            <button
+                                              onClick={() => {
+                                                setExpandedMessages((prev) => {
+                                                  const newSet = new Set(prev);
+                                                  if (isExpanded) {
+                                                    newSet.delete(index);
+                                                  } else {
+                                                    newSet.add(index);
+                                                  }
+                                                  return newSet;
+                                                });
+                                              }}
+                                              className="mt-3 flex ml-auto items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/50 hover:bg-zinc-200 dark:hover:bg-zinc-700/70 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-200 shadow-sm hover:shadow"
+                                            >
+                                              {isExpanded ? (
+                                                <>
+                                                  <ChevronsUp
+                                                    size={14}
+                                                    className="text-zinc-500 dark:text-zinc-400"
+                                                  />
+                                                  <span>Show less</span>
+                                                </>
+                                              ) : (
+                                                <>
+                                                  <ChevronsDown
+                                                    size={14}
+                                                    className="text-zinc-500 dark:text-zinc-400"
+                                                  />
+                                                  <span>Show more</span>
+                                                </>
+                                              )}
+                                            </button>
+                                          )}
+                                        </div>
+                                      );
+                                    })()}
+                                  </>
+                                )}
+                              </>
+                            ) : isStreaming ? (
+                              // Show placeholder cursor during streaming when content is empty
+                              <div className="flex items-center gap-2">
+                                <span className="text-gray-400 dark:text-gray-500 text-sm">
+                                  Waiting for content...
+                                </span>
+                                <span className="inline-block w-2 h-4 bg-blue-500 animate-pulse" />
+                              </div>
+                            ) : null}
+                          </div>
+                        )}
 
                       {/* Explanation - Show separately if available and not in content */}
                       {chat.explanation &&
@@ -2707,7 +2742,7 @@ const WorkspacePageContent = () => {
                                 currentGeneratingFile &&
                                 (update.file === currentGeneratingFile ||
                                   update.file ===
-                                    currentGeneratingFile.replace(/^\//, "") ||
+                                  currentGeneratingFile.replace(/^\//, "") ||
                                   currentGeneratingFile === `/${update.file}`);
 
                               // If streaming is complete, all files should show as completed
@@ -2724,11 +2759,11 @@ const WorkspacePageContent = () => {
                                   key={i}
                                   className={`flex items-center gap-3 p-2.5 rounded-lg transition-all ${
                                     isInProgress || isCurrentlyGenerating
-                                      ? "bg-zinc-100 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800"
-                                      : showAsCompleted
+                                    ? "bg-zinc-100 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800"
+                                    : showAsCompleted
                                       ? "bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800"
                                       : "bg-zinc-100 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800"
-                                  }`}
+                                    }`}
                                 >
                                   {isInProgress || isCurrentlyGenerating ? (
                                     <Loader2 className="w-4 h-4 text-zinc-500 dark:text-zinc-400 animate-spin flex-shrink-0" />
@@ -3040,11 +3075,10 @@ const WorkspacePageContent = () => {
                       whileTap={
                         !loading && newPrompt.trim() ? { scale: 0.97 } : {}
                       }
-                      className={`px-5 py-3 text-sm cursor-pointer font-medium ${
-                        newPrompt.trim()
-                          ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                          : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                      } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                      className={`px-5 py-3 text-sm cursor-pointer font-medium ${newPrompt.trim()
+                        ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
+                        : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
+                        } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                     >
                       {loading ? (
                         <>
@@ -3067,9 +3101,8 @@ const WorkspacePageContent = () => {
 
           {/*For mobile screens */}
           <div
-            className={`fixed w-full bottom-0 left-0 block md:hidden transform transition-transform duration-500 ease-in-out ${
-              isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
-            }`}
+            className={`fixed w-full bottom-0 left-0 block md:hidden transform transition-transform duration-500 ease-in-out ${isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
+              }`}
           >
             <div
               onClick={() =>
@@ -3142,9 +3175,8 @@ const WorkspacePageContent = () => {
                 <CollaboratorsPanel sessionId={sessionId} />
               ) : (
                 <CodeEditor
-                  key={`code-editor-mobile-${
-                    workspaceNav?.activeTab || "code"
-                  }`}
+                  key={`code-editor-mobile-${workspaceNav?.activeTab || "code"
+                    }`}
                   sessionId={sessionId}
                   refetch={refetch}
                   currentGeneratingFile={currentGeneratingFile}

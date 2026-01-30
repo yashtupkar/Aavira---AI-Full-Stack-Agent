@@ -190,11 +190,9 @@ async function scrapeWebsite(url) {
     await page.setRequestInterception(true);
     page.on('request', (req) => {
         const resourceType = req.resourceType();
-        if (['image', 'stylesheet', 'font', 'media'].includes(resourceType)) {
-            req.abort();
-        } else {
+     
             req.continue();
-        }
+        
     });
 
     await page.goto(url, { waitUntil: "networkidle2", timeout: 60000 });
@@ -257,6 +255,7 @@ async function scrapeWebsite(url) {
     });
 
     await browser.close();
+    
 
     return {
       htmlContent: structuredData.html,

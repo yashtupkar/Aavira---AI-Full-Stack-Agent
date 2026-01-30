@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Check, Lock, Crown } from "lucide-react";
+import { ChevronDown, Check, Lock, Crown, AtomIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import UpgradePopup from "../modals/UpgradePopup";
@@ -65,10 +65,12 @@ export default function ModelSelectorDropdown({
     agent === "code"
       ? allModels.filter(
           (model) =>
-            model.provider === "Anthropic" ||
-            model.provider === "OpenAI" ||
-            model.provider === "DeepSeek" ||
-            model.provider === "Google"
+            model.id === "openai/gpt-5.2-pro" ||
+            model.id === "openai/gpt-5.2-chat" ||
+            model.id === "anthropic/claude-opus-4.5" ||
+            model.id === "google/gemini-3-pro-preview" ||
+          model.id === "anthropic/claude-sonnet-4.5" ||
+          model.id === "tngtech/deepseek-r1t2-chimera:free"
         )
       : agent === "search"
       ? allModels.filter((model) => model.id === "perplexity/sonar")
@@ -251,24 +253,28 @@ export default function ModelSelectorDropdown({
         {/* Trigger Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`appearance-none text-sm px-4 py-3 shadow-lg rounded-full
-                    font-medium
+          className={`relative group text-sm px-2 h-8 shadow-lg rounded-lg
+                    
                     focus:outline-none
                     transition-all cursor-pointer
-                    w-fit min-w-[60px] md:min-w-auto
+                    w-fit min-w-[60px] 
                     flex items-center justify-center gap-2
                     ${
                       theme === "light"
                         ? "bg-white/70 text-gray-900 hover:bg-white"
-                        : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 text-white"
+                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white hover:bg-zinc-700"
                     }`}
-        >
-          {selectedModelData?.icon ? (
+        >{autoMode ? (
+          <div className="flex items-center gap-1">
+            <AtomIcon size={14} className=" text-white" />
+            <span className="text-xs text-white">Auto</span>
+          </div>
+        ): (<>      {selectedModelData?.icon ? (
             (() => {
               const IconComp = selectedModelData.icon;
               return (
                 <IconComp
-                  className="w-4 h-4"
+                  className="w-4 "
                   style={{ color: resolveIconColor(selectedModelData) }}
                 />
               );
@@ -277,53 +283,60 @@ export default function ModelSelectorDropdown({
             <img
               src={selectedModelData.logo}
               alt={selectedModelData.provider}
-              className="w-4 h-4 object-contain"
+              className="w-4 object-contain"
             />
           ) : null}
-          <span className="hidden md:block text-xs">
+          <span className="hidden truncate max-w-[100px] md:block text-xs">
             {selectedModelData?.name}
           </span>
+           </>)}
+     
           <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ${
+            className={`w-3  transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
+          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
+           Switch model
+            <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
+          </div>
         </button>
 
         {/* Dropdown Menu */}
         {isOpen && (
           <div
-            className={`absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-90
+            className={`absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-70
                       -translate-x-1/2 md:translate-x-0
                       ${
                         theme === "light"
                           ? "bg-white border-gray-200"
-                          : "bg-zinc-900 border-zinc-700"
+                          : "bg-zinc-900 border-zinc-800"
                       }
                       border
-                      rounded-xl shadow-xl
+                      rounded-lg shadow-xl
                       overflow-hidden z-50
                       animate-in fade-in slide-in-from-top-2 duration-200`}
           >
             <div
               className={`flex items-center justify-between px-3 py-2 border-b ${
-                theme === "light" ? "border-gray-200" : "border-zinc-700"
+                theme === "light" ? "border-gray-200" : "border-zinc-800"
               }`}
             >
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-xs ${
+                    className={`text-xs flex items-center justify-center gap-1 ${
                       theme === "light" ? "text-gray-700" : "text-zinc-300"
                     }`}
                   >
+                    <AtomIcon size={18}/>
                     Auto Mode
                   </span>
                   <button
                     onClick={toggleAutoMode}
                     className={`relative inline-flex items-center h-5 w-9 rounded-full transition-colors ${
                       autoMode
-                        ? "bg-blue-600"
+                        ? "bg-emerald-500"
                         : theme === "light"
                         ? "bg-gray-300"
                         : "bg-zinc-700"
@@ -337,39 +350,13 @@ export default function ModelSelectorDropdown({
                     />
                   </button>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-xs ${
-                      theme === "light" ? "text-gray-700" : "text-zinc-300"
-                    }`}
-                  >
-                    Max Mode
-                  </span>
-                  <button
-                    onClick={toggleMaxMode}
-                    className={`relative inline-flex items-center h-5 w-9 rounded-full transition-colors ${
-                      maxMode
-                        ? "bg-green-600"
-                        : theme === "light"
-                        ? "bg-gray-300"
-                        : "bg-zinc-700"
-                    }`}
-                    aria-pressed={maxMode}
-                  >
-                    <span
-                      className={`absolute left-1 h-4 w-4 rounded-full bg-white transition-transform ${
-                        maxMode ? "translate-x-4" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                </div>
               </div>
               <button
                 onClick={() => navigate("/settings")}
                 className={`text-xs px-2 py-1 rounded-md ${
                   theme === "light"
                     ? "bg-gray-100 text-gray-800"
-                    : "bg-zinc-800 text-zinc-200"
+                    : "bg-zinc-700 text-zinc-200"
                 }`}
               >
                 Add Model
@@ -404,8 +391,8 @@ export default function ModelSelectorDropdown({
                             ${
                               selectedModelInternal === model.id
                                 ? theme === "light"
-                                  ? "bg-blue-50"
-                                  : "bg-blue-900/20"
+                                  ? "bg-emerald-50"
+                                  : "bg-emerald-900/40"
                                 : ""
                             }
                            `}
@@ -435,8 +422,8 @@ export default function ModelSelectorDropdown({
                             <div
                               className={`absolute -top-1 -right-1 rounded-full p-0.5 ${
                                 theme === "light"
-                                  ? "bg-blue-600"
-                                  : "bg-blue-400"
+                                  ? "bg-emerald-600"
+                                  : "bg-emerald-500"
                               }`}
                             >
                               <Check className="w-3 h-3 text-white" />
@@ -448,7 +435,7 @@ export default function ModelSelectorDropdown({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span
-                              className={`font-semibold text-sm ${
+                              className={` text-xs ${
                                 theme === "light"
                                   ? "text-gray-900"
                                   : "text-white"
@@ -458,7 +445,7 @@ export default function ModelSelectorDropdown({
                             </span>
                             {model.badge && (
                               <span
-                                className={`text-xs px-2 py-0.5 rounded ${
+                                className={`text-[10px] px-2 py-0.5 rounded ${
                                   theme === "light"
                                     ? "text-orange-600 bg-orange-50"
                                     : "text-orange-400 bg-orange-900/30"
@@ -483,16 +470,7 @@ export default function ModelSelectorDropdown({
                         </div>
                       </button>
 
-                      {/* Divider after Anthropic models */}
-                      {index === 2 && (
-                        <div
-                          className={`border-t my-1 ${
-                            theme === "light"
-                              ? "border-gray-200"
-                              : "border-zinc-700"
-                          }`}
-                        />
-                      )}
+                    
                     </div>
                   );
                 })}

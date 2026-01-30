@@ -10,58 +10,6 @@ const ChatMessage = require("../models/ChatMessageSchema");
 
 const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
 
-// router.post("/search", async (req, res) => {
-//   try {
-//     const { query, model, maxResults, searchDomainFilter } = req.body;
-
-//     if (!query) {
-//       return res.status(400).json({
-//         success: false,
-//         error: "Query parameter is required",
-//       });
-//     }
-
-//     const options = {
-//       model: model || "sonar",
-//       maxResults: maxResults || 5,
-//       includeImages: true,
-//       includeVideos: true,
-//       searchDomainFilter: searchDomainFilter,
-//     };
-
-//     const result = await webSearchService.search(
-//       PERPLEXITY_API_KEY,
-//       query,
-//       options
-//     );
-
-//     if (!result.success) {
-//       return res.status(result.statusCode || 500).json(result);
-//     }
-
-//     // Return in the format frontend expects
-//     res.json({
-//       success: true,
-//       data: {
-//         answer: result.results.answer,
-//         sources: result.rawResponse.citations,
-//         images: result.results.images || [],
-//         videos: result.results.videos || [],
-//         model: result.results.model,
-//         usage: result.results.usage,
-//         sessionId: req.body.sessionId,
-//       },
-//     });
-//   } catch (error) {
-//     console.error("WebSearch Route Error:", error);
-//     res.status(500).json({
-//       success: false,
-//       error: "Internal server error",
-//       message: error.message,
-//     });
-//   }
-// });
-
 router.post("/search", async (req, res) => {
   try {
     const { query, model, maxResults, searchDomainFilter, userId, sessionId } =

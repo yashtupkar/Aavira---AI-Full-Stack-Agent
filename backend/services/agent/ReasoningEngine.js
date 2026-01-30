@@ -12,6 +12,7 @@ const axios = require("axios");
  * @param {Object} params.project - Existing project (if any)
  * @param {Array} params.conversationHistory - Previous conversation
  * @param {string} params.model - AI model to use
+ * @param {Function} [params.onStream] - Optional streaming callback
  * @returns {Promise<Object>} Reasoning result with intent analysis
  */
 async function analyzeIntent({
@@ -19,6 +20,7 @@ async function analyzeIntent({
   project = null,
   conversationHistory = [],
   model = "tngtech/deepseek-r1t2-chimera:free",
+  onStream = null,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;
   const API_URL = `https://openrouter.ai/api/v1/chat/completions`;
@@ -35,26 +37,26 @@ async function analyzeIntent({
     existingFiles: project?.files || [],
   });
 
-  const messages = [
-    {
-      role: "system",
-      content:
-        "You are an expert software architect analyzing user requirements. Respond ONLY with valid JSON.",
-    },
-    {
-      role: "user",
-      content: reasoningPrompt,
-    },
-  ];
-
   try {
+    const messages = [
+      {
+        role: "system",
+        content:
+          "You are an expert software architect. Think deeply about the user's request. First, provide a 'THOUGHTING PROCESS' section where you analyze the problem, constraints, and requirements in detail. Then, provide a 'TECHNICAL ANALYSIS' section with your findings. Do NOT return JSON. Return natural language text.",
+      },
+      {
+        role: "user",
+        content: reasoningPrompt,
+      },
+    ];
+
     const response = await axios.post(
       API_URL,
       {
         model: model,
         messages: messages,
-        temperature: 0.3, // Lower temperature for more consistent reasoning
-        response_format: { type: "json_object" },
+        temperature: 0.3,
+        stream: true,
       },
       {
         headers: {
@@ -63,20 +65,95 @@ async function analyzeIntent({
           "X-Title": "Devplex",
           "Content-Type": "application/json",
         },
+        responseType: "stream",
       }
     );
 
-    const content = response.data.choices[0].message.content;
-    const reasoning = JSON.parse(content);
+    return await new Promise((resolve, reject) => {
+      let buffer = "";
+      let fullContent = "";
 
-    // Enhance with metadata
-    reasoning.metadata = {
-      model: model,
-      timestamp: new Date().toISOString(),
-      tokensUsed: response.data.usage,
-    };
+      if (onStream) {
+        onStream({
+          type: "reasoning_stream_start",
+          message: "Streaming reasoning tokens...",
+        });
+      }
 
-    return reasoning;
+      response.data.on("data", (chunk) => {
+        buffer += chunk.toString();
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const data = line.slice(6);
+          if (data === "[DONE]") continue;
+
+          try {
+            const parsed = JSON.parse(data);
+            const content = parsed.choices?.[0]?.delta?.content || "";
+            if (!content) continue;
+
+            fullContent += content;
+
+            if (onStream) {
+              onStream({
+                type: "reasoning_chunk",
+                content,
+              });
+            }
+          } catch (e) {
+            console.error("Reasoning stream parse error:", e.message);
+          }
+        }
+      });
+
+      response.data.on("end", () => {
+        const thoughtProcessMatch = fullContent.match(
+          /THOUGHTING PROCESS:([\s\S]*?)(?=TECHNICAL ANALYSIS:|$)/i
+        );
+        const thoughtProcess = thoughtProcessMatch
+          ? thoughtProcessMatch[1].trim()
+          : "";
+
+        const analysisMatch = fullContent.match(
+          /TECHNICAL ANALYSIS:([\s\S]*)/i
+        );
+        const analysis = analysisMatch ? analysisMatch[1].trim() : fullContent;
+
+        const reasoning = {
+          raw: fullContent,
+          thoughtProcess,
+          analysis,
+          userFriendlyExplanation: analysis.substring(0, 200) + "...",
+          intent: {
+            complexity: "determined by analysis",
+            projectType: "determined by analysis",
+          },
+        };
+
+        reasoning.metadata = {
+          model,
+          timestamp: new Date().toISOString(),
+          tokensUsed: null,
+        };
+
+        if (onStream) {
+          onStream({
+            type: "reasoning_stream_complete",
+            reasoningPreview: reasoning.userFriendlyExplanation,
+          });
+        }
+
+        resolve(reasoning);
+      });
+
+      response.data.on("error", (err) => {
+        console.error("Reasoning stream error:", err.message);
+        reject(err);
+      });
+    });
   } catch (error) {
     console.error("❌ ReasoningEngine Error:", error.message);
 
@@ -101,7 +178,7 @@ function buildReasoningPrompt({
           .join(", ")}`
       : "";
 
-  return `Analyze this user request and provide a structured technical understanding.
+return `You are an expert React and Supabase full-stack architect analyzing a development request. Provide concise, focused reasoning.
 
 USER REQUEST: "${userPrompt}"
 
@@ -110,57 +187,11 @@ CONTEXT:
 - Has Previous Conversation: ${hasConversation}
 - Existing Files: ${existingFiles.length}${existingFilesContext}
 
-Analyze and respond with JSON in this EXACT format:
-{
-  "intent": {
-    "operationType": "generation|enhancement|feature_addition|bug_fix|refactor|style_update",
-    "projectType": "landing_page|crud_app|dashboard|portfolio|ecommerce|blog|other",
-    "domain": "brief description of the domain/purpose",
-    "complexity": "simple|moderate|complex|enterprise"
-  },
-  "requirements": {
-    "authentication": true|false,
-    "database": "none|supabase|localstorage|api",
-    "routing": true|false,
-    "stateManagement": "useState|context|zustand|none",
-    "apiIntegration": true|false,
-    "fileUpload": true|false,
-    "realtime": true|false,
-    "animations": true|false,
-    "responsiveDesign": true|false
-  },
-  "technicalApproach": {
-    "framework": "React",
-    "styling": "TailwindCSS",
-    "components": ["list", "of", "key", "components", "needed"],
-    "hooks": ["useState", "useEffect", "custom hooks if needed"],
-    "externalLibraries": ["framer-motion", "react-icons", "etc"],
-    "dataFlow": "description of data flow pattern"
-  },
-  "scope": {
-    "newFiles": ["list", "of", "files", "to", "create"],
-    "modifyFiles": ["list", "of", "files", "to", "modify"],
-    "deleteFiles": ["list", "of", "files", "to", "delete"],
-    "estimatedFiles": 5,
-    "estimatedComplexity": "simple|moderate|complex"
-  },
-  "challenges": [
-    "potential challenge 1",
-    "potential challenge 2"
-  ],
-  "recommendations": [
-    "recommendation 1",
-    "recommendation 2"
-  ],
-  "userFriendlyExplanation": "A brief, friendly explanation of what will be built (2-3 sentences)"
-}
+---
 
-Important:
-- Be precise and specific
-- Consider the existing project state
-- Identify real technical requirements
-- Be realistic about complexity
-- Think about dependencies and integration points`;
+Provide compact technical analysis in natural flowing paragraphs. No markdown, headers, or bullet points. Keep it concise but comprehensive.
+
+Quickly interpret the request - what type of app or feature, what's the core goal. If vague, state your best interpretation based on React/Supabase patterns. Then briefly reason through technical decisions - which React patterns (hooks, context, composition), whether to use Supabase (auth, database, storage, realtime) or start with mock data, component structure, and state management approach. Mention key tech choices - React Router if needed, shadcn/ui components, Tailwind styling, any special libraries. Consider design approach and whether backend integration is needed upfront or can come later. Identify your main assumptions about naming, features, colors, or scope. Keep each thought direct and purposeful - no repetition or over-explanation.`;
 }
 
 /**

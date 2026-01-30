@@ -74,10 +74,6 @@ const MySubscription = () => {
         return;
       }
 
-      console.log(
-        "Fetching subscription from:",
-        `${apiURL}/api/subscription/my-subscription`
-      );
 
       const response = await axios.get(
         `${apiURL}/api/subscription/my-subscription`,
@@ -88,7 +84,6 @@ const MySubscription = () => {
         }
       );
 
-      console.log("Subscription response:", response.data);
 
       if (response.data && response.data.success) {
         setSubscriptionData(response.data.data);

@@ -20,7 +20,19 @@ const authSlice = createSlice({
       state.token = action.payload.token;
       state.userId = action.payload.user._id;
 
-      localStorage.setItem("user", JSON.stringify(action.payload.user));
+      // Security Optimization: Store only essential non-sensitive details in localStorage
+      // This ensures fast reload performance without exposing full user data (like projects/subscriptions)
+      const minimalUser = {
+        _id: action.payload.user._id,
+        name: action.payload.user.name,
+        email: action.payload.user.email,
+        username: action.payload.user.username,
+        avatar: action.payload.user.avatar,
+        role: action.payload.user.role,
+        isAccountVerified: action.payload.user.isAccountVerified,
+      };
+
+      localStorage.setItem("user", JSON.stringify(minimalUser));
       localStorage.setItem("token", action.payload.token);
       localStorage.setItem("userId", action.payload.user._id);
     },

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+
 
 import Footer from "../components/globalComponents/Footer";
 import Testimonials from "../components/HomePageComponents/Testimonials";
@@ -15,7 +14,6 @@ import HowItWorks from "../components/HomePageComponents/HowItWorks";
 import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
-import ProjectSlider from "../components/HomePageComponents/ProjectSlider";
 const Home = () => {
   const [showChatModal, setShowChatModal] = useState(false);
  

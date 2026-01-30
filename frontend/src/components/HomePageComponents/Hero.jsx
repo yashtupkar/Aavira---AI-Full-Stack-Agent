@@ -1,20 +1,27 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import axios from "axios";
+import { motion } from "framer-motion";
+import PropTypes from "prop-types";
 import toast from "react-hot-toast";
+import { FaSpotify } from "react-icons/fa6";
 import { SiAmazon, SiNetflix, SiYoutube } from "react-icons/si";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import {
   AlertCircleIcon,
   ArrowUpFromDot,
   BicepsFlexed,
-  ChevronDown,
   Codesandbox,
   CopyCheck,
-  GraduationCap,
-  icons,
   LayoutList,
   Loader,
   Loader2,
@@ -23,31 +30,234 @@ import {
   SlidersHorizontal,
   TextSearch,
   WandSparkles,
-  Wrench,
   X,
 } from "lucide-react";
 
-import HeroBottom from "./heroBottom";
-import WaitingScreen from "../WaitingScreen";
 import ModelSelectorDropdown from "../globalComponents/modelSelectorDropdown";
 import TemplateSelector from "../globalComponents/TemplateSelector";
 import AdvancedsettingPanel from "../modals/AdvancedSettingPannel";
 import UpgradePopup from "../modals/UpgradePopup";
-import Galaxy from "../../ReactBits/GalaxyBackground";
-import GradientBlinds from "../../ReactBits/GradientBlinds";
 import RotatingText from "../../ReactBits/RotatingText";
-import { FaSpotify } from "react-icons/fa6";
-import InfiniteScrollPrompts from "./InfiniteScrollPrompts";
-import ColorBends from "../../ReactBits/ColorBends";
+import PrismaticBurst from "../../ReactBits/PrismaticBurst";
 
-import { useSettings } from "../../hooks/useSettings";
-import LightPillar from "../../ReactBits/LightPillar";
+const HeroBottom = lazy(() => import("./heroBottom"));
+const InfiniteScrollPrompts = lazy(() => import("./InfiniteScrollPrompts"));
+const RecentProjects = lazy(() => import("./RecentProjects"));
+
+const DEV_KEYWORDS = [
+  "website",
+  "web app",
+  "web",
+  "ui",
+  "make",
+  "react",
+  "node",
+  "code",
+  "api",
+  "html",
+  "css",
+  "javascript",
+  "frontend",
+  "backend",
+  "database",
+  "project",
+  "developer",
+  "app",
+  "develop",
+  "create",
+];
+
+const PLACEHOLDER_TEXTS = [
+  "a management app...",
+  "an Admin Dashboard for...",
+  "a customer portal to...",
+  "a task tracking system...",
+  "a user analytics page...",
+];
+
+const PROMPT_ERROR_MESSAGES = {
+  chat: "Please enter a message.",
+  builder: "Please describe your idea.",
+  search: "Please enter a search query.",
+  cloner: "Please enter a URL or repository to clone.",
+};
+
+function useHeroPlaceholder() {
+  const [placeholder, setPlaceholder] = useState("");
+
+  useEffect(() => {
+    let frameId;
+    let lastTime = 0;
+    let currentIndex = 0;
+    let currentText = "";
+    let charIndex = 0;
+    let waiting = false;
+    let waitStart = 0;
+
+    const step = (timestamp) => {
+      if (!lastTime) {
+        lastTime = timestamp;
+      }
+
+      if (waiting) {
+        if (timestamp - waitStart >= 2000) {
+          waiting = false;
+          currentIndex = (currentIndex + 1) % PLACEHOLDER_TEXTS.length;
+          currentText = "";
+          charIndex = 0;
+        }
+      } else if (timestamp - lastTime >= 130) {
+        const text = PLACEHOLDER_TEXTS[currentIndex];
+        if (charIndex < text.length) {
+          currentText += text[charIndex];
+          charIndex += 1;
+          setPlaceholder(currentText);
+          lastTime = timestamp;
+        } else {
+          waiting = true;
+          waitStart = timestamp;
+        }
+      }
+
+      frameId = window.requestAnimationFrame(step);
+    };
+
+    frameId = window.requestAnimationFrame(step);
+
+    return () => {
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+      }
+    };
+  }, []);
+
+  return placeholder;
+}
+
+function usePromptExamples(setActiveTab, handlePromptExample) {
+  return useMemo(
+    () => [
+      {
+        icon: SiNetflix,
+        colors: "text-red-500",
+        hoverGradient: "from-red-500/10 to-red-500/10",
+        text: "Clone Netflix",
+        prompt: "https://netflix.com/in/",
+        onClick: () => {
+          setActiveTab("cloner");
+          handlePromptExample("https://netflix.com/in/");
+        },
+      },
+      {
+        icon: LayoutList,
+        colors: "text-teal-500 ",
+        hoverGradient: "from-green-500/10 to-teal-500/10",
+        text: "Develop a SaaS platform to manage tasks",
+        prompt:
+          "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard.",
+        onClick: () => {
+          setActiveTab("builder");
+          handlePromptExample(
+            "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard."
+          );
+        },
+      },
+      {
+        icon: FaSpotify,
+        colors: "text-green-500",
+        hoverGradient: "from-green-500/10 to-green-500/10",
+        text: "Clone Spotify",
+        prompt: "https://open.spotify.com",
+        onClick: () => {
+          setActiveTab("cloner");
+          handlePromptExample("https://open.spotify.com");
+        },
+      },
+      {
+        icon: BicepsFlexed,
+        colors: "text-orange-500",
+        hoverGradient: "from-orange-500/10 to-red-500/10",
+        text: "Create fitness app to track workouts",
+        prompt:
+          "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables.",
+        onClick: () => {
+          setActiveTab("builder");
+          handlePromptExample(
+            "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables."
+          );
+        },
+      },
+      {
+        icon: SiAmazon,
+        colors: "text-orange-500",
+        hoverGradient: "from-orange-500/10 to-orange-500/10",
+        text: "Clone Amazon",
+        prompt: "https://amazon.com",
+        onClick: () => {
+          setActiveTab("cloner");
+          handlePromptExample("https://amazon.com");
+        },
+      },
+      {
+        icon: SiYoutube,
+        colors: "text-red-600",
+        hoverGradient: "from-red-600/10 to-red-600/10",
+        text: "Clone YouTube",
+        prompt: "https://youtube.com",
+        onClick: () => {
+          setActiveTab("cloner");
+          handlePromptExample("https://youtube.com");
+        },
+      },
+    ],
+    [handlePromptExample, setActiveTab]
+  );
+}
+
+class HeroErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    if (this.props.onError) {
+      this.props.onError(error, errorInfo);
+    }
+    console.error("Hero error boundary caught an error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
+
+      return (
+        <div className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400">
+          Something went wrong. Please try again later.
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+HeroErrorBoundary.propTypes = {
+  children: PropTypes.node.isRequired,
+  fallback: PropTypes.node,
+  onError: PropTypes.func,
+};
 
 const Hero = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
-  const { advancedSettings } = useSettings();
   const fileInputRef = useRef(null);
 
   // State management
@@ -55,18 +265,13 @@ const Hero = () => {
   const [loading, setLoading] = useState(false);
   const [isPromptEnhancing, setIsPromptEnhancing] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("idle");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
   // UI state
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [showLimitExceedAlert, setShowLimitExceedAlert] = useState(false);
   const [isAdvancedSettingPannelOpen, setIsAdvancedSettingPannelOpen] =
     useState(false);
-  const [placeholder, setPlaceholder] = useState("");
 
   // File upload state
   const [uploadedFileUrl, setUploadedFileUrl] = useState(null);
@@ -82,7 +287,7 @@ const Hero = () => {
   //active tab state
   const [activeTab, setActiveTab] = useState("builder");
 
-  
+  const placeholder = useHeroPlaceholder();
 
   const tabs = [
     {
@@ -115,37 +320,19 @@ const Hero = () => {
     },
   ];
 
-  const devKeywords = [
-    "website",
-    "web app",
-    "web",
-    "ui",
-    "make",
-    "react",
-    "node",
-    "code",
-    "api",
-    "html",
-    "css",
-    "javascript",
-    "frontend",
-    "backend",
-    "database",
-    "project",
-    "developer",
-    "app",
-    "develop",
-    "create",
-  ];
+  const devKeywords = DEV_KEYWORDS;
 
   // Handlers
-  const handleModelSelect = (modelId) => {
-    if (activeTab === "search") return;
-    setSelectedModel(modelId);
-    if (typeof window !== "undefined" && window.localStorage) {
-      window.localStorage.setItem("selectedModel", modelId);
-    }
-  };
+  const handleModelSelect = useCallback(
+    (modelId) => {
+      if (activeTab === "search") return;
+      setSelectedModel(modelId);
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem("selectedModel", modelId);
+      }
+    },
+    [activeTab]
+  );
 
   useEffect(() => {
     const stored =
@@ -155,11 +342,11 @@ const Hero = () => {
     if (stored) setSelectedModel(stored);
   }, []);
 
-  const handleTemplateSelect = (templateId) => {
+  const handleTemplateSelect = useCallback((templateId) => {
     setSelectedTemplate(templateId);
-  };
+  }, []);
 
-  const enhancePrompt = async () => {
+  const enhancePrompt = useCallback(async () => {
     try {
       setIsPromptEnhancing(true);
       const response = await axios.post(`${apiURL}/api/prompt/enhance-prompt`, {
@@ -178,7 +365,7 @@ const Hero = () => {
     } finally {
       setIsPromptEnhancing(false);
     }
-  };
+  }, [apiURL, prompt]);
 
   const handleGenerate = async () => {
     if (!user) {
@@ -314,9 +501,9 @@ const Hero = () => {
       console.error("Error creating clone session:", error);
       setError(
         error.response?.data?.error ||
-          error.response?.data?.details ||
-          error.message ||
-          "Something went wrong. Please try again."
+        error.response?.data?.details ||
+        error.message ||
+        "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -368,8 +555,8 @@ const Hero = () => {
       console.error("Error creating session:", error);
       setError(
         error.response?.data?.error ||
-          error.response?.data?.details ||
-          "Something went wrong. Please try again."
+        error.response?.data?.details ||
+        "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -377,192 +564,76 @@ const Hero = () => {
   };
 
   // Helper function for error messages
-  const getDefaultErrorMessage = (tab) => {
-    const errorMessages = {
-      chat: "Please enter a message.",
-      builder: "Please describe your idea.",
-      search: "Please enter a search query.",
-      cloner: "Please enter a URL or repository to clone.",
-    };
+  const getDefaultErrorMessage = (tab) =>
+    PROMPT_ERROR_MESSAGES[tab] || "Please provide input.";
 
-    return errorMessages[tab] || "Please provide input.";
-  };
+  const handleFileUpload = useCallback(
+    async (file) => {
+      try {
+        const localPreviewUrl = URL.createObjectURL(file);
+        setIsLoading(true);
 
-  const handleFileUpload = async (file) => {
-    try {
-      const localPreviewUrl = URL.createObjectURL(file);
-      setIsLoading(true);
+        setTimeout(() => {
+          setPreviewUrl(localPreviewUrl);
+          setIsLoading(false);
+        }, 1000);
 
-      setTimeout(() => {
-        setPreviewUrl(localPreviewUrl);
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await axios.post(`${apiURL}/upload`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        setUploadedFileUrl(res.data.fileUrl);
+      } catch (err) {
+        console.error("Upload error:", err);
         setIsLoading(false);
-      }, 1000);
-
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await axios.post(`${apiURL}/upload`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      setUploadedFileUrl(res.data.fileUrl);
-    } catch (err) {
-      console.error("Upload error:", err);
-      setIsLoading(false);
-    }
-  };
-
-  const handleInputChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.type.startsWith("image/")) {
-        handleFileUpload(file);
-      } else {
-        alert("Please select an image file");
       }
-      e.target.value = null;
-    }
-  };
+    },
+    [apiURL]
+  );
 
-  const handleRemoveImage = () => {
+  const handleInputChange = useCallback(
+    (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (file.type.startsWith("image/")) {
+          handleFileUpload(file);
+        } else {
+          alert("Please select an image file");
+        }
+        e.target.value = null;
+      }
+    },
+    [handleFileUpload]
+  );
+
+  const handleRemoveImage = useCallback(() => {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
     setPreviewUrl(null);
     setUploadedFileUrl(null);
-  };
+  }, [previewUrl]);
 
-  const closeLimitAlert = () => {
+  const closeLimitAlert = useCallback(() => {
     setShowLimitExceedAlert(false);
-  };
+  }, []);
 
-  const handlePromptExample = (examplePrompt) => {
+  const handlePromptExample = useCallback((examplePrompt) => {
     setPrompt(examplePrompt);
-  };
+  }, []);
 
   // Effects
   useEffect(() => {
-    if (!error && !success) return;
-
+    if (!error) return;
     const timer = setTimeout(() => {
       setError(null);
-      setSuccess(null);
     }, 2000);
-
     return () => clearTimeout(timer);
-  }, [error, success]);
+  }, [error]);
 
-  useEffect(() => {
-    const placeholderTexts = [
-      "a management app...",
-      "an Admin Dashboard for...",
-      "a customer portal to...",
-      "a task tracking system...",
-      "a user analytics page...",
-    ];
-
-    let currentIndex = 0;
-    let currentText = "";
-    let i = 0;
-    let isWaiting = false;
-
-    const typeWriter = () => {
-      if (isWaiting) return;
-
-      if (i < placeholderTexts[currentIndex].length) {
-        currentText += placeholderTexts[currentIndex][i];
-        setPlaceholder(currentText);
-        i++;
-      } else {
-        isWaiting = true;
-        setTimeout(() => {
-          currentIndex = (currentIndex + 1) % placeholderTexts.length;
-          currentText = "";
-          i = 0;
-          isWaiting = false;
-        }, 2000);
-      }
-    };
-
-    const interval = setInterval(typeWriter, 130);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Infinit Prompts Scroller
-  const promptExamples = [
-    {
-      icon: SiNetflix,
-      colors: "text-red-500",
-      hoverGradient: "from-red-500/10 to-red-500/10",
-      text: "Clone Netflix",
-      prompt: "https://netflix.com/in/",
-      onClick: () => {
-        setActiveTab("cloner");
-        handlePromptExample("https://netflix.com/in/");
-      },
-    },
-    {
-      icon: LayoutList,
-      colors: "text-teal-500 ",
-      hoverGradient: "from-green-500/10 to-teal-500/10",
-      text: "Develop a SaaS platform to manage tasks",
-      prompt:
-        "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard.",
-      onClick: () => {
-        setActiveTab("builder");
-        handlePromptExample(
-          "Build a SaaS platform to manage tasks with real-time collaboration, role-based permissions, and analytics dashboard."
-        );
-      },
-    },
-    {
-      icon: FaSpotify,
-      colors: "text-green-500",
-      hoverGradient: "from-green-500/10 to-green-500/10",
-      text: "Clone Spotify",
-      prompt: "https://open.spotify.com",
-      onClick: () => {
-        setActiveTab("cloner");
-        handlePromptExample("https://open.spotify.com");
-      },
-    },
-    {
-      icon: BicepsFlexed,
-      colors: "text-orange-500",
-      hoverGradient: "from-orange-500/10 to-red-500/10",
-      text: "Create fitness app to track workouts",
-      prompt:
-        "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables.",
-      onClick: () => {
-        setActiveTab("builder");
-        handlePromptExample(
-          "Design and develop a fitness app to track workouts, monitor progress, suggest AI-driven routines, and integrate with wearables."
-        );
-      },
-    },
-    // Add more prompts as needed
-    {
-      icon: SiAmazon,
-      colors: "text-orange-500",
-      hoverGradient: "from-orange-500/10 to-orange-500/10",
-      text: "Clone Amazon",
-      prompt: "https://amazon.com",
-      onClick: () => {
-        setActiveTab("cloner");
-        handlePromptExample("https://amazon.com");
-      },
-    },
-    {
-      icon: SiYoutube,
-      colors: "text-red-600",
-      hoverGradient: "from-red-600/10 to-red-600/10",
-      text: "Clone YouTube",
-      prompt: "https://youtube.com",
-      onClick: () => {
-        setActiveTab("cloner");
-        handlePromptExample("https://youtube.com");
-      },
-    },
-  ];
+  const promptExamples = usePromptExamples(setActiveTab, handlePromptExample);
 
   return (
     <>
@@ -574,21 +645,13 @@ const Hero = () => {
         />
       )}
 
-      <div className="relative overflow-hidden min-h-screen h-full flex flex-col items-center justify-center text-center px-2 sm:px-6 text-white">
+      <div className="relative overflow-hidden min-h-screen h-full bg-zinc-900 flex flex-col items-center justify-center text-center px-2 sm:px-6 text-white">
         {/* Animated background elements - lowest z-index */}
-        <LightPillar
-          topColor="#9effdf"
-          bottomColor="#5227ff"
-          intensity={1.0}
-          rotationSpeed={1.0}
-          glowAmount={0.002}
-          pillarWidth={4.7}
-          pillarHeight={0.4}
-          noiseIntensity={2}
-          pillarRotation={68}
-          interactive={false}
-          mixBlendMode="normal"
-        />
+        <div style={{ width: "100%", height: "100vh", position: "absolute" }}>
+          <PrismaticBurst animationType="rotate3d" intensity={2} />
+        </div>
+
+        {/* Offer Banner */}
 
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
@@ -640,13 +703,13 @@ const Hero = () => {
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/10 mb-2 rounded-full  p-1 shadow-lg z-20"
+          className="relative flex bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 mb-2 rounded-full  p-1 shadow-lg z-20"
         >
           {tabs.map((tab) => (
             <div key={tab.id} className="relative group">
               <button
                 onClick={() => {
-                  setPrompt(""), setActiveTab(tab.id);
+                  (setPrompt(""), setActiveTab(tab.id));
                 }}
                 className={`relative px-4 py-2 rounded-full cursor-pointer text-xs font-medium transition-all duration-300 ease-out ${
                   activeTab === tab.id
@@ -718,12 +781,12 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 rounded-xl  shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
-            <div className="relative w-full h-32 flex items-start md:px-5 p-2 md:py-4">
+            <div className="relative w-full h-26 flex items-start md:px-5 p-2 md:py-4">
               <div
-                className={`absolute left-5 flex text-sm items-center text-white bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 md:px-3 py-1 px-2 md:py-2 rounded-lg md:rounded-xl md:text-base transition-all duration-300 ${
+                className={`absolute left-5 flex text-sm items-center text-white bg-zinc-900 backdrop-blur-sm border border-zinc-700 md:px-3 py-1 px-2 md:py-2 rounded-lg  transition-all duration-300 ${
                   prompt.startsWith("https://") ? "opacity-100" : "opacity-50"
                 }`}
               >
@@ -747,9 +810,8 @@ const Hero = () => {
                     if (!loading) handleGenerate();
                   }
                 }}
-                className={`w-full text-sm md:text-base pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-200 text-gray-900 text-md text-white transition-all rounded-2xl ${
-                  isPromptEnhancing ? "animate-pulse" : ""
-                }`}
+                className={`w-full text-sm pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-200 text-gray-900 text-md text-white transition-all rounded-2xl 
+               `}
               />
             </div>
 
@@ -780,13 +842,13 @@ const Hero = () => {
                     whileTap={{ scale: 0.97 }}
                     onClick={() =>
                       setIsAdvancedSettingPannelOpen(
-                        !isAdvancedSettingPannelOpen
+                        !isAdvancedSettingPannelOpen,
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 hover:rotate-45 transition-all"
+                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-45 transition-all"
                   >
                     <SlidersHorizontal
-                      size={18}
+                      size={14}
                       className="text-gray-600 dark:text-zinc-300"
                     />
                   </motion.label>
@@ -803,18 +865,19 @@ const Hero = () => {
                     disabled={loading}
                     whileHover={!loading ? { scale: 1.03 } : {}}
                     whileTap={!loading ? { scale: 0.97 } : {}}
-                    className="p-3 text-sm cursor-pointer shadow-sm rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`px-4 py-2 text-sm cursor-pointer font-medium ${
+                      prompt
+                        ? "bg-white text-black"
+                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white"
+                    } rounded-lg shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                   >
                     {loading ? (
                       <>
-                        <Loader2 size={18} className="animate-spin" />
+                        <Loader2 size={14} className="animate-spin" />
                         <span>Stop</span>
                       </>
                     ) : (
-                      <ArrowUpFromDot
-                        className="rotate-90 text-gray-600"
-                        size={18}
-                      />
+                      <ArrowUpFromDot className="rotate-90" size={14} />
                     )}
                   </motion.button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -830,7 +893,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-lg border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 rounded-xl md:rounded-xl shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* Image Preview */}
             {(isLoading || previewUrl) && (
@@ -868,8 +931,8 @@ const Hero = () => {
                 activeTab === "chat"
                   ? `Ask anything to Devplex...`
                   : activeTab === "search"
-                  ? `Search anything...`
-                  : `Ask Devplex to create ${placeholder}`
+                    ? `Search anything...`
+                    : `Ask Devplex to create ${placeholder}`
               }
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -879,7 +942,7 @@ const Hero = () => {
                   if (!loading) handleGenerate();
                 }
               }}
-              className={`w-full h-26 text-sm md:text-base md:h-32 ${
+              className={`w-full h-26 text-sm   ${
                 isPromptEnhancing ? "animate-pulse" : ""
               } p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-300 text-gray-900 dark:text-white resize-none transition-all scrollbar-custom`}
               autoFocus
@@ -893,9 +956,9 @@ const Hero = () => {
                   <motion.label
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 hover:rotate-45 transition-all"
+                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-45 transition-all"
                   >
-                    <Paperclip size={16} className="text-white -rotate-45" />
+                    <Paperclip size={14} className="text-white -rotate-45" />
                     <input
                       type="file"
                       className="hidden"
@@ -921,8 +984,8 @@ const Hero = () => {
                     activeTab === "chat"
                       ? "chat"
                       : activeTab === "search"
-                      ? "search"
-                      : "code"
+                        ? "search"
+                        : "code"
                   }
                   theme="dark"
                   onModelSelect={handleModelSelect}
@@ -946,13 +1009,13 @@ const Hero = () => {
                         repeat: isPromptEnhancing ? Infinity : 0,
                         ease: "easeInOut",
                       }}
-                      className={`p-3 text-sm shadow-lg transition-all rounded-full flex items-center gap-2
+                      className={`p-2 text-sm shadow-lg transition-all rounded-lg flex items-center gap-2
                 ${
                   !prompt
                     ? "bg-transparent text-gray-300 shadow-none"
                     : isPromptEnhancing
-                    ? "bg-gradient-to-r from-blue-500 cursor-pointer via-cyan-500 to-teal-500 text-white"
-                    : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 cursor-pointer hover:rotate-12"
+                      ? "bg-gradient-to-r from-emerald-500 cursor-pointer  to-emerald-400 text-white"
+                      : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 cursor-pointer hover:rotate-12"
                 }`}
                     >
                       {isPromptEnhancing ? (
@@ -964,10 +1027,10 @@ const Hero = () => {
                             ease: "linear",
                           }}
                         >
-                          <Loader2 size={16} className="text-gray-300" />
+                          <Loader2 size={14} className="text-gray-300" />
                         </motion.div>
                       ) : (
-                        <WandSparkles size={16} className={`text-white`} />
+                        <WandSparkles size={14} className={`text-white`} />
                       )}
                     </motion.div>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -986,12 +1049,12 @@ const Hero = () => {
                     whileTap={{ scale: 0.95 }}
                     onClick={() =>
                       setIsAdvancedSettingPannelOpen(
-                        !isAdvancedSettingPannelOpen
+                        !isAdvancedSettingPannelOpen,
                       )
                     }
-                    className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 hover:rotate-90 transition-all"
+                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-90 transition-all"
                   >
-                    <SlidersHorizontal size={16} className="text-white " />
+                    <SlidersHorizontal size={14} className="text-white " />
                   </motion.label>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
                     Advanced Settings
@@ -1006,19 +1069,19 @@ const Hero = () => {
                     disabled={loading}
                     whileHover={!loading ? { scale: 1.03 } : {}}
                     whileTap={!loading ? { scale: 0.97 } : {}}
-                    className={`px-5 py-3 text-sm cursor-pointer font-medium ${
+                    className={`px-4 py-2 text-sm cursor-pointer font-medium ${
                       prompt
-                        ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
-                        : "bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 text-white"
-                    } rounded-full shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                        ? "bg-white text-black"
+                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white"
+                    } rounded-lg shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
                   >
                     {loading ? (
                       <>
-                        <Loader2 size={16} className="animate-spin" />
+                        <Loader2 size={14} className="animate-spin" />
                         <span>Stop</span>
                       </>
                     ) : (
-                      <ArrowUpFromDot className="rotate-90" size={16} />
+                      <ArrowUpFromDot className="rotate-90" size={14} />
                     )}
                   </motion.button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -1035,14 +1098,6 @@ const Hero = () => {
           isOpen={isAdvancedSettingPannelOpen}
           onClose={() => setIsAdvancedSettingPannelOpen(false)}
         />
-
-        {/* Example Prompts */}
-        <div className="flex w-4xl rounded-full flex-wrap items-center mt-6 mb-6 justify-center gap-3 z-20">
-          <InfiniteScrollPrompts
-            prompts={promptExamples}
-            onClick={handlePromptExample}
-          />
-        </div>
 
         {/* Image Preview Modal - highest z-index for modal */}
         {isPreviewOpen && (
@@ -1061,28 +1116,40 @@ const Hero = () => {
           </div>
         )}
 
-        {/* Hero Bottom Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.6, ease: "easeOut" }}
-          className="w-full px-2 relative z-20"
+        <Suspense
+          fallback={
+            <div className="flex justify-center p-8 w-full z-20">
+              <RecentProjects />{" "}
+            </div>
+          }
         >
-          <HeroBottom />
-        </motion.div>
+          {user ? (
+            <RecentProjects />
+          ) : (
+            <>
+              {/* Example Prompts */}
+              <div className="flex w-4xl rounded-full flex-wrap items-center mt-6 mb-6 justify-center gap-3 z-20">
+                <InfiniteScrollPrompts
+                  prompts={promptExamples}
+                  onClick={handlePromptExample}
+                />
+              </div>
+
+              {/* Hero Bottom Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2, duration: 0.6, ease: "easeOut" }}
+                className="w-full px-2 relative z-20"
+              >
+                <HeroBottom />
+              </motion.div>
+            </>
+          )}
+        </Suspense>
 
         {/* Glow Effects - lowest z-index */}
       </div>
-
-      {/* Waiting Screen Modal */}
-      {isModalOpen && (
-        <WaitingScreen
-          isOpen={isModalOpen}
-          progress={progress}
-          status={status}
-          onClose={() => setIsModalOpen(false)}
-        />
-      )}
     </>
   );
 };

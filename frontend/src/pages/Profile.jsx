@@ -229,33 +229,30 @@ const ProfileSettings = () => {
           {/* Navigation Tabs */}
           <div className="flex p-1 bg-zinc-100 dark:bg-zinc-900/50 rounded-xl w-fit mb-8 border border-zinc-200 dark:border-zinc-800">
             <button
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === "profile"
-                  ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === "profile"
+                ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                }`}
               onClick={() => handleTabChange("profile")}
             >
               <User size={16} />
               Profile
             </button>
             <button
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === "subscription"
-                  ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === "subscription"
+                ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                }`}
               onClick={() => handleTabChange("subscription")}
             >
               <CreditCard size={16} />
               Plan & Bills
             </button>
             <button
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === "usage"
-                  ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === "usage"
+                ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                }`}
               onClick={() => handleTabChange("usage")}
             >
               <Activity size={16} />
@@ -312,11 +309,11 @@ const ProfileSettings = () => {
                   <div className="lg:col-span-4">
                     <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 shadow-sm text-center sticky top-24">
                       <div className="relative inline-block mb-6">
-                          <CustomAvatar
-                            user={profileData}
-                            size="large"
-                            className="w-24 h-24 text-3xl rounded-full"
-                          />
+                        <CustomAvatar
+                          user={profileData}
+                          size="large"
+                          className="w-24 h-24 text-3xl rounded-full"
+                        />
                       </div>
                       <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-1">
                         {profileData.name || "User"}

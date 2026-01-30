@@ -12,6 +12,7 @@ const axios = require("axios");
  * @param {string} params.userPrompt - Original user request
  * @param {Object} params.project - Existing project (if any)
  * @param {string} params.model - AI model to use
+ * @param {Function} [params.onStream] - Optional streaming callback
  * @returns {Promise<Object>} Detailed execution plan
  */
 async function createExecutionPlan({
@@ -19,6 +20,7 @@ async function createExecutionPlan({
   userPrompt,
   project = null,
   model = "tngtech/deepseek-r1t2-chimera:free",
+  onStream = null,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;
   const API_URL = `https://openrouter.ai/api/v1/chat/completions`;
@@ -29,26 +31,26 @@ async function createExecutionPlan({
     existingFiles: project?.files || [],
   });
 
-  const messages = [
-    {
-      role: "system",
-      content:
-        "You are an expert software architect creating detailed execution plans. Respond ONLY with valid JSON.",
-    },
-    {
-      role: "user",
-      content: planningPrompt,
-    },
-  ];
-
   try {
+    const messages = [
+      {
+        role: "system",
+        content:
+          "You are an expert technical lead. Create a detailed, step-by-step development plan in NATURAL LANGUAGE based on the reasoning provided. Do NOT return JSON.",
+      },
+      {
+        role: "user",
+        content: planningPrompt,
+      },
+    ];
+
     const response = await axios.post(
       API_URL,
       {
         model: model,
         messages: messages,
-        temperature: 0.2, // Very low temperature for consistent planning
-        response_format: { type: "json_object" },
+        temperature: 0.3,
+        stream: true,
       },
       {
         headers: {
@@ -57,24 +59,77 @@ async function createExecutionPlan({
           "X-Title": "Devplex",
           "Content-Type": "application/json",
         },
+        responseType: "stream",
       }
     );
 
-    const content = response.data.choices[0].message.content;
-    const plan = JSON.parse(content);
+    return await new Promise((resolve, reject) => {
+      let buffer = "";
+      let fullContent = "";
 
-    // Add metadata
-    plan.metadata = {
-      model: model,
-      timestamp: new Date().toISOString(),
-      tokensUsed: response.data.usage,
-      reasoning: reasoning,
-    };
+      if (onStream) {
+        onStream({
+          type: "planning_stream_start",
+          message: "Streaming planning tokens...",
+        });
+      }
 
-    // Calculate estimates
-    plan.estimates = calculateEstimates(plan);
+      response.data.on("data", (chunk) => {
+        buffer += chunk.toString();
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
 
-    return plan;
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const data = line.slice(6);
+          if (data === "[DONE]") continue;
+
+          try {
+            const parsed = JSON.parse(data);
+            const content = parsed.choices?.[0]?.delta?.content || "";
+            if (!content) continue;
+
+            fullContent += content;
+
+            if (onStream) {
+              onStream({
+                type: "planning_chunk",
+                content,
+              });
+            }
+          } catch (e) {
+            console.error("Planning stream parse error:", e.message);
+          }
+        }
+      });
+
+      response.data.on("end", () => {
+        const plan = {
+          raw: fullContent,
+          type: "natural_language",
+          metadata: {
+            model: model,
+            timestamp: new Date().toISOString(),
+            tokensUsed: null,
+            reasoning: reasoning,
+          },
+        };
+
+        if (onStream) {
+          onStream({
+            type: "planning_stream_complete",
+            planPreview: fullContent.substring(0, 200) + "...",
+          });
+        }
+
+        resolve(plan);
+      });
+
+      response.data.on("error", (err) => {
+        console.error("Planning stream error:", err.message);
+        reject(err);
+      });
+    });
   } catch (error) {
     console.error("❌ PlanningService Error:", error.message);
 
@@ -92,106 +147,22 @@ function buildPlanningPrompt({ reasoning, userPrompt, existingFiles }) {
       ? `\nExisting files: ${existingFiles.map((f) => f.filename).join(", ")}`
       : "";
 
-  return `Create a detailed execution plan for this development task.
+return `You are an expert React and Supabase full-stack architect creating an execution plan.
 
-USER REQUEST: "${userPrompt}"
+USER REQUEST:
+"${userPrompt}"
 
-REASONING ANALYSIS:
-${JSON.stringify(reasoning, null, 2)}
+REASONING CONTEXT:
+${reasoning.raw}
 
-EXISTING PROJECT:
-${existingFilesContext || "No existing files (new project)"}
+PROJECT STATE:
+${existingFilesContext || "New project - no existing files"}
 
-Create a detailed execution plan with JSON in this EXACT format:
-{
-  "plan": {
-    "totalSteps": 8,
-    "projectStructure": {
-      "rootFiles": ["index.js", "App.jsx", "index.css"],
-      "components": ["Header.jsx", "Footer.jsx"],
-      "contexts": ["AuthContext.jsx"],
-      "hooks": ["useAuth.js"],
-      "utils": [],
-      "assets": []
-    },
-    "steps": [
-      {
-        "id": "step_1",
-        "order": 1,
-        "type": "setup|component|context|hook|styling|integration|validation",
-        "action": "create_project_structure",
-        "description": "Clear description of what this step does",
-        "priority": "critical|high|medium|low",
-        "dependencies": [],
-        "files": {
-          "create": ["index.js", "App.jsx"],
-          "modify": [],
-          "delete": []
-        },
-        "estimatedTokens": 500,
-        "validationCriteria": [
-          "File created successfully",
-          "Imports are correct"
-        ]
-      }
-    ]
-  },
-  "dependencies": {
-    "graph": {
-      "App.jsx": ["components/Header.jsx", "contexts/AuthContext.jsx"],
-      "components/Header.jsx": ["react", "react-icons/fa"]
-    }
-  },
-  "criticalPath": ["step_1", "step_2", "step_5"],
-  "parallelizable": [["step_3", "step_4"], ["step_6", "step_7"]],
-  "riskAssessment": {
-    "high": ["Complex state management"],
-    "medium": ["API integration"],
-    "low": ["Basic styling"]
-  }
-}
+---
 
-IMPORTANT PLANNING RULES:
-1. Break down into atomic, testable steps (5-15 steps typical)
-2. Each step should have clear validation criteria
-3. Order steps by dependency (no circular dependencies)
-4. Identify which steps can run in parallel
-5. Estimate tokens realistically (setup: 300-500, component: 500-1500, complex: 2000+)
-6. Include file operations (create/modify/delete) for each step
-7. Mark critical path steps
-8. Identify risks and challenges
-9. Keep steps focused and single-purpose
-10. Consider existing files when planning modifications
+Generate a concise, actionable execution plan in natural paragraphs. No markdown, headers, or bullet points. Be direct and specific.
 
-CRITICAL FILE PLANNING RULES:
-✅ FILES TO PLAN FOR:
-- App.jsx (main component, root level, .jsx extension ONLY)
-- index.js (entry point, root level, .js extension ONLY)
-- index.css (styles, root level)
-- components/*.jsx (all components with .jsx extension)
-- hooks/*.js (custom hooks with .js extension)
-- contexts/*.jsx (context providers with .jsx extension)
-- utils/*.js (utility functions with .js extension)
-
-❌ FILES TO NEVER PLAN FOR:
-- tailwind.config.js (already exists)
-- postcss.config.js (already exists)
-- vite.config.js (already exists)
-- package.json (already exists)
-- App.css (use index.css instead)
-- public/index.html (already exists)
-- src/ folder files (use root-level structure)
-- Duplicate files with different extensions (no App.js AND App.jsx)
-
-FILE NAMING CONSISTENCY:
-- Use ONLY App.jsx (never App.js)
-- Use ONLY index.js (never main.jsx or index.jsx)
-- Use ONLY index.css (never App.css or styles.css)
-- Components always end in .jsx
-- Hooks and utilities always end in .js
-- No src/ folder in paths
-
-Ensure all steps follow these file naming conventions and never plan to generate excluded files.`;
+Start with your interpretation and defaults - if details are missing (name, colors, features, backend needs), state your sensible choices quickly. Describe what we're building - core purpose, key features, and tech approach. Mention React patterns, Supabase setup if needed, design system (colors as hex codes, Tailwind classes), and component libraries (shadcn, lucide-react). List files to create in a sentence like "I'll create HomePage.jsx for the main view, supabaseClient.js for backend config, authContext.jsx for auth state, and mockData.js for initial data." Give numbered implementation steps in execution order - foundation first (Supabase setup, data structures), then core components (name each with purpose), then integration and styling. Include specific technical details - exact colors, fonts, which hooks to use (useState, useEffect, custom), Supabase features (Auth, Database, Storage), and responsive considerations. Mention dependencies and order - what builds first, what depends on what. Keep everything compact but complete enough for direct code generation. Use exact file names and component names throughout.`;
 }
 
 /**

@@ -60,6 +60,7 @@ import PaymentSuccessPopup from "./components/globalComponents/PaymentSuccessPop
 import SettingsPage from "./pages/SettingsPage";
 import WebContainerPlayground from "./pages/webcontainer";
 import ServiceHealthPage from "./components/AdminComponents/ServiceHealth/ServiceHealthPage";
+import UserLayout from "./layout/UserLayout";
 
 const App = () => {
   return (

@@ -9,7 +9,7 @@ const {
   isWebCloneRequest,
 } = require("./ReasoningEngine");
 const { createExecutionPlan, validatePlan } = require("./PlanningService");
-const { executeStep } = require("./ExecutionEngine");
+const { executeStep, executePlan } = require("./ExecutionEngine");
 const { reflectOnExecution } = require("./ReflectionService");
 const { logUsageFromStream } = require("../TokenManagementService");
 
@@ -88,12 +88,12 @@ async function UnifiedAgentV2({
         sessionId,
       });
     } else {
-      // Normal flow - analyze intent
       reasoning = await analyzeIntent({
         userPrompt,
         project,
         conversationHistory,
         model,
+        onStream,
       });
 
       if (reasoning.metadata?.tokensUsed) {
@@ -124,23 +124,37 @@ async function UnifiedAgentV2({
       userPrompt,
       project,
       model,
+      onStream,
     });
+
+    const hasStructuredSteps =
+      plan &&
+      plan.plan &&
+      Array.isArray(plan.plan.steps) &&
+      typeof plan.plan.totalSteps === "number";
 
     if (plan.metadata?.tokensUsed) {
       totalTokensUsed += plan.metadata.tokensUsed.total_tokens || 0;
     }
 
     // Validate plan
-    const planValidation = validatePlan(plan);
-    if (!planValidation.valid) {
-      console.warn("⚠️ Plan validation warnings:", planValidation.errors);
+    let planValidation = { valid: true, errors: [] };
+    if (hasStructuredSteps) {
+      planValidation = validatePlan(plan);
+      if (!planValidation.valid) {
+        console.warn("⚠️ Plan validation warnings:", planValidation.errors);
+      }
     }
 
     if (onStream) {
       onStream({
         type: "planning_complete",
         plan: plan,
-        message: `✓ Plan created: ${plan.plan.totalSteps} steps, ~${plan.estimates.estimatedTime}`,
+        message: hasStructuredSteps
+          ? `✓ Plan created: ${plan.plan.totalSteps} steps, ~${
+              plan.estimates?.estimatedTime || "unknown time"
+            }`
+          : "✓ High-level execution plan created",
       });
     }
 
@@ -150,77 +164,97 @@ async function UnifiedAgentV2({
     if (onStream) {
       onStream({
         type: "execution_start",
-        message: "Executing plan...",
-        totalSteps: plan.plan.totalSteps,
+        message: hasStructuredSteps
+          ? "Executing plan..."
+          : "Generating codebase from high-level plan...",
+        totalSteps: hasStructuredSteps ? plan.plan.totalSteps : 1,
       });
     }
 
-    const executionResults = [];
-    const allGeneratedFiles = {};
+    let executionResults = [];
+    let allGeneratedFiles = {};
 
-    // Execute each step in order
-    for (let i = 0; i < plan.plan.steps.length; i++) {
-      const step = plan.plan.steps[i];
+    if (hasStructuredSteps) {
+      // Execute each step in order
+      for (let i = 0; i < plan.plan.steps.length; i++) {
+        const step = plan.plan.steps[i];
 
-      // Check dependencies are met
-      const dependenciesMet = step.dependencies.every((depId) =>
-        executionResults.some((r) => r.stepId === depId && r.success)
-      );
+        const dependenciesMet = step.dependencies.every((depId) =>
+          executionResults.some((r) => r.stepId === depId && r.success)
+        );
 
-      if (!dependenciesMet) {
-        console.warn(`⚠️ Skipping step ${step.id} - dependencies not met`);
-        continue;
-      }
-
-      try {
-        const stepResult = await executeStep({
-          step,
-          plan,
-          reasoning,
-          userPrompt,
-          project,
-          allPreviousSteps: executionResults,
-          onStream,
-          model,
-        });
-
-        executionResults.push({
-          ...stepResult,
-          description: step.description,
-        });
-
-        // Merge files into all generated files
-        Object.assign(allGeneratedFiles, stepResult.files);
-
-        // Track tokens if available
-        if (stepResult.tokensUsed) {
-          totalTokensUsed += stepResult.tokensUsed.total_tokens || 0;
+        if (!dependenciesMet) {
+          console.warn(`⚠️ Skipping step ${step.id} - dependencies not met`);
+          continue;
         }
-      } catch (error) {
-        console.error(`❌ Error executing step ${step.id}:`, error.message);
 
-        if (onStream) {
-          onStream({
-            type: "step_error",
+        try {
+          const stepResult = await executeStep({
+            step,
+            plan,
+            reasoning,
+            userPrompt,
+            project,
+            allPreviousSteps: executionResults,
+            onStream,
+            model,
+          });
+
+          executionResults.push({
+            ...stepResult,
+            description: step.description,
+          });
+
+          Object.assign(allGeneratedFiles, stepResult.files);
+
+          if (stepResult.tokensUsed) {
+            totalTokensUsed += stepResult.tokensUsed.total_tokens || 0;
+          }
+        } catch (error) {
+          console.error(`❌ Error executing step ${step.id}:`, error.message);
+
+          if (onStream) {
+            onStream({
+              type: "step_error",
+              stepId: step.id,
+              error: error.message,
+              canContinue: step.priority !== "critical",
+            });
+          }
+
+          if (step.priority === "critical") {
+            throw new Error(
+              `Critical step ${step.id} failed: ${error.message}`
+            );
+          }
+
+          executionResults.push({
             stepId: step.id,
+            success: false,
             error: error.message,
-            canContinue: step.priority !== "critical",
+            files: {},
           });
         }
-
-        // If critical step fails, stop execution
-        if (step.priority === "critical") {
-          throw new Error(`Critical step ${step.id} failed: ${error.message}`);
-        }
-
-        // Otherwise, log and continue
-        executionResults.push({
-          stepId: step.id,
-          success: false,
-          error: error.message,
-          files: {},
-        });
       }
+    } else {
+      const execution = await executePlan({
+        plan,
+        reasoning,
+        userPrompt,
+        project,
+        onStream,
+        model,
+      });
+
+      allGeneratedFiles = execution.files || {};
+      executionResults = [
+        {
+          stepId: "full_plan_execution",
+          success: true,
+          description: "Executed natural language plan in a single pass",
+          files: allGeneratedFiles,
+        },
+      ];
     }
 
     if (onStream) {
@@ -247,6 +281,7 @@ async function UnifiedAgentV2({
       reasoning,
       userPrompt,
       model,
+      onStream,
     });
 
     if (reflection.metadata?.tokensUsed) {
@@ -267,10 +302,16 @@ async function UnifiedAgentV2({
     const endTime = Date.now();
     const totalTime = Math.round((endTime - startTime) / 1000);
 
+    const totalSteps =
+      hasStructuredSteps && plan.plan
+        ? plan.plan.totalSteps
+        : executionResults.length;
+
     const finalResult = {
       // Core output
       files: allGeneratedFiles,
-      projectTitle: reasoning.intent.domain || "Generated Project",
+      projectTitle:
+        (reasoning.intent && reasoning.intent.domain) || "Generated Project",
       explanation: formatExplanation(reasoning, plan, reflection),
       setupInstructions: "npm install && npm run dev",
 
@@ -281,7 +322,7 @@ async function UnifiedAgentV2({
         execution: {
           steps: executionResults,
           successfulSteps: executionResults.filter((r) => r.success).length,
-          totalSteps: plan.plan.totalSteps,
+          totalSteps: totalSteps,
         },
         reflection: reflection,
       },
@@ -292,14 +333,18 @@ async function UnifiedAgentV2({
         totalTokens: totalTokensUsed,
         executionTime: totalTime,
         filesGenerated: Object.keys(allGeneratedFiles).length,
-        qualityScore: reflection.qualityScore.overall,
+        qualityScore: reflection.qualityScore
+          ? reflection.qualityScore.overall
+          : null,
         timestamp: new Date().toISOString(),
       },
 
       // Legacy format support
       response: reasoning.userFriendlyExplanation,
       updates: generateUpdatesList(plan, executionResults),
-      operationMode: reasoning.intent.operationType,
+      operationMode:
+        (reasoning.intent && reasoning.intent.operationType) ||
+        (project ? "enhancement" : "generation"),
     };
 
     // Log token usage
@@ -311,12 +356,16 @@ async function UnifiedAgentV2({
           model: model,
           projectId: project?._id || project?.id,
           sessionId: sessionId,
-          requestType: reasoning.intent.operationType,
+          requestType:
+            (reasoning.intent && reasoning.intent.operationType) ||
+            (project ? "enhancement" : "generation"),
           endpoint: "UnifiedAgentV2",
           metadata: {
-            steps: plan.plan.totalSteps,
+            steps: totalSteps,
             filesGenerated: Object.keys(allGeneratedFiles).length,
-            qualityScore: reflection.qualityScore.overall,
+            qualityScore: reflection.qualityScore
+              ? reflection.qualityScore.overall
+              : null,
           },
         }
       );
@@ -406,29 +455,76 @@ async function handleWebClone({
  * Format explanation with reasoning and reflection insights
  */
 function formatExplanation(reasoning, plan, reflection) {
+  const userExplanation =
+    reasoning.userFriendlyExplanation ||
+    reasoning.analysis ||
+    "This project was generated based on your request.";
+
+  const technicalApproach = reasoning.technicalApproach || {};
+  const framework = technicalApproach.framework || "React";
+  const styling = technicalApproach.styling || "TailwindCSS";
+  const complexity =
+    (reasoning.intent && reasoning.intent.complexity) || "moderate";
+
+  const totalSteps =
+    plan && plan.plan && typeof plan.plan.totalSteps === "number"
+      ? plan.plan.totalSteps
+      : 1;
+
+  const qualityScore =
+    reflection &&
+    reflection.qualityScore &&
+    typeof reflection.qualityScore.overall === "number"
+      ? reflection.qualityScore.overall
+      : null;
+
+  const strengths =
+    reflection &&
+    reflection.codeAnalysis &&
+    Array.isArray(reflection.codeAnalysis.strengths)
+      ? reflection.codeAnalysis.strengths.join(", ")
+      : "";
+
+  const weaknessesArray =
+    reflection &&
+    reflection.codeAnalysis &&
+    Array.isArray(reflection.codeAnalysis.weaknesses)
+      ? reflection.codeAnalysis.weaknesses
+      : [];
+
+  const weaknessesLine =
+    weaknessesArray.length > 0
+      ? `- **Areas for Improvement**: ${weaknessesArray.join(", ")}`
+      : "";
+
+  const components =
+    technicalApproach && Array.isArray(technicalApproach.components)
+      ? technicalApproach.components
+      : [];
+
+  const keyFeaturesSection =
+    components.length > 0
+      ? `\n### Key Features\n${components.map((c) => `- ${c}`).join("\n")}`
+      : "";
+
+  const qualitySection =
+    qualityScore !== null
+      ? `\n### Quality Assessment
+- **Overall Score**: ${qualityScore}/100
+- **Strengths**: ${strengths || "Not specified"}
+${weaknessesLine}`
+      : "";
+
   return `## Project Overview
 
-${reasoning.userFriendlyExplanation}
+${userExplanation}
 
 ### Technical Approach
-- **Framework**: ${reasoning.technicalApproach.framework}
-- **Styling**: ${reasoning.technicalApproach.styling}
-- **Complexity**: ${reasoning.intent.complexity}
-- **Files Generated**: ${plan.plan.totalSteps} steps
-
-### Quality Assessment
-- **Overall Score**: ${reflection.qualityScore.overall}/100
-- **Strengths**: ${reflection.codeAnalysis.strengths.join(", ")}
-${
-  reflection.codeAnalysis.weaknesses.length > 0
-    ? `- **Areas for Improvement**: ${reflection.codeAnalysis.weaknesses.join(
-        ", "
-      )}`
-    : ""
-}
-
-### Key Features
-${reasoning.technicalApproach.components.map((c) => `- ${c}`).join("\n")}`;
+- **Framework**: ${framework}
+- **Styling**: ${styling}
+- **Complexity**: ${complexity}
+- **Plan Steps**: ${totalSteps}
+${qualitySection}${keyFeaturesSection}`;
 }
 
 /**
