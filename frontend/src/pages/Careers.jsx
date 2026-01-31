@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
-import ColorBends from "../ReactBits/ColorBends";
 import {
   ArrowUpRight,
   Clock,

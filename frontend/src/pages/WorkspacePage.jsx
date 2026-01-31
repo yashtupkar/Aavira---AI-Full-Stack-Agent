@@ -91,6 +91,16 @@ const WorkspacePageContent = () => {
   const location = useLocation();
   const { user, token } = useSelector((state) => state.auth);
   const workspaceNav = useWorkspaceNav();
+
+  useEffect(() => {
+    // WebContainers require Cross-Origin Isolation.
+    // If not isolated, reload the page to ensure headers are applied by the server.
+    if (!window.crossOriginIsolated) {
+      console.log("WebContainer requires cross-origin isolation. Reloading...");
+      window.location.reload();
+    }
+  }, []);
+
   const [newPrompt, setNewPrompt] = useState("");
   const [agentMode, setAgentMode] = useState("agent");
   const [refetch, setRefetch] = useState(false);

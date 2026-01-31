@@ -18,39 +18,12 @@ const RecentProjects = () => {
   const [activeTab, setActiveTab] = useState("projects"); // 'projects' | 'chats'
   const [chatSessions, setChatSessions] = useState([]);
   const [isChatsLoading, setIsChatsLoading] = useState(true);
-  const [fetchedProjects, setFetchedProjects] = useState([]);
-  const [isProjectsLoading, setIsProjectsLoading] = useState(true);
-  const { user, token } = useSelector((state) => state.auth);
+  const { user} = useSelector((state) => state.auth);
   const { userDetails } = userData();
 
 
 
   const apiURL = import.meta.env.VITE_BASE_URL;
-
-  // Fetch projects
-  useEffect(() => {
-    if (!user?._id) {
-      setFetchedProjects([]);
-      return;
-    }
-
-    const fetchProjects = async () => {
-      try {
-        setIsProjectsLoading(true);
-        const response = await axios.get(`${apiURL}/auth/user/${user._id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setFetchedProjects(response.data.projects || []);
-      } catch (error) {
-        console.error("Failed to fetch projects:", error);
-        setFetchedProjects([]);
-      } finally {
-        setIsProjectsLoading(false);
-      }
-    };
-
-    fetchProjects();
-  }, [user?._id, token, apiURL]);
 
   // Fetch chat sessions when user is available
   useEffect(() => {
@@ -78,10 +51,10 @@ const RecentProjects = () => {
   }, [user?._id, apiURL]);
 
   const projects = useMemo(() => {
-    if (!fetchedProjects) return [];
+    if (!user?.projects) return [];
 
     // Sort by most recent
-    const sorted = [...fetchedProjects].sort((a, b) => {
+    const sorted = [...user.projects].sort((a, b) => {
       const dateA = new Date(a.updatedAt || a.createdAt || 0).getTime();
       const dateB = new Date(b.updatedAt || b.createdAt || 0).getTime();
       return dateB - dateA;
@@ -101,7 +74,7 @@ const RecentProjects = () => {
           .includes(searchQuery.toLowerCase()),
       )
       .slice(0, 10);
-  }, [fetchedProjects, searchQuery]);
+  }, [user?.projects, searchQuery]);
 
   const chats = useMemo(() => {
     if (!chatSessions) return [];
@@ -134,7 +107,7 @@ const RecentProjects = () => {
   const currentItems = activeTab === "projects" ? projects : chats;
   // Loading when we have user but haven't fetched their details yet, or when loading chats
   const isLoading = activeTab === "projects" 
-    ? isProjectsLoading
+    ? (!user)
     : isChatsLoading;
 
   return (

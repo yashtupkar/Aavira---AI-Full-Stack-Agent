@@ -32,6 +32,11 @@ const LoginPage = ({ onClose = () => {} }) => {
   const [currentFeature, setCurrentFeature] = useState(0);
   const [isCompleting, setIsCompleting] = useState(false);
   const [showEmailForm, setShowEmailForm] = useState(false);
+  const [lastUsedAuthMethod, setLastUsedAuthMethod] = useState(null);
+
+  useEffect(() => {
+    setLastUsedAuthMethod(localStorage.getItem("lastUsedAuthMethod"));
+  }, []);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -60,6 +65,7 @@ const LoginPage = ({ onClose = () => {} }) => {
         if (response.token) {
           dispatch(setUser({ user: response.user, token: response.token }));
           navigate("/");
+          localStorage.setItem("lastUsedAuthMethod", "google");
         }
       } catch (error) {
         console.error("Google user info fetch failed:", error);
@@ -111,6 +117,7 @@ const LoginPage = ({ onClose = () => {} }) => {
       }
 
       dispatch(setUser({ user, token }));
+      localStorage.setItem("lastUsedAuthMethod", "email");
       setIsCompleting(true);
 
       navigate("/");
@@ -178,10 +185,7 @@ const LoginPage = ({ onClose = () => {} }) => {
           </motion.div>
           <AnimatePresence>
             {error && (
-              <motion.div
-            
-                className="mb-6 px-4 p-2 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 shadow-sm"
-              >
+              <motion.div className="mb-6 px-4 p-2 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 shadow-sm">
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 mt-0.5">
                     <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
@@ -207,15 +211,25 @@ const LoginPage = ({ onClose = () => {} }) => {
                 <button
                   onClick={googleLogin}
                   disabled={isSocialLoading}
-                  className="flex items-center justify-center w-full py-3 px-6 bg-white hover:bg-gray-100 rounded-full text-black transition-all duration-300 font-medium"
+                  className="relative flex items-center justify-center w-full py-3 px-6 bg-white hover:bg-gray-100 rounded-full text-black transition-all duration-300 font-medium"
                 >
                   <FcGoogle className="mr-3 text-xl" />
                   <span className="text-base">Continue with Google</span>
+                  {lastUsedAuthMethod === "google" && (
+                    <span className="absolute right-4 -top-3 text-[10px] font-semibold bg-emerald-500 text-white px-2 py-0.5 rounded-full  uppercase tracking-wide">
+                      Last used
+                    </span>
+                  )}
                 </button>
 
-                <button className="flex items-center justify-center w-full py-3 px-6 bg-zinc-900 hover:bg-zinc-800 rounded-full text-white transition-all duration-300 border border-zinc-800 font-medium">
+                <button className="relative flex items-center justify-center w-full py-3 px-6 bg-zinc-900 hover:bg-zinc-800 rounded-full text-white transition-all duration-300 border border-zinc-800 font-medium">
                   <IoLogoGithub className="mr-3 text-xl" />
                   <span className="text-base">Continue with GitHub</span>
+                  {lastUsedAuthMethod === "github" && (
+                    <span className="absolute right-4 -top-3 text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full  uppercase tracking-wide">
+                      Last used
+                    </span>
+                  )}
                 </button>
               </div>
 
@@ -229,10 +243,15 @@ const LoginPage = ({ onClose = () => {} }) => {
 
               <button
                 onClick={() => setShowEmailForm(true)}
-                className="flex items-center justify-center w-full py-3 px-6 bg-zinc-800 hover:bg-zinc-700 text-white rounded-full transition-all duration-300 group"
+                className="relative flex items-center justify-center w-full py-3 px-6 bg-zinc-800 hover:bg-zinc-700 text-white rounded-full transition-all duration-300 group"
               >
                 <Mail className="mr-3 h-5 w-5" />
                 <span className="text-base">Continue with Email</span>
+                {lastUsedAuthMethod === "email" && (
+                  <span className="absolute right-4 -top-3 text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full  uppercase tracking-wide">
+                    Last used
+                  </span>
+                )}
               </button>
             </motion.div>
           ) : (

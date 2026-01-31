@@ -306,7 +306,7 @@ function EmptyState({ searchMode, isTyping, onSuggestionClick }) {
 function MessageAvatar({ role, user }) {
   if (role === "user") {
     return (
-      <div className="flex-shrink-0 hidden sm:block rounded-2xl p-0 md:p-1 bg-blue-100 dark:bg-blue-900/30">
+      <div className="hidden sm:block ">
         {user?.name ? (
           <CustomAvatar user={user} size="xs" />
         ) : (
@@ -319,7 +319,7 @@ function MessageAvatar({ role, user }) {
   }
 
   return (
-    <div className="flex-shrink-0 hidden sm:block rounded-2xl p-0 md:p-1 bg-gray-100 dark:bg-gray-800">
+    <div className=" hidden sm:block ">
       <div className="">
         <Logo width={8} height={8} />
       </div>
@@ -894,27 +894,29 @@ export default function ChatAssistant() {
       });
 
       if (!response.ok) {
-        if (response.status === 429) {
-          let limitMessage =
-            "Too many requests. Please wait before trying again.";
+        if (response.status === 429 || response.status === 403) {
+          let errorMessage =
+            response.status === 429
+              ? "Too many requests. Please wait before trying again."
+              : "Access denied. Please check your subscription.";
 
           try {
             const data = await response.json();
             if (data?.message) {
-              limitMessage = data.message;
+              errorMessage = data.message;
             }
           } catch (parseError) {
-            console.warn("Failed to parse 429 response:", parseError);
+            console.warn(`Failed to parse ${response.status} response:`, parseError);
           }
 
           setIsTyping(false);
-          setError(limitMessage);
+          setError(errorMessage);
           setMessages((prev) =>
             prev.map((msg) =>
               msg.id === tempAiMessageId
                 ? {
                     ...msg,
-                    content: limitMessage,
+                    content: errorMessage,
                     streaming: false,
                     isError: true,
                   }

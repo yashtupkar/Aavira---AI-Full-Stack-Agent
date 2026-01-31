@@ -3,7 +3,6 @@ import { Helmet } from "react-helmet";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
-import ColorBends from "../ReactBits/ColorBends";
 import {
   GraduationCap,
   Sparkles,

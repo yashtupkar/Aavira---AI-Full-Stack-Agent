@@ -42,12 +42,11 @@ const faqs = [
 const FAQItem = ({ question, answer, isOpen, onClick }) => {
   return (
     <motion.div 
-      initial={false}
-      animate={{ backgroundColor: isOpen ? "rgba(255, 255, 255, 0.05)" : "rgba(255, 255, 255, 0.02)" }}
-      className="overflow-hidden cursor-pointer rounded-xl border border-white/10 backdrop-blur-sm hover:border-white/20 transition-all duration-300"
+
+      className="overflow-hidden cursor-pointer  rounded-xl  border border-zinc-800 hover:border-white/20 transition-all duration-300"
     >
       <button
-        className="w-full flex items-center justify-between p-4 md:p-6 text-left"
+        className="w-full flex items-center justify-between p-4 bg-zinc-900 md:p-6 text-left"
         onClick={onClick}
       >
         <span
@@ -100,23 +99,6 @@ function FAQ() {
       </Helmet>
 
       <div className="min-h-screen relative overflow-hidden bg-black text-white">
-        {/* Background Elements */}
-        <div className="absolute inset-0 z-0">
-          <LightPillar
-            topColor="#9effdf"
-            bottomColor="#5227ff"
-            intensity={1.0}
-            rotationSpeed={1.0}
-            glowAmount={0.002}
-            pillarWidth={4.7}
-            pillarHeight={0.4}
-            noiseIntensity={2}
-            pillarRotation={68}
-            interactive={false}
-            mixBlendMode="normal"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/50 to-black"></div>
-        </div>
 
         <div className="max-w-4xl mx-auto px-6 py-24 md:py-32 relative z-10">
           <motion.div
@@ -136,7 +118,7 @@ function FAQ() {
                   repeatDelay: 3,
                   ease: "easeInOut",
                 }}
-                className="text-2xl"
+                className="text-xl"
               >
                 💡
               </motion.div>

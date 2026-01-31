@@ -1,4 +1,3 @@
-import axios from "axios";
 import {
   PlusCircle,
   Zap,
@@ -26,41 +25,30 @@ const Skeleton = ({ className }) => (
 const TokenCounter = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [fetchedSubscription, setFetchedSubscription] = useState(null);
-  const [isSubscriptionLoading, setIsSubscriptionLoading] = useState(true);
   const navigate = useNavigate();
-  const { user, token } = useSelector((state) => state.auth);
+  const { user } = useSelector((state) => state.auth);
+  const { userDetails, refetchUser } = userData();
   const popupRef = useRef(null);
-  const apiURL = import.meta.env.VITE_BASE_URL;
-
-  const fetchSubscriptionDetails = async () => {
-    if (!user?._id) return;
-    
-    try {
-      setIsSubscriptionLoading(true);
-      const response = await axios.get(`${apiURL}/auth/user/${user._id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setFetchedSubscription(response.data.subscription || null);
-    } catch (error) {
-      console.error("Failed to fetch subscription:", error);
-    } finally {
-      setIsSubscriptionLoading(false);
-    }
-  };
 
   // Trigger fetch when user logs in
   useEffect(() => {
-    fetchSubscriptionDetails();
-  }, [user?._id, token, apiURL]);
+    if (!user?._id) {
+      return;
+    }
+    
+    // If we have user but no userDetails, trigger refetch
+    if (!userDetails && refetchUser) {
+      refetchUser();
+    }
+  }, [user?._id]);
 
   // Loading state
-  const isLoading = isSubscriptionLoading;
+  const isLoading = !!user && !userDetails;
 
   // Subscription details
   const subscriptionDetails = useMemo(() => {
-    return fetchedSubscription || user?.subscription || null;
-  }, [fetchedSubscription, user?.subscription]);
+    return userDetails?.subscription || user?.subscription || null;
+  }, [userDetails?.subscription, user?.subscription]);
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -218,9 +206,10 @@ const TokenCounter = () => {
               <button
                 onClick={async (e) => {
                   e.stopPropagation();
+                  if (!refetchUser) return;
                   try {
                     setIsRefreshing(true);
-                    await fetchSubscriptionDetails();
+                    await refetchUser();
                   } finally {
                     setIsRefreshing(false);
                   }

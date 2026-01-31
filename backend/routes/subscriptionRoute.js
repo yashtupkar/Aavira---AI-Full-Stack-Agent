@@ -215,9 +215,9 @@ router.get("/my-subscription", authMiddleware, async (req, res) => {
       subscription = new Subscription({
         userId: userId,
         plan: "free",
-        tokensAllocated: 500000,
+        tokensAllocated: 10000,
         tokensUsed: 0,
-        remainingTokens: 500000,
+        remainingTokens: 10000,
         status: "active",
         billingCycle: "monthly",
         amount: 0,
@@ -310,7 +310,26 @@ router.post("/cancel", authMiddleware, async (req, res) => {
       });
     }
 
-    subscription.status = "cancelled";
+    // Switch to free plan immediately
+    subscription.plan = "free";
+    subscription.status = "active";
+    subscription.expiresAt = null; // Free plan doesn't expire
+
+    // Restore previous free tokens if available
+    if (subscription.previousFreeTokens != null) {
+      subscription.remainingTokens = subscription.previousFreeTokens;
+      // Ensure allocated is enough to cover remaining (at least 10k)
+      subscription.tokensAllocated = Math.max(10000, subscription.remainingTokens);
+      subscription.tokensUsed = subscription.tokensAllocated - subscription.remainingTokens;
+      // Clear stored tokens after restoration
+      subscription.previousFreeTokens = null;
+    } else {
+      // Default fallback if no history
+      subscription.tokensAllocated = 10000;
+      subscription.remainingTokens = 10000;
+      subscription.tokensUsed = 0;
+    }
+
     if (reason) {
       subscription.cancellationReason = reason;
     }

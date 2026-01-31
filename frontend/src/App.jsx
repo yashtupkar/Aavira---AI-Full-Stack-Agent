@@ -28,6 +28,9 @@ import ProfileSettings from "./pages/Profile";
 import AppSideBar from "./components/globalComponents/AppSideBar";
 import ServiceDown from "./components/globalComponents/SeviceDown";
 import Joinus from "./pages/JoinTeamForm";
+import PublicRoute from "./components/PublicRoute";
+import { userData } from "./context/UserDetailContext";
+import Loader from "./components/globalComponents/Loader";
 
 import VerifyEmail from "./pages/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
@@ -71,6 +74,7 @@ const App = () => {
 };
 
 const AppContent = () => {
+  const { loading } = userData();
   const [userDetails, setUserDetails] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
@@ -82,6 +86,10 @@ const AppContent = () => {
       });
     }
   }, [location]);
+
+  if (loading) {
+    return <Loader />;
+  }
 
   const isWorkspacePage = location.pathname.startsWith("/workspace/");
 
@@ -106,8 +114,22 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<HomePage />} />
         {/* <Route path="/" element={<ServiceDown />} /> */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <PublicRoute>
+              <SignupPage />
+            </PublicRoute>
+          }
+        />
         <Route path="/auth-success" element={<AuthSuccess />} />
         <Route path="/auth/github/callback" element={<AuthSuccess />} />
         <Route path="/workspace/:sessionId" element={<WorkspacePage />} />

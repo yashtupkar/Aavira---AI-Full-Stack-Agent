@@ -15,7 +15,28 @@ import { URL } from "node:url";
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "configure-response-headers",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (
+            req.url.startsWith("/workspace") ||
+            req.url.startsWith("/webcontainer")
+          ) {
+            res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
+            res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+          }
+          next();
+        });
+      },
+    },
+  ],
+  server: {
+    // Headers are now handled conditionally in the plugin above
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

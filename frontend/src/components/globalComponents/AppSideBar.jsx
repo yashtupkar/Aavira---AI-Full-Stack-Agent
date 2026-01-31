@@ -31,6 +31,7 @@ import { RiHome3Line } from "react-icons/ri";
 import { MdSearch } from "react-icons/md";
 import { HiOutlineUsers, HiOutlineViewGrid } from "react-icons/hi";
 import { BsLayoutSidebarInset } from "react-icons/bs";
+import { motion } from "framer-motion";
 
 // Tooltip wrapper component for collapsed sidebar
 const TooltipWrapper = ({ text, children, isCollapsed }) => {
@@ -115,6 +116,11 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, token } = useSelector((state) => state.auth);
+  const plan = localStorage.getItem("user")
+    ? JSON.parse(localStorage.getItem("user")).plan
+    : "free";
+ 
+
   const [chatSessions, setChatSessions] = useState([]);
   const [fetchedProjects, setFetchedProjects] = useState([]);
   const [isProjectsLoading, setIsProjectsLoading] = useState(true);
@@ -290,8 +296,16 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
         <ReportIssueModal onClose={() => setShowReportModal(false)} />
       )}
 
-      <div
-        className={` h-screen bg-zinc-900 flex-shrink-0 transition-all duration-500 ease-in-out z-40 ${isCollapsed ? "w-16" : "w-72"}`}
+      <motion.div
+        initial={{ width: isCollapsed ? "4rem" : "18rem" }}
+        animate={{ width: isCollapsed ? "4rem" : "18rem" }}
+        transition={{
+          duration: 0.3,
+          type: "spring",
+          stiffness: 100,
+          damping: 20,
+        }}
+        className="h-screen bg-zinc-900 flex-shrink-0 z-40 overflow-hidden border-r border-zinc-800"
       >
         <div className="w-full h-screen bg-zinc-900    flex flex-col">
           <div className="flex p-4 cursor-pointer items-center justify-between gap-2">
@@ -529,7 +543,17 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
                 <div className="flex justify-center mb-2">
                   <FaCrown size={20} />
                 </div>
-                <h3 className="text-sm font-bold mb-1">Upgrade to PRO</h3>
+                <h3 className="text-sm  mb-1">
+                  Upgrade to{" "}
+                  {plan === "free"
+                    ? "Starter Plan"
+                    : plan === "starter"
+                      ? "Buisness Plan"
+                      : 
+                    "Enterprise Plan"
+                       }{" "}
+           
+                </h3>
                 <p className="text-xs mb-3 leading-tight opacity-90">
                   Get more tokens and exclusive features
                 </p>
@@ -562,7 +586,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
                   navigate("/profile");
                   setIsSidebarOpen(false);
                 }}
-                className={`flex items-center gap-3  ${isCollapsed ? "" : "bg-zinc-800"} px-3 py-2 rounded-lg cursor-pointer transition-all duration-300 ${isCollapsed ? "justify-center" : ""}`}
+                className={`flex items-center   ${isCollapsed ? "justify-center" : "bg-zinc-800 px-3 py-2 gap-3"}  rounded-lg cursor-pointer transition-all duration-300 `}
               >
                 <CustomAvatar
                   user={user}
@@ -571,20 +595,26 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
                   showStatus={true}
                 />
                 <div
-                  className={`transition-all duration-500 overflow-hidden ${isCollapsed ? "opacity-0 max-w-0" : "opacity-100 max-w-[200px]"}`}
+                  className={`transition-all duration-500 overflow-hidden ${isCollapsed ? "opacity-0 w-0" : "opacity-100 max-w-[200px]"}`}
                 >
                   <div className="text-gray-800 dark:text-gray-200 truncate text-sm max-w-[180px]">
-                   {user?.email}
+                    {user?.email}
                   </div>
                   <div className="text-gray-500 dark:text-gray-400 text-xs">
-                    Free Plan
+                    {plan === "business"
+                      ? "Business Plan"
+                      : plan === "starter"
+                        ? "Starter Plan"
+                        : plan === "enterprise"
+                          ? "Enterprise Plan"
+                          : "Free Plan"}
                   </div>
                 </div>
               </div>
             </TooltipWrapper>
           </div>
         </div>
-      </div>
+      </motion.div>
     </>
   );
 };

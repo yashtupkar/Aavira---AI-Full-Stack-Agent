@@ -624,7 +624,7 @@ const MySubscription = () => {
   // Skeleton component
   const Skeleton = ({ className }) => (
     <div
-      className={`animate-pulse bg-zinc-200 dark:bg-zinc-700 rounded ${className}`}
+      className={`animate-pulse bg-zinc-200 dark:bg-zinc-900 rounded ${className}`}
     />
   );
 
@@ -716,28 +716,9 @@ const MySubscription = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
-            Subscription & Billing
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base mt-1">
-            Manage your plan and view usage details
-          </p>
-        </div>
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="flex items-center gap-2 bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-white hover:bg-zinc-300 dark:hover:bg-zinc-600 px-4 py-2 rounded-lg transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
-          />
-          Refresh
-        </button>
-      </div>
+
 
       {/* Error banner if subscription data exists but has error */}
       {error && subscriptionData && (
@@ -779,16 +760,16 @@ const MySubscription = () => {
       )}
 
       {/* Current Plan Card */}
-      <div className="bg-white dark:bg-zinc-900/50 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+      <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+        <div className="p-4 sm:p-5">
+          <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
             {/* Left Column: Plan Info & Usage */}
-            <div className="flex-1 space-y-8">
+            <div className="flex-1 space-y-5">
               {/* Plan Header */}
               <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-2xl font-bold text-zinc-900 dark:text-white capitalize">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-bold text-zinc-900 dark:text-white capitalize">
                       {subscriptionData?.plan
                         ? formatPlanName(subscriptionData.plan)
                         : "Free"}{" "}
@@ -806,7 +787,7 @@ const MySubscription = () => {
                         : "Cancelled"}
                     </span>
                   </div>
-                  <p className="text-zinc-500 dark:text-zinc-400 text-sm">
+                  <p className="text-zinc-500 dark:text-zinc-400 text-xs">
                     {subscriptionData?.plan === "free" ||
                     !subscriptionData?.plan
                       ? "Basic access for personal projects"
@@ -814,43 +795,55 @@ const MySubscription = () => {
                   </p>
                 </div>
 
-                {/* Price Display for Active Plans */}
-                {subscriptionData?.plan &&
-                  subscriptionData?.plan !== "free" && (
-                    <div className="text-right hidden sm:block">
-                      <div className="text-xl font-bold text-zinc-900 dark:text-white">
-                        {
-                          formatSubscriptionPrice(
-                            subscriptionData?.amount,
-                            subscriptionData?.billingCycle
-                          ).split("/")[0]
-                        }
+                <div className="flex gap-2 items-start">
+                  {/* Price Display for Active Plans */}
+                  {subscriptionData?.plan &&
+                    subscriptionData?.plan !== "free" && (
+                      <div className="text-right hidden sm:block">
+                        <div className="text-lg font-bold text-zinc-900 dark:text-white">
+                          {
+                            formatSubscriptionPrice(
+                              subscriptionData?.amount,
+                              subscriptionData?.billingCycle,
+                            ).split("/")[0]
+                          }
+                        </div>
+                        <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+                          /{subscriptionData?.billingCycle}
+                        </div>
                       </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-                        /{subscriptionData?.billingCycle}
-                      </div>
-                    </div>
-                  )}
+                    )}
+
+                  <button
+                    onClick={handleRefresh}
+                    disabled={refreshing}
+                    className="flex items-center gap-1.5 bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white hover:bg-zinc-300 dark:hover:bg-zinc-600 p-3 rounded-lg transition-colors text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+                    />
+                  </button>
+                </div>
               </div>
 
               {/* Usage Stats */}
-              <div className="bg-zinc-50 dark:bg-zinc-900/50 rounded-xl p-5 border border-zinc-100 dark:border-zinc-800/50">
-                <div className="flex items-end justify-between mb-2">
+              <div className="bg-zinc-50 dark:bg-zinc-900/50 rounded-lg p-3.5 border border-zinc-100 dark:border-zinc-800/50">
+                <div className="flex items-end justify-between mb-1.5">
                   <div>
-                    <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-0.5">
                       Monthly Token Usage
                     </p>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-zinc-900 dark:text-white">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-bold text-zinc-900 dark:text-white">
                         {formatCompactNumber(remainingTokens)}
                       </span>
-                      <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                      <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                         remaining
                       </span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
                       {formatCompactNumber(tokensUsed)} used /{" "}
                       {formatCompactNumber(tokensAllocated)} limit
                     </span>
@@ -858,7 +851,7 @@ const MySubscription = () => {
                 </div>
 
                 {/* Progress Bar - Shows remaining tokens (starts full, reduces to remaining) */}
-                <div className="relative h-3 w-full bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div className="relative h-2 w-full bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                   <motion.div
                     className={`absolute left-0 h-full rounded-full ${
                       remainingPercentage < 10
@@ -874,15 +867,15 @@ const MySubscription = () => {
             </div>
 
             {/* Right Column: Billing Details & Actions */}
-            <div className="lg:w-80 flex flex-col gap-6 pt-6 lg:pt-0 lg:border-l border-zinc-100 dark:border-zinc-800 lg:pl-12">
+            <div className="lg:w-72 flex flex-col gap-4 pt-4 lg:pt-0 lg:border-l border-zinc-100 dark:border-zinc-800 lg:pl-8">
               {subscriptionData?.plan && subscriptionData?.plan !== "free" ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <div>
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
+                    <h4 className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                       Billing Details
                     </h4>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center text-sm">
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center text-xs">
                         <span className="text-zinc-600 dark:text-zinc-400">
                           Current cycle
                         </span>
@@ -891,7 +884,7 @@ const MySubscription = () => {
                         </span>
                       </div>
                       {subscriptionData?.expiresAt && (
-                        <div className="flex justify-between items-center text-sm">
+                        <div className="flex justify-between items-center text-xs">
                           <span className="text-zinc-600 dark:text-zinc-400">
                             Renews on
                           </span>
@@ -904,11 +897,11 @@ const MySubscription = () => {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                <div className="space-y-3">
+                  <h4 className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
                     Upgrade Benefits
                   </h4>
-                  <ul className="space-y-2">
+                  <ul className="space-y-1.5">
                     {[
                       "Higher token limits",
                       "Faster processing",
@@ -916,9 +909,9 @@ const MySubscription = () => {
                     ].map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"
+                        className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300"
                       >
-                        <Check className="w-4 h-4 text-emerald-500" />
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
                         {item}
                       </li>
                     ))}
@@ -926,10 +919,10 @@ const MySubscription = () => {
                 </div>
               )}
 
-              <div className="mt-auto space-y-3">
+              <div className="mt-auto space-y-2">
                 <button
                   onClick={() => navigate("/pricing")}
-                  className="w-full flex items-center justify-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-100 px-4 py-2.5 rounded-lg transition-all text-sm font-semibold shadow-sm hover:shadow"
+                  className="w-full flex items-center justify-center gap-1.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-100 px-3 py-2 rounded-lg transition-all text-xs font-semibold shadow-sm hover:shadow"
                 >
                   {!subscriptionData || subscriptionData?.plan === "free"
                     ? "Upgrade to Pro"
@@ -939,7 +932,7 @@ const MySubscription = () => {
                 <div className="text-center">
                   <a
                     href="#"
-                    className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors"
+                    className="text-[10px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium transition-colors"
                   >
                     Billing FAQ & Support
                   </a>
@@ -955,10 +948,10 @@ const MySubscription = () => {
         subscriptionData?.plan !== "free" &&
         subscriptionData?.status === "active" && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+            <h3 className="text-lg ml-2 font-semibold text-zinc-900 dark:text-white">
               Danger Zone
             </h3>
-            <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-red-200 dark:border-red-900/30 overflow-hidden p-5">
+            <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-red-200 dark:border-red-500/30 overflow-hidden p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h4 className="font-medium text-zinc-900 dark:text-white">
@@ -982,65 +975,65 @@ const MySubscription = () => {
 
       {/* Billing History - Show for all users if any payment history exists */}
       {paymentHistory.length > 0 && (
-        <div className="bg-white dark:bg-zinc-900/50 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-          <div className="p-6 sm:p-8">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
-                <CreditCard className="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
+        <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div className="p-4 sm:p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="p-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-md">
+                <CreditCard className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white">
                   Billing History
                 </h3>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   View your past transactions and download invoices
                 </p>
               </div>
             </div>
 
             {paymentHistory.length === 0 ? (
-              <div className="text-center py-12 bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-100 dark:border-zinc-800">
-                <CreditCard className="h-12 w-12 text-zinc-300 dark:text-zinc-600 mx-auto mb-3" />
-                <p className="text-zinc-900 dark:text-white font-medium">
+              <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg border border-zinc-100 dark:border-zinc-800">
+                <CreditCard className="h-8 w-8 text-zinc-300 dark:text-zinc-600 mx-auto mb-2" />
+                <p className="text-zinc-900 dark:text-white font-medium text-sm">
                   No payment history
                 </p>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                   Your completed payments will appear here
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+              <div className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
                     <thead className="bg-zinc-50/50 dark:bg-zinc-900/50">
                       <tr>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
                         >
                           Plan
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
                         >
                           Date
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
                         >
                           Amount
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
                         >
                           Status
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-right text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
+                          className="px-4 py-3 text-right text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider"
                         >
                           Action
                         </th>
@@ -1050,7 +1043,7 @@ const MySubscription = () => {
                       {paymentHistory
                         .slice(
                           (billingPage - 1) * billingItemsPerPage,
-                          billingPage * billingItemsPerPage
+                          billingPage * billingItemsPerPage,
                         )
                         .map((item) => (
                           <tr
@@ -1080,24 +1073,22 @@ const MySubscription = () => {
                                     item.status === "Paid"
                                       ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
                                       : item.status === "Refund Processing" ||
-                                        item.status === "REFUND_REQUESTED"
-                                      ? "bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-400 border-violet-200 dark:border-violet-800"
-                                      : item.status === "Refunded" ||
-                                        item.status === "REFUNDED"
-                                      ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
-                                      : item.status === "Failed"
-                                      ? "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800"
-                                      : "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800"
+                                          item.status === "REFUND_REQUESTED"
+                                        ? "bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-400 border-violet-200 dark:border-violet-800"
+                                        : item.status === "Refunded" ||
+                                            item.status === "REFUNDED"
+                                          ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
+                                          : item.status === "Failed"
+                                            ? "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800"
+                                            : "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800"
                                   }`}
                                 >
                                   {item.status === "REFUND_REQUESTED"
                                     ? "Refund Processing"
                                     : item.status === "REFUNDED"
-                                    ? "Refunded"
-                                    : item.status}
+                                      ? "Refunded"
+                                      : item.status}
                                 </span>
-
-                                
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -1111,7 +1102,10 @@ const MySubscription = () => {
                                     title="Download Invoice"
                                     onClick={() => handleDownloadInvoice(item)}
                                   >
-                                    <Download className="h-4 w-4" /><span className=" text-sm ">Obtain Invoice</span>
+                                    <Download className="h-4 w-4" />
+                                    <span className=" text-sm ">
+                                      Obtain Invoice
+                                    </span>
                                   </button>
                                 )}
                                 {/* Refund button - only for completed PayU orders within 24 hours */}
@@ -1159,7 +1153,7 @@ const MySubscription = () => {
                       Showing {(billingPage - 1) * billingItemsPerPage + 1} to{" "}
                       {Math.min(
                         billingPage * billingItemsPerPage,
-                        paymentHistory.length
+                        paymentHistory.length,
                       )}{" "}
                       of {paymentHistory.length} entries
                     </div>
@@ -1182,10 +1176,10 @@ const MySubscription = () => {
                           setBillingPage((p) =>
                             Math.min(
                               Math.ceil(
-                                paymentHistory.length / billingItemsPerPage
+                                paymentHistory.length / billingItemsPerPage,
                               ),
-                              p + 1
-                            )
+                              p + 1,
+                            ),
                           )
                         }
                         disabled={
@@ -1428,7 +1422,7 @@ const MySubscription = () => {
                           {reason}
                         </span>
                       </label>
-                    )
+                    ),
                   )}
                 </div>
               </div>

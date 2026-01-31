@@ -17,7 +17,6 @@ import Footer from "../components/globalComponents/Footer";
 import { useSelector } from "react-redux";
 import Layout from "../layout/layout";
 import { Helmet } from "react-helmet";
-import Galaxy from "../ReactBits/GalaxyBackground";
 import ColorBends from "../ReactBits/ColorBends";
 
 

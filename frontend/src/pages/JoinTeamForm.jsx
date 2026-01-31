@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
-import ColorBends from "../ReactBits/ColorBends";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, ArrowRight, UploadCloud, CheckCircle2 } from "lucide-react";

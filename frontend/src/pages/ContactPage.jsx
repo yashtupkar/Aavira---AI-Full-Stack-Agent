@@ -88,15 +88,7 @@ const ContactForm = () => {
       </Helmet>
       
       <div className="min-h-screen relative overflow-hidden bg-black text-white">
-        {/* Background Elements */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src="/assets/hero-bg.png" 
-            alt="Background" 
-            className="w-full h-full object-cover opacity-60" 
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black"></div>
-        </div>
+     
 
         <div className="max-w-6xl mx-auto px-6 py-24 md:py-32 relative z-10">
           <motion.div
@@ -116,7 +108,7 @@ const ContactForm = () => {
                   repeatDelay: 3,
                   ease: "easeInOut",
                 }}
-                className="text-2xl"
+                className="text-xl"
               >
                 📞
               </motion.div>
@@ -147,7 +139,7 @@ const ContactForm = () => {
               transition={{ delay: 0.2, duration: 0.8 }}
               className="space-y-8"
             >
-              <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 md:p-8 hover:border-white/20 transition-all duration-300">
+              <div className="bg-zinc-900  border border-white/10 rounded-2xl p-6 md:p-8  transition-all duration-300">
                 <h2 className="text-2xl font-bold text-white mb-6">
                   Contact Information
                 </h2>
@@ -200,7 +192,7 @@ const ContactForm = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.8 }}
-              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 md:p-8 hover:border-white/20 transition-all duration-300"
+              className="bg-zinc-900 border border-white/10 rounded-2xl p-6 md:p-8 hover:border-white/20 transition-all duration-300"
             >
               <h3 className="text-2xl font-bold text-white mb-6">
                 Send us a message

@@ -69,7 +69,7 @@ const PaymentStatus = () => {
             }`,
           },
           timeout: 10000,
-        }
+        },
       );
 
       if (response.data.success) {
@@ -337,7 +337,7 @@ const PaymentStatus = () => {
       doc.text(
         "Devplex Technologies Pvt Ltd  — This is a system generated invoice.",
         20,
-        footerY
+        footerY,
       );
       // Add GSTIN or legal line here if needed
 
@@ -377,7 +377,7 @@ const PaymentStatus = () => {
           planName: orderDetails.planName,
           amount: orderDetails.amount,
           date: new Date().toISOString(),
-        })
+        }),
       );
     }
   }, [statusFromPath, orderDetails]);
@@ -387,7 +387,7 @@ const PaymentStatus = () => {
       case "success":
         return {
           icon: (
-            <FaCircleCheck className="w-24 h-24 text-emerald-500 drop-shadow-[0_0_15px_rgba(16,185,129,0.5)]" />
+            <FaCircleCheck className="w-18 h-18 text-green-500 drop-shadow-[0_0_15px_rgba(16,185,129,0.5)]" />
           ),
           title: "Payment Successful",
           subtitle: "Thank you! Your transaction has been completed.",
@@ -399,7 +399,7 @@ const PaymentStatus = () => {
       case "failure":
         return {
           icon: (
-            <FaCircleXmark className="w-24 h-24 text-rose-500 drop-shadow-[0_0_15px_rgba(244,63,94,0.5)]" />
+            <FaCircleXmark className="w-18 h-18 text-rose-500 drop-shadow-[0_0_15px_rgba(244,63,94,0.5)]" />
           ),
           title: "Payment Failed",
           subtitle: errorMessage || "We couldn't process your payment.",
@@ -411,7 +411,7 @@ const PaymentStatus = () => {
       case "pending":
         return {
           icon: (
-            <Clock className="w-24 h-24 text-amber-500 animate-pulse drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
+            <Clock className="w-18 h-18 text-amber-500 animate-pulse drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
           ),
           title: "Payment Processing",
           subtitle: "Please wait while we confirm your transaction.",
@@ -422,7 +422,7 @@ const PaymentStatus = () => {
         };
       default:
         return {
-          icon: <FaCircleExclamation className="w-24 h-24 text-orange-500" />,
+          icon: <FaCircleExclamation className="w-18 h-18 text-orange-500" />,
           title: "Something Went Wrong",
           subtitle: "An unknown error occurred.",
           accentColor: "text-orange-500",
@@ -438,7 +438,7 @@ const PaymentStatus = () => {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="relative">
-          <div className="w-16 h-16 border-4 border-zinc-800 border-t-blue-500 rounded-full animate-spin"></div>
+          <div className="w-16 h-16 border-4 border-zinc-700 border-t-blue-500 rounded-full animate-spin"></div>
           <div className="absolute top-0 left-0 w-16 h-16 border-4 border-transparent border-b-blue-500/30 rounded-full animate-spin duration-[2s]"></div>
         </div>
       </div>
@@ -455,22 +455,22 @@ const PaymentStatus = () => {
       : "—";
 
   return (
-    <div className="min-h-screen bg-black text-white flex items-center justify-center p-4 relative overflow-hidden font-sans">
-      {/* Subtle Background Ambience */}
-      <div className="absolute inset-0 pointer-events-none">
+    <div className="min-h-screen bg-black text-white flex items-center justify-center p-4 font-sans relative">
+      {/* Background Glow */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
-          className={`absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 ${config.glowColor} rounded-full blur-[120px] opacity-40`}
+          className={`absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 ${config.glowColor} rounded-full blur-[120px] opacity-20`}
         />
       </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="relative z-10 w-full max-w-lg mx-auto"
+        transition={{ duration: 0.5 }}
+        className="relative w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-3xl overflow-hidden shadow-2xl"
       >
-        <div className="flex flex-col items-center text-center">
-          {/* Animated Icon */}
+        {/* Status Header */}
+        <div className="flex flex-col items-center pt-10 pb-6 px-6 text-center">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -478,55 +478,40 @@ const PaymentStatus = () => {
               type: "spring",
               stiffness: 200,
               damping: 15,
-              delay: 0.1,
+              delay: 0.2,
             }}
-            className="mb-8 relative"
+            className="mb-4 relative"
           >
             {config.icon}
           </motion.div>
+          <h1 className="text-2xl  text-white mb-1">{config.title}</h1>
+          <p className="text-zinc-400 text-sm max-w-[280px] leading-relaxed">
+            {config.subtitle}
+          </p>
+        </div>
 
-          {/* Titles */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <h1 className="text-4xl font-bold mb-3 tracking-tight text-white">
-              {config.title}
-            </h1>
-            <p className="text-zinc-400 text-lg mb-10 max-w-xs mx-auto leading-relaxed">
-              {config.subtitle}
-            </p>
-          </motion.div>
+        {/* Separator with notches */}
+        <div className="relative flex items-center w-full h-4">
+          <div className="w-full border-b-2 border-dashed border-zinc-700 mx-5"></div>
+        </div>
 
-          {/* Transaction Details Card */}
-          {statusFromPath === "success" && (orderDetails || orderId) && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3 }}
-              className="w-full bg-zinc-900/50 backdrop-blur-md border border-zinc-800 rounded-2xl p-6 mb-8"
-            >
-              <div className="space-y-4">
-                <div className="flex justify-between items-center pb-4 border-b border-zinc-800">
-                  <span className="text-zinc-500 text-sm">Amount Paid</span>
-                  <span className="text-2xl font-bold text-white">
-                    {displayAmount}
-                  </span>
-                </div>
+        {/* Payment Details Section */}
+        {(statusFromPath === "success" || orderDetails) && (
+          <>
+            <div className="px-8 py-6 space-y-4">
+              <h3 className="text-white font-semibold text-center mb-6">
+                Payment Details
+              </h3>
 
-                <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 text-sm flex items-center gap-2">
-                    <Hash className="w-4 h-4" /> Order ID
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm text-zinc-300">
-                      {orderDetails?.merchantOrderId || orderId}
-                    </span>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-zinc-500">Invoice No.</span>
+                <span className="text-zinc-300 font-mono flex items-center gap-2">
+                  {orderDetails?.merchantOrderId || orderId || "—"}
+                  {(orderDetails?.merchantOrderId || orderId) && (
                     <button
                       onClick={() =>
                         copyToClipboard(
-                          orderDetails?.merchantOrderId || orderId
+                          orderDetails?.merchantOrderId || orderId,
                         )
                       }
                       className="text-zinc-500 hover:text-white transition-colors"
@@ -537,82 +522,76 @@ const PaymentStatus = () => {
                         <Copy className="w-3 h-3" />
                       )}
                     </button>
-                  </div>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 text-sm flex items-center gap-2">
-                    <Calendar className="w-4 h-4" /> Date
-                  </span>
-                  <span className="text-sm text-zinc-300">{currentDate}</span>
-                </div>
-
-                {orderDetails?.planName && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-500 text-sm flex items-center gap-2">
-                      <CreditCard className="w-4 h-4" /> Plan
-                    </span>
-                    <span className="text-sm text-zinc-300 capitalize">
-                      {orderDetails.planName}
-                    </span>
-                  </div>
-                )}
+                  )}
+                </span>
               </div>
 
-              <button
-                onClick={handleDownloadReceipt}
-                className="w-full mt-6 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Download Receipt
-              </button>
-            </motion.div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-zinc-500">Payment Time</span>
+                <span className="text-zinc-300">{currentDate}</span>
+              </div>
+
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-zinc-500">Payment Method</span>
+                <span className="text-zinc-300">UPI</span>
+              </div>
+
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-zinc-500">Payment Status</span>
+                <span className={`font-medium ${config.accentColor}`}>
+                  {statusFromPath === "success"
+                    ? "Successful"
+                    : statusFromPath === "pending"
+                      ? "Pending"
+                      : "Failed"}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-zinc-500">Amount</span>
+                <span className="text-white font-semibold">
+                  {displayAmount}
+                </span>
+              </div>
+            </div>
+
+            {/* Separator with notches */}
+            <div className="relative flex items-center w-full h-4">
+              <div className="w-full border-b-2 border-dashed border-zinc-700 mx-5"></div>
+            </div>
+
+           
+          </>
+        )}
+
+        {/* Actions Footer */}
+        <div className="p-6 space-y-3">
+          {statusFromPath === "success" && (
+            <button
+              onClick={handleDownloadReceipt}
+              className="w-full py-3 border border-zinc-700 hover:bg-zinc-800 text-white font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Get PDF Invoice
+            </button>
           )}
 
-          {/* Action Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="w-full space-y-3"
-          >
-            {statusFromPath === "success" ? (
-              <button
-                onClick={() => navigate("/")}
-                className={`w-full py-4 px-6 bg-gradient-to-r ${config.buttonGradient} text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 group`}
-              >
-                Go to Home
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
-            ) : statusFromPath === "pending" ? (
-              <button
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-                className={`w-full py-4 px-6 bg-gradient-to-r ${config.buttonGradient} text-white font-semibold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2`}
-              >
-                <RefreshCw
-                  className={`w-5 h-5 ${isRefreshing ? "animate-spin" : ""}`}
-                />
-                Check Status Again
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate("/pricing")}
-                className={`w-full py-4 px-6 bg-gradient-to-r ${config.buttonGradient} text-white font-semibold rounded-2xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2`}
-              >
-                <RefreshCw className="w-4 h-4" />
-                Try Payment Again
-              </button>
-            )}
-
+          {statusFromPath === "failure" && (
             <button
-              onClick={() => navigate("/")}
-              className="w-full py-3 px-6 text-zinc-500 hover:text-white font-medium rounded-2xl transition-colors flex items-center justify-center gap-2 mt-2"
+              onClick={() => navigate("/pricing")}
+              className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
             >
-              <Home className="w-4 h-4" />
-              Return to Home
+              <RefreshCw className="w-4 h-4" />
+              Retry Payment
             </button>
-          </motion.div>
+          )}
+
+          <button
+            onClick={() => navigate("/")}
+            className={`w-full py-3 ${statusFromPath === "success" ? "bg-white text-black hover:bg-zinc-200" : "bg-zinc-800 text-white hover:bg-zinc-700"} font-medium rounded-xl transition-colors flex items-center justify-center gap-2`}
+          >
+            {statusFromPath === "success" ? "Done" : "Go to Home"}
+          </button>
         </div>
       </motion.div>
     </div>

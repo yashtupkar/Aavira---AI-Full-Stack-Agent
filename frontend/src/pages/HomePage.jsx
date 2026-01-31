@@ -1,12 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-
 import Footer from "../components/globalComponents/Footer";
 import Testimonials from "../components/HomePageComponents/Testimonials";
 import Feature from "../components/HomePageComponents/Features";
 import UpgradePopup from "../components/modals/UpgradePopup";
-import toast from "react-hot-toast";
 import EmailVerifyAlert from "../components/modals/EmailVerifyAlert";
 import Layout from "../layout/layout";
 import Hero from "../components/HomePageComponents/Hero";
@@ -16,18 +14,6 @@ import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
 const Home = () => {
   const [showChatModal, setShowChatModal] = useState(false);
- 
-
-
-
-
-
-
-
-
-
-
-
 
   return (
     <Layout>
@@ -43,7 +29,7 @@ const Home = () => {
         <HowItWorks />
         <Feature />
         {/* <ProjectSlider /> */}
-     
+
         <Testimonials />
         <JoinWaitlist />
         <CTAButton />

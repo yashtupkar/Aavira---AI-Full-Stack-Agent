@@ -30,6 +30,7 @@ const authSlice = createSlice({
         avatar: action.payload.user.avatar,
         role: action.payload.user.role,
         isAccountVerified: action.payload.user.isAccountVerified,
+        plan: action.payload.user.subscription?.plan || "free",
       };
 
       localStorage.setItem("user", JSON.stringify(minimalUser));
