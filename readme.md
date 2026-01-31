@@ -22,6 +22,7 @@ Devplex AI helps startup founders and teams create **fully functional MVPs** usi
 - [Features](#-features)
 - [Technology Stack](#-technology-stack)
 - [Architecture](#-architecture)
+- [Microservices Scaling Approach](#-microservices-scaling-approach)
 - [Getting Started](#-getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
@@ -215,6 +216,38 @@ DevplexAi/
 │
 readme.md              # This file
 ```
+
+## 🧭 Microservices Scaling Approach
+
+### Service Boundaries
+
+- **Auth & Users Service:** Authentication, JWT issuance, user profile, roles, and verification.
+- **AI Generation Service:** Prompt handling, model orchestration, streaming responses, and token usage metering.
+- **Projects Service:** Project metadata, files, exports, and collaboration.
+- **Payments & Subscriptions Service:** Orders, gateways, webhooks, billing cycles, and entitlements.
+- **Search & Scraping Service:** Web search, scraping, and external API integrations.
+- **Admin & Analytics Service:** Aggregation, reporting, and dashboards.
+
+### Core Platform Components
+
+- **API Gateway:** Central entry point, routing, auth verification, rate limits, and request shaping.
+- **Message Queue:** Offload long-running tasks (generation, scraping, exports) to workers.
+- **Caching Layer:** Redis for sessions, rate limits, and frequently accessed metadata.
+- **Observability:** Centralized logging, metrics, and distributed tracing across services.
+
+### Data Strategy
+
+- **Service-owned databases:** Each service owns its data and exposes it through APIs.
+- **Event-driven sync:** Use events for cross-service updates (user created, subscription updated).
+- **Read models:** Build aggregated views for admin dashboards without coupling to core data stores.
+
+### Incremental Migration Plan
+
+1. **Strangler approach:** Extract one service at a time behind the API gateway.
+2. **Start with Payments:** Isolate webhook handling and subscription updates.
+3. **Move AI Generation:** Separate streaming and compute-heavy workloads.
+4. **Split Projects:** Decouple file storage and export pipelines.
+5. **Harden observability:** Add tracing and service-level dashboards early.
 
 ---
 
@@ -480,6 +513,8 @@ POST /api/deploy/:sessionId
 | `/api/subscription/update-plan`     | POST   | Update subscription plan |
 
 For complete API documentation, see [TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md)
+
+Backend security review and roadmap: [BACKEND_REVIEW.md](BACKEND_REVIEW.md)
 
 ---
 
