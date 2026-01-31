@@ -85,6 +85,7 @@ import CollaboratorPopup from "../components/workspace/CollaboratorPopup";
 import { DropdownMenu } from "../components/globalComponents/Dropdown";
 import WorkspaceHeaderDropdown from "../components/globalComponents/WorkspaceHeaderDropdown";
 import RenameProjectModal from "../components/globalComponents/RenameProjectModal";
+import WebContainerPlayground from "./webcontainer";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
@@ -1969,9 +1970,9 @@ const WorkspacePageContent = () => {
 
               {/* Right Panel - Code Editor */}
               <motion.div
-                className="w-full relative h-[89vh]"
-                initial={{ x: 100, opacity: 0, scale: 0.95 }}
-                animate={{ x: 0, opacity: 1, scale: 1 }}
+                className="w-full relative h-[94vh]"
+                initial={{  opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
               >
                 {/* code editor nav */}
@@ -2276,6 +2277,7 @@ const WorkspacePageContent = () => {
                 )}
 
                 {/* Show streaming code viewer during streaming, CodeEditor after completion */}
+               
                 {isStreaming ? (
                   <StreamingCodeViewer
                     streamingFiles={streamingFiles}
@@ -2325,7 +2327,10 @@ const WorkspacePageContent = () => {
                     onRefresh={() => {
                       setRefetch((prev) => !prev);
                     }}
-                  />
+                          />
+                // <WebContainerPlayground
+                //   showPreview={workspaceNav?.activeTab === "preview"}
+                // />
                 )}
               </motion.div>
             </ResizableSplitPane>

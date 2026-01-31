@@ -1,8 +1,24 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { WebContainer } from "@webcontainer/api";
 import Editor from "@monaco-editor/react";
 import Terminal from "./Terminal";
 import { boot } from "./Output";
+import {
+  Check,
+  ExternalLink,
+  File,
+  GitFork,
+  Maximize2,
+  Minimize2,
+  Monitor,
+  RefreshCw,
+  Smartphone,
+  Tablet,
+} from "lucide-react";
+import { IoFolderOpen, IoLogoHtml5 } from "react-icons/io5";
+import { BsFiletypeJson } from "react-icons/bs";
+import { MdOutlineTerminal } from "react-icons/md";
+import { AiFillBuild } from "react-icons/ai";
 
 const initialFiles = {
   "package.json": {
@@ -20,6 +36,7 @@ const initialFiles = {
             "react-dom": "^18.2.0",
             vite: "^5.0.0",
             "@vitejs/plugin-react": "^4.2.0",
+            "react-router-dom": "^7.3.0",
           },
         },
         null,
@@ -29,7 +46,8 @@ const initialFiles = {
   },
   "package-lock.json": {
     file: {
-      contents: `{
+      contents: `
+    {
   "name": "wc-react-app",
   "lockfileVersion": 3,
   "requires": true,
@@ -1581,6 +1599,7 @@ const initialFiles = {
     }
   }
 }
+
 `,
     },
   },
@@ -1618,52 +1637,122 @@ export default defineConfig({
     file: {
       contents: `import React from "react";
 import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </React.StrictMode>
 );`,
     },
   },
   "App.jsx": {
     file: {
-      contents: `import React, { useState } from "react";
+      contents: `import React from "react";
+import { Route, Routes } from "react-router-dom";
+import Landing from "./Landing";
+import Home from "./Home";
+import Xyz from "./Xyz";
+import NotFound from "./NotFound";
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
-    <div style={{
-      fontFamily: 'system-ui',
-      padding: '2rem',
-      maxWidth: '600px',
-      margin: '0 auto'
-    }}>
-      <h1>Hello from WebContainer! 🚀</h1>
-      <p>Edit this file to see live updates.</p>
-      <div style={{ marginTop: '2rem' }}>
-        <button
-          onClick={() => setCount(count + 1)}
-          style={{
-            padding: '0.5rem 1rem',
-            fontSize: '1rem',
-            borderRadius: '4px',
-            border: 'none',
-            background: '#007bff',
-            color: 'white',
-            cursor: 'pointer'
-          }}
-        >
-          Count: {count}
-        </button>
-      </div>
-    </div>
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/home" element={<Home />} />
+      <Route path="/xyz" element={<Xyz />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 
 export default App;`,
+    },
+  },
+
+  "Landing.jsx": {
+    file: {
+      contents: `import React from "react";
+
+import {Link} from "react-router-dom"
+import {useNavigate} from "react-router-dom"
+
+function Landing() {
+const navigate = useNavigate();
+  return (
+    <>
+      <h2 style={{ margin: 0 }}>Landing</h2>
+      <p style={{ margin: "0.5rem 0 0" }}>
+        This is the root route. Try /home or /xyz.
+      </p>
+
+      <h1 onClick={()=>{navigate("/home")}}> home</h1>
+       <Link path="/xyz"> xyz</Link>
+
+
+    </>
+  );
+}
+
+export default Landing;`,
+    },
+  },
+  "Home.jsx": {
+    file: {
+      contents: `import React from "react";
+
+
+function Home() {
+  return (
+    <>
+      <h2 style={{ margin: 0 }}>Home</h2>
+      <p style={{ margin: "0.5rem 0 0" }}>
+        Example home route for preview testing.
+      </p>
+    </>
+  );
+}
+
+export default Home;`,
+    },
+  },
+  "Xyz.jsx": {
+    file: {
+      contents: `import React from "react";
+
+function Xyz() {
+  return (
+    <>
+      <h2 style={{ margin: 0 }}>XYZ</h2>
+      <p style={{ margin: "0.5rem 0 0" }}>
+        Example custom route for preview testing.
+      </p>
+    </>
+  );
+}
+
+export default Xyz;`,
+    },
+  },
+  "NotFound.jsx": {
+    file: {
+      contents: `import React from "react";
+
+function NotFound() {
+  return (
+    <>
+      <h2 style={{ margin: 0 }}>Not Found</h2>
+      <p style={{ margin: "0.5rem 0 0" }}>
+        No route matched this path.
+      </p>
+    </>
+  );
+}
+
+export default NotFound;`,
     },
   },
 };
@@ -1727,16 +1816,102 @@ const idbDelete = async (key) => {
 // Global WebContainer boot promise to prevent multiple boots
 let webcontainerPromise = null;
 
-export default function WebContainerPlayground() {
+export default function WebContainerPlayground({
+  showPreview: showPreviewOverride,
+}) {
   const [wc, setWc] = useState(null);
   const [selectedFile, setSelectedFile] = useState("App.jsx");
   const [files, setFiles] = useState(initialFiles);
   const [isBooting, setIsBooting] = useState(true);
   const [serverUrl, setServerUrl] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [previewInput, setPreviewInput] = useState("");
+  const [previewViewport, setPreviewViewport] = useState("Desktop");
+  const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
   const iframeRef = useRef(null);
+  const previewContainerRef = useRef(null);
   const hasInitialized = useRef(false);
   const [explorerPaths, setExplorerPaths] = useState([]);
   const [expandedDirs, setExpandedDirs] = useState({});
+  const [activeTerminal, setActiveTerminal] = useState("dev");
+  const [sidebarWidth, setSidebarWidth] = useState(224);
+  const [terminalHeight, setTerminalHeight] = useState(190);
+  const isResizingSidebar = useRef(false);
+  const isResizingTerminal = useRef(false);
+  const resizeStartX = useRef(0);
+  const resizeStartY = useRef(0);
+  const resizeStartWidth = useRef(0);
+  const resizeStartHeight = useRef(0);
+  const mainColumnRef = useRef(null);
+  const terminals = [
+    {
+      id: "dev",
+      label: "Dev",
+      initialCommand: "npm install && npm run dev",
+      icon: <MdOutlineTerminal size={16} />,
+    },
+    {
+      id: "build",
+      label: "Build Output",
+      initialCommand: "npm run build",
+      icon: <AiFillBuild size={16} />,
+    },
+    {
+      id: "terminal-1",
+      label: "Terminal 1",
+      icon: <MdOutlineTerminal size={16} />,
+    },
+    {
+      id: "terminal-2",
+      label: "Terminal 2",
+      icon: <MdOutlineTerminal size={16} />,
+    },
+  ];
+
+  useEffect(() => {
+    if (typeof showPreviewOverride === "boolean") {
+      setShowPreview(showPreviewOverride);
+    }
+  }, [showPreviewOverride]);
+
+  useEffect(() => {
+    if (serverUrl) {
+      setPreviewUrl((prev) => (prev ? prev : serverUrl));
+      setPreviewInput((prev) => (prev ? prev : "/"));
+    }
+  }, [serverUrl]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const fullscreenElement =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement;
+      setIsPreviewMaximized(fullscreenElement === previewContainerRef.current);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange,
+      );
+      document.removeEventListener(
+        "mozfullscreenchange",
+        handleFullscreenChange,
+      );
+      document.removeEventListener(
+        "MSFullscreenChange",
+        handleFullscreenChange,
+      );
+    };
+  }, []);
 
   useEffect(() => {
     // Prevent double initialization in Strict Mode
@@ -1763,6 +1938,73 @@ export default function WebContainerPlayground() {
     };
 
     init();
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (isResizingSidebar.current) {
+        const nextWidth = Math.max(
+          180,
+          Math.min(
+            420,
+            resizeStartWidth.current + (e.clientX - resizeStartX.current),
+          ),
+        );
+        setSidebarWidth(nextWidth);
+      }
+      if (isResizingTerminal.current) {
+        const rect = mainColumnRef.current?.getBoundingClientRect();
+        if (rect) {
+          const minTerminalHeight = 120;
+          const minEditorHeight = 220;
+          const maxHeight = Math.max(
+            minTerminalHeight,
+            rect.height - minEditorHeight,
+          );
+          const nextHeight = Math.max(
+            minTerminalHeight,
+            Math.min(maxHeight, rect.bottom - e.clientY),
+          );
+          setTerminalHeight(nextHeight);
+        }
+      }
+    };
+
+    const handleMouseUp = () => {
+      if (isResizingSidebar.current || isResizingTerminal.current) {
+        isResizingSidebar.current = false;
+        isResizingTerminal.current = false;
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const rect = mainColumnRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const minTerminalHeight = 120;
+      const minEditorHeight = 220;
+      const maxHeight = Math.max(
+        minTerminalHeight,
+        rect.height - minEditorHeight,
+      );
+      setTerminalHeight((prev) => Math.min(prev, maxHeight));
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   const handleSelectFile = async (path) => {
@@ -1801,7 +2043,123 @@ export default function WebContainerPlayground() {
     }
   };
 
-  const listFilesRecursive = async (instance, base) => {
+  const handleSidebarResizeStart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    isResizingSidebar.current = true;
+    resizeStartX.current = e.clientX;
+    resizeStartWidth.current = sidebarWidth;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  };
+
+  const handleTerminalResizeStart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    isResizingTerminal.current = true;
+    resizeStartY.current = e.clientY;
+    resizeStartHeight.current = terminalHeight;
+    document.body.style.cursor = "row-resize";
+    document.body.style.userSelect = "none";
+  };
+
+  const handlePreviewNavigate = useCallback(() => {
+    const rawInput = (previewInput || "").trim();
+    const baseUrl = (() => {
+      try {
+        const target = previewUrl || serverUrl;
+        if (!target) return "";
+        const url = new URL(target);
+        return `${url.protocol}//${url.host}`;
+      } catch {
+        return "";
+      }
+    })();
+    const nextUrl = /^https?:\/\//i.test(rawInput)
+      ? rawInput
+      : baseUrl
+        ? `${baseUrl}${rawInput.startsWith("/") ? rawInput : `/${rawInput}`}`
+        : rawInput || serverUrl;
+    if (!nextUrl) return;
+    setPreviewUrl(nextUrl);
+    if (iframeRef.current) {
+      iframeRef.current.src = nextUrl;
+    }
+  }, [previewInput, previewUrl, serverUrl]);
+
+  const handlePreviewRefresh = useCallback(() => {
+    const targetUrl = (previewUrl || serverUrl || "").trim();
+    if (!targetUrl) return;
+    if (iframeRef.current) {
+      iframeRef.current.src = targetUrl;
+    }
+  }, [previewUrl, serverUrl]);
+
+  useEffect(() => {
+    const target = previewUrl || serverUrl;
+    if (!target) return;
+    try {
+      const url = new URL(target);
+      const nextPath = `${url.pathname}${url.search}${url.hash}` || "/";
+      setPreviewInput(nextPath);
+    } catch {
+      setPreviewInput(target.startsWith("/") ? target : `/${target}`);
+    }
+  }, [previewUrl, serverUrl]);
+
+  const handlePreviewOpen = useCallback(() => {
+    const targetUrl = (previewUrl || serverUrl || "").trim();
+    if (targetUrl) {
+      window.open(targetUrl, "_blank");
+    }
+  }, [previewUrl, serverUrl]);
+
+  const handlePreviewFullscreenToggle = useCallback(async () => {
+    const container = previewContainerRef.current;
+    const fullscreenElement =
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement;
+
+    if (fullscreenElement) {
+      const exit =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+      if (exit) {
+        await exit.call(document);
+      } else {
+        setIsPreviewMaximized(false);
+      }
+      return;
+    }
+
+    if (!container) {
+      setIsPreviewMaximized((prev) => !prev);
+      return;
+    }
+
+    const request =
+      container.requestFullscreen ||
+      container.webkitRequestFullscreen ||
+      container.mozRequestFullScreen ||
+      container.msRequestFullscreen;
+
+    if (request) {
+      try {
+        await request.call(container);
+        setIsPreviewMaximized(true);
+      } catch {
+        setIsPreviewMaximized((prev) => !prev);
+      }
+    } else {
+      setIsPreviewMaximized((prev) => !prev);
+    }
+  }, []);
+
+  const listFilesRecursive = useCallback(async (instance, base) => {
     const out = [];
     const walk = async (p) => {
       let entries = [];
@@ -1832,23 +2190,36 @@ export default function WebContainerPlayground() {
     };
     await walk(base);
     return out;
-  };
+  }, []);
 
-  const refreshExplorer = async (instance) => {
-    const paths = await listFilesRecursive(instance, "/");
-    setExplorerPaths(paths);
-  };
+  const refreshExplorer = useCallback(
+    async (instance) => {
+      const paths = await listFilesRecursive(instance, "/");
+      setExplorerPaths(paths);
+    },
+    [listFilesRecursive],
+  );
+
+  useEffect(() => {
+    if (!wc) return;
+    const intervalId = setInterval(() => {
+      refreshExplorer(wc);
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, [wc, refreshExplorer]);
 
   const fileList = Object.keys(files);
   const visiblePaths = explorerPaths.length ? explorerPaths : fileList;
   const iconFor = (path) =>
-    path.endsWith(".jsx") || path.endsWith(".js")
-      ? "📄"
-      : path.endsWith(".json")
-        ? "⚙️"
-        : path.endsWith(".html")
-          ? "🌐"
-          : "📄";
+    path.endsWith(".jsx") || path.endsWith(".js") ? (
+      <File size={16} />
+    ) : path.endsWith(".json") ? (
+      <BsFiletypeJson size={16} />
+    ) : path.endsWith(".html") ? (
+      <IoLogoHtml5 size={16} />
+    ) : (
+      "📄"
+    );
   const isExpanded = (p) => !!expandedDirs[p];
   const toggleDir = (p) =>
     setExpandedDirs((prev) => ({ ...prev, [p]: !prev[p] }));
@@ -1889,14 +2260,16 @@ export default function WebContainerPlayground() {
             <div key={full}>
               <button
                 onClick={() => toggleDir(full)}
-                className={`w-full text-left px-3 py-1.5 text-sm hover:bg-[#2a2d2e] transition-colors ${
+                className={`w-full text-left px-3 flex items-center py-1.5 text-xs hover:bg-[#2a2d2e] transition-colors ${
                   selectedFile === full ? "bg-[#37373d]" : ""
                 }`}
                 style={{ paddingLeft: depth * 12 }}
               >
-                <span className="inline-block w-4 mr-2">{arrow}</span>
-                <span className="inline-block w-4 mr-2">📁</span>
+                <span className="inline-block w-4 mr-2 ml-4">
+                  <IoFolderOpen size={16} className="text-yellow-400" />
+                </span>
                 {d.name}
+                <span className="inline-block w-4 ml-auto">{arrow}</span>
               </button>
               {expanded ? renderTree(d, full, depth + 1) : null}
             </div>
@@ -1908,12 +2281,16 @@ export default function WebContainerPlayground() {
             <button
               key={full}
               onClick={() => handleSelectFile(full)}
-              className={`w-full text-left px-3 py-1.5 text-sm hover:bg-[#2a2d2e] transition-colors ${
-                selectedFile === full ? "bg-[#37373d]" : ""
+              className={`w-full text-left flex items-center px-3 py-1.5 text-xs hover:bg-[#2a2d2e] transition-colors ${
+                selectedFile === full
+                  ? "bg-blue-900/20 text-blue-400"
+                  : "text-zinc-300"
               }`}
               style={{ paddingLeft: depth * 12 }}
             >
-              <span className="inline-block w-4 mr-2">{iconFor(full)}</span>
+              <span className="inline-block w-4 mr-2 ml-4">
+                {iconFor(full)}
+              </span>
               {f.name}
             </button>
           );
@@ -1922,10 +2299,19 @@ export default function WebContainerPlayground() {
     );
   };
 
+  const previewWidth =
+    previewViewport === "Mobile"
+      ? 390
+      : previewViewport === "Tablet"
+        ? 768
+        : "100%";
+  const previewPositionClass = isPreviewMaximized
+    ? "fixed inset-0 z-[70]"
+    : "absolute top-0 left-0 w-full h-full";
+
   return (
-    <div className="h-screen w-screen bg-[#1e1e1e] text-white flex flex-col">
-      {/* Top bar */}
-      <div className="h-10 bg-[#323233] border-b border-[#1e1e1e] flex items-center px-4">
+    <div className="h-full relative rounded-2xl border border-zinc-700 overflow-hidden m-1 bg-[#1e1e1e] text-white flex flex-col">
+      <div className="h-10 hidden bg-[#323233] border-b border-zinc-700 flex items-center px-4">
         <span className="text-sm font-semibold">WebContainer IDE</span>
         {isBooting && (
           <span className="ml-4 text-xs text-yellow-400">⏳ Starting...</span>
@@ -1933,98 +2319,240 @@ export default function WebContainerPlayground() {
         {serverUrl && (
           <span className="ml-4 text-xs text-green-400">✓ Running</span>
         )}
+        <div className="ml-auto">
+          <button
+            onClick={() => setShowPreview((prev) => !prev)}
+            className="text-xs px-3 py-1 rounded bg-[#2a2d2e] text-gray-300 hover:text-white"
+          >
+            {showPreview ? "Editor" : "Preview"}
+          </button>
+        </div>
       </div>
 
-      <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        <div className="w-56 bg-[#252526] border-r border-[#1e1e1e] flex flex-col">
-          <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-            Explorer
+      <div className="flex-1 flex flex-col overflow-hidden" ref={mainColumnRef}>
+        <div className="flex-1 flex min-h-0 overflow-hidden">
+          {/* Sidebar */}
+          <div
+            className="bg-[#1e1e1e] border-r rounded-tl-2xl min-h-full border-zinc-700 flex flex-col transition-[width] duration-200 ease-out"
+            style={{ width: sidebarWidth }}
+          >
+            <div className="px-3 rounded-tl-2xl py-2 text-sm bg-zinc-900 border-b border-zinc-700 text-gray-300 tracking-wide flex items-center">
+              <span className="flex gap-1 items-center">
+                <GitFork size={16} /> <span>Files</span>
+              </span>
+              <button
+                className="ml-auto text-[10px] px-2 py-1 rounded bg-[#2a2d2e] text-gray-300 hover:text-white"
+                onClick={() => {
+                  if (wc) {
+                    refreshExplorer(wc);
+                  }
+                }}
+              >
+                Refresh
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              {renderTree(buildTree(visiblePaths))}
+            </div>
           </div>
-          <div className="flex-1 overflow-y-auto">
-            {renderTree(buildTree(visiblePaths))}
+          <div
+            onMouseDown={handleSidebarResizeStart}
+            className="w-1 bg-[#2a2d2e] hover:bg-[#3a3d41] cursor-col-resize transition-colors select-none z-10"
+          />
+          {/* Editor */}
+          <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
+            {showPreview ? (
+              <div
+                ref={previewContainerRef}
+                className={`${previewPositionClass} rounded-2xl border border-zinc-800 overflow-hidden flex flex-col bg-white z-50 min-h-0`}
+              >
+                <div className="h-10  bg-[#252526] border-b border-[#1e1e1e] flex items-center justify-between gap-3 px-3">
+                  <div className="hidden md:flex items-center bg-black border border-zinc-700 rounded-full p-1 ">
+                    {[
+                      { label: "Mobile", icon: <Smartphone size={14} /> },
+                      { label: "Tablet", icon: <Tablet size={14} /> },
+                      { label: "Desktop", icon: <Monitor size={14} /> },
+                    ].map((item) => (
+                      <button
+                        key={item.label}
+                        onClick={() => setPreviewViewport(item.label)}
+                        className={`px-2 py-1 rounded-full cursor-pointer transition-colors text-xs ${
+                          previewViewport === item.label
+                            ? "bg-blue-900/50 text-blue-400"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                        title={item.label}
+                      >
+                        {item.icon}
+                      </button>
+                    ))}
+                  </div>
+                  <div className=" min-w-0">
+                    <div className="flex items-center gap-1 bg-black border border-zinc-700 rounded-full pl-4 pr-1 py-1 min-w-[370px]">
+                      <input
+                        value={previewInput}
+                        onChange={(e) => setPreviewInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handlePreviewNavigate();
+                          }
+                        }}
+                        placeholder="https://localhost:5173"
+                        className="flex-1 bg-transparent text-xs text-zinc-200 outline-none placeholder:text-zinc-500 min-w-0"
+                      />
+                      <button
+                        onClick={handlePreviewNavigate}
+                        className="py-1 px-4 cursor-pointer rounded-full bg-zinc-700 hover:bg-[#2a2d2e] text-zinc-300 hover:text-white transition-colors"
+                        title="Go"
+                      >
+                        <Check size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handlePreviewRefresh}
+                      className="p-1 rounded cursor-pointer hover:bg-[#2a2d2e] text-zinc-400 hover:text-white transition-colors"
+                      title="Refresh"
+                    >
+                      <RefreshCw size={14} />
+                    </button>
+                    <button
+                      onClick={handlePreviewOpen}
+                      className="p-1 rounded hover:bg-[#2a2d2e] cursor-pointer text-zinc-400 hover:text-white transition-colors"
+                      title="Open in new tab"
+                    >
+                      <ExternalLink size={14} />
+                    </button>
+                    <button
+                      onClick={handlePreviewFullscreenToggle}
+                      className="p-1 rounded hover:bg-[#2a2d2e] cursor-pointer text-zinc-400 hover:text-white transition-colors"
+                      title={isPreviewMaximized ? "Restore" : "Maximize"}
+                    >
+                      {isPreviewMaximized ? (
+                        <Minimize2 size={14} />
+                      ) : (
+                        <Maximize2 size={14} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 relative min-h-0 bg-zinc-950">
+                  {isBooting ? (
+                    <div className="absolute inset-0 flex items-center justify-center bg-zinc-900">
+                      <div className="text-center flex flex-col items-center justify-center">
+                        <img
+                          src="/assets/logo3d.png" // Replace with your actual logo path
+                          alt="Logo"
+                          className="w-36 h-36 object-contain rounded-full animate-pulse "
+                        />
+                        <div className="text-gray-700">
+                          Starting development server...
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center  bg-zinc-900">
+                      <div
+                        className="h-full bg-white shadow-xl"
+                        style={{ width: previewWidth, maxWidth: "100%" }}
+                      >
+                        <iframe
+                          ref={iframeRef}
+                          src={previewUrl || serverUrl}
+                          className="w-full h-full border-0"
+                          title="Preview"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col min-h-0">
+                <div className="h-10 bg-zinc-900 border-b border-zinc-700 flex items-center px-4 py-1">
+                  <span className="text-sm text-zinc-400">{selectedFile}</span>
+                  <div className="ml-auto"></div>
+                </div>
+                <div className="flex-1 mt-4 min-h-0">
+                  <Editor
+                    language={
+                      selectedFile.endsWith(".jsx") ||
+                      selectedFile.endsWith(".js")
+                        ? "javascript"
+                        : selectedFile.endsWith(".json")
+                          ? "json"
+                          : selectedFile.endsWith(".html")
+                            ? "html"
+                            : "plaintext"
+                    }
+                    value={files[selectedFile]?.file.contents || ""}
+                    onChange={handleCodeChange}
+                    theme="vs-dark"
+                    options={{
+                      fontSize: 12,
+                      minimap: { enabled: false },
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      tabSize: 2,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Main content area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Editor and Preview */}
-          <div className="flex-1 flex overflow-hidden">
-            {/* Editor */}
-            <div className="flex-1 flex flex-col border-r border-[#1e1e1e]">
-              <div className="h-10 bg-[#252526] border-b border-[#1e1e1e] flex items-center px-4">
-                <span className="text-sm">{selectedFile}</span>
-              </div>
-              <div className="flex-1">
-                <Editor
-                  language={
-                    selectedFile.endsWith(".jsx") ||
-                    selectedFile.endsWith(".js")
-                      ? "javascript"
-                      : selectedFile.endsWith(".json")
-                        ? "json"
-                        : selectedFile.endsWith(".html")
-                          ? "html"
-                          : "plaintext"
-                  }
-                  value={files[selectedFile]?.file.contents || ""}
-                  onChange={handleCodeChange}
-                  theme="vs-dark"
-                  options={{
-                    fontSize: 14,
-                    minimap: { enabled: false },
-                    scrollBeyondLastLine: false,
-                    automaticLayout: true,
-                    tabSize: 2,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Preview */}
-            <div className="flex-1 flex flex-col bg-white">
-              <div className="h-10 bg-[#252526] border-b border-[#1e1e1e] flex items-center px-4">
-                <span className="text-sm text-white">Preview</span>
-                {serverUrl && (
-                  <a
-                    href={serverUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-auto text-xs text-blue-600 hover:underline"
+        {/* Terminal  */}
+        <div
+          onMouseDown={handleTerminalResizeStart}
+          className="h-1 bg-[#2a2d2e] hover:bg-[#3a3d41] cursor-row-resize transition-colors select-none z-10"
+        />
+        <div
+          className="flex-none shrink-0 flex flex-col bg-[#1e1e1e] transition-[height] duration-200 ease-out"
+          style={{ height: terminalHeight }}
+        >
+          <div className="flex-1 border-t border-[#1e1e1e] flex flex-col min-h-0">
+            <div
+              onMouseDown={handleTerminalResizeStart}
+              className="h-fit bg-black border-y border-zinc-700  flex items-center px-4 py-1 cursor-row-resize select-none"
+            >
+              <div className="flex gap-2">
+                {terminals.map((terminal) => (
+                  <button
+                    key={terminal.id}
+                    onClick={() => setActiveTerminal(terminal.id)}
+                    className={`text-xs py-2 px-4 flex items-center gap-1  rounded-full ${
+                      activeTerminal === terminal.id
+                        ? "bg-[#3a3d41] text-white"
+                        : "bg-[#2a2d2e] text-gray-300 hover:text-white"
+                    }`}
                   >
-                    Open in new tab ↗
-                  </a>
-                )}
+                    {terminal.icon}
+                    {terminal.label}
+                  </button>
+                ))}
               </div>
-              <div className="flex-1 relative">
-                {isBooting ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                    <div className="text-center">
-                      <div className="text-4xl mb-4">⏳</div>
-                      <div className="text-gray-700">
-                        Starting development server...
-                      </div>
-                    </div>
+            </div>
+            <div className="flex-1 overflow-hidden  bg-black min-h-0">
+              {wc &&
+                terminals.map((terminal) => (
+                  <div
+                    key={terminal.id}
+                    className={
+                      activeTerminal === terminal.id
+                        ? "h-full w-full"
+                        : "hidden"
+                    }
+                  >
+                    <Terminal
+                      terminalId={terminal.id}
+                      initialCommand={terminal.initialCommand}
+                      isActive={activeTerminal === terminal.id}
+                    />
                   </div>
-                ) : (
-                  <iframe
-                    ref={iframeRef}
-                    src={serverUrl}
-                    className="w-full h-full border-0"
-                    title="Preview"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Terminal */}
-          <div className="h-48 border-t border-[#1e1e1e] flex flex-col bg-[#1e1e1e]">
-            <div className="h-10 bg-[#252526] border-b border-[#1e1e1e] flex items-center px-4">
-              <span className="text-sm">Terminal</span>
-            </div>
-            <div className="flex-1 overflow-hidden bg-black">
-              {wc && <Terminal />}
+                ))}
             </div>
           </div>
         </div>

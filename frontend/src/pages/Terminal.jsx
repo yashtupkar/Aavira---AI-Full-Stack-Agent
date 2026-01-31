@@ -4,11 +4,33 @@ import { FitAddon } from "@xterm/addon-fit";
 import { webContainerSingleton } from "./Output";
 import "@xterm/xterm/css/xterm.css";
 
-export default function Terminal() {
+export default function Terminal({ initialCommand, terminalId, isActive }) {
   const terminalContainerRef = useRef(null);
   const terminalRef = useRef(null);
   const fitAddonRef = useRef(null);
   const shellProcessRef = useRef(null);
+  const initialCommandRef = useRef(initialCommand);
+  const hasRunInitialCommandRef = useRef(false);
+
+  useEffect(() => {
+    initialCommandRef.current = initialCommand;
+  }, [initialCommand]);
+
+  useEffect(() => {
+    if (!isActive) return;
+    if (!fitAddonRef.current) return;
+    setTimeout(() => {
+      if (fitAddonRef.current) {
+        fitAddonRef.current.fit();
+        if (shellProcessRef.current?.resize && terminalRef.current) {
+          shellProcessRef.current.resize({
+            cols: terminalRef.current.cols,
+            rows: terminalRef.current.rows,
+          });
+        }
+      }
+    }, 0);
+  }, [isActive]);
 
   const startTerminal = useCallback(() => {
     if (!terminalContainerRef.current || terminalRef.current) {
@@ -21,6 +43,7 @@ export default function Terminal() {
 
       terminalRef.current = new EditorTerminal({
         convertEol: true,
+        fontSize: 12,
       });
       terminalRef.current.loadAddon(fitAddon);
       terminalRef.current.open(terminalContainerRef.current);
@@ -29,6 +52,12 @@ export default function Terminal() {
         try {
           if (fitAddonRef.current) {
             fitAddonRef.current.fit();
+            if (shellProcessRef.current?.resize && terminalRef.current) {
+              shellProcessRef.current.resize({
+                cols: terminalRef.current.cols,
+                rows: terminalRef.current.rows,
+              });
+            }
           }
         } catch (error) {
           console.error("Error fitting terminal:", error);
@@ -37,6 +66,30 @@ export default function Terminal() {
     } catch (error) {
       console.error("Error starting terminal:", error);
     }
+  }, []);
+
+  useEffect(() => {
+    if (!terminalContainerRef.current || !terminalRef.current) return;
+    const handleResize = () => {
+      if (fitAddonRef.current && terminalRef.current) {
+        fitAddonRef.current.fit();
+        if (shellProcessRef.current?.resize) {
+          shellProcessRef.current.resize({
+            cols: terminalRef.current.cols,
+            rows: terminalRef.current.rows,
+          });
+        }
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(terminalContainerRef.current);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   const startShell = useCallback(async (terminal) => {
@@ -59,6 +112,13 @@ export default function Terminal() {
       }
     }
 
+    const runInitialCommand = (input) => {
+      if (initialCommandRef.current && !hasRunInitialCommandRef.current) {
+        input.write(`${initialCommandRef.current}\r`);
+        hasRunInitialCommandRef.current = true;
+      }
+    };
+
     try {
       if (terminal.rows === 0 || terminal.cols === 0) {
         await new Promise((resolve) => setTimeout(resolve, 200));
@@ -72,7 +132,7 @@ export default function Terminal() {
           });
           shellProcessRef.current = shellProcess;
           const input = setupShellIO(shellProcess, terminal);
-          input.write("npm install && npm run dev\r");
+          runInitialCommand(input);
           return;
         }
       }
@@ -86,7 +146,7 @@ export default function Terminal() {
 
       shellProcessRef.current = shellProcess;
       const input = setupShellIO(shellProcess, terminal);
-      input.write("npm install && npm run dev\r");
+      runInitialCommand(input);
     } catch (error) {
       console.error("Error starting shell:", error);
     }
@@ -158,10 +218,11 @@ export default function Terminal() {
   return (
     <div
       ref={terminalContainerRef}
-      id="terminal"
+      id={terminalId ? `terminal-${terminalId}` : "terminal"}
+      className="scrollbar-custom terminal-scrollbar  "
       style={{
         width: "100%",
-        height: "100%",
+        height: "98%",
         padding: "8px",
       }}
     />
