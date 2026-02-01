@@ -26,6 +26,7 @@ import { AiFillBuild } from "react-icons/ai";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { userData } from "../context/UserDetailContext";
+import { useWorkspaceNav } from "../context/WorkspaceNavContext";
 import baseFiles from "../utils/BaseFilesWebContainer";
 import {
   FaCss3Alt,
@@ -278,6 +279,16 @@ export default function WebContainerPlayground({
 }) {
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
+  const workspaceNav = useWorkspaceNav();
+
+  useEffect(() => {
+    // WebContainers require Cross-Origin Isolation.
+    // If not isolated, reload the page to ensure headers are applied by the server.
+    if (!window.crossOriginIsolated) {
+      window.location.reload();
+    }
+  }, []);
+
   const { userDetails, refetchUser } = userData();
   const [wc, setWc] = useState(null);
   const [selectedFile, setSelectedFile] = useState("App.jsx");
@@ -453,6 +464,10 @@ export default function WebContainerPlayground({
           console.log("Server ready at:", url);
           setServerUrl(url);
           setIsBooting(false);
+          setShowPreview(true);
+          if (workspaceNav?.setActiveTab) {
+            workspaceNav.setActiveTab("preview");
+          }
         });
       } catch (error) {
         console.error("Init error:", error);

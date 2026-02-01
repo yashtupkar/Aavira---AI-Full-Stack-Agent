@@ -1708,68 +1708,31 @@ export default App;`,
   },
   "DevplexBadge.jsx": {
     file: {
-      contents: `import React, { useState } from "react";
+      contents: `import React from "react";
 
 function DevplexBadge() {
-  const [isOpen, setIsOpen] = useState(false);
-
   return (
-    <div
-      style={{ position: "fixed", right: 16, bottom: 16, zIndex: 9999 }}
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
-    >
-      {isOpen && (
-        <div className="absolute bottom-8 right-0 mb-2 opacity-0 translate-y-1 pointer-events-none transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
-                        <div className="bg-white text-zinc-900 text-[11px] rounded-lg shadow-lg border border-zinc-200 px-3 py-2 w-[220px]">
-                          <div className="font-semibold">
-                            Upgrade to Starter
-                          </div>
-                          <div className="text-zinc-600 mt-0.5">
-                            Remove Devplex branding and publish without
-                            watermark.{" "}
-                            <a
-                              href="https://devplex.in/pricing"
-                              className="mt-2   text-blue-500 ml-auto  font-semibold"
-                            >
-                              Upgrade now!
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-      )}
+    <div className="fixed right-4 bottom-4 z-[9999] group">
+      <div className="absolute bottom-full right-0 mb-2 opacity-0 translate-y-1 pointer-events-none transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
+        <div className="bg-white text-zinc-900 text-[11px] rounded-lg shadow-lg border border-zinc-200 px-3 py-2 w-[220px]">
+          <div className="font-semibold">
+            Upgrade to Starter
+          </div>
+          <div className="text-zinc-600 mt-0.5">
+            Remove Devplex branding and publish without
+            watermark.{" "}
+            <a
+              href="https://devplex.in/pricing"
+              className="text-blue-500 font-semibold hover:underline"
+            >
+              Upgrade now!
+            </a>
+          </div>
+        </div>
+      </div>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          background: "rgba(255,255,255,0.92)",
-          border: "1px solid #e4e4e7",
-          borderRadius: 9999,
-          padding: "6px 10px",
-          boxShadow: "0 6px 16px rgba(0,0,0,0.08)",
-          backdropFilter: "blur(8px)",
-          color: "#111827",
-          fontSize: 11,
-          fontWeight: 600,
-          cursor: "pointer",
-        }}
-      >
-        <span
-          style={{
-            width: 20,
-            height: 20,
-            borderRadius: "50%",
-            background: "#111827",
-            color: "#fff",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 10,
-            fontWeight: 700,
-          }}
-        >
+      <div className="flex items-center gap-2 bg-white/90 border border-zinc-200 rounded-full px-2.5 py-1.5 shadow-md backdrop-blur text-zinc-900 text-[11px] font-semibold cursor-pointer">
+        <span className="w-5 h-5 rounded-full bg-zinc-900 text-white inline-flex items-center justify-center text-[10px] font-bold">
           D
         </span>
         <span>Built in Devplex</span>

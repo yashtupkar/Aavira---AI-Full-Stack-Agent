@@ -6,40 +6,23 @@ import Avatar from "react-avatar";
 import CodeEditor from "../components/CodeEditor";
 import AppSideBar from "../components/globalComponents/AppSideBar";
 import {
-  Bot,
   CheckCircle,
   ChevronsDown,
   ChevronsUp,
-  CircleStop,
-  ExternalLink,
-  FolderGit2,
-  FolderInput,
-  Github,
-  LaptopMinimalCheck,
-  Link,
-  Menu,
-  Pen,
-  Rocket,
-  SendHorizontal,
   Terminal,
   FileCode,
   Loader2,
   Clock,
-  Sparkles,
   Zap,
   Paperclip,
   ArrowUpFromDot,
   Loader,
-  FolderIcon,
-  FileCheckIcon,
-  AlertTriangle,
+
   X,
-  Database,
+  
   MessageSquare,
-  Code,
-  GalleryThumbnails,
+ 
   RefreshCw,
-  Share2,
   ChevronDown,
   CloudDownload,
   Globe,
@@ -49,17 +32,14 @@ import { Check } from "lucide-react";
 import { Users } from "lucide-react";
 import axios from "axios";
 import UpgradePopup from "../components/modals/UpgradePopup";
-import { FaCircleCheck, FaCrown, FaFileLines, FaGithub } from "react-icons/fa6";
-import UpgradePremiumbtn from "../components/buttons/UpgradePremiumbtn";
+import {  FaGithub } from "react-icons/fa6";
 import ExportProjectModal from "../components/modals/ExportProjectModal";
 import GitHubExportModal from "../components/modals/GitHubExportModal";
 import DeployProjectModal from "../components/modals/DeployProjectModal";
-import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
 import TokenUsageBadge from "../components/ChatAsistantComponent/TokenUsageBadge";
 import { getModelInfo } from "../utils/modelConfig";
 import { userData } from "../context/UserDetailContext";
 import { Helmet } from "react-helmet";
-import CustomAvatar from "../components/globalComponents/CustomAvatar";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import ReactMarkdown from "react-markdown";
@@ -69,7 +49,6 @@ import AgentModeSelector from "../components/globalComponents/AgentModeSelector"
 import ResizableSplitPane from "../components/globalComponents/ResizableSplitPane";
 import MessageArea from "../components/globalComponents/MessageArea";
 import SupabaseCredentialsModal from "../components/modals/SupabaseCredentialsModal";
-import Logo from "../components/globalComponents/Logo";
 import SupabasePanel from "../components/panels/SupabasePanel";
 import GitHubPanel from "../components/panels/GitHubPanel";
 import CollaboratorsPanel from "../components/panels/CollaboratorsPanel";
@@ -77,7 +56,6 @@ import {
   WorkspaceNavProvider,
   useWorkspaceNav,
 } from "../context/WorkspaceNavContext";
-import { RiSupabaseLine } from "react-icons/ri";
 import { BsLayoutSidebar } from "react-icons/bs";
 import { BsLayoutSidebarInset } from "react-icons/bs";
 import StreamingCodeViewer from "../components/workspace/StreamingCodeViewer";
@@ -2043,15 +2021,15 @@ const WorkspacePageContent = () => {
                   <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
                     {/* Segmented Toggle */}
                     <div className="relative inline-flex items-center ">
-                      <div className="flex items-center justify-center">
+                      <div className="flex items-center border border-zinc-700 bg-zinc-900 rounded-md p-0.5 justify-center">
                         <button
                           onClick={() => workspaceNav?.setActiveTab("preview")}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
+                          className="relative z-10  flex items-center justify-center   py-1 px-3 text-xs "
                         >
                           {workspaceNav?.activeTab === "preview" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
+                              className="absolute inset-0  bg-blue-900/50 b border border-blue-400  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2059,18 +2037,18 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className="relative flex items-center cursor-pointer gap-1.5">
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "preview" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
                             Preview
                           </span>
                         </button>
                         <button
                           onClick={() => workspaceNav?.setActiveTab("code")}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
+                          className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs  "
                         >
                           {workspaceNav?.activeTab === "code" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
+                              className="absolute inset-0  bg-blue-900/50 border border-blue-400  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2078,7 +2056,7 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className="relative font-medium flex items-center cursor-pointer gap-1.5">
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "code" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
                             Code
                           </span>
                         </button>
@@ -2087,12 +2065,12 @@ const WorkspacePageContent = () => {
                           onClick={() => {
                             workspaceNav?.setActiveTab("supabase");
                           }}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
+                          className="relative z-10  flex items-center justify-center   py-1 px-3 text-xs "
                         >
                           {workspaceNav?.activeTab === "supabase" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
+                              className="absolute inset-0  bg-blue-900/50 border border-blue-400  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2100,18 +2078,18 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className="relative flex items-center cursor-pointer gap-1.5">
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "supabase" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
                             Dataabase
                           </span>
                         </button>
                         <button
                           onClick={() => workspaceNav?.setActiveTab("payments")}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
+                          className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs "
                         >
                           {workspaceNav?.activeTab === "payments" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
+                              className="absolute inset-0  bg-blue-900/50 border border-blue-400  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2119,7 +2097,7 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className="relative font-medium flex items-center cursor-pointer gap-1.5">
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "payments" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
                             Payments
                           </span>
                         </button>
