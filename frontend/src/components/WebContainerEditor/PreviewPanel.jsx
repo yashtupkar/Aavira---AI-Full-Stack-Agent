@@ -53,7 +53,7 @@ const PreviewPanel = ({
         // Check if package.json exists
         if (!files["/package.json"]) {
           setError(
-            "No package.json found. Please create one to run the project."
+            "No package.json found. Please create one to run the project.",
           );
           setIsLoading(false);
           return;
@@ -80,7 +80,7 @@ const PreviewPanel = ({
             write(data) {
               setServerLogs((prev) => [...prev, data]);
             },
-          })
+          }),
         );
 
         const installExitCode = await installProcess.exit;
@@ -143,7 +143,7 @@ const PreviewPanel = ({
 
               // Pattern 1: Generic port detection
               const portMatch = log.match(
-                /(?:port|listening|serving|running|Local:)\s+(?:on|at|:)?\s*(?:https?:\/\/[^:]+:)?(\d+)/i
+                /(?:port|listening|serving|running|Local:)\s+(?:on|at|:)?\s*(?:https?:\/\/[^:]+:)?(\d+)/i,
               );
               if (portMatch) {
                 detectedPort = parseInt(portMatch[1]);
@@ -151,14 +151,14 @@ const PreviewPanel = ({
 
               // Pattern 2: Full URL detection
               const urlMatch = log.match(
-                /(https?:\/\/localhost:\d+|https?:\/\/127\.0\.0\.1:\d+|http:\/\/localhost:\d+|https?:\/\/0\.0\.0\.0:\d+)/
+                /(https?:\/\/localhost:\d+|https?:\/\/127\.0\.0\.1:\d+|http:\/\/localhost:\d+|https?:\/\/0\.0\.0\.0:\d+)/,
               );
               if (urlMatch) {
                 detectedUrl = urlMatch[1]
                   .replace("0.0.0.0", "localhost")
                   .replace("127.0.0.1", "localhost");
                 detectedPort = parseInt(
-                  detectedUrl.match(/:(\d+)/)?.[1] || "0"
+                  detectedUrl.match(/:(\d+)/)?.[1] || "0",
                 );
               }
 
@@ -169,7 +169,7 @@ const PreviewPanel = ({
                   .replace("0.0.0.0", "localhost")
                   .replace("127.0.0.1", "localhost");
                 detectedPort = parseInt(
-                  detectedUrl.match(/:(\d+)/)?.[1] || "0"
+                  detectedUrl.match(/:(\d+)/)?.[1] || "0",
                 );
               }
 
@@ -180,7 +180,7 @@ const PreviewPanel = ({
                   .replace("0.0.0.0", "localhost")
                   .replace("127.0.0.1", "localhost");
                 detectedPort = parseInt(
-                  detectedUrl.match(/:(\d+)/)?.[1] || "0"
+                  detectedUrl.match(/:(\d+)/)?.[1] || "0",
                 );
               }
 
@@ -207,7 +207,7 @@ const PreviewPanel = ({
                 });
               }
             },
-          })
+          }),
         );
 
         // Wait for process to exit (if it does)

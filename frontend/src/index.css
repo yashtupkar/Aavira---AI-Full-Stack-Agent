@@ -95,16 +95,16 @@
 }
 
 .scrollbar-custom::-webkit-scrollbar {
-  width: 6px;
+ width: 8px;
 }
 
 .scrollbar-custom::-webkit-scrollbar-track {
-  background: var(--scrollbar-track-bg);
+ background: #1b1b1b;
 }
 
 .scrollbar-custom::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb-bg);
-  border-radius: 10px;
+  background-color: #4f4f4f;
+  border-radius: 8px;
 }
 
 .terminal-scrollbar .xterm-viewport {

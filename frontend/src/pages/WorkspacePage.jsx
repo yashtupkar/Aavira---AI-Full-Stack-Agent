@@ -2315,22 +2315,22 @@ const WorkspacePageContent = () => {
                 ) : workspaceNav?.activeTab === "collaborators" ? (
                   <CollaboratorsPanel sessionId={sessionId} />
                 ) : (
-                  <CodeEditor
-                    key={`code-editor-${workspaceNav?.activeTab || "code"}`}
-                    sessionId={sessionId}
-                    refetch={refetch}
-                    onError={handleCodeEditorError}
-                    currentGeneratingFile={currentGeneratingFile}
-                    isStreaming={isStreaming}
-                    activeTab={workspaceNav?.activeTab}
-                    onActiveTabChange={workspaceNav?.setActiveTab}
-                    onRefresh={() => {
-                      setRefetch((prev) => !prev);
-                    }}
-                          />
-                // <WebContainerPlayground
-                //   showPreview={workspaceNav?.activeTab === "preview"}
-                // />
+                  // <CodeEditor
+                  //   key={`code-editor-${workspaceNav?.activeTab || "code"}`}
+                  //   sessionId={sessionId}
+                  //   refetch={refetch}
+                  //   onError={handleCodeEditorError}
+                  //   currentGeneratingFile={currentGeneratingFile}
+                  //   isStreaming={isStreaming}
+                  //   activeTab={workspaceNav?.activeTab}
+                  //   onActiveTabChange={workspaceNav?.setActiveTab}
+                  //   onRefresh={() => {
+                  //     setRefetch((prev) => !prev);
+                  //   }}
+                  //         />
+                <WebContainerPlayground
+                  showPreview={workspaceNav?.activeTab === "preview"}
+                />
                 )}
               </motion.div>
             </ResizableSplitPane>
