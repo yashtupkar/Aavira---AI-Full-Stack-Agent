@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { plans } from "../components/globalComponents/Pricing";
 
 /**
  * Loads an image from a URL, applies rounded corners using a canvas,
@@ -183,7 +184,9 @@ export const generateInvoicePDF = async (order, user = null) => {
     cy += 6;
     doc.text("Bengaluru Karnataka, India", 80, cy);
     cy += 5;
-    doc.text("support@devplex.in", 80, cy);
+    doc.setTextColor(0, 0, 255);
+    doc.textWithLink("helpdesk@devplex.in", 80, cy, { url: "mailto:helpdesk@devplex.in" });
+    doc.setTextColor(...gray);
     // add more lines here if you have address / GSTIN
 
     // ---------- BILL TO (right block) ----------
@@ -220,15 +223,29 @@ export const generateInvoicePDF = async (order, user = null) => {
     doc.text(`Devplex AI Invoice for #${invoiceNumber}`, 20, bigY + 18);
 
     // ---------- ITEMS TABLE ----------
-    const description =
+    const matchingPlan = plans.find((p) => p.name === planLabel);
+
+    let description =
       planDurationLabel && planDurationLabel.length
         ? `${planLabel} (${planDurationLabel})`
         : planLabel;
 
+    if (matchingPlan) {
+      description += ` - ${matchingPlan.description}`;
+      if (matchingPlan.tokens) {
+        description += `\nTokens Allocated: ${matchingPlan.tokens}`;
+      }
+      if (matchingPlan.features && matchingPlan.features.length > 0) {
+        // Take 1-2 features
+        const featureList = matchingPlan.features.slice(0, 2).join(", ");
+        description += `\nFeatures: ${featureList}`;
+      }
+    }
+
     autoTable(doc, {
       startY: bigY + 30,
-      head: [["Description", "Qty", "Unit price", "Amount"]],
-      body: [[description, "1", formatINR(unitPrice), formatINR(lineAmount)]],
+      head: [["Description", "Qty", "Unit Price", "Amount Paid"]],
+      body: [[description, "1", formatINR(unitPrice), formatINR(grandTotal)]],
       theme: "grid",
       styles: {
         fontSize: 10,
@@ -248,16 +265,24 @@ export const generateInvoicePDF = async (order, user = null) => {
     });
 
     // ---------- TOTALS (right aligned) ----------
-    const totalsY = doc.lastAutoTable.finalY + 6;
+    const totalsY = doc.lastAutoTable.finalY + 10;
     const rx = 190; // near right edge
+
+    // Amount Breakdown Header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(...dark);
+    doc.text("Amount Breakdown", rx, totalsY, { align: "right" });
+
+    const breakdownY = totalsY + 8;
 
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...gray);
 
     // Subtotal (pre-discount)
-    doc.text("Subtotal", rx - 30, totalsY, { align: "right" });
-    doc.text(formatINR(subtotalBase), rx, totalsY, { align: "right" });
+    doc.text("Subtotal", rx - 30, breakdownY, { align: "right" });
+    doc.text(formatINR(subtotalBase), rx, breakdownY, { align: "right" });
 
     let rowOffset = 6;
 
@@ -266,10 +291,10 @@ export const generateInvoicePDF = async (order, user = null) => {
       const discountLabel = order.couponCode
         ? `Discount (${order.couponCode})`
         : "Discount";
-      doc.text(discountLabel, rx - 30, totalsY + rowOffset, {
+      doc.text(discountLabel, rx - 30, breakdownY + rowOffset, {
         align: "right",
       });
-      doc.text(`- ${formatINR(discountAmount)}`, rx, totalsY + rowOffset, {
+      doc.text(`- ${formatINR(discountAmount)}`, rx, breakdownY + rowOffset, {
         align: "right",
       });
       rowOffset += 6;
@@ -277,18 +302,18 @@ export const generateInvoicePDF = async (order, user = null) => {
 
     // GST row if present
     if (gstAmount > 0) {
-      doc.text(`GST (${gstPercentage}%)`, rx - 30, totalsY + rowOffset, {
+      doc.text(`GST (${gstPercentage}%)`, rx - 30, breakdownY + rowOffset, {
         align: "right",
       });
-      doc.text(formatINR(gstAmount), rx, totalsY + rowOffset, {
+      doc.text(formatINR(gstAmount), rx, breakdownY + rowOffset, {
         align: "right",
       });
       rowOffset += 6;
     }
 
     // Total
-    doc.text("Total", rx - 30, totalsY + rowOffset, { align: "right" });
-    doc.text(formatINR(grandTotal), rx, totalsY + rowOffset, {
+    doc.text("Total", rx - 30, breakdownY + rowOffset, { align: "right" });
+    doc.text(formatINR(grandTotal), rx, breakdownY + rowOffset, {
       align: "right",
     });
     rowOffset += 6;
@@ -296,21 +321,33 @@ export const generateInvoicePDF = async (order, user = null) => {
     // Amount paid (bold)
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...dark);
-    doc.text("Amount paid", rx - 30, totalsY + rowOffset, { align: "right" });
-    doc.text(formatINR(grandTotal), rx, totalsY + rowOffset, {
+    doc.text("Amount paid", rx - 30, breakdownY + rowOffset, { align: "right" });
+    doc.text(formatINR(grandTotal), rx, breakdownY + rowOffset, {
       align: "right",
     });
 
     // ---------- FOOTER ----------
-    const footerY = totalsY + rowOffset + 15;
+    const footerY = breakdownY + rowOffset + 15;
+    const pageWidth = doc.internal.pageSize.width || 210;
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(...dark);
+    doc.text(
+      "Thank you for your purchase!",
+      pageWidth / 2,
+      footerY,
+      { align: "center" }
+    );
 
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...gray);
     doc.text(
       "Devplex Technologies Pvt Ltd  — This is a system generated invoice.",
-      20,
-      footerY,
+      pageWidth / 2,
+      footerY + 6,
+      { align: "center" }
     );
     // Add GSTIN or legal line here if needed
 

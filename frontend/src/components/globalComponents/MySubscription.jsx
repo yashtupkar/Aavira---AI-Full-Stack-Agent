@@ -25,7 +25,7 @@ import {
   formatSubscriptionPrice,
   formatCompactNumber,
 } from "../../utils/formatters";
-import { generateInvoicePDF } from "../../utils/pdfUtils";
+import { generateInvoicePDF } from "../../utils/InvoiceGenerator";
 
 const MySubscription = () => {
   const navigate = useNavigate();

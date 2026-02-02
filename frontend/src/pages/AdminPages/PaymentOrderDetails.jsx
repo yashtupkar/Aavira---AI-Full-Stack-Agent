@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatDateTime, formatCurrency } from "../../utils/formatters";
-import { generateInvoicePDF } from "../../utils/pdfUtils";
+import { generateInvoicePDF } from "../../utils/InvoiceGenerator";
 
 const Chip = ({ label, color }) => (
   <span className={`px-2 py-1 rounded-full text-xs font-medium ${color}`}>

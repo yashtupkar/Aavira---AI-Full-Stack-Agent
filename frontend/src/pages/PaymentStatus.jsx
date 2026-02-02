@@ -21,7 +21,7 @@ import {
   FaCircleXmark,
 } from "react-icons/fa6";
 import toast from "react-hot-toast";
-import { generateInvoicePDF } from "../utils/pdfUtils";
+import { generateInvoicePDF } from "../utils/InvoiceGenerator";
 
 const PaymentStatus = () => {
   const location = useLocation();

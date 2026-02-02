@@ -28,7 +28,7 @@ import AdminPageLayout from "../../components/AdminComponents/AdminPageLayout";
 import StatCard from "../../components/AdminComponents/StatCard";
 import { toast } from "react-hot-toast";
 import { formatCurrency, formatDateTime } from "../../utils/formatters";
-import { generateInvoicePDF } from "../../utils/pdfUtils";
+import { generateInvoicePDF } from "../../utils/InvoiceGenerator";
 
 const PaymentsManagement = () => {
   const apiURL = import.meta.env.VITE_BASE_URL;
