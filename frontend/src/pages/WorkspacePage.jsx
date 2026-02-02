@@ -2,9 +2,7 @@ import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
-import Avatar from "react-avatar";
 import CodeEditor from "../components/CodeEditor";
-import AppSideBar from "../components/globalComponents/AppSideBar";
 import {
   CheckCircle,
   ChevronsDown,
@@ -28,7 +26,6 @@ import {
   Globe,
   ArrowLeft,
 } from "lucide-react";
-import { Check } from "lucide-react";
 import { Users } from "lucide-react";
 import axios from "axios";
 import UpgradePopup from "../components/modals/UpgradePopup";

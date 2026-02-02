@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { Terminal as EditorTerminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
-import { webContainerSingleton } from "./Output";
+import { webContainerSingleton, boot } from "./Output";
 import "@xterm/xterm/css/xterm.css";
 
 export default function Terminal({ initialCommand, terminalId, isActive }) {
@@ -93,14 +93,12 @@ export default function Terminal({ initialCommand, terminalId, isActive }) {
   }, []);
 
   const startShell = useCallback(async (terminal) => {
-    if (!webContainerSingleton) {
-      const checkInterval = setInterval(() => {
-        if (webContainerSingleton && terminalRef.current) {
-          clearInterval(checkInterval);
-          startShell(terminalRef.current);
-        }
-      }, 100);
-      setTimeout(() => clearInterval(checkInterval), 10000);
+    // Ensure a webcontainer instance is available (avoid polling loops)
+    let wc = webContainerSingleton;
+    try {
+      if (!wc) wc = await boot();
+    } catch (e) {
+      console.error("Error booting webcontainer:", e);
       return;
     }
 
@@ -120,24 +118,12 @@ export default function Terminal({ initialCommand, terminalId, isActive }) {
     };
 
     try {
+      // If terminal dims aren't ready, wait briefly but avoid long blocking loops
       if (terminal.rows === 0 || terminal.cols === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        if (terminal.rows === 0 || terminal.cols === 0) {
-          console.warn("Terminal not ready, using default dimensions");
-          const shellProcess = await webContainerSingleton.spawn("jsh", {
-            terminal: {
-              cols: 80,
-              rows: 24,
-            },
-          });
-          shellProcessRef.current = shellProcess;
-          const input = setupShellIO(shellProcess, terminal);
-          runInitialCommand(input);
-          return;
-        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
 
-      const shellProcess = await webContainerSingleton.spawn("jsh", {
+      const shellProcess = await wc.spawn("jsh", {
         terminal: {
           cols: terminal.cols || 80,
           rows: terminal.rows || 24,
@@ -175,23 +161,25 @@ export default function Terminal({ initialCommand, terminalId, isActive }) {
 
     const initialize = async () => {
       startTerminal();
+      try {
+        // Ensure webcontainer is booted
+        await boot();
+      } catch (e) {
+        console.error("Error booting webcontainer for terminal:", e);
+        return;
+      }
 
-      const waitForReady = async () => {
-        let attempts = 0;
-        while (attempts < 50) {
-          if (webContainerSingleton && terminalRef.current && isMounted) {
-            await new Promise((resolve) => setTimeout(resolve, 300));
-            if (terminalRef.current && isMounted) {
-              await startShell(terminalRef.current);
-              break;
-            }
-          }
-          await new Promise((resolve) => setTimeout(resolve, 100));
-          attempts++;
-        }
-      };
-
-      await waitForReady();
+      // Wait briefly for the terminal to be attached, but avoid long loops
+      let attempts = 0;
+      while (!terminalRef.current && attempts < 20 && isMounted) {
+        // short wait
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise((r) => setTimeout(r, 50));
+        attempts++;
+      }
+      if (terminalRef.current && isMounted) {
+        await startShell(terminalRef.current);
+      }
     };
 
     initialize();

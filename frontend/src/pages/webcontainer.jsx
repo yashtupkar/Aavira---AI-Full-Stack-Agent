@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { WebContainer } from "@webcontainer/api";
+import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import Editor from "@monaco-editor/react";
 import Terminal from "./Terminal";
 import { boot } from "./Output";
@@ -45,6 +44,7 @@ import {
 import { FaJsSquare } from "react-icons/fa";
 import { RiTailwindCssFill } from "react-icons/ri";
 import { SiMarkdown, SiTypescript, SiYaml } from "react-icons/si";
+import VisualEditPanel from "../components/VisualEditPanel";
 
 const initialFiles = {
   ...baseFiles,
@@ -283,9 +283,12 @@ export default function WebContainerPlayground({
 
   useEffect(() => {
     // WebContainers require Cross-Origin Isolation.
-    // If not isolated, reload the page to ensure headers are applied by the server.
+    // If not isolated, don't force a reload (may cause infinite loops).
+    // Instead warn and let the developer fix server COOP/COEP headers.
     if (!window.crossOriginIsolated) {
-      window.location.reload();
+      console.warn(
+        "Cross-origin isolation not enabled. Ensure the server sets COOP/COEP headers to use WebContainers.",
+      );
     }
   }, []);
 
@@ -303,30 +306,58 @@ export default function WebContainerPlayground({
   const [previewZoom, setPreviewZoom] = useState(1);
   const [isDeviceMenuOpen, setIsDeviceMenuOpen] = useState(false);
   const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
-  const [visualEditEnabled, setVisualEditEnabled] = useState(false);
-  const [visualHoverRect, setVisualHoverRect] = useState(null);
-  const [visualSelectedRect, setVisualSelectedRect] = useState(null);
-  const [visualSelectedMeta, setVisualSelectedMeta] = useState(null);
-  const [visualTextValue, setVisualTextValue] = useState("");
-  const [visualFontSizeValue, setVisualFontSizeValue] = useState("");
-  const [visualFontWeightValue, setVisualFontWeightValue] = useState("");
-  const [visualLineHeightValue, setVisualLineHeightValue] = useState("");
-  const [visualTextAlignValue, setVisualTextAlignValue] = useState("");
-  const [visualColorValue, setVisualColorValue] = useState("");
-  const [visualBackgroundValue, setVisualBackgroundValue] = useState("");
-  const [visualWidthValue, setVisualWidthValue] = useState("");
-  const [visualHeightValue, setVisualHeightValue] = useState("");
-  const [visualBorderRadiusValue, setVisualBorderRadiusValue] = useState("");
-  const [visualBorderWidthValue, setVisualBorderWidthValue] = useState("");
-  const [visualBorderColorValue, setVisualBorderColorValue] = useState("");
-  const [visualPaddingTopValue, setVisualPaddingTopValue] = useState("");
-  const [visualPaddingRightValue, setVisualPaddingRightValue] = useState("");
-  const [visualPaddingBottomValue, setVisualPaddingBottomValue] = useState("");
-  const [visualPaddingLeftValue, setVisualPaddingLeftValue] = useState("");
-  const [visualMarginTopValue, setVisualMarginTopValue] = useState("");
-  const [visualMarginRightValue, setVisualMarginRightValue] = useState("");
-  const [visualMarginBottomValue, setVisualMarginBottomValue] = useState("");
-  const [visualMarginLeftValue, setVisualMarginLeftValue] = useState("");
+
+  const initialVisualState = {
+    visualEditEnabled: false,
+    visualHoverRect: null,
+    visualHoverMeta: null,
+    visualSelectedRect: null,
+    visualSelectedMeta: null,
+    visualTextValue: "",
+    visualFontSizeValue: "",
+    visualFontWeightValue: "",
+    visualLineHeightValue: "",
+    visualTextAlignValue: "",
+    visualColorValue: "",
+    visualBackgroundValue: "",
+    visualWidthValue: "",
+    visualHeightValue: "",
+    visualBorderRadiusValue: "",
+    visualBorderWidthValue: "",
+    visualBorderColorValue: "",
+    visualPaddingTopValue: "",
+    visualPaddingRightValue: "",
+    visualPaddingBottomValue: "",
+    visualPaddingLeftValue: "",
+    visualMarginTopValue: "",
+    visualMarginRightValue: "",
+    visualMarginBottomValue: "",
+    visualMarginLeftValue: "",
+  };
+
+  function visualReducer(state, action) {
+    switch (action.type) {
+      case "set":
+        return { ...state, [action.key]: action.value };
+      case "setMany":
+        return { ...state, ...(action.payload || {}) };
+      case "resetSelection":
+        return {
+          ...state,
+          visualHoverRect: null,
+          visualHoverMeta: null,
+          visualSelectedRect: null,
+          visualSelectedMeta: null,
+        };
+      default:
+        return state;
+    }
+  }
+
+  const [visualState, dispatchVisual] = React.useReducer(
+    visualReducer,
+    initialVisualState,
+  );
   const [popupPosition, setPopupPosition] = useState(null);
   const [isPopupDragging, setIsPopupDragging] = useState(false);
   const iframeRef = useRef(null);
@@ -334,6 +365,10 @@ export default function WebContainerPlayground({
   const previewContainerRef = useRef(null);
   const popupRef = useRef(null);
   const popupDragOffset = useRef({ x: 0, y: 0 });
+  const wcRef = useRef(null);
+  const serverReadyHandlerRef = useRef(null);
+  const writeTimeoutRef = useRef(null);
+  const WRITE_DEBOUNCE_MS = 500;
   const deviceMenuRef = useRef(null);
   const deviceButtonRef = useRef(null);
   const hasInitialized = useRef(false);
@@ -441,7 +476,7 @@ export default function WebContainerPlayground({
         try {
           const rawIndex = await instance.fs.readFile(indexPath, "utf-8");
           if (!rawIndex.includes("__DEVPLEX_VISUAL_EDIT__")) {
-            const bridgeScript = `<script>(function(){if(window.__DEVPLEX_VISUAL_EDIT__){return;}var state={enabled:false,selected:null,hoverEl:null};window.__DEVPLEX_VISUAL_EDIT__=state;var send=function(type,payload){if(window.parent){window.parent.postMessage({type:type,payload:payload},"*");}};var isTextEditable=function(el){if(!el){return false;}var tag=el.tagName;var allowTags={P:true,SPAN:true,H1:true,H2:true,H3:true,H4:true,H5:true,H6:true,BUTTON:true,LABEL:true,LI:true,TD:true,TH:true,A:true,SMALL:true,EM:true,STRONG:true};return !!allowTags[tag];};var extract=function(el){if(!el){return null;}var rect=el.getBoundingClientRect();var styles=window.getComputedStyle(el);return{tag:el.tagName,text:el.textContent||"",textEditable:isTextEditable(el),rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},styles:{fontSize:styles.fontSize,fontWeight:styles.fontWeight,color:styles.color,backgroundColor:styles.backgroundColor,lineHeight:styles.lineHeight,textAlign:styles.textAlign,width:styles.width,height:styles.height,borderRadius:styles.borderRadius,borderWidth:styles.borderWidth,borderColor:styles.borderColor,paddingTop:styles.paddingTop,paddingRight:styles.paddingRight,paddingBottom:styles.paddingBottom,paddingLeft:styles.paddingLeft,marginTop:styles.marginTop,marginRight:styles.marginRight,marginBottom:styles.marginBottom,marginLeft:styles.marginLeft}};};var rafId=0;var handleMove=function(e){if(!state.enabled){return;}if(rafId){return;}rafId=requestAnimationFrame(function(){rafId=0;var el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el===document.body||el===document.documentElement){return;}state.hoverEl=el;send("devplex:visual/hover",extract(el));});};var handleClick=function(e){if(!state.enabled){return;}var el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el===document.body||el===document.documentElement){return;}e.preventDefault();e.stopPropagation();state.selected=el;send("devplex:visual/select",extract(el));};var enable=function(){if(state.enabled){return;}state.enabled=true;document.addEventListener("mousemove",handleMove,true);document.addEventListener("click",handleClick,true);};var disable=function(){state.enabled=false;document.removeEventListener("mousemove",handleMove,true);document.removeEventListener("click",handleClick,true);};var updateSelected=function(payload){if(!state.selected){return;}if(payload.text!==undefined){state.selected.textContent=payload.text;}if(payload.style&&typeof payload.style==="object"){Object.keys(payload.style).forEach(function(key){state.selected.style[key]=payload.style[key];});}send("devplex:visual/select",extract(state.selected));};var onMessage=function(event){var data=event&&event.data;if(!data||typeof data!=="object"){return;}if(data.type==="devplex:visual/enable"){enable();return;}if(data.type==="devplex:visual/disable"){disable();return;}if(data.type==="devplex:visual/update"){updateSelected(data.payload||{});return;}if(data.type==="devplex:visual/ping"){send("devplex:visual/pong",{ready:true});}};window.addEventListener("message",onMessage);})();</script>`;
+            const bridgeScript = `<script>(function(){if(window.__DEVPLEX_VISUAL_EDIT__){return;}var state={enabled:false,selected:null,hoverEl:null};window.__DEVPLEX_VISUAL_EDIT__=state;var send=function(type,payload){if(window.parent){window.parent.postMessage({type:type,payload:payload},"*");}};var isTextEditable=function(el){if(!el){return false;}var tag=el.tagName;var allowTags={P:true,SPAN:true,H1:true,H2:true,H3:true,H4:true,H5:true,H6:true,BUTTON:true,LABEL:true,LI:true,TD:true,TH:true,A:true,SMALL:true,EM:true,STRONG:true};return !!allowTags[tag];};var extract=function(el){if(!el){return null;}var rect=el.getBoundingClientRect();var styles=window.getComputedStyle(el);return{tag:el.tagName,text:el.textContent||"",textEditable:isTextEditable(el),rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},styles:{fontSize:styles.fontSize,fontWeight:styles.fontWeight,color:styles.color,backgroundColor:styles.backgroundColor,lineHeight:styles.lineHeight,textAlign:styles.textAlign,width:styles.width,height:styles.height,borderRadius:styles.borderRadius,borderWidth:styles.borderWidth,borderColor:styles.borderColor,paddingTop:styles.paddingTop,paddingRight:styles.paddingRight,paddingBottom:styles.paddingBottom,paddingLeft:styles.paddingLeft,marginTop:styles.marginTop,marginRight:styles.marginRight,marginBottom:styles.marginBottom,marginLeft:styles.marginLeft}};};var rafId=0;var handleMove=function(e){if(!state.enabled){return;}if(rafId){return;}rafId=requestAnimationFrame(function(){rafId=0;var el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el===document.body||el===document.documentElement){return;}state.hoverEl=el;send("devplex:visual/hover",extract(el));});};var handleClick=function(e){if(!state.enabled){return;}var el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el===document.body||el===document.documentElement){return;}e.preventDefault();e.stopPropagation();state.selected=el;send("devplex:visual/select",extract(el));};var handleScroll=function(e){if(!state.enabled){return;}if(state.selected){try{send("devplex:visual/select",extract(state.selected));}catch(e){}}};var enable=function(){if(state.enabled){return;}state.enabled=true;document.addEventListener("mousemove",handleMove,true);document.addEventListener("click",handleClick,true);document.addEventListener("scroll",handleScroll,true);};var disable=function(){state.enabled=false;document.removeEventListener("mousemove",handleMove,true);document.removeEventListener("click",handleClick,true);document.removeEventListener("scroll",handleScroll,true);};var updateSelected=function(payload){if(!state.selected){return;}if(payload.text!==undefined){state.selected.textContent=payload.text;}if(payload.style&&typeof payload.style==="object"){Object.keys(payload.style).forEach(function(key){state.selected.style[key]=payload.style[key];});}send("devplex:visual/select",extract(state.selected));};var onMessage=function(event){var data=event&&event.data;if(!data||typeof data!=="object"){return;}if(data.type==="devplex:visual/enable"){enable();return;}if(data.type==="devplex:visual/disable"){disable();return;}if(data.type==="devplex:visual/update"){updateSelected(data.payload||{});return;}if(data.type==="devplex:visual/ping"){send("devplex:visual/pong",{ready:true});return;}if(data.type==="devplex:visual/request-selection"){try{if(state.selected){send("devplex:visual/select",extract(state.selected));}else{send("devplex:visual/select",null);}}catch(e){}return;}};window.addEventListener("message",onMessage);})();</script>`;
             const nextIndex = rawIndex.includes("</body>")
               ? rawIndex.replace("</body>", `${bridgeScript}</body>`)
               : `${rawIndex}${bridgeScript}`;
@@ -457,10 +492,11 @@ export default function WebContainerPlayground({
           }
         } catch {}
         setWc(instance);
+        wcRef.current = instance;
 
         await refreshExplorer(instance);
 
-        instance.on("server-ready", (port, url) => {
+        const handler = (port, url) => {
           console.log("Server ready at:", url);
           setServerUrl(url);
           setIsBooting(false);
@@ -468,7 +504,11 @@ export default function WebContainerPlayground({
           if (workspaceNav?.setActiveTab) {
             workspaceNav.setActiveTab("preview");
           }
-        });
+        };
+        serverReadyHandlerRef.current = handler;
+        if (typeof instance.on === "function") {
+          instance.on("server-ready", handler);
+        }
       } catch (error) {
         console.error("Init error:", error);
         setIsBooting(false);
@@ -476,6 +516,34 @@ export default function WebContainerPlayground({
     };
 
     init();
+    return () => {
+      try {
+        if (wcRef.current && serverReadyHandlerRef.current && typeof wcRef.current.off === "function") {
+          wcRef.current.off("server-ready", serverReadyHandlerRef.current);
+        }
+      } catch (e) {
+        // ignore
+      }
+      if (writeTimeoutRef.current) {
+        clearTimeout(writeTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    // Cleanup: remove server-ready handler and clear pending write timeouts
+    return () => {
+      try {
+        if (wcRef.current && serverReadyHandlerRef.current && typeof wcRef.current.off === "function") {
+          wcRef.current.off("server-ready", serverReadyHandlerRef.current);
+        }
+      } catch (e) {
+        // ignore cleanup errors
+      }
+      if (writeTimeoutRef.current) {
+        clearTimeout(writeTimeoutRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -605,10 +673,18 @@ export default function WebContainerPlayground({
       },
     }));
 
+    // Debounce writes to avoid high I/O on every keystroke
     try {
-      await wc.fs.writeFile(selectedFile, value);
+      if (writeTimeoutRef.current) clearTimeout(writeTimeoutRef.current);
+      writeTimeoutRef.current = setTimeout(async () => {
+        try {
+          await wc.fs.writeFile(selectedFile, value);
+        } catch (error) {
+          console.error(`Error writing file: ${error?.message}`);
+        }
+      }, WRITE_DEBOUNCE_MS);
     } catch (error) {
-      console.error(`Error writing file: ${error.message}`);
+      console.error(`Error scheduling file write: ${error?.message}`);
     }
   };
 
@@ -738,11 +814,24 @@ export default function WebContainerPlayground({
     }
   }, [previewUrl, serverUrl]);
 
-  const postPreviewMessage = useCallback((type, payload) => {
-    const frame = iframeRef.current;
-    if (!frame || !frame.contentWindow) return;
-    frame.contentWindow.postMessage({ type, payload }, "*");
-  }, []);
+  const postPreviewMessage = useCallback(
+    (type, payload) => {
+      const frame = iframeRef.current;
+      if (!frame || !frame.contentWindow) return;
+      const origin = getPreviewOrigin() || "*";
+      try {
+        frame.contentWindow.postMessage({ type, payload }, origin);
+      } catch (err) {
+        // fallback to wildcard if posting with origin fails
+        try {
+          frame.contentWindow.postMessage({ type, payload }, "*");
+        } catch (e) {
+          console.error("postMessage failed:", e);
+        }
+      }
+    },
+    [getPreviewOrigin],
+  );
 
   const normalizeLengthValue = useCallback((raw) => {
     if (raw === undefined || raw === null) return "";
@@ -773,7 +862,7 @@ export default function WebContainerPlayground({
 
   const applyStyleValue = useCallback(
     (key, rawValue, options = {}) => {
-      if (!visualSelectedRect) return;
+      if (!visualState.visualSelectedRect) return;
       const { unitType = "length" } = options;
       let value = "";
       if (unitType === "lineHeight") {
@@ -788,118 +877,119 @@ export default function WebContainerPlayground({
         style: { [key]: value },
       });
     },
-    [
-      normalizeLengthValue,
-      normalizeLineHeightValue,
-      postPreviewMessage,
-      visualSelectedRect,
-    ],
+    [normalizeLengthValue, normalizeLineHeightValue, postPreviewMessage, visualState.visualSelectedRect],
   );
 
   const handleVisualTextApply = useCallback(() => {
-    if (!visualSelectedRect) return;
-    postPreviewMessage("devplex:visual/update", { text: visualTextValue });
-  }, [postPreviewMessage, visualSelectedRect, visualTextValue]);
+    if (!visualState.visualSelectedRect) return;
+    postPreviewMessage("devplex:visual/update", {
+      text: visualState.visualTextValue,
+    });
+  }, [postPreviewMessage, visualState.visualSelectedRect, visualState.visualTextValue]);
 
   const handleVisualFontSizeApply = useCallback(() => {
-    applyStyleValue("fontSize", visualFontSizeValue, { unitType: "length" });
-  }, [applyStyleValue, visualFontSizeValue]);
+    applyStyleValue("fontSize", visualState.visualFontSizeValue, {
+      unitType: "length",
+    });
+  }, [applyStyleValue, visualState.visualFontSizeValue]);
 
   const handleVisualFontWeightApply = useCallback(() => {
-    applyStyleValue("fontWeight", visualFontWeightValue, { unitType: "raw" });
-  }, [applyStyleValue, visualFontWeightValue]);
+    applyStyleValue("fontWeight", visualState.visualFontWeightValue, {
+      unitType: "raw",
+    });
+  }, [applyStyleValue, visualState.visualFontWeightValue]);
 
   const handleVisualLineHeightApply = useCallback(() => {
-    applyStyleValue("lineHeight", visualLineHeightValue, {
+    applyStyleValue("lineHeight", visualState.visualLineHeightValue, {
       unitType: "lineHeight",
     });
-  }, [applyStyleValue, visualLineHeightValue]);
+  }, [applyStyleValue, visualState.visualLineHeightValue]);
 
   const handleVisualTextAlignApply = useCallback(() => {
-    applyStyleValue("textAlign", visualTextAlignValue, { unitType: "raw" });
-  }, [applyStyleValue, visualTextAlignValue]);
+    applyStyleValue("textAlign", visualState.visualTextAlignValue, {
+      unitType: "raw",
+    });
+  }, [applyStyleValue, visualState.visualTextAlignValue]);
 
   const handleVisualColorApply = useCallback(() => {
-    applyStyleValue("color", visualColorValue, { unitType: "raw" });
-  }, [applyStyleValue, visualColorValue]);
+    applyStyleValue("color", visualState.visualColorValue, { unitType: "raw" });
+  }, [applyStyleValue, visualState.visualColorValue]);
 
   const handleVisualBackgroundApply = useCallback(() => {
-    applyStyleValue("backgroundColor", visualBackgroundValue, {
+    applyStyleValue("backgroundColor", visualState.visualBackgroundValue, {
       unitType: "raw",
     });
-  }, [applyStyleValue, visualBackgroundValue]);
+  }, [applyStyleValue, visualState.visualBackgroundValue]);
 
   const handleVisualWidthApply = useCallback(() => {
-    applyStyleValue("width", visualWidthValue, { unitType: "length" });
-  }, [applyStyleValue, visualWidthValue]);
+    applyStyleValue("width", visualState.visualWidthValue, { unitType: "length" });
+  }, [applyStyleValue, visualState.visualWidthValue]);
 
   const handleVisualHeightApply = useCallback(() => {
-    applyStyleValue("height", visualHeightValue, { unitType: "length" });
-  }, [applyStyleValue, visualHeightValue]);
+    applyStyleValue("height", visualState.visualHeightValue, { unitType: "length" });
+  }, [applyStyleValue, visualState.visualHeightValue]);
 
   const handleVisualBorderRadiusApply = useCallback(() => {
-    applyStyleValue("borderRadius", visualBorderRadiusValue, {
+    applyStyleValue("borderRadius", visualState.visualBorderRadiusValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualBorderRadiusValue]);
+  }, [applyStyleValue, visualState.visualBorderRadiusValue]);
 
   const handleVisualBorderWidthApply = useCallback(() => {
-    applyStyleValue("borderWidth", visualBorderWidthValue, {
+    applyStyleValue("borderWidth", visualState.visualBorderWidthValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualBorderWidthValue]);
+  }, [applyStyleValue, visualState.visualBorderWidthValue]);
 
   const handleVisualBorderColorApply = useCallback(() => {
-    applyStyleValue("borderColor", visualBorderColorValue, {
+    applyStyleValue("borderColor", visualState.visualBorderColorValue, {
       unitType: "raw",
     });
-  }, [applyStyleValue, visualBorderColorValue]);
+  }, [applyStyleValue, visualState.visualBorderColorValue]);
 
   const handleVisualPaddingTopApply = useCallback(() => {
-    applyStyleValue("paddingTop", visualPaddingTopValue, {
+    applyStyleValue("paddingTop", visualState.visualPaddingTopValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualPaddingTopValue]);
+  }, [applyStyleValue, visualState.visualPaddingTopValue]);
 
   const handleVisualPaddingRightApply = useCallback(() => {
-    applyStyleValue("paddingRight", visualPaddingRightValue, {
+    applyStyleValue("paddingRight", visualState.visualPaddingRightValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualPaddingRightValue]);
+  }, [applyStyleValue, visualState.visualPaddingRightValue]);
 
   const handleVisualPaddingBottomApply = useCallback(() => {
-    applyStyleValue("paddingBottom", visualPaddingBottomValue, {
+    applyStyleValue("paddingBottom", visualState.visualPaddingBottomValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualPaddingBottomValue]);
+  }, [applyStyleValue, visualState.visualPaddingBottomValue]);
 
   const handleVisualPaddingLeftApply = useCallback(() => {
-    applyStyleValue("paddingLeft", visualPaddingLeftValue, {
+    applyStyleValue("paddingLeft", visualState.visualPaddingLeftValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualPaddingLeftValue]);
+  }, [applyStyleValue, visualState.visualPaddingLeftValue]);
 
   const handleVisualMarginTopApply = useCallback(() => {
-    applyStyleValue("marginTop", visualMarginTopValue, { unitType: "length" });
-  }, [applyStyleValue, visualMarginTopValue]);
+    applyStyleValue("marginTop", visualState.visualMarginTopValue, { unitType: "length" });
+  }, [applyStyleValue, visualState.visualMarginTopValue]);
 
   const handleVisualMarginRightApply = useCallback(() => {
-    applyStyleValue("marginRight", visualMarginRightValue, {
+    applyStyleValue("marginRight", visualState.visualMarginRightValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualMarginRightValue]);
+  }, [applyStyleValue, visualState.visualMarginRightValue]);
 
   const handleVisualMarginBottomApply = useCallback(() => {
-    applyStyleValue("marginBottom", visualMarginBottomValue, {
+    applyStyleValue("marginBottom", visualState.visualMarginBottomValue, {
       unitType: "length",
     });
-  }, [applyStyleValue, visualMarginBottomValue]);
+  }, [applyStyleValue, visualState.visualMarginBottomValue]);
 
   const handleVisualMarginLeftApply = useCallback(() => {
-    applyStyleValue("marginLeft", visualMarginLeftValue, {
-      unitType: "length",
-    });
-  }, [applyStyleValue, visualMarginLeftValue]);
+    applyStyleValue("marginLeft", visualState.visualMarginLeftValue, { unitType: "length" });
+  }, [applyStyleValue, visualState.visualMarginLeftValue]);
 
   useEffect(() => {
     const handler = (event) => {
@@ -908,91 +998,80 @@ export default function WebContainerPlayground({
       const data = event.data;
       if (!data || typeof data !== "object") return;
       if (data.type === "devplex:visual/hover") {
-        setVisualHoverRect(data.payload?.rect || null);
+        dispatchVisual({
+          type: "setMany",
+          payload: {
+            visualHoverRect: data.payload?.rect || null,
+            visualHoverMeta: data.payload || null,
+          },
+        });
         return;
       }
       if (data.type === "devplex:visual/select") {
         const payload = data.payload || null;
-        setVisualSelectedRect(payload?.rect || null);
-        setVisualSelectedMeta(payload || null);
-        if (payload?.text !== undefined) {
-          setVisualTextValue(payload.text);
-        }
-        if (payload?.styles?.fontSize) {
-          setVisualFontSizeValue(extractNumberValue(payload.styles.fontSize));
-        }
-        if (payload?.styles?.fontWeight) {
-          setVisualFontWeightValue(String(payload.styles.fontWeight));
-        }
-        if (payload?.styles?.lineHeight) {
-          setVisualLineHeightValue(String(payload.styles.lineHeight));
-        }
-        if (payload?.styles?.textAlign) {
-          setVisualTextAlignValue(String(payload.styles.textAlign));
-        }
-        if (payload?.styles?.color) {
-          setVisualColorValue(String(payload.styles.color));
-        }
-        if (payload?.styles?.backgroundColor) {
-          setVisualBackgroundValue(String(payload.styles.backgroundColor));
-        }
-        if (payload?.styles?.width) {
-          setVisualWidthValue(extractNumberValue(payload.styles.width));
-        }
-        if (payload?.styles?.height) {
-          setVisualHeightValue(extractNumberValue(payload.styles.height));
-        }
-        if (payload?.styles?.borderRadius) {
-          setVisualBorderRadiusValue(
-            extractNumberValue(payload.styles.borderRadius),
-          );
-        }
-        if (payload?.styles?.borderWidth) {
-          setVisualBorderWidthValue(
-            extractNumberValue(payload.styles.borderWidth),
-          );
-        }
-        if (payload?.styles?.borderColor) {
-          setVisualBorderColorValue(String(payload.styles.borderColor));
-        }
-        if (payload?.styles?.paddingTop) {
-          setVisualPaddingTopValue(
-            extractNumberValue(payload.styles.paddingTop),
-          );
-        }
-        if (payload?.styles?.paddingRight) {
-          setVisualPaddingRightValue(
-            extractNumberValue(payload.styles.paddingRight),
-          );
-        }
-        if (payload?.styles?.paddingBottom) {
-          setVisualPaddingBottomValue(
-            extractNumberValue(payload.styles.paddingBottom),
-          );
-        }
-        if (payload?.styles?.paddingLeft) {
-          setVisualPaddingLeftValue(
-            extractNumberValue(payload.styles.paddingLeft),
-          );
-        }
-        if (payload?.styles?.marginTop) {
-          setVisualMarginTopValue(extractNumberValue(payload.styles.marginTop));
-        }
-        if (payload?.styles?.marginRight) {
-          setVisualMarginRightValue(
-            extractNumberValue(payload.styles.marginRight),
-          );
-        }
-        if (payload?.styles?.marginBottom) {
-          setVisualMarginBottomValue(
-            extractNumberValue(payload.styles.marginBottom),
-          );
-        }
-        if (payload?.styles?.marginLeft) {
-          setVisualMarginLeftValue(
-            extractNumberValue(payload.styles.marginLeft),
-          );
-        }
+        const next = {
+          visualSelectedRect: payload?.rect || null,
+          visualSelectedMeta: payload || null,
+          visualTextValue: payload?.text ?? "",
+          visualFontSizeValue: payload?.styles?.fontSize
+            ? extractNumberValue(payload.styles.fontSize)
+            : "",
+          visualFontWeightValue: payload?.styles?.fontWeight
+            ? String(payload.styles.fontWeight)
+            : "",
+          visualLineHeightValue: payload?.styles?.lineHeight
+            ? String(payload.styles.lineHeight)
+            : "",
+          visualTextAlignValue: payload?.styles?.textAlign
+            ? String(payload.styles.textAlign)
+            : "",
+          visualColorValue: payload?.styles?.color
+            ? String(payload.styles.color)
+            : "",
+          visualBackgroundValue: payload?.styles?.backgroundColor
+            ? String(payload.styles.backgroundColor)
+            : "",
+          visualWidthValue: payload?.styles?.width
+            ? extractNumberValue(payload.styles.width)
+            : "",
+          visualHeightValue: payload?.styles?.height
+            ? extractNumberValue(payload.styles.height)
+            : "",
+          visualBorderRadiusValue: payload?.styles?.borderRadius
+            ? extractNumberValue(payload.styles.borderRadius)
+            : "",
+          visualBorderWidthValue: payload?.styles?.borderWidth
+            ? extractNumberValue(payload.styles.borderWidth)
+            : "",
+          visualBorderColorValue: payload?.styles?.borderColor
+            ? String(payload.styles.borderColor)
+            : "",
+          visualPaddingTopValue: payload?.styles?.paddingTop
+            ? extractNumberValue(payload.styles.paddingTop)
+            : "",
+          visualPaddingRightValue: payload?.styles?.paddingRight
+            ? extractNumberValue(payload.styles.paddingRight)
+            : "",
+          visualPaddingBottomValue: payload?.styles?.paddingBottom
+            ? extractNumberValue(payload.styles.paddingBottom)
+            : "",
+          visualPaddingLeftValue: payload?.styles?.paddingLeft
+            ? extractNumberValue(payload.styles.paddingLeft)
+            : "",
+          visualMarginTopValue: payload?.styles?.marginTop
+            ? extractNumberValue(payload.styles.marginTop)
+            : "",
+          visualMarginRightValue: payload?.styles?.marginRight
+            ? extractNumberValue(payload.styles.marginRight)
+            : "",
+          visualMarginBottomValue: payload?.styles?.marginBottom
+            ? extractNumberValue(payload.styles.marginBottom)
+            : "",
+          visualMarginLeftValue: payload?.styles?.marginLeft
+            ? extractNumberValue(payload.styles.marginLeft)
+            : "",
+        };
+        dispatchVisual({ type: "setMany", payload: next });
       }
     };
     window.addEventListener("message", handler);
@@ -1000,21 +1079,27 @@ export default function WebContainerPlayground({
   }, [getPreviewOrigin]);
 
   useEffect(() => {
-    if (!visualEditEnabled) {
-      setVisualHoverRect(null);
-      setVisualSelectedRect(null);
-      setVisualSelectedMeta(null);
+    if (!visualState.visualEditEnabled) {
+      dispatchVisual({
+        type: "setMany",
+        payload: {
+          visualHoverRect: null,
+          visualHoverMeta: null,
+          visualSelectedRect: null,
+          visualSelectedMeta: null,
+        },
+      });
     }
     postPreviewMessage(
-      visualEditEnabled ? "devplex:visual/enable" : "devplex:visual/disable",
+      visualState.visualEditEnabled ? "devplex:visual/enable" : "devplex:visual/disable",
     );
-  }, [postPreviewMessage, visualEditEnabled]);
+  }, [postPreviewMessage, visualState.visualEditEnabled]);
 
   const handlePreviewLoad = useCallback(() => {
-    if (visualEditEnabled) {
+    if (visualState.visualEditEnabled) {
       postPreviewMessage("devplex:visual/enable");
     }
-  }, [postPreviewMessage, visualEditEnabled]);
+  }, [postPreviewMessage, visualState.visualEditEnabled]);
 
   const listFilesRecursive = useCallback(async (instance, base) => {
     const out = [];
@@ -1061,7 +1146,7 @@ export default function WebContainerPlayground({
     if (!wc) return;
     const intervalId = setInterval(() => {
       refreshExplorer(wc);
-    }, 1000);
+    }, 3000);
     return () => clearInterval(intervalId);
   }, [wc, refreshExplorer]);
 
@@ -1088,6 +1173,7 @@ export default function WebContainerPlayground({
     }
     return root;
   };
+  const tree = useMemo(() => buildTree(visiblePaths), [visiblePaths]);
   const renderTree = (node, base = "", depth = 0) => {
     if (!node || !node.children) return null;
     const values = Object.values(node.children);
@@ -1163,14 +1249,16 @@ export default function WebContainerPlayground({
   const popupHeight = 420;
   const popupPadding = 8;
   const computePopupPosition = useCallback(() => {
-    if (!visualSelectedRect) {
+    if (!visualState.visualSelectedRect) {
       return { top: 12, left: 12 };
     }
     const container = previewFrameWrapperRef.current;
     const containerWidth = container?.clientWidth ?? 0;
     const containerHeight = container?.clientHeight ?? 0;
-    let left = visualSelectedRect.x;
-    let top = visualSelectedRect.y + visualSelectedRect.height + 8;
+    // visualSelectedRect coordinates are reported relative to the page inside preview.
+    // Use them directly — the scaled preview wrapper will transform them to visual coordinates.
+    let left = visualState.visualSelectedRect.x;
+    let top = visualState.visualSelectedRect.y + visualState.visualSelectedRect.height + 8;
     if (containerWidth) {
       left = Math.min(
         Math.max(left, popupPadding),
@@ -1184,15 +1272,19 @@ export default function WebContainerPlayground({
       );
     }
     return { top, left };
-  }, [visualSelectedRect]);
+  }, [visualState.visualSelectedRect, previewZoom]);
   useEffect(() => {
-    if (!visualSelectedRect) {
+    if (!visualState.visualSelectedRect) {
       setPopupPosition(null);
       setIsPopupDragging(false);
       return;
     }
-    setPopupPosition(computePopupPosition());
-  }, [computePopupPosition, visualSelectedRect]);
+    // Only recalculate position if it hasn't been manually dragged
+    setPopupPosition((prev) => {
+      if (prev) return prev; // Keep dragged position
+      return computePopupPosition();
+    });
+  }, [computePopupPosition, visualState.visualSelectedRect]);
   useEffect(() => {
     if (!isPopupDragging) return;
     const handleMove = (event) => {
@@ -1201,8 +1293,9 @@ export default function WebContainerPlayground({
       const rect = container.getBoundingClientRect();
       const containerWidth = rect.width;
       const containerHeight = rect.height;
-      let left = event.clientX - rect.left - popupDragOffset.current.x;
-      let top = event.clientY - rect.top - popupDragOffset.current.y;
+      const scale = previewZoom || 1;
+      let left = (event.clientX - rect.left - popupDragOffset.current.x) / scale;
+      let top = (event.clientY - rect.top - popupDragOffset.current.y) / scale;
       if (containerWidth) {
         left = Math.min(
           Math.max(left, popupPadding),
@@ -1226,12 +1319,12 @@ export default function WebContainerPlayground({
       window.removeEventListener("mousemove", handleMove);
       window.removeEventListener("mouseup", handleUp);
     };
-  }, [isPopupDragging, popupHeight, popupPadding, popupWidth]);
+  }, [isPopupDragging, popupHeight, popupPadding, popupWidth, previewZoom]);
   const popupStyle = {
     top: popupPosition?.top ?? 12,
     left: popupPosition?.left ?? 12,
   };
-  const showTextControls = Boolean(visualSelectedMeta?.textEditable);
+  const showTextControls = Boolean(visualState.visualSelectedMeta?.textEditable);
   const handleZoomOut = () => {
     const currentIndex = previewZoomLevels.indexOf(previewZoom);
     if (currentIndex <= 0) return;
@@ -1262,11 +1355,12 @@ export default function WebContainerPlayground({
     setIsPopupDragging(true);
     setPopupPosition((prev) => {
       if (prev) return prev;
-      const left = popupRect.left - containerRect.left;
-      const top = popupRect.top - containerRect.top;
+      const scale = previewZoom || 1;
+      const left = (popupRect.left - containerRect.left) / scale;
+      const top = (popupRect.top - containerRect.top) / scale;
       return { left, top };
     });
-  }, []);
+  }, [previewZoom]);
 
   const rawPlan =
     userDetails?.subscription?.plan ||
@@ -1322,8 +1416,8 @@ export default function WebContainerPlayground({
                 Refresh
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto scrollbar-custom">
-              {renderTree(buildTree(visiblePaths))}
+              <div className="flex-1 overflow-y-auto scrollbar-custom">
+              {renderTree(tree)}
             </div>
           </div>
           <div
@@ -1472,9 +1566,15 @@ export default function WebContainerPlayground({
                       </button>
                     </div>
                     <button
-                      onClick={() => setVisualEditEnabled((prev) => !prev)}
+                      onClick={() =>
+                        dispatchVisual({
+                          type: "set",
+                          key: "visualEditEnabled",
+                          value: !visualState.visualEditEnabled,
+                        })
+                      }
                       className={`px-3 py-1 flex items-center gap-1 rounded-full text-xs transition-colors ${
-                        visualEditEnabled
+                        visualState.visualEditEnabled
                           ? "bg-blue-600/20 text-blue-300 border border-blue-500/50"
                           : "bg-zinc-700 text-zinc-300 hover:text-white"
                       }`}
@@ -1555,318 +1655,119 @@ export default function WebContainerPlayground({
                             title="Preview"
                             onLoad={handlePreviewLoad}
                           />
-                        {visualEditEnabled && (
-                          <div className="absolute inset-0 pointer-events-none">
-                            {visualHoverRect && (
-                              <div
-                                className="absolute border border-dashed border-blue-400/70 bg-blue-400/10"
-                                style={{
-                                  left: visualHoverRect.x,
-                                  top: visualHoverRect.y,
-                                  width: visualHoverRect.width,
-                                  height: visualHoverRect.height,
-                                }}
-                              />
-                            )}
-                            {visualSelectedRect && (
-                              <div
-                                className="absolute border-2 border-emerald-400/80 bg-emerald-400/10"
-                                style={{
-                                  left: visualSelectedRect.x,
-                                  top: visualSelectedRect.y,
-                                  width: visualSelectedRect.width,
-                                  height: visualSelectedRect.height,
-                                }}
-                              >
-                                <span className="absolute -top-5 left-0 lowercase px-3 rounded text-xs bg-emerald-500">
-                                  {visualSelectedMeta.tag}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                        {/* Visual Edit Controls Popup */}
-                        {visualEditEnabled && visualSelectedMeta && (
-                          <div
-                            ref={popupRef}
-                            className="absolute bg-zinc-900 text-zinc-100 border border-zinc-700 rounded-lg p-4 w-[320px] max-h-[40vh] scrollbar-custom overflow-y-auto pointer-events-auto"
-                            style={popupStyle}
-                          >
-                            <div
-                              onMouseDown={handlePopupMouseDown}
-                              className="flex items-center justify-between text-xs px-4 py-1 bg-zinc-700 rounded-lg lowercase font-semibold text-zinc-200 cursor-move select-none"
-                            >
-                              <span>{visualSelectedMeta.tag}</span>
-                              <span className="text-[10px] text-zinc-300">
-                                drag
-                              </span>
-                            </div>
-                            <div className="mt-3 space-y-3">
-                              {showTextControls && (
-                                <>
-                                  <div>
-                                    <label className="text-[11px] text-zinc-400">
-                                      Text
-                                    </label>
-                                    <input
-                                      value={visualTextValue}
-                                      onChange={(e) =>
-                                        setVisualTextValue(e.target.value)
-                                      }
-                                      onBlur={handleVisualTextApply}
-                                      className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                    />
-                                  </div>
-                                  <div className="grid grid-cols-2 gap-2">
-                                    <div>
-                                      <label className="text-[11px] text-zinc-400">
-                                        Font Size
-                                      </label>
-                                      <input
-                                        value={visualFontSizeValue}
-                                        onChange={(e) =>
-                                          setVisualFontSizeValue(e.target.value)
-                                        }
-                                        onBlur={handleVisualFontSizeApply}
-                                        className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                      />
-                                    </div>
-                                    <div>
-                                      <label className="text-[11px] text-zinc-400">
-                                        Font Weight
-                                      </label>
-                                      <input
-                                        value={visualFontWeightValue}
-                                        onChange={(e) =>
-                                          setVisualFontWeightValue(
-                                            e.target.value,
-                                          )
-                                        }
-                                        onBlur={handleVisualFontWeightApply}
-                                        className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                      />
-                                    </div>
-                                    <div>
-                                      <label className="text-[11px] text-zinc-400">
-                                        Line Height
-                                      </label>
-                                      <input
-                                        value={visualLineHeightValue}
-                                        onChange={(e) =>
-                                          setVisualLineHeightValue(
-                                            e.target.value,
-                                          )
-                                        }
-                                        onBlur={handleVisualLineHeightApply}
-                                        className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                      />
-                                    </div>
-                                    <div>
-                                      <label className="text-[11px] text-zinc-400">
-                                        Text Align
-                                      </label>
-                                      <select
-                                        value={visualTextAlignValue}
-                                        onChange={(e) => {
-                                          setVisualTextAlignValue(
-                                            e.target.value,
-                                          );
-                                          applyStyleValue(
-                                            "textAlign",
-                                            e.target.value,
-                                            { unitType: "raw" },
-                                          );
-                                        }}
-                                        className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                      >
-                                        <option value="">auto</option>
-                                        <option value="left">left</option>
-                                        <option value="center">center</option>
-                                        <option value="right">right</option>
-                                        <option value="justify">justify</option>
-                                      </select>
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <label className="text-[11px] text-zinc-400">
-                                      Text Color
-                                    </label>
-                                    <input
-                                      value={visualColorValue}
-                                      onChange={(e) =>
-                                        setVisualColorValue(e.target.value)
-                                      }
-                                      onBlur={handleVisualColorApply}
-                                      className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                    />
-                                  </div>
-                                </>
-                              )}
-                              <div>
-                                <label className="text-[11px] text-zinc-400">
-                                  Background
-                                </label>
-                                <input
-                                  value={visualBackgroundValue}
-                                  onChange={(e) =>
-                                    setVisualBackgroundValue(e.target.value)
-                                  }
-                                  onBlur={handleVisualBackgroundApply}
-                                  className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                />
-                              </div>
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <label className="text-[11px] text-zinc-400">
-                                    Width
-                                  </label>
-                                  <input
-                                    value={visualWidthValue}
-                                    onChange={(e) =>
-                                      setVisualWidthValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualWidthApply}
-                                    className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="text-[11px] text-zinc-400">
-                                    Height
-                                  </label>
-                                  <input
-                                    value={visualHeightValue}
-                                    onChange={(e) =>
-                                      setVisualHeightValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualHeightApply}
-                                    className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <label className="text-[11px] text-zinc-400">
-                                    Border Radius
-                                  </label>
-                                  <input
-                                    value={visualBorderRadiusValue}
-                                    onChange={(e) =>
-                                      setVisualBorderRadiusValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualBorderRadiusApply}
-                                    className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="text-[11px] text-zinc-400">
-                                    Border Width
-                                  </label>
-                                  <input
-                                    value={visualBorderWidthValue}
-                                    onChange={(e) =>
-                                      setVisualBorderWidthValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualBorderWidthApply}
-                                    className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                                <div className="col-span-2">
-                                  <label className="text-[11px] text-zinc-400">
-                                    Border Color
-                                  </label>
-                                  <input
-                                    value={visualBorderColorValue}
-                                    onChange={(e) =>
-                                      setVisualBorderColorValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualBorderColorApply}
-                                    className="mt-1 w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                              </div>
-                              <div>
-                                <div className="text-[11px] text-zinc-400">
-                                  Padding
-                                </div>
-                                <div className="mt-1 grid grid-cols-4 gap-2">
-                                  <input
-                                    value={visualPaddingTopValue}
-                                    onChange={(e) =>
-                                      setVisualPaddingTopValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualPaddingTopApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                  <input
-                                    value={visualPaddingRightValue}
-                                    onChange={(e) =>
-                                      setVisualPaddingRightValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualPaddingRightApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                  <input
-                                    value={visualPaddingBottomValue}
-                                    onChange={(e) =>
-                                      setVisualPaddingBottomValue(
-                                        e.target.value,
-                                      )
-                                    }
-                                    onBlur={handleVisualPaddingBottomApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                  <input
-                                    value={visualPaddingLeftValue}
-                                    onChange={(e) =>
-                                      setVisualPaddingLeftValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualPaddingLeftApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                              </div>
-                              <div>
-                                <div className="text-[11px] text-zinc-400">
-                                  Margin
-                                </div>
-                                <div className="mt-1 grid grid-cols-4 gap-2">
-                                  <input
-                                    value={visualMarginTopValue}
-                                    onChange={(e) =>
-                                      setVisualMarginTopValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualMarginTopApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                  <input
-                                    value={visualMarginRightValue}
-                                    onChange={(e) =>
-                                      setVisualMarginRightValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualMarginRightApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                  <input
-                                    value={visualMarginBottomValue}
-                                    onChange={(e) =>
-                                      setVisualMarginBottomValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualMarginBottomApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                  <input
-                                    value={visualMarginLeftValue}
-                                    onChange={(e) =>
-                                      setVisualMarginLeftValue(e.target.value)
-                                    }
-                                    onBlur={handleVisualMarginLeftApply}
-                                    className="w-full bg-zinc-800 text-zinc-100 text-xs rounded px-2 py-1 border border-zinc-700 outline-none"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
+                        <VisualEditPanel
+                          previewZoom={previewZoom}
+                          visualEditEnabled={visualState.visualEditEnabled}
+                          visualHoverRect={visualState.visualHoverRect}
+                          visualHoverMeta={visualState.visualHoverMeta}
+                          visualSelectedRect={visualState.visualSelectedRect}
+                          visualSelectedMeta={visualState.visualSelectedMeta}
+                          popupRef={popupRef}
+                          popupStyle={popupStyle}
+                          showTextControls={showTextControls}
+                          handlePopupMouseDown={handlePopupMouseDown}
+                          visualTextValue={visualState.visualTextValue}
+                          setVisualTextValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualTextValue", value: v })
+                          }
+                          handleVisualTextApply={handleVisualTextApply}
+                          postPreviewMessage={postPreviewMessage}
+                          visualFontSizeValue={visualState.visualFontSizeValue}
+                          setVisualFontSizeValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualFontSizeValue", value: v })
+                          }
+                          handleVisualFontSizeApply={handleVisualFontSizeApply}
+                          visualFontWeightValue={visualState.visualFontWeightValue}
+                          setVisualFontWeightValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualFontWeightValue", value: v })
+                          }
+                          handleVisualFontWeightApply={handleVisualFontWeightApply}
+                          visualLineHeightValue={visualState.visualLineHeightValue}
+                          setVisualLineHeightValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualLineHeightValue", value: v })
+                          }
+                          handleVisualLineHeightApply={handleVisualLineHeightApply}
+                          visualTextAlignValue={visualState.visualTextAlignValue}
+                          setVisualTextAlignValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualTextAlignValue", value: v })
+                          }
+                          applyStyleValue={applyStyleValue}
+                          visualColorValue={visualState.visualColorValue}
+                          setVisualColorValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualColorValue", value: v })
+                          }
+                          handleVisualColorApply={handleVisualColorApply}
+                          visualBackgroundValue={visualState.visualBackgroundValue}
+                          setVisualBackgroundValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualBackgroundValue", value: v })
+                          }
+                          handleVisualBackgroundApply={handleVisualBackgroundApply}
+                          visualWidthValue={visualState.visualWidthValue}
+                          setVisualWidthValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualWidthValue", value: v })
+                          }
+                          handleVisualWidthApply={handleVisualWidthApply}
+                          visualHeightValue={visualState.visualHeightValue}
+                          setVisualHeightValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualHeightValue", value: v })
+                          }
+                          handleVisualHeightApply={handleVisualHeightApply}
+                          visualBorderRadiusValue={visualState.visualBorderRadiusValue}
+                          setVisualBorderRadiusValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualBorderRadiusValue", value: v })
+                          }
+                          handleVisualBorderRadiusApply={handleVisualBorderRadiusApply}
+                          visualBorderWidthValue={visualState.visualBorderWidthValue}
+                          setVisualBorderWidthValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualBorderWidthValue", value: v })
+                          }
+                          handleVisualBorderWidthApply={handleVisualBorderWidthApply}
+                          visualBorderColorValue={visualState.visualBorderColorValue}
+                          setVisualBorderColorValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualBorderColorValue", value: v })
+                          }
+                          handleVisualBorderColorApply={handleVisualBorderColorApply}
+                          visualPaddingTopValue={visualState.visualPaddingTopValue}
+                          setVisualPaddingTopValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualPaddingTopValue", value: v })
+                          }
+                          handleVisualPaddingTopApply={handleVisualPaddingTopApply}
+                          visualPaddingRightValue={visualState.visualPaddingRightValue}
+                          setVisualPaddingRightValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualPaddingRightValue", value: v })
+                          }
+                          handleVisualPaddingRightApply={handleVisualPaddingRightApply}
+                          visualPaddingBottomValue={visualState.visualPaddingBottomValue}
+                          setVisualPaddingBottomValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualPaddingBottomValue", value: v })
+                          }
+                          handleVisualPaddingBottomApply={handleVisualPaddingBottomApply}
+                          visualPaddingLeftValue={visualState.visualPaddingLeftValue}
+                          setVisualPaddingLeftValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualPaddingLeftValue", value: v })
+                          }
+                          handleVisualPaddingLeftApply={handleVisualPaddingLeftApply}
+                          visualMarginTopValue={visualState.visualMarginTopValue}
+                          setVisualMarginTopValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualMarginTopValue", value: v })
+                          }
+                          handleVisualMarginTopApply={handleVisualMarginTopApply}
+                          visualMarginRightValue={visualState.visualMarginRightValue}
+                          setVisualMarginRightValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualMarginRightValue", value: v })
+                          }
+                          handleVisualMarginRightApply={handleVisualMarginRightApply}
+                          visualMarginBottomValue={visualState.visualMarginBottomValue}
+                          setVisualMarginBottomValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualMarginBottomValue", value: v })
+                          }
+                          handleVisualMarginBottomApply={handleVisualMarginBottomApply}
+                          visualMarginLeftValue={visualState.visualMarginLeftValue}
+                          setVisualMarginLeftValue={(v) =>
+                            dispatchVisual({ type: "set", key: "visualMarginLeftValue", value: v })
+                          }
+                          handleVisualMarginLeftApply={handleVisualMarginLeftApply}
+                        />
                       </div>
                       </div>
                     </div>
