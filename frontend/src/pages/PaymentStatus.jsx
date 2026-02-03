@@ -21,8 +21,7 @@ import {
   FaCircleXmark,
 } from "react-icons/fa6";
 import toast from "react-hot-toast";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import { generateInvoicePDF } from "../utils/InvoiceGenerator";
 
 const PaymentStatus = () => {
   const location = useLocation();
@@ -99,253 +98,19 @@ const PaymentStatus = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDownloadReceipt = () => {
+  const handleDownloadReceipt = async () => {
     if (!orderDetails) {
       toast.error("Order details not available");
       return;
     }
 
     try {
-      const doc = new jsPDF("p", "mm", "a4");
-
-      // ---------- BASIC DATA ----------
-      const invoiceNumber =
-        orderDetails.invoiceNumber || orderDetails.merchantOrderId;
-      const createdDate = new Date(orderDetails.createdAt || Date.now());
-
-      const invoiceDate = createdDate.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-
-      // For now, paid date = invoice date (already paid)
-      const paidDate = invoiceDate;
-
-      const customerName =
-        user?.name || orderDetails.customerName || "Valued Customer";
-      const customerEmail = orderDetails.userEmail || user?.email || "";
-
-      const planLabel = orderDetails.planName || "Devplex AI Subscription";
-      const planDurationLabel = orderDetails.planDuration?.label || "";
-
-      let baseTotalPaise = Number(orderDetails.planPrice || 0);
-      let discountPaise = Number(orderDetails.discountAmount || 0);
-      const gstPaise = Number(orderDetails.gstAmount || 0);
-      const gstPercentage = Number(orderDetails.gstPercentage || 18);
-      const totalPaise = Number(orderDetails.amount || 0);
-      if (!baseTotalPaise && totalPaise) {
-        baseTotalPaise = Math.max(0, totalPaise - gstPaise + discountPaise);
-      }
-
-      const unitPrice = baseTotalPaise / 100;
-      const lineAmount = baseTotalPaise / 100;
-      const subtotalBase = baseTotalPaise / 100;
-      const discountAmount = discountPaise / 100;
-      const gstAmount = gstPaise / 100;
-      const grandTotal = totalPaise / 100;
-
-      // Use INR (text) to avoid bad symbol rendering in jsPDF default font
-      const formatINR = (val) => {
-        const formatted = new Intl.NumberFormat("en-IN", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }).format(val || 0);
-
-        return `INR ${formatted}`;
-      };
-
-      // Colors
-      const dark = [0, 0, 0];
-      const gray = [90, 90, 90];
-
-      // ---------- TITLE ----------
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.setTextColor(...dark);
-      doc.text("Invoice", 20, 25);
-
-      // ---------- LEFT META (invoice number / dates) ----------
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-
-      let y = 40;
-
-      doc.text("Invoice number", 20, y);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...dark);
-      doc.text(invoiceNumber, 20, y + 6);
-
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-      y += 16;
-      doc.text("Invoice date", 20, y);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...dark);
-      doc.text(invoiceDate, 20, y + 6);
-
-      y += 16;
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-      doc.text("Date paid", 20, y);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...dark);
-      doc.text(paidDate, 20, y + 6);
-
-      // ---------- COMPANY INFO (middle block) ----------
-      let cy = 40;
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...dark);
-      doc.text("Devplex Technologies Pvt Ltd", 80, cy);
-
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-      cy += 6;
-      doc.text("Bengaluru Karnataka, India", 80, cy);
-      cy += 5;
-      doc.text("support@devplex.in", 80, cy);
-      // add more lines here if you have address / GSTIN
-
-      // ---------- BILL TO (right block) ----------
-      let bx = 150;
-      let by = 40;
-
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...dark);
-      doc.text("Bill to", bx, by);
-
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-      by += 6;
-      doc.text(customerName, bx, by);
-      by += 5;
-      if (customerEmail) {
-        doc.text(customerEmail, bx, by);
-        by += 5;
-      }
-
-      // ---------- BIG "AMOUNT PAID" LINE ----------
-      const bigY = Math.max(y + 20, by + 15);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.setTextColor(...dark);
-      doc.text(`${formatINR(grandTotal)} paid on ${paidDate}`, 20, bigY);
-
-      // Account link (optional)
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(33, 97, 243); // blue link color
-      doc.textWithLink("View your account", 20, bigY + 8, {
-        url: "https://devplex.in", // change to your billing/portal URL
-      });
-
-      // Short description
-      doc.setTextColor(...gray);
-      doc.setFontSize(10);
-      doc.text(`Devplex AI Invoice for #${invoiceNumber}`, 20, bigY + 18);
-
-      // ---------- ITEMS TABLE ----------
-      const description =
-        planDurationLabel && planDurationLabel.length
-          ? `${planLabel} (${planDurationLabel})`
-          : planLabel;
-
-      autoTable(doc, {
-        startY: bigY + 30,
-        head: [["Description", "Qty", "Unit price", "Amount"]],
-        body: [[description, "1", formatINR(unitPrice), formatINR(lineAmount)]],
-        theme: "grid",
-        styles: {
-          fontSize: 10,
-          cellPadding: 4,
-        },
-        headStyles: {
-          fillColor: [245, 245, 245],
-          textColor: [0, 0, 0],
-          fontStyle: "bold",
-        },
-        columnStyles: {
-          0: { cellWidth: 100 },
-          1: { cellWidth: 20, halign: "center" },
-          2: { cellWidth: 35, halign: "right" },
-          3: { cellWidth: 35, halign: "right" },
-        },
-      });
-
-      // ---------- TOTALS (right aligned) ----------
-      const totalsY = doc.lastAutoTable.finalY + 6;
-      const rx = 190; // near right edge
-
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-
-      // Subtotal (pre-discount)
-      doc.text("Subtotal", rx - 30, totalsY, { align: "right" });
-      doc.text(formatINR(subtotalBase), rx, totalsY, { align: "right" });
-
-      let rowOffset = 6;
-
-      // Discount row if present
-      if (discountAmount > 0) {
-        const discountLabel = orderDetails.couponCode
-          ? `Discount (${orderDetails.couponCode})`
-          : "Discount";
-        doc.text(discountLabel, rx - 30, totalsY + rowOffset, {
-          align: "right",
-        });
-        doc.text(`- ${formatINR(discountAmount)}`, rx, totalsY + rowOffset, {
-          align: "right",
-        });
-        rowOffset += 6;
-      }
-
-      // GST row if present
-      if (gstAmount > 0) {
-        doc.text(`GST (${gstPercentage}%)`, rx - 30, totalsY + rowOffset, {
-          align: "right",
-        });
-        doc.text(formatINR(gstAmount), rx, totalsY + rowOffset, {
-          align: "right",
-        });
-        rowOffset += 6;
-      }
-
-      // Total
-      doc.text("Total", rx - 30, totalsY + rowOffset, { align: "right" });
-      doc.text(formatINR(grandTotal), rx, totalsY + rowOffset, {
-        align: "right",
-      });
-      rowOffset += 6;
-
-      // Amount paid (bold)
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(...dark);
-      doc.text("Amount paid", rx - 30, totalsY + rowOffset, { align: "right" });
-      doc.text(formatINR(grandTotal), rx, totalsY + rowOffset, {
-        align: "right",
-      });
-
-      // ---------- FOOTER ----------
-      const footerY = totalsY + rowOffset + 15;
-
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(...gray);
-      doc.text(
-        "Devplex Technologies Pvt Ltd  — This is a system generated invoice.",
-        20,
-        footerY,
-      );
-      // Add GSTIN or legal line here if needed
-
-      doc.save(`invoice_${invoiceNumber}.pdf`);
-      toast.success("Invoice downloaded successfully");
+      toast.loading("Generating invoice...", { id: "invoice-toast" });
+      await generateInvoicePDF(orderDetails, user);
+      toast.success("Invoice downloaded successfully", { id: "invoice-toast" });
     } catch (err) {
       console.error("Download failed", err);
-      toast.error("Failed to generate invoice");
+      toast.error("Failed to generate invoice", { id: "invoice-toast" });
     }
   };
 
