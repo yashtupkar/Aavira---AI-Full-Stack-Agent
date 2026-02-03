@@ -6,6 +6,8 @@ const Order = require("../models/Order");
 const User = require("../models/User");
 const Subscription = require("../models/Subscription");
 const { calculateOrderAmount, getPlanDetails } = require("../utils/pricing");
+const { sendEmail } = require("../config/emailSender");
+const { SUBSCRIPTION_SUCCESS_TEMPLATE } = require("../config/emailTampletes");
 
 // PayU Configuration
 const PAYU_KEY = process.env.PAYU_KEY;
@@ -138,7 +140,6 @@ router.post("/create-order", async (req, res) => {
       `||||||||||` + // Empty UDFs 1-10
       `${PAYU_SALT}`;
 
-    console.log("Hash String:", hashString);
 
     const hash = crypto.createHash("sha512").update(hashString).digest("hex");
 
@@ -259,6 +260,39 @@ router.post("/callback", async (req, res) => {
         await User.findByIdAndUpdate(order.userId, {
           subscription: subscription._id,
         });
+
+        // Send Confirmation Email
+        try {
+          const user = await User.findById(order.userId);
+          const userName = user ? user.name : firstname || "Customer";
+          
+          const purchaseDate = new Date().toLocaleDateString("en-IN", {
+             year: "numeric",
+             month: "long",
+             day: "numeric",
+           });
+           
+          const expiryDate = expiresAt.toLocaleDateString("en-IN", {
+             year: "numeric",
+             month: "long",
+             day: "numeric",
+          });
+
+          // Order amount is in paise, convert to Rupees
+          const amountInRupees = (order.amount / 100).toFixed(2);
+
+          const emailContent = SUBSCRIPTION_SUCCESS_TEMPLATE
+           .replace("{{userName}}", userName)
+           .replace(/{{planName}}/g, order.planName)
+           .replace("{{amount}}", amountInRupees)
+           .replace("{{transactionId}}", mihpayid || txnid)
+           .replace("{{purchaseDate}}", purchaseDate)
+           .replace("{{expiryDate}}", expiryDate);
+
+          await sendEmail(email, "Subscription Confirmed - DevPlex", emailContent);
+        } catch (emailError) {
+          console.error("Failed to send subscription email:", emailError);
+        }
       }
 
       res.redirect(
