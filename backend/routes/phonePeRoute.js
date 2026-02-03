@@ -4,6 +4,8 @@ const crypto = require("crypto");
 const axios = require("axios");
 const Payment = require("../models/PaymentSchema");
 const Order = require("../models/Order");
+const User = require("../models/User");
+const Coupon = require("../models/Coupon");
 const { calculateOrderAmount } = require("../utils/pricing");
 
 // PhonePe Configuration
@@ -164,8 +166,55 @@ router.post("/callback", async (req, res) => {
           status: "COMPLETED",
           completedAt: Date.now(),
           transactionId: transactionId,
-        }
+        },
+        { new: true }
       );
+
+      // Update Coupon Usage
+      if (updatedOrder.couponCode) {
+        await Coupon.findOneAndUpdate(
+          { code: updatedOrder.couponCode },
+          { $inc: { usedCount: 1 } }
+        );
+      }
+
+      // Send Confirmation Email
+      if (updatedOrder) {
+        try {
+          const user = await User.findById(updatedOrder.userId);
+          const userName = user ? user.name : "Customer";
+          
+          const purchaseDate = new Date().toLocaleDateString("en-IN", {
+             year: "numeric",
+             month: "long",
+             day: "numeric",
+           });
+           
+          // Calculate expiry based on planDuration
+          // Assuming planDuration is like { months: 1 } or similar object, or defaulting to 1 month
+          const durationMonths = updatedOrder.planDuration?.months || 1;
+          const expiryDateObj = new Date();
+          expiryDateObj.setMonth(expiryDateObj.getMonth() + durationMonths);
+          const expiryDate = expiryDateObj.toLocaleDateString("en-IN", {
+             year: "numeric",
+             month: "long",
+             day: "numeric",
+          });
+
+          const emailContent = SUBSCRIPTION_SUCCESS_TEMPLATE
+           .replace("{{userName}}", userName)
+           .replace(/{{planName}}/g, updatedOrder.planName)
+           .replace("{{amount}}", (updatedOrder.amount / 100).toFixed(2))
+           .replace("{{transactionId}}", transactionId || merchantTransactionId)
+           .replace("{{purchaseDate}}", purchaseDate)
+           .replace("{{expiryDate}}", expiryDate);
+
+          await sendEmail(updatedOrder.userEmail, "Subscription Confirmed - DevPlex", emailContent);
+          console.log("Subscription email sent to:", updatedOrder.userEmail);
+        } catch (emailError) {
+          console.error("Failed to send subscription email:", emailError);
+        }
+      }
 
       res.redirect(`${process.env.FRONTEND_URL}/payment/success?txnid=${merchantTransactionId}`);
     } else {

@@ -63,6 +63,7 @@ import PaymentSuccessPopup from "./components/globalComponents/PaymentSuccessPop
 import SettingsPage from "./pages/SettingsPage";
 import WebContainerPlayground from "./pages/webcontainer";
 import ServiceHealthPage from "./components/AdminComponents/ServiceHealth/ServiceHealthPage";
+import CouponManagement from "./components/AdminComponents/CouponManagement";
 import UserLayout from "./layout/UserLayout";
 
 const App = () => {
@@ -169,6 +170,7 @@ const AppContent = () => {
           <Route path="subscriptions" element={<SubscriptionManagement />} />
           <Route path="payments" element={<PaymentsManagement />} />
           <Route path="payments/:orderId" element={<PaymentOrderDetails />} />
+          <Route path="coupons" element={<CouponManagement />} />
           <Route path="api-keys" element={<ApiKeyManagementPanel />} />
           <Route path="calender" element={<CalendarTimeline />} />
           <Route
