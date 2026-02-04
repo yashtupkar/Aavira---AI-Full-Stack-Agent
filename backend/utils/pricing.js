@@ -62,7 +62,7 @@ const getPlanDetails = (planName) => {
   }
 };
 
-const calculateOrderAmount = ({ plan, planDuration, couponCode }) => {
+const calculateOrderAmount = ({ plan, planDuration, couponCode, couponDetails }) => {
   const { basePrice } = getPlanDetails(plan);
   
   // Duration details
@@ -88,8 +88,12 @@ const calculateOrderAmount = ({ plan, planDuration, couponCode }) => {
 
   // Apply Coupon
   let couponDiscountAmount = 0;
-  if (couponCode && validCoupons[couponCode]) {
-    const coupon = validCoupons[couponCode];
+  
+  // Use provided details OR lookup (fallback)
+  const activeCoupon = couponDetails || (couponCode ? validCoupons[couponCode] : null);
+
+  if (activeCoupon) {
+    const coupon = activeCoupon;
     
     // Check minimum amount
     if (!coupon.minAmount || priceAfterDurationDiscount >= coupon.minAmount) {

@@ -5,6 +5,7 @@ const axios = require("axios");
 const Payment = require("../models/PaymentSchema");
 const Order = require("../models/Order");
 const User = require("../models/User");
+const Coupon = require("../models/Coupon");
 const { calculateOrderAmount } = require("../utils/pricing");
 const { sendEmail } = require("../config/emailSender");
 const { SUBSCRIPTION_SUCCESS_TEMPLATE } = require("../config/emailTampletes");
@@ -170,6 +171,14 @@ router.post("/callback", async (req, res) => {
         },
         { new: true }
       );
+
+      // Update Coupon Usage
+      if (updatedOrder.couponCode) {
+        await Coupon.findOneAndUpdate(
+          { code: updatedOrder.couponCode },
+          { $inc: { usedCount: 1 } }
+        );
+      }
 
       // Send Confirmation Email
       if (updatedOrder) {

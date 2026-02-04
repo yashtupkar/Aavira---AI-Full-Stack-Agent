@@ -107,33 +107,6 @@ export default function PaymentCheckoutPage() {
   const durationPrice = calculateDurationPrice();
   const taxes = Math.round(durationPrice * 0.18); // 18% GST
 
-  const validCoupons = {
-    WELCOME20: {
-      discount: 20,
-      type: "percentage",
-      description: "Welcome Discount",
-      minAmount: 10000, // ₹100 minimum
-    },
-    SAVE500: {
-      discount: 50000, // ₹500 in paise
-      type: "fixed",
-      description: "Flat ₹500 Off",
-      minAmount: 100000, // ₹1,000 minimum
-    },
-    STUDENT50: {
-      discount: 50,
-      type: "percentage",
-      description: "Student Discount",
-      minAmount: 5000, // ₹50 minimum
-    },
-    FIRST50: {
-      discount: 50,
-      type: "percentage",
-      description: "First Time User",
-      minAmount: 20000, // ₹200 minimum
-    },
-  };
-
   const handleInputChange = (e) => {
     setFormData({
       ...formData,
@@ -153,34 +126,36 @@ export default function PaymentCheckoutPage() {
     setCouponError("");
 
     try {
-      // For now, using client-side validation
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      if (validCoupons[trimmedCode]) {
-        const coupon = validCoupons[trimmedCode];
-
-        if (coupon.minAmount && durationPrice < coupon.minAmount) {
-          setCouponError(
-            `Minimum order value of ₹${(coupon.minAmount / 100).toFixed(
-              2
-            )} required for this coupon`
-          );
-          setIsCouponLoading(false);
-          return;
-        }
-
-        setAppliedCoupon({
+      const token = user?.token || localStorage.getItem("token");
+      const response = await axios.post(
+        `${API_BASE_URL}/api/payments/validate-coupon`,
+        {
           code: trimmedCode,
-          ...coupon,
-        });
+          amount: durationPrice,
+          userId: user?._id,
+          plan: name,
+          planDuration: selectedDuration.value
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` })
+          }
+        }
+      );
+
+      if (response.data.success) {
+        setAppliedCoupon(response.data.coupon);
         setCouponCode("");
         setCouponError("");
       } else {
-        setCouponError("Invalid coupon code");
+        setCouponError(response.data.error || "Invalid coupon code");
       }
     } catch (error) {
       console.error("Coupon validation error:", error);
-      setCouponError("Error applying coupon. Please try again.");
+      setCouponError(
+        error.response?.data?.error || "Error applying coupon. Please try again."
+      );
     } finally {
       setIsCouponLoading(false);
     }

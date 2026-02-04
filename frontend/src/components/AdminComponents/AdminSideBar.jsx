@@ -13,6 +13,7 @@ import {
   Coins,
   DollarSign,
   Server,
+  Tag,
 } from "lucide-react";
 import Logo from "../../components/globalComponents/Logo";
 
@@ -60,6 +61,12 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       icon: DollarSign,
       text: "Payments",
       gradient: "from-green-500 to-emerald-500",
+    },
+    {
+      to: "/admin/coupons",
+      icon: Tag,
+      text: "Coupons",
+      gradient: "from-pink-500 to-rose-500",
     },
     {
       to: "/admin/token-usage",

@@ -5,9 +5,13 @@ const Payment = require("../models/PaymentSchema");
 const Order = require("../models/Order");
 const User = require("../models/User");
 const Subscription = require("../models/Subscription");
-const { calculateOrderAmount, getPlanDetails } = require("../utils/pricing");
+const Coupon = require("../models/Coupon");
+const { calculateOrderAmount, getPlanDetails, validCoupons } = require("../utils/pricing");
 const { sendEmail } = require("../config/emailSender");
 const { SUBSCRIPTION_SUCCESS_TEMPLATE } = require("../config/emailTampletes");
+const authMiddleware = require("../middleWares/authMiddleware");
+const mongoose = require("mongoose");
+const { v4: uuidv4 } = require('uuid');
 
 // PayU Configuration
 const PAYU_KEY = process.env.PAYU_KEY;
@@ -77,15 +81,34 @@ router.post("/create-order", async (req, res) => {
 
     // Calculate secure amount on backend
     const couponCode = coupon || metadata?.coupon;
+    
+    // Fetch coupon from DB or Fallback
+    let couponDetails = null;
+    if (couponCode) {
+      const code = couponCode.toUpperCase();
+      try {
+        couponDetails = await Coupon.findOne({ code, isActive: true });
+      } catch (err) {
+        console.error("Coupon fetch error:", err);
+      }
+      
+      // Temporary fallback for migration
+      if (!couponDetails && validCoupons && validCoupons[code]) {
+         couponDetails = { ...validCoupons[code], code };
+      }
+    }
+
     const pricingResult = calculateOrderAmount({
       plan,
       planDuration,
       couponCode,
+      couponDetails
     });
 
     const amount = pricingResult.finalAmount; // Amount in paise
 
-    const txnid = "TXN" + Date.now() + Math.floor(Math.random() * 1000);
+    // Use UUID for robust ID (Critical Fix: Weak Randomness)
+    const txnid = "TXN" + uuidv4().replace(/-/g, '').substring(0, 20);
 
     // Save initial payment record
     const newPayment = new Payment({
@@ -186,118 +209,149 @@ router.post("/callback", async (req, res) => {
     }
 
     if (status === "success") {
-      // Update Payment
-      await Payment.findOneAndUpdate(
-        { orderId: txnid },
-        {
-          status: "COMPLETED",
-          mihpayid: mihpayid,
-          mode: mode,
-          updatedAt: Date.now(),
+      const session = await mongoose.startSession();
+      session.startTransaction();
+
+      try {
+        // Idempotency Check
+        const existingOrder = await Order.findOne({ merchantOrderId: txnid }).session(session);
+        if (existingOrder && existingOrder.status === "COMPLETED") {
+           await session.commitTransaction();
+           session.endSession();
+           return res.redirect(`${process.env.FRONTEND_URL}/payment/success?txnid=${txnid}`);
         }
-      );
 
-      // Update Order
-      const order = await Order.findOneAndUpdate(
-        { merchantOrderId: txnid },
-        {
-          status: "COMPLETED",
-          completedAt: Date.now(),
-          transactionId: mihpayid,
-        },
-        { new: true }
-      );
+        // Update Payment
+        await Payment.findOneAndUpdate(
+          { orderId: txnid },
+          {
+            status: "COMPLETED",
+            mihpayid: mihpayid,
+            mode: mode,
+            updatedAt: Date.now(),
+          },
+          { session }
+        );
 
-      // Update User Subscription
-      if (order && order.userId) {
-        const planDetails = getPlanDetails(order.planName);
-        const durationMonths = order.planDuration?.months || 1;
+        // Update Order
+        const order = await Order.findOneAndUpdate(
+          { merchantOrderId: txnid },
+          {
+            status: "COMPLETED",
+            completedAt: Date.now(),
+            transactionId: mihpayid,
+          },
+          { new: true, session }
+        );
 
-        // Calculate expiry date
-        const expiresAt = new Date();
-        expiresAt.setMonth(expiresAt.getMonth() + durationMonths);
+        // Update Coupon Usage
+        if (order.couponCode) {
+          await Coupon.findOneAndUpdate(
+            { code: order.couponCode },
+            { $inc: { usedCount: 1 } },
+            { session }
+          );
+        }
 
-        // Find or create subscription
-        let subscription = await Subscription.findOne({ userId: order.userId });
+        // Update User Subscription
+        if (order && order.userId) {
+          const planDetails = getPlanDetails(order.planName);
+          const durationMonths = order.planDuration?.months || 1;
 
-        if (!subscription) {
-          subscription = new Subscription({
-            userId: order.userId,
-            plan: order.planName.toLowerCase(),
-            tokensAllocated: planDetails.tokens,
-            tokensUsed: 0,
-            remainingTokens: planDetails.tokens,
-            status: "active",
-            billingCycle: durationMonths === 12 ? "yearly" : "monthly",
-            amount: order.amount,
-            subscribedAt: new Date(),
-            expiresAt: expiresAt,
-          });
-        } else {
-          // Update existing subscription
-          // If upgrading from free plan, save the remaining free tokens for potential refund
-          if (subscription.plan === "free" && order.planName.toLowerCase() !== "free") {
-            subscription.previousFreeTokens = subscription.remainingTokens;
+          // Calculate expiry date
+          const expiresAt = new Date();
+          expiresAt.setMonth(expiresAt.getMonth() + durationMonths);
+
+          // Find or create subscription
+          let subscription = await Subscription.findOne({ userId: order.userId }).session(session);
+
+          if (!subscription) {
+            subscription = new Subscription({
+              userId: order.userId,
+              plan: order.planName.toLowerCase(),
+              tokensAllocated: planDetails.tokens,
+              tokensUsed: 0,
+              remainingTokens: planDetails.tokens,
+              status: "active",
+              billingCycle: durationMonths === 12 ? "yearly" : "monthly",
+              amount: order.amount,
+              subscribedAt: new Date(),
+              expiresAt: expiresAt,
+            });
+          } else {
+            // Update existing subscription
+            if (subscription.plan === "free" && order.planName.toLowerCase() !== "free") {
+              subscription.previousFreeTokens = subscription.remainingTokens;
+            }
+            
+            subscription.plan = order.planName.toLowerCase();
+            subscription.tokensAllocated = planDetails.tokens;
+            subscription.tokensUsed = 0;
+            subscription.remainingTokens = planDetails.tokens;
+            subscription.status = "active";
+            subscription.billingCycle = durationMonths === 12 ? "yearly" : "monthly";
+            subscription.amount = order.amount;
+            subscription.subscribedAt = new Date();
+            subscription.expiresAt = expiresAt;
           }
-          
-          subscription.plan = order.planName.toLowerCase();
-          // Add new tokens to existing remaining tokens or reset? Usually reset for new cycle.
-          // Let's reset for the new plan period.
-          subscription.tokensAllocated = planDetails.tokens;
-          subscription.tokensUsed = 0;
-          subscription.remainingTokens = planDetails.tokens;
-          subscription.status = "active";
-          subscription.billingCycle =
-            durationMonths === 12 ? "yearly" : "monthly";
-          subscription.amount = order.amount;
-          subscription.subscribedAt = new Date();
-          subscription.expiresAt = expiresAt;
+
+          await subscription.save({ session });
+
+          // Update User model reference
+          await User.findByIdAndUpdate(order.userId, {
+            subscription: subscription._id,
+          }, { session });
         }
+        
+        await session.commitTransaction();
+        session.endSession();
 
-        await subscription.save();
-
-        // Update User model reference if needed (though it's usually just by ID)
-        await User.findByIdAndUpdate(order.userId, {
-          subscription: subscription._id,
-        });
-
-        // Send Confirmation Email
+        // Send Confirmation Email (Async)
         try {
-          const user = await User.findById(order.userId);
-          const userName = user ? user.name : firstname || "Customer";
-          
-          const purchaseDate = new Date().toLocaleDateString("en-IN", {
-             year: "numeric",
-             month: "long",
-             day: "numeric",
-           });
-           
-          const expiryDate = expiresAt.toLocaleDateString("en-IN", {
-             year: "numeric",
-             month: "long",
-             day: "numeric",
-          });
+            if (order && order.userId) {
+                const user = await User.findById(order.userId);
+                const userName = user ? user.name : firstname || "Customer";
+                
+                const durationMonths = order.planDuration?.months || 1;
+                const expiresAt = new Date();
+                expiresAt.setMonth(expiresAt.getMonth() + durationMonths);
 
-          // Order amount is in paise, convert to Rupees
-          const amountInRupees = (order.amount / 100).toFixed(2);
+                const purchaseDate = new Date().toLocaleDateString("en-IN", {
+                   year: "numeric",
+                   month: "long",
+                   day: "numeric",
+                 });
+                 
+                const expiryDate = expiresAt.toLocaleDateString("en-IN", {
+                   year: "numeric",
+                   month: "long",
+                   day: "numeric",
+                });
 
-          const emailContent = SUBSCRIPTION_SUCCESS_TEMPLATE
-           .replace("{{userName}}", userName)
-           .replace(/{{planName}}/g, order.planName)
-           .replace("{{amount}}", amountInRupees)
-           .replace("{{transactionId}}", mihpayid || txnid)
-           .replace("{{purchaseDate}}", purchaseDate)
-           .replace("{{expiryDate}}", expiryDate);
+                const amountInRupees = (order.amount / 100).toFixed(2);
 
-          await sendEmail(email, "Subscription Confirmed - DevPlex", emailContent);
+                const emailContent = SUBSCRIPTION_SUCCESS_TEMPLATE
+                 .replace("{{userName}}", userName)
+                 .replace(/{{planName}}/g, order.planName)
+                 .replace("{{amount}}", amountInRupees)
+                 .replace("{{transactionId}}", mihpayid || txnid)
+                 .replace("{{purchaseDate}}", purchaseDate)
+                 .replace("{{expiryDate}}", expiryDate);
+
+                await sendEmail(email, "Subscription Confirmed - DevPlex", emailContent);
+            }
         } catch (emailError) {
-          console.error("Failed to send subscription email:", emailError);
+             console.error("Failed to send subscription email:", emailError);
         }
-      }
 
-      res.redirect(
-        `${process.env.FRONTEND_URL}/payment/success?txnid=${txnid}`
-      );
+        res.redirect(
+          `${process.env.FRONTEND_URL}/payment/success?txnid=${txnid}`
+        );
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
     } else {
       // Update Payment
       await Payment.findOneAndUpdate(
@@ -328,14 +382,19 @@ router.post("/callback", async (req, res) => {
   }
 });
 
-// Get Order Details
-router.get("/order/:orderId", async (req, res) => {
+// Get Order Details (Secured)
+router.get("/order/:orderId", authMiddleware, async (req, res) => {
   try {
     const { orderId } = req.params;
     const order = await Order.findOne({ merchantOrderId: orderId });
 
     if (!order) {
       return res.status(404).json({ success: false, error: "Order not found" });
+    }
+    
+    // Ownership Check (Critical Fix: IDOR)
+    if (order.userId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+         return res.status(403).json({ success: false, error: "Access Denied" });
     }
 
     res.json({ success: true, data: order });
@@ -374,6 +433,57 @@ router.get("/status/:orderId", async (req, res) => {
     console.error("Check Status Error:", error);
     res.redirect(`${process.env.FRONTEND_URL}/payment/error`);
   }
+});
+
+// Validate Coupon (New Endpoint)
+router.post("/validate-coupon", async (req, res) => {
+    try {
+        const { code, amount } = req.body;
+        if (!code) return res.status(400).json({ error: "Coupon code required" });
+        
+        const cleanCode = code.toUpperCase().trim();
+        
+        let coupon = await Coupon.findOne({ code: cleanCode, isActive: true });
+        
+        // Fallback for migration
+        if (!coupon && validCoupons && validCoupons[cleanCode]) {
+            coupon = { ...validCoupons[cleanCode], code: cleanCode };
+        }
+        
+        if (!coupon) {
+            return res.status(404).json({ error: "Invalid coupon code" });
+        }
+
+        // Check expiry
+        if (coupon.expiresAt && new Date() > new Date(coupon.expiresAt)) {
+            return res.status(400).json({ error: "Coupon has expired" });
+        }
+
+        // Check max uses
+        if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) {
+            return res.status(400).json({ error: "Coupon usage limit reached" });
+        }
+        
+        // Check minimum amount
+        if (amount && coupon.minAmount && amount < coupon.minAmount) {
+             return res.status(400).json({ 
+                 error: `Minimum order value of ${(coupon.minAmount/100).toFixed(2)} required` 
+             });
+        }
+        
+        res.json({
+            success: true,
+            coupon: {
+                code: coupon.code,
+                discount: coupon.discount,
+                type: coupon.type,
+                description: coupon.description
+            }
+        });
+    } catch (error) {
+        console.error("Coupon Validation Error:", error);
+        res.status(500).json({ error: "Validation failed" });
+    }
 });
 
 module.exports = router;
