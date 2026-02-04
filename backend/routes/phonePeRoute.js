@@ -7,6 +7,8 @@ const Order = require("../models/Order");
 const User = require("../models/User");
 const Coupon = require("../models/Coupon");
 const { calculateOrderAmount } = require("../utils/pricing");
+const { sendEmail } = require("../config/emailSender");
+const { SUBSCRIPTION_SUCCESS_TEMPLATE } = require("../config/emailTampletes");
 
 // PhonePe Configuration
 const MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID || "PGTESTPAYUAT86"; // Default test ID
@@ -160,7 +162,7 @@ router.post("/callback", async (req, res) => {
       );
 
       // Update Order
-      await Order.findOneAndUpdate(
+      const updatedOrder = await Order.findOneAndUpdate(
         { merchantOrderId: merchantTransactionId },
         {
           status: "COMPLETED",

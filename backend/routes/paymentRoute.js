@@ -163,7 +163,6 @@ router.post("/create-order", async (req, res) => {
       `||||||||||` + // Empty UDFs 1-10
       `${PAYU_SALT}`;
 
-    console.log("Hash String:", hashString);
 
     const hash = crypto.createHash("sha512").update(hashString).digest("hex");
 

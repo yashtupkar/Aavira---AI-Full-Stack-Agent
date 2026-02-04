@@ -1,11 +1,3 @@
-/**
- * OpenRouter Model Pricing Configuration
- * Hardcoded pricing for all models (in USD per 1M tokens - OpenRouter standard)
- * Format: { model: { prompt: price_per_1M, completion: price_per_1M } }
- *
- * Example: { prompt: 3.0, completion: 15.0 } means $3 per 1M input tokens, $15 per 1M output tokens
- */
-
 // Hardcoded pricing for all models (in USD per 1M tokens)
 const MODEL_PRICING = {
   // DeepSeek Models
