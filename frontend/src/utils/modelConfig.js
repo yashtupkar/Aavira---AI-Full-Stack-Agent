@@ -2,6 +2,16 @@
 import { RiGeminiFill } from "react-icons/ri";
 
 export const MODEL_CONFIG = {
+  "anthropic/claude-opus-4.6": {
+    id: "anthropic/claude-opus-4.6",
+    name: "Claude Opus 4.6",
+    provider: "Anthropic",
+    description: "Smartest model. Efficient for everyday use.",
+    icon: SiClaude,
+    iconColor: "#FF5C00",
+    badge: "New",
+    logo: "/assets/AiProvidersIcons/claude.png",
+  },
   "openai/gpt-5.2-pro": {
     id: "openai/gpt-5.2-pro",
     name: "GPT-5.2 Pro",
@@ -21,7 +31,7 @@ export const MODEL_CONFIG = {
     icon: SiOpenai,
     iconColor: "#000000",
     darkIconColor: "#FFFFFF",
-    badge: "New",
+  
     logo: "/assets/AiProvidersIcons/openaidark.png",
   },
   "anthropic/claude-opus-4.5": {
@@ -31,7 +41,7 @@ export const MODEL_CONFIG = {
     description: "Smartest model. Efficient for everyday use.",
     icon: SiClaude,
     iconColor: "#FF5C00",
-    badge: "Beta",
+   
     logo: "/assets/AiProvidersIcons/claude.png",
   },
   "openai/gpt-5.1-codex": {
@@ -42,7 +52,7 @@ export const MODEL_CONFIG = {
     icon: SiOpenai,
     iconColor: "#000000",
     darkIconColor: "#FFFFFF",
-    badge: "New",
+
     logo: "/assets/AiProvidersIcons/openaidark.png",
   },
   "google/gemini-3-pro-preview": {
@@ -52,7 +62,7 @@ export const MODEL_CONFIG = {
     description: "Multimodal AI with strong capabilities",
     icon: RiGeminiFill,
     iconColor: "#4285F4",
-    badge: "New",
+
     logo: "/assets/AiProvidersIcons/gemini.png",
   },
   "anthropic/claude-3.7-sonnet": {
@@ -71,7 +81,7 @@ export const MODEL_CONFIG = {
     description: "Smartest model. Efficient for everyday use.",
     icon: SiClaude,
     iconColor: "#FF5C00",
-    badge: "Beta",
+  
     logo: "/assets/AiProvidersIcons/claude.png",
   },
   "anthropic/claude-sonnet-4": {
@@ -81,7 +91,7 @@ export const MODEL_CONFIG = {
     description: "Balanced performance and speed",
     icon: SiClaude,
     iconColor: "#FF5C00",
-    badge: "Beta",
+   
     logo: "/assets/AiProvidersIcons/claude.png",
   },
   "openai/gpt-5": {
@@ -137,6 +147,7 @@ export const MODEL_CONFIG = {
 };
 
 export const BASE_MODEL_IDS = [
+  "anthropic/claude-opus-4.6",
   "openai/gpt-5.2-pro",
   "openai/gpt-5.2-chat",
   "anthropic/claude-opus-4.5",
@@ -154,7 +165,8 @@ export const BASE_MODEL_IDS = [
 export const DEV_ONLY_MODEL_IDS = ["tngtech/deepseek-r1t2-chimera:free"];
 
 export const MODEL_RANK_MAP = {
-  "openai/gpt-5": 100,
+  "anthropic/claude-opus-4.6":100,
+  "openai/gpt-5":98,
   "openai/gpt-5.2-pro": 95,
   "anthropic/claude-opus-4.5": 90,
   "anthropic/claude-sonnet-4.5": 85,

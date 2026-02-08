@@ -22,13 +22,22 @@ const InboxDropdown = () => {
   });
   const [whatsNewData, setWhatsNewData] = useState([
     {
+      id: 4,
+      title: "Introduction to Claude Opus 4.6",
+      description:
+        "Claude Opus 4.6 is Anthropic's most powerful model yet. In addition to excelling at complex coding tasks and creating sophisticated agents, Opus 4.6 delivers a step-change in enterprise workflows—generating documents, spreadsheets, and presentations with professional polish and domain awareness.",
+      image: "/assets/whatsNewClaudeOpus4.6Added.png",
+      date: "Feb 4 2026",
+      isNew: true,
+    },
+    {
       id: 3,
       title: "GPT-5.2 Pro & Chat Added",
       description:
         "We are introducing GPT‑5.2, the most capable model series yet for professional knowledge work. Find them in the model selector.",
       image: "/assets/whatsNewGPT-5.2.jpg",
       date: "Dec 11 2025",
-      isNew: true,
+
     },
     {
       id: 1,

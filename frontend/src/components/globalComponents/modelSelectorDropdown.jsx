@@ -47,6 +47,7 @@ export default function ModelSelectorDropdown({
       ? [
           "google/gemini-2.5-pro",
           "anthropic/claude-sonnet-4.5",
+          "anthropic/claude-sonnet-4.6",
           "anthropic/claude-sonnet-4",
           "openai/gpt-5.1-codex",
           "google/gemini-3-pro-preview",
@@ -67,14 +68,15 @@ export default function ModelSelectorDropdown({
           (model) =>
             model.id === "openai/gpt-5.2-pro" ||
             model.id === "openai/gpt-5.2-chat" ||
+            model.id === "anthropic/claude-opus-4.6" ||
             model.id === "anthropic/claude-opus-4.5" ||
             model.id === "google/gemini-3-pro-preview" ||
-          model.id === "anthropic/claude-sonnet-4.5" ||
-          model.id === "tngtech/deepseek-r1t2-chimera:free"
+            model.id === "anthropic/claude-sonnet-4.5" ||
+            model.id === "tngtech/deepseek-r1t2-chimera:free",
         )
       : agent === "search"
-      ? allModels.filter((model) => model.id === "perplexity/sonar")
-      : allModels;
+        ? allModels.filter((model) => model.id === "perplexity/sonar")
+        : allModels;
 
   const resolveIconColor = (model) => {
     if (!model) return undefined;
@@ -94,6 +96,7 @@ export default function ModelSelectorDropdown({
       if (agent === "code") {
         preferred = [
           "openai/gpt-5.1-codex",
+          "anthropic/claude-opus-4.6",
           "anthropic/claude-opus-4.5",
           "openai/gpt-5.2-pro",
           "deepseek/deepseek-r1",
@@ -102,12 +105,13 @@ export default function ModelSelectorDropdown({
         preferred = [
           "openai/gpt-5.2-chat",
           "anthropic/claude-opus-4.5",
+          "anthropic/claude-opus-4.6",
           "deepseek/deepseek-r1",
         ];
       } else if (agent === "search") {
         preferred = ["perplexity/sonar"];
       } else {
-        preferred = ["anthropic/claude-opus-4.5", "openai/gpt-5.2-pro"];
+        preferred = ["anthropic/claude-opus-4.6", "openai/gpt-5.2-pro"];
       }
     }
     const list = preferred.filter((id) => models.find((m) => m.id === id));
