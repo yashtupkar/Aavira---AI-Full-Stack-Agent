@@ -156,7 +156,7 @@ export default function GitHubPanel({ sessionId }) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#0a0a0a] dark:to-[#111111] rounded-xl overflow-hidden shadow-lg">
+    <div className="w-full h-full m-1 flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#0a0a0a] dark:to-[#111111] rounded-xl overflow-hidden shadow-lg">
       {/* Header */}
       <div className="relative px-6 py-3 bg-white/80 dark:bg-white/5 backdrop-blur-sm border-b border-gray-200/50 dark:border-white/10">
         <div className="absolute inset-0 bg-zinc-800 "></div>

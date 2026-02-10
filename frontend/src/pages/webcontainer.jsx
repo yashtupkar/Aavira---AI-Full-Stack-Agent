@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Smartphone,
   Tablet,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -306,6 +307,11 @@ export default function WebContainerPlayground({
   const [previewZoom, setPreviewZoom] = useState(1);
   const [isDeviceMenuOpen, setIsDeviceMenuOpen] = useState(false);
   const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
+    const [explorerPaths, setExplorerPaths] = useState([]);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [openFiles, setOpenFiles] = useState(["App.jsx"]);
+  const tabsRef = useRef(null);
 
   const initialVisualState = {
     visualEditEnabled: false,
@@ -334,6 +340,15 @@ export default function WebContainerPlayground({
     visualMarginBottomValue: "",
     visualMarginLeftValue: "",
   };
+
+  const getFilteredPaths = useCallback(() => {
+    const basePaths = explorerPaths && explorerPaths.length ? explorerPaths : Object.keys(files);
+    if (!searchQuery.trim()) {
+      return basePaths;
+    }
+    const query = searchQuery.toLowerCase();
+    return basePaths.filter((path) => path.toLowerCase().includes(query));
+  }, [searchQuery, files, explorerPaths]);
 
   function visualReducer(state, action) {
     switch (action.type) {
@@ -372,7 +387,6 @@ export default function WebContainerPlayground({
   const deviceMenuRef = useRef(null);
   const deviceButtonRef = useRef(null);
   const hasInitialized = useRef(false);
-  const [explorerPaths, setExplorerPaths] = useState([]);
   const [expandedDirs, setExpandedDirs] = useState({});
   const [activeTerminal, setActiveTerminal] = useState("dev");
   const [sidebarWidth, setSidebarWidth] = useState(224);
@@ -646,6 +660,35 @@ export default function WebContainerPlayground({
 
   const handleSelectFile = async (path) => {
     setSelectedFile(path);
+    setOpenFiles((prev) => {
+      if (!prev.includes(path)) {
+        const next = [...prev, path];
+        // after state update, scroll the tab into view
+        setTimeout(() => {
+          try {
+            const container = tabsRef.current;
+            const el = container?.querySelector(`[data-file="${CSS.escape(path)}"]`);
+            if (el && typeof el.scrollIntoView === "function") {
+              el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+          } catch (e) {
+            // ignore
+          }
+        }, 80);
+        return next;
+      }
+      // already open -> ensure it's visible
+      setTimeout(() => {
+        try {
+          const container = tabsRef.current;
+          const el = container?.querySelector(`[data-file="${CSS.escape(path)}"]`);
+          if (el && typeof el.scrollIntoView === "function") {
+            el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
+        } catch (e) {}
+      }, 40);
+      return prev;
+    });
     if (!files[path]) {
       try {
         const content = await wc.fs.readFile(path, "utf-8");
@@ -658,6 +701,16 @@ export default function WebContainerPlayground({
           [path]: { file: { contents: value } },
         }));
       } catch {}
+    }
+  };
+
+  const handleCloseFile = (path) => {
+    setOpenFiles((prev) => prev.filter((f) => f !== path));
+    if (selectedFile === path) {
+      const remaining = openFiles.filter((f) => f !== path);
+      if (remaining.length > 0) {
+        setSelectedFile(remaining[remaining.length - 1]);
+      }
     }
   };
 
@@ -687,6 +740,19 @@ export default function WebContainerPlayground({
       console.error(`Error scheduling file write: ${error?.message}`);
     }
   };
+
+  useEffect(() => {
+    if (!selectedFile) return;
+    try {
+      const container = tabsRef.current;
+      const el = container?.querySelector(`[data-file="${CSS.escape(selectedFile)}"]`);
+      if (el && typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [selectedFile]);
 
   const handleSidebarResizeStart = (e) => {
     e.preventDefault();
@@ -1151,7 +1217,8 @@ export default function WebContainerPlayground({
   }, [wc, refreshExplorer]);
 
   const fileList = Object.keys(files);
-  const visiblePaths = explorerPaths.length ? explorerPaths : fileList;
+  const filteredPaths = getFilteredPaths();
+  const visiblePaths = filteredPaths;
   const isExpanded = (p) => !!expandedDirs[p];
   const toggleDir = (p) =>
     setExpandedDirs((prev) => ({ ...prev, [p]: !prev[p] }));
@@ -1193,8 +1260,8 @@ export default function WebContainerPlayground({
             <div key={full}>
               <button
                 onClick={() => toggleDir(full)}
-                className={`w-full text-left px-3 flex items-center py-1.5 text-xs hover:bg-[#2a2d2e] transition-colors ${
-                  selectedFile === full ? "bg-[#37373d]" : ""
+                className={`w-full text-left px-3 flex items-center py-1.5 text-xs hover:bg-zinc-800 transition-colors ${
+                  selectedFile === full ? "bg-z text-white bg-black" : "text-t"
                 }`}
                 style={{ paddingLeft: depth * 12 }}
               >
@@ -1214,10 +1281,10 @@ export default function WebContainerPlayground({
             <button
               key={full}
               onClick={() => handleSelectFile(full)}
-              className={`w-full text-left flex items-center px-3 py-1.5 text-xs hover:bg-[#2a2d2e] transition-colors ${
+              className={`w-full text-left flex cursor-pointer items-center px-3 py-1.5 text-xs hover:bg- transition-colors ${
                 selectedFile === full
-                  ? "bg-blue-900/20 text-blue-400"
-                  : "text-zinc-300"
+                  ? "bg-z text-white border-l-2 bg-black/20 border-blue-500"
+                  : "text- hover:text-t"
               }`}
               style={{ paddingLeft: depth * 12 }}
             >
@@ -1375,21 +1442,25 @@ export default function WebContainerPlayground({
   const isFreePlan = !normalizedPlan || normalizedPlan === "free";
 
   return (
-    <div className="h-full relative rounded-2xl border border-zinc-700 overflow-hidden m-1 bg-[#1e1e1e] text-white flex flex-col">
-      <div className="h-10 hidden bg-[#323233] border-b border-zinc-700 flex items-center px-4">
-        <span className="text-sm font-semibold">WebContainer IDE</span>
+    <div className="h-full relative rounded-xl border border-zi overflow-hidden mx-1 bg-zi text-t flex flex-col shadow-2xl">
+      <div className="h-10 hidden bg-z border-b border-zinnc-700 flex items-center px-4">
+        <span className="text-sm font-medium tracking-wide text-t">WebContainer IDE</span>
         {isBooting && (
-          <span className="ml-4 text-xs text-yellow-400">⏳ Starting...</span>
+          <span className="ml-4 text-xs text-yellow-400 flex items-center gap-1">
+             <span className="animate-spin">⟳</span> Starting...
+          </span>
         )}
         {serverUrl && (
-          <span className="ml-4 text-xs text-green-400">✓ Running</span>
+          <span className="ml-4 text-xs text-green-400 flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-green-400"></span> Running
+          </span>
         )}
         <div className="ml-auto">
           <button
             onClick={() => setShowPreview((prev) => !prev)}
-            className="text-xs px-3 py-1 rounded bg-[#2a2d2e] text-gray-300 hover:text-white"
+            className="text-xs px-3 py-1.5 rounded bg-z text-t hover:bg- transition-colors border border-zi"
           >
-            {showPreview ? "Editor" : "Preview"}
+            {showPreview ? "Show Editor" : "Show Preview"}
           </button>
         </div>
       </div>
@@ -1398,31 +1469,50 @@ export default function WebContainerPlayground({
         <div className="flex-1 flex min-h-0 overflow-hidden">
           {/* Sidebar */}
           <div
-            className="bg-[#1e1e1e] border-r rounded-tl-2xl min-h-full border-zinc-700 flex flex-col transition-[width] duration-200 ease-out"
+            className="bg-[#1e1e1e] border-r rounded-tl-xl min-h-full border-zi flex flex-col transition-[width] duration-200 ease-out"
             style={{ width: sidebarWidth }}
           >
-            <div className="px-3 rounded-tl-2xl py-2 text-sm bg-zinc-900 border-b border-zinc-700 text-gray-300 tracking-wide flex items-center">
+            <div className="px-4 py-2 text-[11px] font-bold text- uppercase tracking-wider flex items-center bg-[#1e1e1e]">
               <span className="flex gap-1 items-center">
-                <GitFork size={16} /> <span>Files</span>
+               <span>EXPLORER</span>
               </span>
               <button
-                className="ml-auto text-[10px] px-2 py-1 rounded bg-[#2a2d2e] text-gray-300 hover:text-white"
+                className="ml-auto p-1 rounded hover:bg- text- hover:text-white transition-colors"
+                title="Refresh Explorer"
                 onClick={() => {
                   if (wc) {
                     refreshExplorer(wc);
                   }
                 }}
               >
-                Refresh
+                <RefreshCw size={12} />
               </button>
             </div>
-              <div className="flex-1 overflow-y-auto scrollbar-custom">
-              {renderTree(tree)}
+            <div className="px-3 pb-2 border-b border-zi">
+              <input
+                type="text"
+                placeholder="Search files..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full px-3 py-1.5 bg-[#171717] rounded-md text-xs text-t placeholder:text- focus:outline-none focus:ring-1 focus:ring-blue-500 border border-transparent focus:border-blue-500 transition-all"
+              />
+            </div>
+              <div className="flex-1 overflow-y-auto scrollbar-custom py-2">
+              {visiblePaths.length === 0 && searchQuery ? (
+                <div className="flex items-center justify-center h-full text- text-xs">
+                  <div className="text-center">
+                    <div className="mb-2 opacity-50">📁</div>
+                    <div>No files found</div>
+                  </div>
+                </div>
+              ) : (
+                renderTree(tree)
+              )}
             </div>
           </div>
           <div
             onMouseDown={handleSidebarResizeStart}
-            className="w-1 bg-[#2a2d2e] hover:bg-[#3a3d41] cursor-col-resize transition-colors select-none z-10"
+            className="w-1 bg-zi hover:bg-blue-500 cursor-col-resize transition-colors select-none z-10"
           />
           {/* Editor */}
           <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
@@ -1513,7 +1603,7 @@ export default function WebContainerPlayground({
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1 bg-black border border-zinc-700 rounded-full pl-4 pr-1 py-1 min-w-[370px]">
+                    <div className="flex items-center gap-1 bg-black border border-zinc-700 rounded-full pl-4 pr-1 py-1 min-w-[350px]">
                       <input
                         value={previewInput}
                         onChange={(e) => setPreviewInput(e.target.value)}
@@ -1590,14 +1680,6 @@ export default function WebContainerPlayground({
                     >
                       <RefreshCw size={14} />
                     </button>
-
-                    {/* <button
-                      onClick={handlePreviewOpen}
-                      className="p-1 rounded hover:bg-[#2a2d2e] cursor-pointer text-zinc-400 hover:text-white transition-colors"
-                      title="Open in new tab"
-                    >
-                      <ExternalLink size={14} />
-                    </button> */}
                     <button
                       onClick={handlePreviewFullscreenToggle}
                       className="p-1 rounded hover:bg-[#2a2d2e] cursor-pointer text-zinc-400 hover:text-white transition-colors"
@@ -1775,12 +1857,35 @@ export default function WebContainerPlayground({
                 </div>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col min-h-0">
-                <div className="h-10 bg-zinc-900 border-b border-zinc-700 flex items-center px-4 py-1">
-                  <span className="text-sm text-zinc-400">{selectedFile}</span>
-                  <div className="ml-auto"></div>
+              <div className="flex-1 flex flex-col min-h-0 min-w-0 bg-zinc-900">
+                <div ref={tabsRef} className="flex-none h-fit bg-[#171717] border-b border-zi overflow-x-auto overflow-y-hidden flex items-center scrollbar-none">
+                  {openFiles.map((file) => (
+                    <div
+                      key={file}
+                      data-file={file}
+                      onClick={() => setSelectedFile(file)}
+                      className={`flex group items-center gap-2 px-3 py-2 border-r border-zi cursor-pointer whitespace-nowrap transition-colors text-xs ${
+                        selectedFile === file
+                          ? "bg-[#1e1e1e] text-t border-t-2 border-t-blue-500 border-b-transparent"
+                          : "bg-[#171717] text-zinc-300 hover:bg- hover:text-t border-t-2 border-t-transparent"
+                      }`}
+                    >
+                      <FileIcon path={file} />
+                      <span>{file.split("/").pop()}</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCloseFile(file);
+                        }}
+                        className="ml-1 p-0.5 rounded-md hover:bg-zinc-700 opacity-0 group-hover:opacity-100 transition-all duration-200"
+                        title="Close file"
+                      >
+                        <X size={12}/>
+                      </button>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex-1 mt-4 min-h-0">
+                <div className="flex-1 min-h-0 pt-1 bg-[#1e1e1e]">
                   <Editor
                     language={
                       selectedFile.endsWith(".jsx") ||
@@ -1812,26 +1917,26 @@ export default function WebContainerPlayground({
         {/* Terminal  */}
         <div
           onMouseDown={handleTerminalResizeStart}
-          className="h-1 bg-[#2a2d2e] hover:bg-[#3a3d41] cursor-row-resize transition-colors select-none z-10"
+          className="h-1 bg-zi hover:bg-blue-500 cursor-row-resize transition-colors select-none z-10"
         />
         <div
-          className="flex-none shrink-0 flex flex-col bg-[#1e1e1e] transition-[height] duration-200 ease-out"
+          className="flex-none shrink-0 flex flex-col  transition-[height] duration-200 ease-out"
           style={{ height: terminalHeight }}
         >
-          <div className="flex-1 border-t border-[#1e1e1e] flex flex-col min-h-0">
+          <div className="flex-1 border-t border-zi flex flex-col min-h-0">
             <div
               onMouseDown={handleTerminalResizeStart}
-              className="h-fit bg-black border-y border-zinc-700  flex items-center px-4 py-1 cursor-row-resize select-none"
+              className="h-fit bg-z bg-[#171717] border-b border-zi flex items-center   cursor-row-resize select-none"
             >
-              <div className="flex gap-2">
+              <div className="flex  ">
                 {terminals.map((terminal) => (
                   <button
                     key={terminal.id}
                     onClick={() => setActiveTerminal(terminal.id)}
-                    className={`text-xs py-2 px-4 flex items-center gap-1  rounded-full ${
+                    className={`text-[11px] px-4 cursor-pointer uppercase tracking-wide font-medium py-2 px-1 flex items-center gap-1.5 transition-all border-b-2 ${
                       activeTerminal === terminal.id
-                        ? "bg-[#3a3d41] text-white"
-                        : "bg-[#2a2d2e] text-gray-300 hover:text-white"
+                        ? "border-blue-500 bg-[#1e1e1e] text-zinc-200"
+                        : "border-transparent text-white"
                     }`}
                   >
                     {terminal.icon}
@@ -1840,7 +1945,7 @@ export default function WebContainerPlayground({
                 ))}
               </div>
             </div>
-            <div className="flex-1 overflow-hidden  bg-black min-h-0">
+            <div className="flex-1 overflow-hidden  min-h-0 p-2">
               {wc &&
                 terminals.map((terminal) => (
                   <div

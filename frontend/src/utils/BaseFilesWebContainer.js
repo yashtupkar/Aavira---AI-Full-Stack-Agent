@@ -1731,12 +1731,24 @@ function DevplexBadge() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 bg-white/90 border border-zinc-200 rounded-full px-2.5 py-1.5 shadow-md backdrop-blur text-zinc-900 text-[11px] font-semibold cursor-pointer">
-        <span className="w-5 h-5 rounded-full bg-zinc-900 text-white inline-flex items-center justify-center text-[10px] font-bold">
-          D
+      <a href="https://devplex.in" className="flex items-center gap-2 bg-white border border-zinc-200 rounded-full px-2.5 py-1.5 shadow-md backdrop-blur text-zinc-900 text-[11px] font-semibold cursor-pointer">
+        <span className="w-5 h-5 rounded-sm inline-flex items-center justify-center">
+          <img
+            src="https://res.cloudinary.com/dnhw0bvc5/image/upload/v1770106018/DevplexLogo_1_yna4so.png"
+            alt="DevPlex Logo"
+            className="w-5 h-5 rounded-lg object-contain"
+            loading="lazy"
+            decoding="async"
+            crossOrigin="anonymous"
+            referrerPolicy="no-referrer"
+            onError={(event) => {
+              event.currentTarget.src =
+                "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%232563eb'/><text x='50%' y='52%' text-anchor='middle' font-family='Arial, sans-serif' font-size='36' font-weight='700' fill='white' dominant-baseline='middle'>D</text></svg>";
+            }}
+          />
         </span>
         <span>Built in Devplex</span>
-      </div>
+      </a>
     </div>
   );
 }

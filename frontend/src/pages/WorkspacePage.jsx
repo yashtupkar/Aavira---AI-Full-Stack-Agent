@@ -48,6 +48,7 @@ import MessageArea from "../components/globalComponents/MessageArea";
 import SupabaseCredentialsModal from "../components/modals/SupabaseCredentialsModal";
 import SupabasePanel from "../components/panels/SupabasePanel";
 import GitHubPanel from "../components/panels/GitHubPanel";
+import IntegrationsPanel from "../components/panels/IntegrationsPanel";
 import CollaboratorsPanel from "../components/panels/CollaboratorsPanel";
 import {
   WorkspaceNavProvider,
@@ -169,6 +170,7 @@ const WorkspacePageContent = () => {
   const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
   const [isGitHubExportPopupOpen, setIsGitHubExportPopupOpen] = useState(false);
   const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
+  const [overlayPanel, setOverlayPanel] = useState(null);
   const [sandpackError, setSandpackError] = useState(null);
   const [selectedModel, setSelectedModel] = useState(
     "anthropic/claude-opus-4.5"
@@ -1945,13 +1947,13 @@ const WorkspacePageContent = () => {
 
               {/* Right Panel - Code Editor */}
               <motion.div
-                className="w-full relative h-[94vh]"
+                className="w-full relative h-full flex flex-col pb-2"
                 initial={{  opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
               >
                 {/* code editor nav */}
-                <div className="w-full flex items-center justify-between m-0 h-fit">
+                <div className="w-full flex p-1 items-center justify-between m-0 h-fit relative z-70">
                   {/* Project Title Section - Hidden by default */}
 
 
@@ -2014,19 +2016,22 @@ const WorkspacePageContent = () => {
                   </div>
 
 
-                  {/* Code / Preview / database /payments  */}
+                  {/* Code / Preview / integration  */}
                   <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
                     {/* Segmented Toggle */}
                     <div className="relative inline-flex items-center ">
                       <div className="flex items-center border border-zinc-700 bg-zinc-900 rounded-md p-0.5 justify-center">
                         <button
-                          onClick={() => workspaceNav?.setActiveTab("preview")}
+                          onClick={() => {
+                            workspaceNav?.setActiveTab("preview");
+                            setOverlayPanel(null);
+                          }}
                           className="relative z-10  flex items-center justify-center   py-1 px-3 text-xs "
                         >
                           {workspaceNav?.activeTab === "preview" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-blue-900/50 b border border-blue-400  rounded-md cursor-pointer shadow"
+                              className="absolute inset-0  bg-zinc-700  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2034,18 +2039,21 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "preview" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "preview" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
                             Preview
                           </span>
                         </button>
                         <button
-                          onClick={() => workspaceNav?.setActiveTab("code")}
+                          onClick={() => {
+                            workspaceNav?.setActiveTab("code");
+                            setOverlayPanel(null);
+                          }}
                           className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs  "
                         >
                           {workspaceNav?.activeTab === "code" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-blue-900/50 border border-blue-400  rounded-md cursor-pointer shadow"
+                              className="absolute inset-0  bg-zinc-700  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2053,12 +2061,12 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "code" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "code" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
                             Code
                           </span>
                         </button>
 
-                        <button
+                        {/* <button
                           onClick={() => {
                             workspaceNav?.setActiveTab("supabase");
                           }}
@@ -2078,8 +2086,8 @@ const WorkspacePageContent = () => {
                           <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "supabase" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
                             Dataabase
                           </span>
-                        </button>
-                        <button
+                        </button> */}
+                        {/* <button
                           onClick={() => workspaceNav?.setActiveTab("payments")}
                           className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs "
                         >
@@ -2096,6 +2104,29 @@ const WorkspacePageContent = () => {
                           )}
                           <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "payments" ? "text-blue-400" : "text-gray-800 dark:text-gray-200"}`}>
                             Payments
+                          </span>
+                        </button> */}
+                        <button
+                          onClick={() =>
+                            setOverlayPanel((prev) =>
+                              prev === "integrations" ? null : "integrations"
+                            )
+                          }
+                          className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs "
+                        >
+                          {overlayPanel === "integrations" && (
+                            <motion.span
+                              layoutId="workspaceTabIndicator"
+                              className="absolute inset-0  bg-zinc-700   rounded-md cursor-pointer shadow"
+                              transition={{
+                                type: "spring",
+                                stiffness: 300,
+                                damping: 30,
+                              }}
+                            />
+                          )}
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${overlayPanel === "integrations" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
+                            Integrations
                           </span>
                         </button>
                       </div>
@@ -2125,7 +2156,9 @@ const WorkspacePageContent = () => {
                       <div className="relative group inline-block">
                         <button
                           onClick={() => {
-                            workspaceNav?.setActiveTab("github");
+                            setOverlayPanel((prev) =>
+                              prev === "github" ? null : "github"
+                            );
                           }}
                           className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                         >
@@ -2184,9 +2217,13 @@ const WorkspacePageContent = () => {
                       <CollaboratorPopup
                         isOpen={isCollaboratorPopupOpen}
                         onClose={() => setIsCollaboratorPopupOpen(false)}
+                        onOpenPanel={() =>
+                          setOverlayPanel((prev) =>
+                            prev === "collaborators" ? null : "collaborators"
+                          )
+                        }
                         projectData={projectData}
                         user={user}
-                        workspaceNav={workspaceNav}
                         token={token}
                         apiURL={apiURL}
                         sessionId={sessionId}
@@ -2240,73 +2277,84 @@ const WorkspacePageContent = () => {
                   </div>
                 </div>
 
-                {loading && !isStreaming && (
-                  <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white">
-                    <div className="relative flex flex-col items-center bg-white dark:bg-black border border-gray-200 dark:border-white/20 px-2 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
-                      <Zap className="w-12 h-12 animate-pulse fill-blue-500 text-blue-500 mb-2" />
-                      <span className="text-sm tracking-wide">
-                        Working On...
-                      </span>
+                <div className="relative flex-1 min-h-0">
+                  {loading && !isStreaming && (
+                    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white">
+                      <div className="relative flex flex-col items-center bg-white dark:bg-black border border-gray-200 dark:border-white/20 px-2 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
+                        <Zap className="w-12 h-12 animate-pulse fill-blue-500 text-blue-500 mb-2" />
+                        <span className="text-sm tracking-wide">
+                          Working On...
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Show streaming code viewer during streaming, CodeEditor after completion */}
-               
-                {isStreaming ? (
-                  <StreamingCodeViewer
-                    streamingFiles={streamingFiles}
-                    currentGeneratingFile={currentGeneratingFile}
-                  />
-                ) : workspaceNav?.activeTab === "supabase" ? (
-                  <SupabasePanel
-                    initialUrl={supabaseConfig.url}
-                    initialKey={supabaseConfig.anonKey}
-                    isConfigured={supabaseConfig.configured}
-                    onSave={async (config) => {
-                      const updatedConfig = {
-                        url: config.url || "",
-                        anonKey: config.anonKey || "",
-                        configured:
-                          typeof config.configured === "boolean"
-                            ? config.configured
-                            : Boolean(config.url && config.anonKey),
-                      };
-                      setSupabaseConfig(updatedConfig);
-                      try {
-                        await axios.put(`${apiURL}/api/projects/${sessionId}`, {
-                          files: [],
-                          supabaseConfig: updatedConfig,
-                        });
-                        // Refresh CodeEditor/Sandpack env vars
-                        setRefetch(true);
-                      } catch (error) {
-                        console.error("Error saving Supabase config:", error);
-                      }
-                    }}
-                  />
-                ) : workspaceNav?.activeTab === "github" ? (
-                  <GitHubPanel sessionId={sessionId} />
-                ) : workspaceNav?.activeTab === "collaborators" ? (
-                  <CollaboratorsPanel sessionId={sessionId} />
-                ) : (
-                  // <CodeEditor
-                  //   key={`code-editor-${workspaceNav?.activeTab || "code"}`}
-                  //   sessionId={sessionId}
-                  //   refetch={refetch}
-                  //   onError={handleCodeEditorError}
-                  //   currentGeneratingFile={currentGeneratingFile}
-                  //   isStreaming={isStreaming}
-                  //   activeTab={workspaceNav?.activeTab}
-                  //   onActiveTabChange={workspaceNav?.setActiveTab}
-                  //   onRefresh={() => {
-                  //     setRefetch((prev) => !prev);
-                  //   }}
-                  //         />
-                <WebContainerPlayground
-                  showPreview={workspaceNav?.activeTab === "preview"}
-                />
-                )}
+                  {/* Show streaming code viewer during streaming, CodeEditor after completion */}
+                 
+                  {isStreaming ? (
+                    <StreamingCodeViewer
+                      streamingFiles={streamingFiles}
+                      currentGeneratingFile={currentGeneratingFile}
+                    />
+                  ) : (
+                    <>
+                      <WebContainerPlayground
+                        showPreview={workspaceNav?.activeTab === "preview"}
+                      />
+                      {overlayPanel && (
+                        <div className="absolute inset-0 z-60">
+                          <div className="absolute right-3 top-3 z-70">
+                            <button
+                              onClick={() => setOverlayPanel(null)}
+                              className="h-8 w-8 flex items-center justify-center rounded-md bg-zinc-900 text-white border border-zinc-700 hover:bg-zinc-800"
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                          {overlayPanel === "supabase" ? (
+                            <SupabasePanel
+                              initialUrl={supabaseConfig.url}
+                              initialKey={supabaseConfig.anonKey}
+                              isConfigured={supabaseConfig.configured}
+                              onSave={async (config) => {
+                                const updatedConfig = {
+                                  url: config.url || "",
+                                  anonKey: config.anonKey || "",
+                                  configured:
+                                    typeof config.configured === "boolean"
+                                      ? config.configured
+                                      : Boolean(config.url && config.anonKey),
+                                };
+                                setSupabaseConfig(updatedConfig);
+                                try {
+                                  await axios.put(
+                                    `${apiURL}/api/projects/${sessionId}`,
+                                    {
+                                      files: [],
+                                      supabaseConfig: updatedConfig,
+                                    }
+                                  );
+                                  setRefetch(true);
+                                } catch (error) {
+                                  console.error(
+                                    "Error saving Supabase config:",
+                                    error
+                                  );
+                                }
+                              }}
+                            />
+                          ) : overlayPanel === "github" ? (
+                            <GitHubPanel sessionId={sessionId} />
+                          ) : overlayPanel === "collaborators" ? (
+                            <CollaboratorsPanel sessionId={sessionId} />
+                          ) : overlayPanel === "integrations" ? (
+                            <IntegrationsPanel sessionId={sessionId} />
+                          ) : null}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
               </motion.div>
             </ResizableSplitPane>
           </div>
@@ -3163,6 +3211,8 @@ const WorkspacePageContent = () => {
                 <GitHubPanel sessionId={sessionId} />
               ) : workspaceNav?.activeTab === "collaborators" ? (
                 <CollaboratorsPanel sessionId={sessionId} />
+              ) : workspaceNav?.activeTab === "integrations" ? (
+                <IntegrationsPanel sessionId={sessionId} />
               ) : (
                 <CodeEditor
                   key={`code-editor-mobile-${workspaceNav?.activeTab || "code"

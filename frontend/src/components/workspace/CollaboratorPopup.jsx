@@ -10,7 +10,7 @@ const CollaboratorPopup = ({
   onClose,
   projectData,
   user,
-  workspaceNav,
+  onOpenPanel,
   token,
   apiURL,
   sessionId,
@@ -181,7 +181,9 @@ const CollaboratorPopup = ({
                     <button
                       onClick={() => {
                         onClose();
-                        workspaceNav?.setActiveTab("collaborators");
+                        if (onOpenPanel) {
+                          onOpenPanel();
+                        }
                       }}
                       className="text-blue-400 hover:text-blue-300 transition-colors hover:underline"
                     >
