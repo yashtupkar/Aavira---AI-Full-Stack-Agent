@@ -1442,7 +1442,7 @@ export default function WebContainerPlayground({
   const isFreePlan = !normalizedPlan || normalizedPlan === "free";
 
   return (
-    <div className="h-full relative rounded-xl border border-zi overflow-hidden mx-1 bg-zi text-t flex flex-col shadow-2xl">
+    <div className="h-full relative  border border-zi overflow-hidden  bg-zi text-t flex flex-col shadow-2xl">
       <div className="h-10 hidden bg-z border-b border-zinnc-700 flex items-center px-4">
         <span className="text-sm font-medium tracking-wide text-t">WebContainer IDE</span>
         {isBooting && (
@@ -1519,7 +1519,7 @@ export default function WebContainerPlayground({
             {showPreview ? (
               <div
                 ref={previewContainerRef}
-                className={`${previewPositionClass} rounded-2xl border border-zinc-800 overflow-hidden flex flex-col bg-white z-50 min-h-0`}
+                className={`${previewPositionClass}  border border-zinc-800 overflow-hidden flex flex-col bg-white z-50 min-h-0`}
               >
                 <div className="h-10  bg-[#252526] border-b border-[#1e1e1e] flex items-center justify-between gap-3 px-3">
                   <div className="flex items-center gap-2">

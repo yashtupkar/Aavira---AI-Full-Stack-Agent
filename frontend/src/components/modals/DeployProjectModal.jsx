@@ -1,6 +1,6 @@
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, X, Check, Cloud, Loader2, Globe } from "lucide-react";
+import { Upload, X, Check, Cloud, Loader2, Globe, Info, ChevronRight, ShieldCheck } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -12,6 +12,9 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployComplete, setDeployComplete] = useState(false);
   const [deploymentUrl, setDeploymentUrl] = useState("");
+  const [customUrl, setCustomUrl] = useState("");
+  const [visibility, setVisibility] = useState("Anyone");
+  
   const dropdownRef = useRef(null);
   const apiURL = import.meta.env.VITE_BASE_URL;
 
@@ -93,89 +96,122 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10, scale: 0.95 }}
           transition={{ duration: 0.2 }}
-          className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl z-50 overflow-hidden origin-top-right"
+          className="absolute top-full right-0 mt-3 w-[360px] bg-[#121212] border border-zinc-800 rounded-xl shadow-2xl z-[100] overflow-hidden origin-top-right p-5 flex flex-col gap-5"
         >
-          <div className="p-3">
-            <div className="flex flex-col gap-0.5 mb-3">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Deploy to Netlify
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                {projectData?.projectTitle || "Untitled Project"}
-              </p>
+          <div className="flex flex-col gap-0.5">
+            <h3 className="text-lg font-bold text-white tracking-tight">Publish your app</h3>
+          </div>
+
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-10">
+              <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
+              <p className="text-xs text-zinc-500">Preparing deployment...</p>
             </div>
-
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-teal-500 animate-spin mb-1" />
-                <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                  Loading details...
-                </p>
-              </div>
-            ) : error ? (
-              <div className="text-center py-2">
-                <p className="text-red-500 text-xs mb-1">{error}</p>
-                <button
-                  onClick={fetchProject}
-                  className="text-[10px] text-teal-500 hover:text-teal-600 font-medium"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : (
-              <>
-                {!deployComplete ? (
-                  <>
-                    <div className="flex items-center gap-2 mb-3 p-2 bg-gray-50 dark:bg-zinc-800 rounded-md">
-                      <div className="p-1.5 bg-teal-100 dark:bg-teal-500/20 rounded-full">
-                        <Globe className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-medium text-gray-900 dark:text-white">
-                          Netlify
-                        </p>
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                          Static Site Hosting
-                        </p>
-                      </div>
+          ) : error ? (
+            <div className="text-center py-6">
+              <p className="text-red-400 text-xs mb-2">{error}</p>
+              <button
+                onClick={fetchProject}
+                className="text-xs text-blue-500 hover:text-blue-400 font-semibold underline"
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <>
+              {!deployComplete ? (
+                <div className="flex flex-col gap-5">
+                  {/* Published URL Section */}
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-white">Published URL</span>
+                      <Info size={12} className="text-zinc-500 cursor-help" />
                     </div>
+                    <p className="text-[11px] text-zinc-500 leading-relaxed">
+                      Enter your URL, or leave empty to auto-generate.
+                    </p>
+                    <input
+                      type="text"
+                      value={customUrl}
+                      onChange={(e) => setCustomUrl(e.target.value)}
+                      placeholder="published-url.devplex.app"
+                      className="w-full bg-zinc-900/50 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-700 focus:outline-none focus:border-zinc-700 transition-colors"
+                    />
+                    <button className="w-fit px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-md text-[10px] font-bold text-zinc-400 transition-colors">
+                      Add custom domain
+                    </button>
+                  </div>
 
+                  {/* Visibility Section */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-white">Who can visit?</span>
+                      <Info size={12} className="text-zinc-500 cursor-help" />
+                    </div>
+                    <div className="relative">
+                      <select 
+                        value={visibility}
+                        onChange={(e) => setVisibility(e.target.value)}
+                        className="appearance-none bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 pr-8 text-xs text-white focus:outline-none focus:border-zinc-700 transition-colors cursor-pointer font-medium"
+                      >
+                        <option>Anyone</option>
+                        <option>Only me</option>
+                        <option>Team</option>
+                      </select>
+                      <ChevronRight size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 rotate-90 text-zinc-500 pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {/* Website Info Section */}
+                  <button className="flex items-center justify-between py-1 group border-t border-zinc-800/50 pt-3">
+                    <span className="text-xs font-semibold text-white group-hover:text-zinc-300 transition-colors">Website info</span>
+                    <ChevronRight size={14} className="text-zinc-600 group-hover:text-zinc-400 transition-colors" />
+                  </button>
+
+                  {/* Footer Actions */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <button className="flex-1 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-white transition-all active:scale-[0.98]">
+                      Security
+                    </button>
                     <button
                       onClick={deployToNetlify}
                       disabled={isDeploying}
-                      className="w-full py-1.5 px-3 rounded-md bg-teal-500 hover:bg-teal-600 text-white font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed text-xs"
+                      className="flex-1 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       {isDeploying ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Upload className="w-3.5 h-3.5" />
+                        "Publish"
                       )}
-                      <span>
-                        {isDeploying ? "Deploying..." : "Deploy to Netlify"}
-                      </span>
                     </button>
-                  </>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-3">
-                    <Check className="w-8 h-8 text-teal-500 dark:text-teal-400 mb-2" />
-                    <p className="text-teal-500 dark:text-teal-400 font-medium text-sm mb-2">
-                      Deployed!
-                    </p>
-                    {deploymentUrl && (
-                      <a
-                        href={deploymentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-gray-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-300 text-xs underline"
-                      >
-                        View your site
-                      </a>
-                    )}
                   </div>
-                )}
-              </>
-            )}
-          </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-6 text-blue-500 bg-blue-500/5 rounded-2xl border border-blue-500/20">
+                  <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mb-3">
+                    <Check className="w-6 h-6" />
+                  </div>
+                  <p className="font-bold text-base mb-1">Published!</p>
+                  {deploymentUrl && (
+                    <a
+                      href={deploymentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 text-xs text-white hover:text-blue-400 font-bold underline underline-offset-4"
+                    >
+                      View Live App
+                    </a>
+                  )}
+                  <button 
+                    onClick={() => setDeployComplete(false)}
+                    className="mt-6 text-[10px] text-zinc-600 hover:text-zinc-400 transition-colors font-medium"
+                  >
+                    Back to settings
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

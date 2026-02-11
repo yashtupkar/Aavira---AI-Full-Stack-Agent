@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
-
   FolderGit2,
   Loader2,
   CheckCircle,
@@ -156,292 +155,209 @@ export default function GitHubPanel({ sessionId }) {
   };
 
   return (
-    <div className="w-full h-full m-1 flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#0a0a0a] dark:to-[#111111] rounded-xl overflow-hidden shadow-lg">
+    <div className="w-full h-full bg-zinc-900/50 relative overflow-hidden flex flex-col p-4 md:p-6">
       {/* Header */}
-      <div className="relative px-6 py-3 bg-white/80 dark:bg-white/5 backdrop-blur-sm border-b border-gray-200/50 dark:border-white/10">
-        <div className="absolute inset-0 bg-zinc-800 "></div>
-        <div className="relative flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-zinc-900 ">
-              <FaGithub size={20} className="text-white" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-gray-900 dark:text-white">
-                GitHub
-              </h2>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                Repository Export
-              </p>
-            </div>
-          </div>
-          {githubConnected ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-green-900/50 border border-green-700 text-green-500 ">
-              <CheckCircle size={12} /> Connected
-              {githubUsername ? ` as ${githubUsername}` : ""}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/25">
-              <AlertCircle size={12} /> Setup Required
-            </span>
-          )}
-        </div>
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold text-white flex items-center gap-2">
+          <FaGithub className="text-white" />
+          GitHub
+        </h1>
+        <p className="text-xs text-zinc-400 mt-1">
+          Connect GitHub to export your project. Create a new repository or export to an existing one.
+        </p>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">
-        {/* Intro / Help */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/50 dark:border-blue-800/50 rounded-xl p-4 shadow-sm">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-400/10 dark:bg-blue-400/5 rounded-full blur-3xl"></div>
-          <div className="relative space-y-2">
-            <div className="flex items-start gap-2">
-              <div className="p-1.5 rounded-lg bg-blue-500/10 dark:bg-blue-500/20 mt-0.5">
-                <AlertCircle
-                  size={14}
-                  className="text-blue-600 dark:text-blue-400"
-                />
-              </div>
-              <div className="flex-1">
-                <p className="text-[13px] text-blue-900 dark:text-blue-100 leading-relaxed">
-                  Connect GitHub to export your project. Create a new repository
-                  or export to an existing one.
-                </p>
-              </div>
-            </div>
-            <a
-              href="https://github.com/settings/tokens"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 transition-colors group"
-            >
-              Manage GitHub settings{" "}
-              <ExternalLink
-                size={12}
-                className="group-hover:translate-x-0.5 transition-transform"
-              />
-            </a>
+      <div className="flex-1 overflow-y-auto scrollbar-custom space-y-6">
+        {/* Connection Status */}
+        <div className="bg-zinc-800 border border-zinc-800 rounded-xl p-4">
+          <div className="flex items-center justify-between mb-4">
+             <h3 className="text-sm font-medium text-white">Connection Status</h3>
+             {githubConnected ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400">
+                  <CheckCircle size={12} /> Connected
+                  {githubUsername ? ` as ${githubUsername}` : ""}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400">
+                  <AlertCircle size={12} /> Setup Required
+                </span>
+              )}
           </div>
+          
+          {!token ? (
+            <div className="text-center py-4">
+               <p className="text-sm text-zinc-400 mb-4">Please log in to use GitHub features</p>
+               <a
+                href="/login"
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white transition-colors inline-block"
+              >
+                Go to Login
+              </a>
+            </div>
+          ) : !githubConnected ? (
+             <div className="text-center py-4">
+                <p className="text-sm text-zinc-400 mb-4">Connect your GitHub account to export projects</p>
+                <button
+                  onClick={handleGithubLogin}
+                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium inline-flex items-center gap-2 transition-all shadow-lg shadow-blue-900/20"
+                >
+                  <FaGithub className="w-4 h-4" />
+                  Connect GitHub
+                </button>
+             </div>
+          ) : (
+             <div className="flex items-center justify-between">
+                <p className="text-sm text-zinc-400">Your GitHub account is connected and ready.</p>
+                 <a
+                  href="https://github.com/settings/tokens"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+                >
+                  Manage Settings <ExternalLink size={12} />
+                </a>
+             </div>
+          )}
         </div>
 
         {/* Project info */}
         {isLoadingProject ? (
-          <div className="flex items-center gap-2 p-3 bg-white dark:bg-zinc-900 border border-gray-200/50 dark:border-white/10 rounded-xl">
-            <Loader2 className="w-4 h-4 animate-spin text-zinc-500 dark:text-zinc-400" />
-            <span className="text-[12px] text-gray-700 dark:text-zinc-300">
-              Loading project...
-            </span>
+          <div className="flex items-center gap-2 p-3 bg- border border-zinc-800 rounded-xl">
+            <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
+            <span className="text-xs text-zinc-400">Loading project...</span>
           </div>
         ) : projectTitle ? (
-          <div className="flex items-center gap-2 p-3 bg-white dark:bg-zinc-900 border border-gray-200/50 dark:border-white/10 rounded-xl">
-            <FolderGit2 className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
-            <span className="text-[12px] text-gray-800 dark:text-zinc-200">
-              {projectTitle}
-            </span>
+           <div className="flex items-center gap-2 p-3 bg- border border-zinc-800 rounded-xl">
+            <FolderGit2 className="w-4 h-4 text-zinc-400" />
+            <span className="text-sm text-zinc-200">{projectTitle}</span>
           </div>
         ) : null}
 
-        {/* Connection/Login */}
-        {!token ? (
-          <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-gray-200/50 dark:border-white/5 text-center">
-            <FaGithub className="w-12 h-12 mx-auto mb-4 text-zinc-600 dark:text-zinc-300" />
-            <p className="text-[12px] text-gray-600 dark:text-zinc-400 mb-4">
-              Please log in to use GitHub features
-            </p>
-            <a
-              href="/login"
-              className="px-3 py-2 text-[12px] font-medium rounded-lg bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-900 dark:text-white transition-colors"
-            >
-              Go to Login
-            </a>
-          </div>
-        ) : !githubConnected ? (
-          <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-gray-200/50 dark:border-white/5 text-center">
-            <FaGithub className="w-12 h-12 mx-auto mb-4 text-zinc-600 dark:text-zinc-300" />
-            <p className="text-[12px] text-gray-600 dark:text-zinc-400 mb-4">
-              Connect your GitHub account to export projects
-            </p>
-            <button
-              onClick={handleGithubLogin}
-              className="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-[12px] font-medium inline-flex items-center gap-2 mx-auto shadow-lg shadow-blue-500/25"
-            >
-              <FaGithub className="w-4 h-4" />
-              Connect GitHub
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {/* GitHub Connection Status */}
-            <div className="flex items-center gap-2 p-3 bg-white dark:bg-zinc-900 rounded-xl border border-gray-200/50 dark:border-white/10">
-              <FaGithub className="w-4 h-4 text-gray-900 dark:text-white" />
-              <span className="text-[12px] text-gray-700 dark:text-zinc-300">
-                Connected as{" "}
-                <strong className="text-gray-900 dark:text-white">
-                  {githubUsername}
-                </strong>
-              </span>
-            </div>
-
-            {/* Repository Selection */}
-            <div className="space-y-3">
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 text-[13px] font-semibold text-gray-800 dark:text-gray-200">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                    1
-                  </span>
-                  Repository Source
-                </label>
-                <div className="flex gap-3">
-                  <label className="flex-1 flex items-center gap-2 cursor-pointer p-4 bg-white dark:bg-zinc-900 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl border border-gray-200/50 dark:border-white/10 transition-colors">
+        {/* Repository Form */}
+        {githubConnected && token && (
+          <div className="space-y-6">
+            <div className="space-y-4">
+               <div className="flex items-center gap-2 text-sm font-medium text-white">
+                 <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600/20 text-xs font-bold text-blue-400">1</span>
+                 Repository Source
+               </div>
+               
+               <div className="grid grid-cols-2 gap-3">
+                  <label className={`cursor-pointer p-3 rounded-xl border transition-all flex items-center justify-center gap-2 ${!repoFormData.useExisting ? 'bg-blue-600/10 border-blue-600/50 text-blue-400' : 'bg- border-zinc-800 text-zinc-400 hover:bg-zinc-800'}`}>
                     <input
                       type="radio"
                       checked={!repoFormData.useExisting}
-                      onChange={() =>
-                        setRepoFormData({ ...repoFormData, useExisting: false })
-                      }
-                      className="w-4 h-4"
+                      onChange={() => setRepoFormData({ ...repoFormData, useExisting: false })}
+                      className="hidden"
                     />
-                    <FolderGit2 className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                    <span className="text-[12px] text-gray-700 dark:text-zinc-300">
-                      New Repository
-                    </span>
+                    <FolderGit2 className="w-4 h-4" />
+                    <span className="text-sm font-medium">New Repo</span>
                   </label>
-                  <label className="flex-1 flex items-center gap-2 cursor-pointer p-4 bg-white dark:bg-zinc-900 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl border border-gray-200/50 dark:border-white/10 transition-colors">
+                  <label className={`cursor-pointer p-3 rounded-xl border transition-all flex items-center justify-center gap-2 ${repoFormData.useExisting ? 'bg-blue-600/10 border-blue-600/50 text-blue-400' : 'bg- border-zinc-800 text-zinc-400 hover:bg-zinc-800'}`}>
                     <input
                       type="radio"
                       checked={repoFormData.useExisting}
-                      onChange={() =>
-                        setRepoFormData({ ...repoFormData, useExisting: true })
-                      }
-                      className="w-4 h-4"
+                      onChange={() => setRepoFormData({ ...repoFormData, useExisting: true })}
+                      className="hidden"
                     />
-                    <FolderGit2 className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                    <span className="text-[12px] text-gray-700 dark:text-zinc-300">
-                      Existing
-                    </span>
+                    <FolderGit2 className="w-4 h-4" />
+                    <span className="text-sm font-medium">Existing</span>
                   </label>
-                </div>
-              </div>
+               </div>
+            </div>
 
-              {repoFormData.useExisting ? (
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2 text-[13px] font-semibold text-gray-800 dark:text-gray-200">
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                      2
-                    </span>
+            {repoFormData.useExisting ? (
+               <div className="space-y-2">
+                 <label className="flex items-center gap-2 text-sm font-medium text-white">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600/20 text-xs font-bold text-blue-400">2</span>
                     Select Repository
-                  </label>
-                  {loadingRepos ? (
-                    <div className="flex items-center gap-2 p-3 bg-white dark:bg-zinc-900 rounded-xl border border-gray-200/50 dark:border-white/10">
-                      <Loader2 className="w-4 h-4 animate-spin text-zinc-500 dark:text-zinc-400" />
-                      <span className="text-[12px] text-gray-700 dark:text-zinc-300">
-                        Loading repositories...
-                      </span>
+                 </label>
+                 {loadingRepos ? (
+                    <div className="flex items-center gap-2 p-3 bg- border border-zinc-800 rounded-xl">
+                      <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
+                      <span className="text-xs text-zinc-400">Loading repositories...</span>
                     </div>
-                  ) : (
+                 ) : (
                     <select
                       value={repoFormData.existingRepo}
-                      onChange={(e) =>
-                        setRepoFormData({
-                          ...repoFormData,
-                          existingRepo: e.target.value,
-                        })
-                      }
-                      className="w-full px-4 py-3 text-[13px] border rounded-xl bg-white dark:bg-zinc-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 border-gray-300 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      onChange={(e) => setRepoFormData({ ...repoFormData, existingRepo: e.target.value })}
+                      className="w-full bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-sm transition-all"
                     >
-                      <option value="">Select a repository</option>
+                      <option value="" className="bg-zinc-900">Select a repository</option>
                       {githubRepos.map((repo) => (
-                        <option key={repo.id} value={repo.fullName}>
+                        <option key={repo.id} value={repo.fullName} className="bg-zinc-900">
                           {repo.fullName}
                         </option>
                       ))}
                     </select>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <div className="space-y-2">
-                    <label className="flex items-center gap-2 text-[13px] font-semibold text-gray-800 dark:text-gray-200">
-                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                        2
-                      </span>
+                 )}
+               </div>
+            ) : (
+               <>
+                 <div className="space-y-2">
+                   <label className="flex items-center gap-2 text-sm font-medium text-white">
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600/20 text-xs font-bold text-blue-400">2</span>
                       Repository Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
+                   </label>
+                   <input
                       type="text"
                       value={repoFormData.repoName}
-                      onChange={(e) =>
-                        setRepoFormData({
-                          ...repoFormData,
-                          repoName: e.target.value,
-                        })
-                      }
+                      onChange={(e) => setRepoFormData({ ...repoFormData, repoName: e.target.value })}
                       placeholder="my-awesome-project"
-                      className={`w-full px-4 py-3 text-[13px] border rounded-xl bg-white dark:bg-zinc-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-all border-gray-300 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500`}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="flex items-center gap-2 text-[13px] font-semibold text-gray-800 dark:text-gray-200">
-                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                        3
-                      </span>
+                      className="w-full bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-lg px-4 py-2.5 placeholder-zinc-600 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-sm transition-all"
+                   />
+                 </div>
+                 
+                 <div className="space-y-2">
+                   <label className="flex items-center gap-2 text-sm font-medium text-white">
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600/20 text-xs font-bold text-blue-400">3</span>
                       Description (optional)
-                    </label>
-                    <input
+                   </label>
+                   <input
                       type="text"
                       value={repoFormData.repoDescription}
-                      onChange={(e) =>
-                        setRepoFormData({
-                          ...repoFormData,
-                          repoDescription: e.target.value,
-                        })
-                      }
+                      onChange={(e) => setRepoFormData({ ...repoFormData, repoDescription: e.target.value })}
                       placeholder="Project description"
-                      className="w-full px-4 py-3 text-[13px] border rounded-xl bg-white dark:bg-zinc-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 border-gray-300 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-                    />
-                  </div>
-                  <label className="flex items-center gap-2 cursor-pointer p-4 bg-white dark:bg-zinc-900 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl border border-gray-200/50 dark:border-white/10 transition-colors">
+                      className="w-full bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-lg px-4 py-2.5 placeholder-zinc-600 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-sm transition-all"
+                   />
+                 </div>
+
+                 <label className="flex items-center gap-2 cursor-pointer p-3 bg- hover:bg-zinc-800 rounded-xl border border-zinc-800 transition-colors">
                     <input
                       type="checkbox"
                       checked={repoFormData.isPrivate}
-                      onChange={(e) =>
-                        setRepoFormData({
-                          ...repoFormData,
-                          isPrivate: e.target.checked,
-                        })
-                      }
-                      className="w-4 h-4"
+                      onChange={(e) => setRepoFormData({ ...repoFormData, isPrivate: e.target.checked })}
+                      className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-blue-600 focus:ring-blue-600 focus:ring-offset-zinc-900"
                     />
                     {repoFormData.isPrivate ? (
-                      <Lock className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                      <Lock className="w-4 h-4 text-zinc-400" />
                     ) : (
-                      <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                      <Globe className="w-4 h-4 text-zinc-400" />
                     )}
-                    <span className="text-[12px] text-gray-700 dark:text-zinc-300">
-                      Make this repository private
-                    </span>
-                  </label>
-                </>
-              )}
-            </div>
+                    <span className="text-sm text-zinc-300">Make this repository private</span>
+                 </label>
+               </>
+            )}
 
             {/* Error Message */}
             {error && (
-              <div className="flex items-center gap-1.5 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/40 rounded-xl">
-                <AlertCircle
-                  size={14}
-                  className="text-red-600 dark:text-red-400"
-                />
-                <p className="text-[12px] text-red-700 dark:text-red-400">
-                  {error}
-                </p>
+              <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs">
+                <AlertCircle size={14} />
+                {error}
               </div>
             )}
 
             {/* Export Button */}
-            <div className="flex items-center justify-end">
+            <div className="flex justify-end pt-2">
               <button
                 onClick={exportToGithub}
                 disabled={isExporting}
-                className="px-5 py-2.5 text-[13px] font-medium rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all inline-flex items-center gap-2"
+                className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                  isExporting 
+                    ? "bg-zinc-800 text-zinc-500 cursor-not-allowed" 
+                    : "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-900/20"
+                }`}
               >
                 {isExporting ? (
                   <>
@@ -458,33 +374,21 @@ export default function GitHubPanel({ sessionId }) {
             </div>
 
             {exportComplete && (
-              <div className="bg-white dark:bg-zinc-900 rounded-xl p-5 border border-gray-200/50 dark:border-white/5 shadow-sm">
-                <div className="flex items-start gap-3 mb-2">
-                  <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-                    <CheckCircle
-                      size={18}
-                      className="text-green-600 dark:text-green-400"
-                    />
-                  </div>
-                  <div>
-                    <h3 className="text-[13px] font-semibold text-gray-900 dark:text-white mb-1">
-                      Export Complete
-                    </h3>
-                    <p className="text-[12px] text-gray-600 dark:text-gray-400">
-                      Your project has been exported to GitHub.
-                    </p>
-                  </div>
-                </div>
-                {repoUrl && (
-                  <a
-                    href={repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 transition-colors"
-                  >
-                    View Repository <ExternalLink size={12} />
-                  </a>
-                )}
+              <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                 <div className="flex items-center gap-2 mb-2">
+                    <CheckCircle className="w-5 h-5 text-green-400" />
+                    <span className="text-sm font-medium text-green-400">Export Successful!</span>
+                 </div>
+                 {repoUrl && (
+                    <a 
+                      href={repoUrl}
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1"
+                    >
+                      View Repository <ExternalLink size={12} />
+                    </a>
+                 )}
               </div>
             )}
           </div>

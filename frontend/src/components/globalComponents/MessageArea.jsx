@@ -126,8 +126,8 @@ const MessageArea = ({
   return (
     <motion.div
       ref={scrollContainerRef}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1}}
       transition={{ duration: 0.4 }}
       onScroll={handleScroll}
       className="flex flex-col gap-6 h-[80vh] md:h-[75vh] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent px-4 pt-4 pb-2 md:pr-2"

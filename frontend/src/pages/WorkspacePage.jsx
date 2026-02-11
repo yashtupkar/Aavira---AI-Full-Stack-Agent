@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import CodeEditor from "../components/CodeEditor";
 import {
   CheckCircle,
@@ -15,11 +15,8 @@ import {
   Paperclip,
   ArrowUpFromDot,
   Loader,
-
   X,
-  
   MessageSquare,
- 
   RefreshCw,
   ChevronDown,
   CloudDownload,
@@ -62,6 +59,7 @@ import { DropdownMenu } from "../components/globalComponents/Dropdown";
 import WorkspaceHeaderDropdown from "../components/globalComponents/WorkspaceHeaderDropdown";
 import RenameProjectModal from "../components/globalComponents/RenameProjectModal";
 import WebContainerPlayground from "./webcontainer";
+import { HiUsers } from "react-icons/hi2";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
@@ -1947,13 +1945,13 @@ const WorkspacePageContent = () => {
 
               {/* Right Panel - Code Editor */}
               <motion.div
-                className="w-full relative h-full flex flex-col pb-2"
-                initial={{  opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
+                className="w-full relative h-full flex flex-col "
+                initial={{  opacity: 0  }}
+                animate={{ opacity: 1 }}
                 transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
               >
                 {/* code editor nav */}
-                <div className="w-full flex p-1 items-center justify-between m-0 h-fit relative z-70">
+                <div className="w-full flex items-center bg-zinc-900 border-b border-zinc-800 justify-between m-0 h-fit relative z-70">
                   {/* Project Title Section - Hidden by default */}
 
 
@@ -2019,19 +2017,19 @@ const WorkspacePageContent = () => {
                   {/* Code / Preview / integration  */}
                   <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
                     {/* Segmented Toggle */}
-                    <div className="relative inline-flex items-center ">
-                      <div className="flex items-center border border-zinc-700 bg-zinc-900 rounded-md p-0.5 justify-center">
+                    <div className="relative inline-flex items-center m-0.5 ">
+                      <div className="flex items-center   bg-zinc-800 p-1 rounded-md justify-center">
                         <button
                           onClick={() => {
                             workspaceNav?.setActiveTab("preview");
                             setOverlayPanel(null);
                           }}
-                          className="relative z-10  flex items-center justify-center   py-1 px-3 text-xs "
+                          className="relative z-10 cursor-pointer flex items-center justify-center   py-1 px-4 text-xs "
                         >
-                          {workspaceNav?.activeTab === "preview" && (
+                          {workspaceNav?.activeTab === "preview" && overlayPanel !== "integrations" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-zinc-700  rounded-md cursor-pointer shadow"
+                              className="absolute inset-0  bg-emerald-600  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2039,7 +2037,7 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "preview" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "preview" && overlayPanel !== "integrations" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
                             Preview
                           </span>
                         </button>
@@ -2048,12 +2046,12 @@ const WorkspacePageContent = () => {
                             workspaceNav?.setActiveTab("code");
                             setOverlayPanel(null);
                           }}
-                          className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs  "
+                          className="relative z-10 cursor-pointer flex items-center justify-center  py-1 px-3 text-xs  "
                         >
-                          {workspaceNav?.activeTab === "code" && (
+                          {workspaceNav?.activeTab === "code" && overlayPanel !== "integrations" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-zinc-700  rounded-md cursor-pointer shadow"
+                              className="absolute inset-0  bg-blue-600  rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2061,7 +2059,7 @@ const WorkspacePageContent = () => {
                               }}
                             />
                           )}
-                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "code" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
+                          <span className={`relative flex items-center  cursor-pointer gap-1.5 ${workspaceNav?.activeTab === "code" && overlayPanel !== "integrations" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
                             Code
                           </span>
                         </button>
@@ -2112,12 +2110,12 @@ const WorkspacePageContent = () => {
                               prev === "integrations" ? null : "integrations"
                             )
                           }
-                          className="relative z-10  flex items-center justify-center  py-1 px-3 text-xs "
+                          className="relative z-10 cursor-pointer flex items-center justify-center  py-1 px-3 text-xs "
                         >
                           {overlayPanel === "integrations" && (
                             <motion.span
                               layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-zinc-700   rounded-md cursor-pointer shadow"
+                              className="absolute inset-0  bg-purple-600   rounded-md cursor-pointer shadow"
                               transition={{
                                 type: "spring",
                                 stiffness: 300,
@@ -2126,7 +2124,7 @@ const WorkspacePageContent = () => {
                             />
                           )}
                           <span className={`relative flex items-center  cursor-pointer gap-1.5 ${overlayPanel === "integrations" ? "text-white" : "text-gray-800 dark:text-gray-200"}`}>
-                            Integrations
+                            Connections
                           </span>
                         </button>
                       </div>
@@ -2134,7 +2132,7 @@ const WorkspacePageContent = () => {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex w-fit items-center  flex-wrap shrink-0">
+                  <div className="flex w-fit items-center gap-1 mx-2  flex-wrap shrink-0">
                     {/* Refresh Button */}
                     <button
                       onClick={() => {
@@ -2144,7 +2142,7 @@ const WorkspacePageContent = () => {
                           setRefetch((prev) => !prev);
                         }
                       }}
-                      className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                        className="text-white px-2 py-1.5 rounded-md bg-zinc-800 text-xs  cursor-pointer flex items-center  justify-center   hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                     >
                       <RefreshCw size={16} />
                     </button>{" "}
@@ -2160,7 +2158,7 @@ const WorkspacePageContent = () => {
                               prev === "github" ? null : "github"
                             );
                           }}
-                          className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                        className="text-white px-2 py-1.5 rounded-md bg-zinc-800 text-xs  cursor-pointer flex items-center  justify-center   hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                         >
                           <FaGithub size={16} />
                         </button>
@@ -2201,19 +2199,18 @@ const WorkspacePageContent = () => {
                     <div
                       className="relative group inline-block"
                       ref={collaboratorPopupRef}
+                      onMouseEnter={() => setIsCollaboratorPopupOpen(true)}
+                      onMouseLeave={() => setIsCollaboratorPopupOpen(false)}
                     >
                       <button
-                        onClick={() =>
-                          setIsCollaboratorPopupOpen(!isCollaboratorPopupOpen)
-                        }
-                        className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                        className="text-white px-2 py-1.5 rounded-md bg-zinc-800 text-xs  cursor-pointer flex items-center  justify-center   hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                       >
-                        <Users size={16} />
+                        <HiUsers size={16} /> 
                       </button>
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Invite Collaborators
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
+                      {/* Transparent bridge to maintain hover state between button and popup */}
+                      {isCollaboratorPopupOpen && (
+                        <div className="absolute top-full left-0 right-0 h-4 z-[60]" />
+                      )}
                       <CollaboratorPopup
                         isOpen={isCollaboratorPopupOpen}
                         onClose={() => setIsCollaboratorPopupOpen(false)}
@@ -2231,19 +2228,20 @@ const WorkspacePageContent = () => {
                       />
                     </div>
                     {/* Export Button */}
-                    <div className="relative group inline-block">
+                    <div
+                      className="relative group inline-block"
+                      onMouseEnter={() => setIsExportPopupOpen(true)}
+                      onMouseLeave={() => setIsExportPopupOpen(false)}
+                    >
                       <button
-                        onClick={() => {
-                          setIsExportPopupOpen(!isExportPopupOpen);
-                        }}
-                        className="text-purple-400 h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                        className="text-white rounded-md text-xs px-2 py-1.5 gap-1 cursor-pointer flex items-center  justify-center bg-emerald-600  hover:bg-emerald-700  transition-colors"
                       >
-                        <CloudDownload size={16} />
+                        <CloudDownload size={16} /> 
                       </button>
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Export project
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
+                      {/* Transparent bridge to maintain hover state between button and popup */}
+                      {isExportPopupOpen && (
+                        <div className="absolute top-full left-0 right-0 h-4 z-[60]" />
+                      )}
                       <ExportProjectModal
                         isOpen={isExportPopupOpen}
                         onClose={() => setIsExportPopupOpen(false)}
@@ -2251,19 +2249,20 @@ const WorkspacePageContent = () => {
                       />
                     </div>
                     {/* Publish Button */}
-                    <div className="relative group inline-block">
+                    <div
+                      className="relative group inline-block"
+                      onMouseEnter={() => setIsDeployPopupOpen(true)}
+                      onMouseLeave={() => setIsDeployPopupOpen(false)}
+                    >
                       <button
-                        onClick={() => {
-                          setIsDeployPopupOpen(!isDeployPopupOpen);
-                        }}
-                        className=" h-8 w-10 text-xs text-teal-400 cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                        className=" px-2 py-1.5 gap-1 text-xs bg-blue-500 cursor-pointer flex items-center  justify-center rounded-md  hover:bg-blue-600 transition-colors"
                       >
-                        <Globe size={16} />
+                        <Globe size={14} /> Publish
                       </button>
-                      <div className="absolute text-xs top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Publish your project
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
+                      {/* Transparent bridge to maintain hover state between button and popup */}
+                      {isDeployPopupOpen && (
+                        <div className="absolute top-full left-0 right-0 h-4 z-[60]" />
+                      )}
                       <DeployProjectModal
                         isOpen={isDeployPopupOpen}
                         onClose={() => setIsDeployPopupOpen(false)}
@@ -2271,7 +2270,7 @@ const WorkspacePageContent = () => {
                       />
                     </div>
                     {/* User Avatar */}
-                    <div className="text-gray-700 h-8 w-10 text-xs dark:text-gray-300 cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors">
+                    <div className="text-gray-700  text-xs dark:text-gray-300 cursor-pointer flex items-center  justify-center   transition-colors">
                       <DropdownMenu user={user} size="xxs" />
                     </div>
                   </div>
@@ -2291,69 +2290,97 @@ const WorkspacePageContent = () => {
 
                   {/* Show streaming code viewer during streaming, CodeEditor after completion */}
                  
+                  <AnimatePresence mode="wait" initial={false}>
                   {isStreaming ? (
+                    <motion.div
+                      key="streaming"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="w-full h-full"
+                    >
                     <StreamingCodeViewer
                       streamingFiles={streamingFiles}
                       currentGeneratingFile={currentGeneratingFile}
                     />
+                    </motion.div>
                   ) : (
-                    <>
+                    <motion.div
+                      key="ide"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="w-full h-full relative"
+                    >
                       <WebContainerPlayground
                         showPreview={workspaceNav?.activeTab === "preview"}
                       />
-                      {overlayPanel && (
-                        <div className="absolute inset-0 z-60">
-                          <div className="absolute right-3 top-3 z-70">
-                            <button
-                              onClick={() => setOverlayPanel(null)}
-                              className="h-8 w-8 flex items-center justify-center rounded-md bg-zinc-900 text-white border border-zinc-700 hover:bg-zinc-800"
+                      <AnimatePresence mode="wait">
+                        {overlayPanel && (
+                          <motion.div
+                            key="overlay-panel-container"
+                            initial={{ x: "100%" }}
+                            animate={{ x: 0 }}
+                            exit={{ x: "100%" }}
+                            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                            className="absolute inset-0 z-60 bg-[#171717]"
+                          >
+                           
+                            <motion.div
+                              key={overlayPanel}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="w-full h-full"
                             >
-                              <X size={14} />
-                            </button>
-                          </div>
-                          {overlayPanel === "supabase" ? (
-                            <SupabasePanel
-                              initialUrl={supabaseConfig.url}
-                              initialKey={supabaseConfig.anonKey}
-                              isConfigured={supabaseConfig.configured}
-                              onSave={async (config) => {
-                                const updatedConfig = {
-                                  url: config.url || "",
-                                  anonKey: config.anonKey || "",
-                                  configured:
-                                    typeof config.configured === "boolean"
-                                      ? config.configured
-                                      : Boolean(config.url && config.anonKey),
-                                };
-                                setSupabaseConfig(updatedConfig);
-                                try {
-                                  await axios.put(
-                                    `${apiURL}/api/projects/${sessionId}`,
-                                    {
-                                      files: [],
-                                      supabaseConfig: updatedConfig,
+                              {overlayPanel === "supabase" ? (
+                                <SupabasePanel
+                                  initialUrl={supabaseConfig.url}
+                                  initialKey={supabaseConfig.anonKey}
+                                  isConfigured={supabaseConfig.configured}
+                                  onSave={async (config) => {
+                                    const updatedConfig = {
+                                      url: config.url || "",
+                                      anonKey: config.anonKey || "",
+                                      configured:
+                                        typeof config.configured === "boolean"
+                                          ? config.configured
+                                          : Boolean(config.url && config.anonKey),
+                                    };
+                                    setSupabaseConfig(updatedConfig);
+                                    try {
+                                      await axios.put(
+                                        `${apiURL}/api/projects/${sessionId}`,
+                                        {
+                                          files: [],
+                                          supabaseConfig: updatedConfig,
+                                        }
+                                      );
+                                      setRefetch(true);
+                                    } catch (error) {
+                                      console.error(
+                                        "Error saving Supabase config:",
+                                        error
+                                      );
                                     }
-                                  );
-                                  setRefetch(true);
-                                } catch (error) {
-                                  console.error(
-                                    "Error saving Supabase config:",
-                                    error
-                                  );
-                                }
-                              }}
-                            />
-                          ) : overlayPanel === "github" ? (
-                            <GitHubPanel sessionId={sessionId} />
-                          ) : overlayPanel === "collaborators" ? (
-                            <CollaboratorsPanel sessionId={sessionId} />
-                          ) : overlayPanel === "integrations" ? (
-                            <IntegrationsPanel sessionId={sessionId} />
-                          ) : null}
-                        </div>
-                      )}
-                    </>
+                                  }}
+                                />
+                              ) : overlayPanel === "github" ? (
+                                <GitHubPanel sessionId={sessionId} />
+                              ) : overlayPanel === "collaborators" ? (
+                                <CollaboratorsPanel sessionId={sessionId} />
+                              ) : overlayPanel === "integrations" ? (
+                                <IntegrationsPanel sessionId={sessionId} />
+                              ) : null}
+                            </motion.div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                      </motion.div>
                   )}
+                  </AnimatePresence>
                 </div>
               </motion.div>
             </ResizableSplitPane>
