@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ArrowLeft,
   Check,
+  LinkIcon,
 } from "lucide-react";
 import { RiSupabaseLine } from "react-icons/ri";
 import { SiStripe, SiResend, SiGoogleanalytics, SiOpenai, SiPerplexity } from "react-icons/si";
@@ -222,12 +223,16 @@ export default function IntegrationsPanel({ sessionId }) {
             className="w-full h-full overflow-y-auto scrollbar-custom p-4 md:p-6"
           >
             {/* Header */}
-            <div className="mb-6">
-              <h1 className="text-xl font-semibold text-white">Connections</h1>
-              <p className="text-xs text-zinc-400 mt-1">
+             <div className="mb-6">
+        <h1 className="text-xl font-semibold text-white flex items-center gap-2">
+          <LinkIcon className="text-white" />
+          Connections
+        </h1>
+        <p className="text-xs text-zinc-400 mt-1">
                 Connect third-party services to your project
-              </p>
-            </div>
+        </p>
+      </div>
+           
 
             {/* Grid Layout */}
             <div 

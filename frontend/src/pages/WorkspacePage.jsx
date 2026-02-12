@@ -47,6 +47,7 @@ import SupabasePanel from "../components/panels/SupabasePanel";
 import GitHubPanel from "../components/panels/GitHubPanel";
 import IntegrationsPanel from "../components/panels/IntegrationsPanel";
 import CollaboratorsPanel from "../components/panels/CollaboratorsPanel";
+import ProjectSettingsPanel from "../components/panels/ProjectSettingsPanel";
 import {
   WorkspaceNavProvider,
   useWorkspaceNav,
@@ -60,6 +61,7 @@ import WorkspaceHeaderDropdown from "../components/globalComponents/WorkspaceHea
 import RenameProjectModal from "../components/globalComponents/RenameProjectModal";
 import WebContainerPlayground from "./webcontainer";
 import { HiUsers } from "react-icons/hi2";
+import { RiSettings3Fill } from "react-icons/ri";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
@@ -2162,9 +2164,9 @@ const WorkspacePageContent = () => {
                         >
                           <FaGithub size={16} />
                         </button>
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-zinc-100 bg-zinc-900 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
                           Sync your project to GitHub
-                          <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
+                          <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-zinc-900" />
                         </div>
                       </div>
 
@@ -2196,21 +2198,19 @@ const WorkspacePageContent = () => {
                       )}
                     </div>
                     {/* Collaborators */}
-                    <div
-                      className="relative group inline-block"
-                      ref={collaboratorPopupRef}
-                      onMouseEnter={() => setIsCollaboratorPopupOpen(true)}
-                      onMouseLeave={() => setIsCollaboratorPopupOpen(false)}
-                    >
+                    <div className="relative group inline-block" ref={collaboratorPopupRef}>
                       <button
+                        onClick={() =>
+                          setIsCollaboratorPopupOpen((prev) => !prev)
+                        }
                         className="text-white px-2 py-1.5 rounded-md bg-zinc-800 text-xs  cursor-pointer flex items-center  justify-center   hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
                       >
                         <HiUsers size={16} /> 
                       </button>
-                      {/* Transparent bridge to maintain hover state between button and popup */}
-                      {isCollaboratorPopupOpen && (
-                        <div className="absolute top-full left-0 right-0 h-4 z-[60]" />
-                      )}
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-zinc-100 bg-zinc-900 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
+                        Collaborators
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-zinc-900" />
+                      </div>
                       <CollaboratorPopup
                         isOpen={isCollaboratorPopupOpen}
                         onClose={() => setIsCollaboratorPopupOpen(false)}
@@ -2228,20 +2228,17 @@ const WorkspacePageContent = () => {
                       />
                     </div>
                     {/* Export Button */}
-                    <div
-                      className="relative group inline-block"
-                      onMouseEnter={() => setIsExportPopupOpen(true)}
-                      onMouseLeave={() => setIsExportPopupOpen(false)}
-                    >
+                    <div className="relative group inline-block">
                       <button
+                        onClick={() => setIsExportPopupOpen((prev) => !prev)}
                         className="text-white rounded-md text-xs px-2 py-1.5 gap-1 cursor-pointer flex items-center  justify-center bg-emerald-600  hover:bg-emerald-700  transition-colors"
                       >
                         <CloudDownload size={16} /> 
                       </button>
-                      {/* Transparent bridge to maintain hover state between button and popup */}
-                      {isExportPopupOpen && (
-                        <div className="absolute top-full left-0 right-0 h-4 z-[60]" />
-                      )}
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-zinc-100 bg-zinc-900 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
+                        Export Project
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-zinc-900" />
+                      </div>
                       <ExportProjectModal
                         isOpen={isExportPopupOpen}
                         onClose={() => setIsExportPopupOpen(false)}
@@ -2249,25 +2246,35 @@ const WorkspacePageContent = () => {
                       />
                     </div>
                     {/* Publish Button */}
-                    <div
-                      className="relative group inline-block"
-                      onMouseEnter={() => setIsDeployPopupOpen(true)}
-                      onMouseLeave={() => setIsDeployPopupOpen(false)}
-                    >
+                    <div className="relative group inline-block">
                       <button
+                        onClick={() => setIsDeployPopupOpen((prev) => !prev)}
                         className=" px-2 py-1.5 gap-1 text-xs bg-blue-500 cursor-pointer flex items-center  justify-center rounded-md  hover:bg-blue-600 transition-colors"
                       >
                         <Globe size={14} /> Publish
                       </button>
-                      {/* Transparent bridge to maintain hover state between button and popup */}
-                      {isDeployPopupOpen && (
-                        <div className="absolute top-full left-0 right-0 h-4 z-[60]" />
-                      )}
                       <DeployProjectModal
                         isOpen={isDeployPopupOpen}
                         onClose={() => setIsDeployPopupOpen(false)}
                         sessionId={sessionId}
                       />
+                    </div>
+                    {/* Project Settings Button */}
+                    <div className="relative group inline-block">
+                      <button
+                        onClick={() => {
+                          setOverlayPanel((prev) =>
+                            prev === "settings" ? null : "settings"
+                          );
+                        }}
+                        className="text-white px-2 py-1.5 rounded-md bg-zinc-800 text-xs cursor-pointer flex items-center justify-center hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <RiSettings3Fill size={16} />
+                      </button>
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-zinc-100 bg-zinc-900 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
+                        Project Settings
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-zinc-900" />
+                      </div>
                     </div>
                     {/* User Avatar */}
                     <div className="text-gray-700  text-xs dark:text-gray-300 cursor-pointer flex items-center  justify-center   transition-colors">
@@ -2373,6 +2380,14 @@ const WorkspacePageContent = () => {
                                 <CollaboratorsPanel sessionId={sessionId} />
                               ) : overlayPanel === "integrations" ? (
                                 <IntegrationsPanel sessionId={sessionId} />
+                              ) : overlayPanel === "settings" ? (
+                                <ProjectSettingsPanel
+                                  sessionId={sessionId}
+                                  projectData={projectData}
+                                  onClose={() => setOverlayPanel(null)}
+                                  fetchProject={fetchProject}
+                                  onOpenIntegrations={() => setOverlayPanel("integrations")}
+                                />
                               ) : null}
                             </motion.div>
                           </motion.div>
