@@ -1,5 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useSelector } from "react-redux";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import {
   Inbox,
   Gift,
@@ -7,13 +10,19 @@ import {
   ArrowRight,
   Sparkles,
   X,
+  Check,
+  UserPlus,
+  CreditCard
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const InboxDropdown = () => {
+  const { user } = useSelector((state) => state.auth);
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("whats_new"); // "inbox" or "whats_new"
   const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+  const apiURL = import.meta.env.VITE_BASE_URL;
 
   const today = new Date().toLocaleDateString("en-US", {
     year: "numeric",
@@ -50,8 +59,85 @@ const InboxDropdown = () => {
     },
   ]);
 
-  // Mock data for "Inbox"
+  // Real data for "Inbox"
   const [inboxData, setInboxData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch Inbox Data
+  const fetchNotifications = async () => {
+    if (!user) return;
+    
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      const response = await axios.get(`${apiURL}/api/notifications`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.data) {
+        const mappedData = response.data.map(notif => {
+          let Icon = MessageSquare;
+          if (notif.type === 'welcome') Icon = Sparkles;
+          if (notif.type === 'payment') Icon = CreditCard;
+          if (notif.type === 'invite') Icon = UserPlus;
+
+          return {
+            id: notif._id,
+            title: notif.title,
+            description: notif.description,
+            date: new Date(notif.createdAt).toLocaleDateString(),
+            read: notif.read,
+            type: notif.type,
+            icon: Icon,
+            action: notif.data && notif.data.actionLabel ? {
+                label: notif.data.actionLabel,
+                onClick: () => {
+                    if (notif.data.actionUrl) {
+                        if (notif.data.actionUrl.startsWith('http')) {
+                            window.location.href = notif.data.actionUrl;
+                        } else {
+                            navigate(notif.data.actionUrl);
+                        }
+                    }
+                }
+            } : null
+          };
+        });
+        setInboxData(mappedData);
+      }
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && activeTab === 'inbox') {
+        fetchNotifications();
+    }
+  }, [isOpen, activeTab, user]);
+
+  // Initial fetch
+  useEffect(() => {
+      fetchNotifications();
+  }, [user]);
+
+  const markAsRead = async (id) => {
+    // Optimistic update
+    const updatedInbox = inboxData.map(item => 
+        item.id === id ? { ...item, read: true } : item
+    );
+    setInboxData(updatedInbox);
+    
+    try {
+        const token = localStorage.getItem("token");
+        await axios.put(`${apiURL}/api/notifications/${id}/read`, {}, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+    } catch (error) {
+        console.error("Error marking notification as read:", error);
+    }
+  };
 
   const buttonRef = useRef(null);
   const [position, setPosition] = useState({ top: 0, right: 0 });
@@ -238,32 +324,59 @@ const InboxDropdown = () => {
                       inboxData.map((item) => (
                         <div
                           key={item.id}
-                          className={`p-4 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer ${
+                          onClick={() => markAsRead(item.id)}
+                          className={`p-4 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer group ${
                             !item.read
                               ? "bg-blue-50/50 dark:bg-blue-900/10"
                               : ""
                           }`}
                         >
-                          <div className="flex justify-between items-start mb-1">
-                            <h3
-                              className={`text-sm font-medium ${
-                                !item.read
-                                  ? "text-gray-900 dark:text-white"
-                                  : "text-gray-700 dark:text-gray-300"
-                              }`}
-                            >
-                              {item.title}
-                            </h3>
-                            {!item.read && (
-                              <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-                            )}
+                          <div className="flex items-start gap-3">
+                             {/* Icon */}
+                             {item.icon && (
+                                <div className={`p-2 rounded-lg shrink-0 ${!item.read ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : 'bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400'}`}>
+                                    <item.icon size={18} />
+                                </div>
+                             )}
+
+                             <div className="flex-1 min-w-0">
+                                <div className="flex justify-between items-start mb-1">
+                                    <h3
+                                    className={`text-sm font-medium ${
+                                        !item.read
+                                        ? "text-gray-900 dark:text-white"
+                                        : "text-gray-700 dark:text-gray-300"
+                                    }`}
+                                    >
+                                    {item.title}
+                                    </h3>
+                                    {!item.read && (
+                                    <span className="w-2 h-2 bg-blue-500 rounded-full shrink-0 mt-1.5"></span>
+                                    )}
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 leading-relaxed">
+                                    {item.description}
+                                </p>
+                                
+                                {item.action && (
+                                    <button 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            item.action.onClick();
+                                            markAsRead(item.id);
+                                        }}
+                                        className="mt-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                                    >
+                                        {item.action.label}
+                                        <ArrowRight size={12} />
+                                    </button>
+                                )}
+
+                                <span className="text-xs text-gray-400 dark:text-gray-500 mt-2 block">
+                                    {item.date}
+                                </span>
+                             </div>
                           </div>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                            {item.description}
-                          </p>
-                          <span className="text-xs text-gray-400 dark:text-gray-500">
-                            {item.date}
-                          </span>
                         </div>
                       ))
                     ) : (

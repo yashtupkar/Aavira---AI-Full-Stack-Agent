@@ -26,6 +26,17 @@ const Loader = ({ text = "Loading...", subtext = "" }) => {
             />
           </motion.div>
         </div>
+
+        {text && (
+          <motion.h3
+            className="text-white text-xl font-semibold mt-4 mb-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+          >
+            {text}
+          </motion.h3>
+        )}
       
         {subtext && (
           <motion.p

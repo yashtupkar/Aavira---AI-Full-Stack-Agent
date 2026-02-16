@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import {
   BrowserRouter as Router,
   Routes,
@@ -6,6 +7,8 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { logout } from "../redux/authSlice";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -77,8 +80,37 @@ const App = () => {
 const AppContent = () => {
   const { loading } = userData();
   const [userDetails, setUserDetails] = useState("");
+  const [isSessionExpired, setIsSessionExpired] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    // Add a response interceptor
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (
+          error.response &&
+          error.response.status === 401 &&
+          !location.pathname.includes("/login")
+        ) {
+          // Token expired or unauthorized
+          setIsSessionExpired(true);
+          setTimeout(() => {
+            dispatch(logout());
+            setIsSessionExpired(false);
+          }, 3000);
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    // Clean up the interceptor when the component unmounts
+    return () => {
+      axios.interceptors.response.eject(interceptor);
+    };
+  }, [dispatch, navigate, location.pathname]);
 
   useEffect(() => {
     if (window.gtag) {
@@ -90,6 +122,14 @@ const AppContent = () => {
 
   if (loading) {
     return <Loader />;
+  }
+
+  if (isSessionExpired) {
+    return (
+      <Loader
+        text="loading..."
+      />
+    );
   }
 
   const isWorkspacePage = location.pathname.startsWith("/workspace/");

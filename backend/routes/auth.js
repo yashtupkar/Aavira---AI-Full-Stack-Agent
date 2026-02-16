@@ -6,6 +6,7 @@ const Chat = require("../models/ChatSchema.js");
 const Project = require("../models/ProjectSchema.js");
 const authMiddleware = require("../middleWares/authMiddleware.js");
 const { sendEmail } = require("../config/emailSender.js"); // Import the new email service
+const { createNotification } = require("../services/notificationService");
 const {
   EMAIL_VERIFY_TEMPLATE,
   PASSWORD_RESET_TEMPLATE,
@@ -22,8 +23,10 @@ router.post("/google-login", async (req, res) => {
 
   try {
     let user = await User.findOne({ email }).populate("subscription");
+    let isNewUser = false;
 
     if (!user) {
+      isNewUser = true;
       // Create new user
       user = new User({
         googleId: sub,
@@ -91,6 +94,16 @@ router.post("/google-login", async (req, res) => {
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });
+
+    // Send Welcome Notification for New User (Google)
+    if (isNewUser) {
+       await createNotification({
+        recipient: user._id,
+        title: "Welcome to Devplex!",
+        description: "We're excited to have you on board. Start creating your first project now.",
+        type: "welcome"
+       });
+    }
 
     // Log success
     await createLog({
@@ -175,6 +188,16 @@ router.post("/github-login", async (req, res) => {
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });
+
+    // Send Welcome Notification for New User (GitHub)
+    if (!user.subscription) {
+      await createNotification({
+       recipient: user._id,
+       title: "Welcome to Devplex!",
+       description: "We're excited to have you on board. Start creating your first project now.",
+       type: "welcome"
+      });
+   }
 
     // Log success
     await createLog({
@@ -308,6 +331,14 @@ router.post("/sign-up", async (req, res) => {
     });
 
     await newUser.save();
+
+    // Send Welcome Notification
+    await createNotification({
+      recipient: newUser._id,
+      title: "Welcome to Devplex!",
+      description: "We're excited to have you on board. Please verify your email to get started.",
+      type: "welcome"
+    });
 
     const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
       expiresIn: "7d",

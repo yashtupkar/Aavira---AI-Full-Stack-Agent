@@ -684,15 +684,7 @@ const Hero = () => {
 
         {/* Title */}
         <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.8,
-            type: "spring",
-            stiffness: 100,
-            damping: 10,
-            delay: 0.3,
-          }}
+        
           className="text-4xl md:text-5xl mb-3 md:mb-6 text-white z-10"
         >
           Build faster, Launch smarter.
@@ -700,9 +692,7 @@ const Hero = () => {
 
         {/* Tabs Navigation - higher z-index */}
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      
           className="relative flex bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 mb-2 rounded-full  p-1 shadow-lg z-20"
         >
           {tabs.map((tab) => (
@@ -752,9 +742,7 @@ const Hero = () => {
         {/* Limit Alert */}
         {showLimitExceedAlert && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.6, duration: 0.5, ease: "backOut" }}
+         
             className="mt-4 flex text-xs md:text-sm mb-1 justify-between p-2 items-center w-full bg-yellow-100/70 dark:bg-yellow-900/40 backdrop-blur-sm max-w-xl border border-yellow-400 dark:border-yellow-600 text-yellow-800 dark:text-yellow-600 rounded-md relative z-40 hover:border-gray-400 dark:hover:border-gray-600 transition-all"
           >
             <span className="flex gap-2 items-center">
@@ -778,9 +766,7 @@ const Hero = () => {
         {/* Main Input Box */}
         {activeTab === "cloner" ? (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      
             className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 rounded-xl  shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
@@ -890,9 +876,7 @@ const Hero = () => {
           </motion.div>
         ) : (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.7, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+         
             className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 rounded-xl md:rounded-xl shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* Image Preview */}

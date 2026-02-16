@@ -112,9 +112,7 @@ const RecentProjects = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay: 0.8, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+   
       className="w-full max-w-full sm:max-w-xl md:max-w-3xl mx-auto mt-2"
     >
       <div className="bg-[#1d1e1d] backdrop-blur-sm border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col h-[300px]">

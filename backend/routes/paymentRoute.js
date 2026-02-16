@@ -9,6 +9,7 @@ const Coupon = require("../models/Coupon");
 const { calculateOrderAmount, getPlanDetails, validCoupons } = require("../utils/pricing");
 const { sendEmail } = require("../config/emailSender");
 const { SUBSCRIPTION_SUCCESS_TEMPLATE } = require("../config/emailTampletes");
+const { createNotification } = require("../services/notificationService");
 const authMiddleware = require("../middleWares/authMiddleware");
 const mongoose = require("mongoose");
 const { v4: uuidv4 } = require('uuid');
@@ -305,6 +306,28 @@ router.post("/callback", async (req, res) => {
         
         await session.commitTransaction();
         session.endSession();
+
+        // Create Notification
+        try {
+            if (order && order.userId) {
+                 const amountInRupees = (order.amount / 100).toFixed(2);
+                 await createNotification({
+                    recipient: order.userId,
+                    title: "Subscription Activated",
+                    description: `Your ${order.planName} plan has been successfully activated.`,
+                    type: "payment",
+                    data: {
+                        orderId: order.merchantOrderId,
+                        amount: amountInRupees,
+                        plan: order.planName,
+                        actionUrl: "/settings/billing",
+                        actionLabel: "View Billing"
+                    }
+                });
+            }
+        } catch (notifError) {
+            console.error("Failed to create subscription notification:", notifError);
+        }
 
         // Send Confirmation Email (Async)
         try {

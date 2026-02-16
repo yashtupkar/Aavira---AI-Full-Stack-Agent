@@ -84,18 +84,21 @@ export const UserProvider = ({ children }) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) return;
     
+    const currentId = localStorage.getItem("userId");
+    const currentToken = localStorage.getItem("token");
+
     try {
-      if (!id || !token) return;
+      if (!currentId || !currentToken) return;
       
       isFetchingRef.current = true;
-      const response = await axios.get(`${apiURL}/auth/user/${id}`, {
+      const response = await axios.get(`${apiURL}/auth/user/${currentId}`, {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${currentToken}`,
         },
       });
       
       // Update Redux store to keep it in sync
-      dispatch(setUser({ user: response.data, token }));
+      dispatch(setUser({ user: response.data, token: currentToken }));
 
       // Only update state if data actually changed (especially projects)
       setUserDetails(prev => {

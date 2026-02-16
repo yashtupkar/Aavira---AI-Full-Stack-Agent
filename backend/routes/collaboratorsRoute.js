@@ -7,6 +7,7 @@ const Project = require("../models/ProjectSchema");
 const ProjectInvite = require("../models/ProjectInvite");
 const User = require("../models/User");
 const { sendEmail } = require("../config/emailSender");
+const { createNotification } = require("../services/notificationService");
 const { COLLAB_INVITE_TEMPLATE } = require("../config/emailTampletes");
 
 function hashToken(token) {
@@ -55,6 +56,9 @@ router.post(
           .status(400)
           .json({ success: false, message: "Invalid role" });
       }
+
+      const recipient = await User.findOne({ email: email.toLowerCase() });
+    
 
       const project = await Project.findOne({ sessionId });
       if (!project)
@@ -110,6 +114,21 @@ router.post(
         );
       } catch (e) {
         // If email fails, still keep invite so link can be copied
+      }
+
+      // Create Notification if user exists
+      if (recipient) {
+         await createNotification({
+            recipient: recipient._id,
+            title: "Collaboration Invite",
+            description: `${inviterName} invited you to join '${project.projectTitle || "Untitled Project"}' as ${role}.`,
+            type: "invite",
+            data: {
+                projectId: project._id,
+                actionUrl: acceptUrl,
+                actionLabel: "Join Project"
+            }
+         });
       }
 
       return res.json({

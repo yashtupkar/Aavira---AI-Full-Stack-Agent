@@ -22,6 +22,7 @@ const openrouterRoute = require("./routes/openrouterRoute");
 const webSearchRoute = require("./routes/webSearchRoute");
 const adminTokenUsageRoute = require("./routes/adminTokenUsage");
 const collaboratorsRoute = require("./routes/collaboratorsRoute");
+const notificationRoute = require("./routes/notificationRoute");
 const adminPaymentsRoute = require("./routes/adminPayments");
 
 const MongoStore = require("connect-mongo");
@@ -138,6 +139,7 @@ app.use("/api/admin/coupons", require("./routes/adminCoupons"));
 app.use("/api/admin", require("./routes/adminDashboard"));
 app.use("/api/admin/service-health", require("./routes/adminServiceHealth"));
 app.use("/api", collaboratorsRoute);
+app.use("/api/notifications", notificationRoute);
 app.use("/api/deploy-zip", deployZipRoute);
 
 const ServiceHealthService = require("./services/ServiceHealthService");
