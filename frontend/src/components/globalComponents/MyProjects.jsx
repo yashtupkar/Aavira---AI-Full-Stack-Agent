@@ -17,6 +17,8 @@ import {
   Terminal,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
+  Folder,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -87,18 +89,18 @@ const ProjectCard = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, delay: index * 0.03 }}
         onClick={onClick}
-        className="group relative flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-all hover:border-blue-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-900 dark:hover:border-blue-700/50"
+        className="group relative flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#1d1d1c] p-3.5 transition-colors hover:border-white/20 hover:bg-[#272726]"
       >
-        <div className="flex items-center gap-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 overflow-hidden">
-            <FolderOpen size={20} />
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#272726] border border-white/10 text-zinc-300">
+            <FolderOpen size={18} />
           </div>
-          <div>
-            <h3 className="font-medium text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium text-white truncate">
               {project.projectTitle || "Untitled Project"}
             </h3>
-            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <Clock size={12} />
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
+              <Clock size={11} />
               <span>
                 {isToday(project.createdAt) ? "Today" : formattedDate}
               </span>
@@ -106,7 +108,7 @@ const ProjectCard = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-2">
             {isShared && project.collaborators?.length > 0 ? (
               <div className="flex items-center -space-x-2">
@@ -115,17 +117,17 @@ const ProjectCard = ({
                     key={collab._id || i}
                     user={collab.userId}
                     size="xs"
-                    className="ring-2 ring-white dark:ring-zinc-900"
+                    className="ring-2 ring-[#1d1d1c]"
                   />
                 ))}
               </div>
             ) : (
               <>
-                <div className="flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                <div className="flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-2.5 py-0.5 text-[10px] font-medium text-zinc-300">
                   <Code2 size={10} />
                   <span>React</span>
                 </div>
-                <div className="flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[10px] font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                <div className="flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-2.5 py-0.5 text-[10px] font-medium text-zinc-300">
                   <TbBrandSupabase size={10} />
                   <span>Supabase</span>
                 </div>
@@ -137,9 +139,9 @@ const ProjectCard = ({
             <div className="relative" ref={menuRef}>
               <button
                 onClick={handleMenuClick}
-                className="rounded-lg p-2 text-zinc-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+                className="rounded-full p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
               >
-                <MoreVertical size={18} />
+                <MoreVertical size={16} />
               </button>
 
               <AnimatePresence>
@@ -148,13 +150,13 @@ const ProjectCard = ({
                     initial={{ opacity: 0, scale: 0.95, y: 5 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 5 }}
-                    className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+                    className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-xl border border-white/10 bg-[#1f1f1e] shadow-2xl"
                   >
                     <button
                       onClick={handleDeleteClick}
-                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs text-red-400 hover:bg-red-500/10"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                       Delete
                     </button>
                   </motion.div>
@@ -167,111 +169,123 @@ const ProjectCard = ({
     );
   }
 
+  const liveUrl =
+    project.netlifyUrl ||
+    project.publishedUrl ||
+    project.deploymentUrl ||
+    project.deployedUrl ||
+    project.siteUrl ||
+    "";
+  const cleanHost = liveUrl
+    ? liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+    : "";
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.05 }}
-      whileHover={{ y: -5, scale: 1.02 }}
+      transition={{ duration: 0.25, delay: index * 0.04 }}
       onClick={onClick}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl dark:bg-zinc-900/50 dark:backdrop-blur-md dark:hover:bg-zinc-900 ${
-        isShared
-        ? "border-purple-200 hover:border-purple-500/30 hover:shadow-purple-500/10 dark:border-purple-500/20"
-        : "border-zinc-200 hover:border-blue-300 hover:shadow-blue-500/10 dark:border-zinc-800 dark:hover:border-blue-700/50"
-        }`}
+      className="group relative w-full cursor-pointer rounded-2xl border border-white/10 bg-[#1d1d1c] hover:bg-[#272726] hover:border-white/20 p-3 transition-all duration-200 space-y-3"
     >
-      <div
-        className={`absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${
-          isShared
-          ? "bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5"
-          : "bg-gradient-to-br from-blue-500/5 via-transparent to-indigo-500/5"
-          }`}
-      />
-
-      <div className="relative z-10 mb-4 flex items-start justify-between">
-        <div
-          className={`flex h-12 w-12 items-center justify-center rounded-xl ring-1 transition-all duration-300 group-hover:scale-110 dark:ring-zinc-800 ${
-            isShared
-            ? "bg-purple-50 text-purple-600 ring-purple-100 group-hover:bg-purple-100 dark:bg-purple-500/10 dark:text-purple-400 dark:group-hover:from-purple-500/20 dark:group-hover:to-pink-500/20 dark:group-hover:text-purple-300"
-            : "bg-blue-50 text-blue-600 ring-blue-100 group-hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:group-hover:text-blue-300"
-            }`}
-        >
-          <FolderOpen size={24} />
-        </div>
-
-        {!isShared && (
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={handleMenuClick}
-              className="rounded-lg p-2 text-zinc-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+      {/* 16:10 Thumbnail Frame */}
+      <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-[#141413]">
+        {liveUrl ? (
+          <>
+            <iframe
+              src={liveUrl}
+              title={project.projectTitle || "Untitled Project"}
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-forms"
+              style={{
+                width: "400%",
+                height: "400%",
+                transform: "scale(0.25)",
+                transformOrigin: "top left",
+              }}
+              className="pointer-events-none border-0 bg-white"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <span className="absolute top-2 left-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] font-medium text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              Live
+            </span>
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title="Open deployed site"
+              className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-center text-zinc-200 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
             >
-              <MoreVertical size={18} />
-            </button>
-
-            <AnimatePresence>
-              {showMenu && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 5 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 5 }}
-                  className="absolute right-0 top-full z-20 mt-1 w-32 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
-                >
-                  <button
-                    onClick={handleDeleteClick}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                  >
-                    <Trash2 size={14} />
-                    Delete
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              <ExternalLink size={12} />
+            </a>
+          </>
+        ) : (
+          <div className="w-full h-full flex flex-col justify-between p-3.5 bg-gradient-to-br from-[#232322] via-[#191918] to-[#121211]">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-zinc-600" />
+                <span className="w-2 h-2 rounded-full bg-zinc-700" />
+                <span className="w-2 h-2 rounded-full bg-zinc-700" />
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-medium text-zinc-400 flex items-center gap-1">
+                <Folder size={10} />
+                {isShared ? "Shared" : "Draft"}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 items-end">
+              <div className="col-span-1 h-11 rounded-lg bg-white/[0.04] border border-white/[0.06]" />
+              <div className="col-span-2 space-y-1.5">
+                <div className="h-2.5 w-4/5 rounded-full bg-white/10" />
+                <div className="h-2 w-3/5 rounded-full bg-white/[0.06]" />
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      <div className="relative z-10 mb-4">
-        <h3 className="mb-1 line-clamp-1 text-lg font-semibold text-zinc-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
-          {project.projectTitle || "Untitled Project"}
-        </h3>
-        <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-          <Clock size={12} />
-          <span>{isToday(project.createdAt) ? "Today" : formattedDate}</span>
+      {/* Card Footer */}
+      <div className="px-1 flex items-center justify-between gap-2">
+        <div className="min-w-0 space-y-0.5">
+          <h3 className="text-sm font-medium text-zinc-100 group-hover:text-white truncate">
+            {project.projectTitle || "Untitled Project"}
+          </h3>
+          <p className="text-xs text-zinc-400 truncate">
+            {cleanHost || (isToday(project.createdAt) ? "Today" : formattedDate)}
+          </p>
         </div>
-      </div>
 
-      <div className="relative z-10 flex items-center justify-between border-t border-zinc-100 pt-4 dark:border-zinc-800/50">
-        <div className="flex items-center gap-2">
-          {isShared && project.collaborators?.length > 0 ? (
-            <div className="flex items-center -space-x-2">
-              {project.collaborators.map((collab, i) => (
-                <CustomAvatar
-                  key={collab._id || i}
-                  user={collab.userId}
-                  size="small"
-                  className="ring-2 ring-white dark:ring-zinc-900"
-                />
-              ))}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!isShared && (
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={handleMenuClick}
+                className="rounded-full p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <MoreVertical size={15} />
+              </button>
+
+              <AnimatePresence>
+                {showMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: 5 }}
+                    className="absolute right-0 bottom-full z-20 mb-1 w-32 overflow-hidden rounded-xl border border-white/10 bg-[#1f1f1e] shadow-2xl"
+                  >
+                    <button
+                      onClick={handleDeleteClick}
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs text-red-400 hover:bg-red-500/10"
+                    >
+                      <Trash2 size={13} />
+                      Delete
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          ) : (
-            <>
-              <div className="flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
-                <Code2 size={10} />
-                <span>React</span>
-              </div>
-              <div className="flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[10px] font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-                <TbBrandSupabase size={10} />
-                <span>Supabase</span>
-              </div>
-            </>
           )}
-        </div>
-
-        <div className="rounded-full border border-zinc-200 bg-zinc-50 p-1.5 text-zinc-400 transition-all duration-300 group-hover:border-blue-200 group-hover:bg-blue-50 group-hover:text-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:group-hover:border-blue-700/50 dark:group-hover:bg-blue-900/20 dark:group-hover:text-blue-300">
-          <ArrowRight
-            size={14}
-            className="-rotate-45 transition-transform duration-300 group-hover:rotate-0"
-          />
         </div>
       </div>
     </motion.div>
@@ -312,42 +326,24 @@ const EmptyState = ({ navigate }) => (
 );
 
 const SkeletonCard = () => (
-  <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50 dark:backdrop-blur-sm">
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex items-start gap-4">
-        <div className="h-12 w-12 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-        <div className="flex flex-col gap-2">
-          <div className="h-5 w-32 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-3 w-20 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-        </div>
-      </div>
-      <div className="h-8 w-8 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
-    </div>
-    <div className="mt-4 flex gap-2">
-      <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
-      <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
+  <div className="rounded-2xl border border-white/10 bg-[#1d1d1c] p-3 space-y-3 animate-pulse">
+    <div className="aspect-[16/10] w-full rounded-xl bg-[#141413]" />
+    <div className="px-1 space-y-1.5">
+      <div className="h-4 w-2/3 rounded bg-zinc-700/60" />
+      <div className="h-3 w-1/3 rounded bg-zinc-800" />
     </div>
   </div>
 );
 
 const StatsCard = ({ title, value, icon: Icon, color }) => (
-  <div className="relative overflow-hidden rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
-    <div
-      className={`absolute -right-4 -top-4 h-24 w-24 rounded-full opacity-10 ${color}`}
-    />
-    <div className="relative z-10 flex items-center gap-4">
-      <div
-        className={`flex h-12 w-12 items-center justify-center rounded-lg ${color} bg-opacity-10 text-opacity-100`}
-      >
-        <Icon size={24} className={color.replace("bg-", "text-")} />
+  <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#1d1d1c] p-4">
+    <div className="flex items-center gap-3.5">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#272726] border border-white/10 text-zinc-300">
+        <Icon size={18} />
       </div>
       <div>
-        <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-          {title}
-        </p>
-        <h4 className="text-2xl font-bold text-zinc-900 dark:text-white">
-          {value}
-        </h4>
+        <p className="text-xs font-medium text-zinc-400">{title}</p>
+        <h4 className="text-xl font-semibold text-white">{value}</h4>
       </div>
     </div>
   </div>
@@ -359,7 +355,8 @@ export default function MyProjects() {
   const [fetchedProjects, setFetchedProjects] = useState([]);
   const [isProjectsLoading, setIsProjectsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState("list"); // "grid" or "list"
+  const [viewMode, setViewMode] = useState("grid"); // "grid" or "list"
+  const [activeTab, setActiveTab] = useState("my"); // "my" or "shared"
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -459,22 +456,25 @@ export default function MyProjects() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-zinc-50/50 dark:bg-black pt-20 text-zinc-900 selection:bg-blue-100 selection:text-blue-900 dark:text-white dark:selection:bg-blue-900/30 dark:selection:text-blue-100">
+      <div className="min-h-screen bg-black pt-20 text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
           {/* Header Section */}
-          <div className="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="text-white text-3xl   sm:text-4xl">
+              <h1
+                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="text-2xl sm:text-3xl font-semibold tracking-tight text-white"
+              >
                 My Projects
               </h1>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+              <p className="mt-1 text-xs text-zinc-400">
                 Manage and access all your generated React projects
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <div className="relative hidden sm:block">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 group-focus-within:text-blue-500" />
+                <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   placeholder="Search projects..."
@@ -483,62 +483,26 @@ export default function MyProjects() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1); // Reset to first page on search
                   }}
-                  className="h-10 w-64 rounded-xl border border-zinc-200 bg-white pl-10 pr-4 text-sm text-zinc-900 shadow-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-white dark:focus:border-blue-500/50"
+                  className="h-9 w-60 rounded-full border border-white/10 bg-[#1d1d1c] pl-9 pr-4 text-xs text-white placeholder-zinc-500 outline-none transition-colors focus:border-white/25"
                 />
               </div>
 
               <button
                 onClick={() => navigate("/")}
-                className="group flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-700 hover:shadow-blue-500/30 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500"
+                className="flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-200 cursor-pointer"
               >
-                <Sparkles
-                  size={16}
-                  className="transition-transform group-hover:rotate-12"
-                />
+                <Sparkles size={14} />
                 <span className="hidden sm:inline">New Project</span>
                 <span className="sm:hidden">New</span>
               </button>
             </div>
           </div>
 
-          {/* Stats Section */}
-          {!isLoading && projects.length > 0 && (
-            <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <StatsCard
-                title="Total Projects"
-                value={projects.length}
-                icon={FolderOpen}
-                color="bg-blue-500"
-              />
-              <StatsCard
-                title="This Month"
-                value={
-                  projects.filter((p) => {
-                    const d = new Date(p.createdAt);
-                    const now = new Date();
-                    return (
-                      d.getMonth() === now.getMonth() &&
-                      d.getFullYear() === now.getFullYear()
-                    );
-                  }).length
-                }
-                icon={Calendar}
-                color="bg-indigo-500"
-              />
-              <StatsCard
-                title="Active Now"
-                value="1"
-                icon={Terminal}
-                color="bg-purple-500"
-              />
-            </div>
-          )}
-
-          {/* Controls Bar */}
+          {/* Controls Bar: My / Shared Tabs + View Switcher */}
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 sm:hidden">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 group-focus-within:text-blue-500" />
+                <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   placeholder="Search projects..."
@@ -547,37 +511,75 @@ export default function MyProjects() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-4 text-sm text-zinc-900 shadow-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-white dark:focus:border-blue-500/50"
+                  className="h-9 w-full rounded-full border border-white/10 bg-[#1d1d1c] pl-9 pr-4 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/25"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 sm:justify-start">
-              <div className="flex items-center gap-2 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800">
+            {/* My / Shared Pill Tabs */}
+            <div className="inline-flex items-center gap-1 rounded-full bg-[#1d1d1c] p-1 border border-white/10 w-fit">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("my");
+                  setCurrentPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === "my"
+                    ? "bg-[#272726] text-white"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                <span>My Projects</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 text-zinc-400">
+                  {filteredOwnedProjects.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("shared");
+                  setCurrentPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === "shared"
+                    ? "bg-[#272726] text-white"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                <span>Shared</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 text-zinc-400">
+                  {filteredSharedProjects.length}
+                </span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 sm:justify-end">
+              <div className="flex items-center gap-1 rounded-full bg-[#1d1d1c] p-1 border border-white/10">
                 <button
                   onClick={() => setViewMode("grid")}
-                  className={`rounded-md p-1.5 transition-all ${
+                  className={`rounded-full p-1.5 transition-colors cursor-pointer ${
                     viewMode === "grid"
-                    ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400"
-                    : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
-                    }`}
+                      ? "bg-[#272726] text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
                 >
-                  <LayoutGrid size={18} />
+                  <LayoutGrid size={15} />
                 </button>
                 <button
                   onClick={() => setViewMode("list")}
-                  className={`rounded-md p-1.5 transition-all ${
+                  className={`rounded-full p-1.5 transition-colors cursor-pointer ${
                     viewMode === "list"
-                    ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400"
-                    : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
-                    }`}
+                      ? "bg-[#272726] text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
                 >
-                  <List size={18} />
+                  <List size={15} />
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-                <Filter size={14} />
+              <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+                <Filter size={13} />
                 <span>Sort by: Newest</span>
               </div>
             </div>
@@ -593,120 +595,104 @@ export default function MyProjects() {
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              {filteredOwnedProjects.length === 0 &&
+              {activeTab === "shared" ? (
                 filteredSharedProjects.length === 0 ? (
-                <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700">
-                  <div className="mb-4 rounded-full bg-zinc-100 p-4 dark:bg-zinc-800">
-                    <Search className="h-8 w-8 text-zinc-400 dark:text-zinc-500" />
+                  <div className="flex h-60 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1d1d1c]">
+                    <p className="text-xs text-zinc-400">
+                      {searchQuery
+                        ? `No shared projects matching "${searchQuery}"`
+                        : "No shared projects yet"}
+                    </p>
                   </div>
-                  <p className="text-zinc-500 dark:text-zinc-400">
-                    No projects found matching "{searchQuery}"
+                ) : (
+                  <div
+                    className={`grid gap-4 ${
+                      viewMode === "grid"
+                        ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                        : "grid-cols-1"
+                    }`}
+                  >
+                    {filteredSharedProjects.map((project, index) => (
+                      <ProjectCard
+                        key={project._id || project.sessionId}
+                        project={project}
+                        index={index}
+                        viewMode={viewMode}
+                        onClick={() =>
+                          navigate(`/workspace/${project.sessionId}`)
+                        }
+                        onDelete={handleDeleteProject}
+                        isShared={true}
+                      />
+                    ))}
+                  </div>
+                )
+              ) : currentProjects.length === 0 ? (
+                <div className="flex h-60 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1d1d1c]">
+                  <p className="text-xs text-zinc-400">
+                    {searchQuery
+                      ? `No projects matching "${searchQuery}"`
+                      : "No projects yet"}
                   </p>
                 </div>
               ) : (
-                <div className="space-y-12">
-                  {filteredSharedProjects.length > 0 && (
-                    <section>
-                      <div className="mb-4 flex items-center gap-2">
-                        <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                        <h2 className="text-sm font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                          Shared with me
-                        </h2>
-                      </div>
-                      <div
-                        className={`grid gap-4 ${
-                          viewMode === "grid"
-                          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                          : "grid-cols-1"
-                          }`}
-                      >
-                        {filteredSharedProjects.map((project, index) => (
-                          <ProjectCard
-                            key={project._id || project.sessionId}
-                            project={project}
-                            index={index}
-                            viewMode={viewMode}
-                            onClick={() =>
-                              navigate(`/workspace/${project.sessionId}`)
-                            }
-                            onDelete={handleDeleteProject}
-                            isShared={true}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  )}
+                <div>
+                  <div
+                    className={`grid gap-4 ${
+                      viewMode === "grid"
+                        ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                        : "grid-cols-1"
+                    }`}
+                  >
+                    {currentProjects.map((project, index) => (
+                      <ProjectCard
+                        key={project._id || project.sessionId}
+                        project={project}
+                        index={index}
+                        viewMode={viewMode}
+                        onClick={() =>
+                          navigate(`/workspace/${project.sessionId}`)
+                        }
+                        onDelete={handleDeleteProject}
+                      />
+                    ))}
+                  </div>
 
-                  {currentProjects.length > 0 && (
-                    <section>
-                      {/* Only show section title if there are shared projects to distinguish, otherwise it's implicit */}
-                      {filteredSharedProjects.length > 0 && (
-                        <div className="mb-4 flex items-center gap-2">
-                          <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                          <h2 className="text-sm font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            My Projects
-                          </h2>
-                        </div>
-                      )}
-
-                      <div
-                        className={`grid gap-4 ${
-                          viewMode === "grid"
-                          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                          : "grid-cols-1"
-                          }`}
+                  {/* Pagination Controls */}
+                  {totalPages > 1 && (
+                    <div className="mt-8 flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        className="h-8 w-8 rounded-full border border-white/10 bg-[#1d1d1c] text-zinc-400 hover:bg-[#272726] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center cursor-pointer"
                       >
-                        {currentProjects.map((project, index) => (
-                          <ProjectCard
-                            key={project._id || project.sessionId}
-                            project={project}
-                            index={index}
-                            viewMode={viewMode}
-                            onClick={() =>
-                              navigate(`/workspace/${project.sessionId}`)
-                            }
-                            onDelete={handleDeleteProject}
-                          />
+                        <ChevronLeft size={15} />
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        {[...Array(totalPages)].map((_, i) => (
+                          <button
+                            key={i + 1}
+                            onClick={() => handlePageChange(i + 1)}
+                            className={`w-8 h-8 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                              currentPage === i + 1
+                                ? "bg-white text-zinc-950"
+                                : "text-zinc-400 hover:bg-[#1d1d1c] hover:text-white"
+                            }`}
+                          >
+                            {i + 1}
+                          </button>
                         ))}
                       </div>
 
-                      {/* Pagination Controls */}
-                      {totalPages > 1 && (
-                        <div className="mt-8 flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => handlePageChange(currentPage - 1)}
-                            disabled={currentPage === 1}
-                            className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                          >
-                            <ChevronLeft size={20} />
-                          </button>
-
-                          <div className="flex items-center gap-1">
-                            {[...Array(totalPages)].map((_, i) => (
-                              <button
-                                key={i + 1}
-                                onClick={() => handlePageChange(i + 1)}
-                                className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
-                                  currentPage === i + 1
-                                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                                  : "text-zinc-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
-                                  }`}
-                              >
-                                {i + 1}
-                              </button>
-                            ))}
-                          </div>
-
-                          <button
-                            onClick={() => handlePageChange(currentPage + 1)}
-                            disabled={currentPage === totalPages}
-                            className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                          >
-                            <ChevronRight size={20} />
-                          </button>
-                        </div>
-                      )}
-                    </section>
+                      <button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        className="h-8 w-8 rounded-full border border-white/10 bg-[#1d1d1c] text-zinc-400 hover:bg-[#272726] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center cursor-pointer"
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                    </div>
                   )}
                 </div>
               )}

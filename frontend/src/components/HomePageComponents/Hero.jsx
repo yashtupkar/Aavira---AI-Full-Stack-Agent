@@ -1099,35 +1099,29 @@ const Hero = () => {
         )}
 
         <div className="w-full px-3 sm:px-6 pb-16 -mt-4 relative z-20">
-          <Suspense
-            fallback={
-              <div className="flex justify-center p-8 w-full z-20">
-                <RecentProjects />{" "}
-              </div>
-            }
-          >
+          <Suspense fallback={<div className="h-24" />}>
           {user ? (
             <RecentProjects />
           ) : (
-            <>
-              {/* Example Prompts */}
-              <div className="flex w-4xl rounded-full flex-wrap items-center mt-6 mb-6 justify-center gap-3 z-20">
+            <div className="w-full max-w-4xl mx-auto flex flex-col items-center gap-6 pt-2">
+              {/* Example Prompts Marquee */}
+              <div className="w-full overflow-hidden">
                 <InfiniteScrollPrompts
                   prompts={promptExamples}
                   onClick={handlePromptExample}
                 />
               </div>
 
-              {/* Hero Bottom Section */}
+              {/* Hero Bottom Social Proof */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2, duration: 0.6, ease: "easeOut" }}
-                className="w-full px-2 relative z-20"
+                transition={{ delay: 0.3, duration: 0.45, ease: "easeOut" }}
+                className="w-full flex justify-center relative z-20"
               >
                 <HeroBottom />
               </motion.div>
-            </>
+            </div>
           )}
           </Suspense>
         </div>

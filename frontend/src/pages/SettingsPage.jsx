@@ -176,12 +176,12 @@ const SettingsPage = () => {
       label: "General",
       content: (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-            <div className="p-6 border-b border-zinc-200 dark:border-zinc-800">
-              <h3 className="text-lg font-medium text-zinc-900 dark:text-zinc-100">
+          <div className="bg-[#1d1d1c] rounded-[22px] border border-white/10 overflow-hidden">
+            <div className="p-5 border-b border-white/10">
+              <h3 className="text-sm font-semibold text-white">
                 General Settings
               </h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Manage your general preferences
               </p>
             </div>
@@ -236,12 +236,12 @@ const SettingsPage = () => {
       label: "Appearance",
       content: (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-            <div className="p-6 border-b border-zinc-200 dark:border-zinc-800">
-              <h3 className="text-lg font-medium text-zinc-900 dark:text-zinc-100">
+          <div className="bg-[#1d1d1c] rounded-[22px] border border-white/10 overflow-hidden">
+            <div className="p-5 border-b border-white/10">
+              <h3 className="text-sm font-semibold text-white">
                 Appearance
               </h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Customize how the application looks
               </p>
             </div>
@@ -421,36 +421,41 @@ const SettingsPage = () => {
   ];
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-black">
+    <div className="flex h-screen bg-black text-zinc-100">
       <Navbar/>
       <div className="flex-1 flex flex-col my-14 min-w-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="mb-8">
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Settings</h1>
-              <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="mb-6">
+              <h1
+                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="text-2xl font-semibold tracking-tight text-white"
+              >
+                Settings
+              </h1>
+              <p className="text-xs text-zinc-400 mt-1">
                 Manage your account settings and preferences
               </p>
             </div>
 
-            <div className="flex flex-col lg:flex-row gap-8">
+            <div className="flex flex-col lg:flex-row gap-6">
               {/* Sidebar Navigation */}
-              <nav className="w-full lg:w-64 flex-shrink-0 space-y-1">
+              <nav className="w-full lg:w-56 flex-shrink-0 space-y-1">
                 {menuItems.map((item) => (
                   <button
                     key={item.label}
                     onClick={() => setActiveTab(item.label)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                       activeTab === item.label
-                        ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm ring-1 ring-zinc-200 dark:ring-zinc-800"
-                        : "text-zinc-600 dark:text-zinc-400 hover:bg-white/50 dark:hover:bg-zinc-900/50 hover:text-zinc-900 dark:hover:text-zinc-200"
+                        ? "bg-[#1d1d1c] text-white border border-white/10 shadow-sm"
+                        : "text-zinc-400 hover:bg-[#1d1d1c]/60 hover:text-zinc-200 border border-transparent"
                     }`}
                   >
                     <item.icon
-                      className={`w-5 h-5 ${
+                      className={`w-4 h-4 ${
                         activeTab === item.label
-                          ? "text-blue-600 dark:text-blue-400"
-                          : "text-zinc-400 dark:text-zinc-500"
+                          ? "text-white"
+                          : "text-zinc-500"
                       }`}
                     />
                     {item.label}

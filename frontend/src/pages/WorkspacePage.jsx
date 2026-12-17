@@ -211,6 +211,24 @@ const WorkspacePageContent = () => {
     }
   }, []);
   const userSelectedModelRef = useRef(false);
+  const streamAbortControllerRef = useRef(null);
+
+  const handleStopStreaming = () => {
+    if (streamAbortControllerRef.current) {
+      streamAbortControllerRef.current.abort();
+      streamAbortControllerRef.current = null;
+    }
+    streamingRef.current = false;
+    setIsStreaming(false);
+    setLoading(false);
+    setAgentPhase(null);
+    setCurrentGeneratingFile(null);
+    setChatHistory((prev) =>
+      prev.map((msg) =>
+        msg.streaming ? { ...msg, streaming: false } : msg
+      )
+    );
+  };
 
   const handleChatSectionToogle = () => {
     setIsChatSectionHide(!isChatSectionHide);
@@ -822,8 +840,12 @@ const WorkspacePageContent = () => {
           ? "anthropic/claude-sonnet-4.5"
           : modelToSendRaw;
 
+      const controller = new AbortController();
+      streamAbortControllerRef.current = controller;
+
       const response = await fetch(`${apiURL}/api/unified-agent`, {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -923,9 +945,14 @@ const WorkspacePageContent = () => {
         }
       }
     } catch (err) {
-      console.error("Streaming error:", err);
-      setError(err.message || "Failed to start streaming");
+      if (err?.name === "AbortError") {
+        console.log("Generation cancelled by user");
+      } else {
+        console.error("Streaming error:", err);
+        setError(err.message || "Failed to start streaming");
+      }
     } finally {
+      streamAbortControllerRef.current = null;
       setIsStreaming(false);
       setLoading(false);
       setAgentPhase(null);
@@ -1009,10 +1036,14 @@ const WorkspacePageContent = () => {
           ? "anthropic/claude-sonnet-4.5"
           : modelToSendRaw;
 
+      const controller = new AbortController();
+      streamAbortControllerRef.current = controller;
+
       const response = await fetch(
         `${apiURL}/api/web/scrape-and-clone/stream`,
         {
           method: "POST",
+          signal: controller.signal,
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -1111,9 +1142,14 @@ const WorkspacePageContent = () => {
         }
       }
     } catch (err) {
-      console.error("Cloner streaming error:", err);
-      setError(err.message || "Failed to start web cloning");
+      if (err?.name === "AbortError") {
+        console.log("Cloner streaming cancelled by user");
+      } else {
+        console.error("Cloner streaming error:", err);
+        setError(err.message || "Failed to start web cloning");
+      }
     } finally {
+      streamAbortControllerRef.current = null;
       setIsStreaming(false);
       setLoading(false);
       setAgentPhase(null);
@@ -2219,6 +2255,7 @@ const WorkspacePageContent = () => {
                     isStreaming={isStreaming}
                     agentPhase={agentPhase}
                     onSubmit={enhanceProject}
+                    onStop={handleStopStreaming}
                     sessionId={sessionId}
                     agentMode={agentMode}
                     setAgentMode={setAgentMode}
@@ -2326,6 +2363,7 @@ const WorkspacePageContent = () => {
                   isStreaming={isStreaming}
                   agentPhase={agentPhase}
                   onSubmit={enhanceProject}
+                  onStop={handleStopStreaming}
                   sessionId={sessionId}
                   agentMode={agentMode}
                   setAgentMode={setAgentMode}

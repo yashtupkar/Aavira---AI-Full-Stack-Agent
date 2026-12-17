@@ -10,6 +10,7 @@ const PromptComposer = ({
   isStreaming,
   agentPhase,
   onSubmit,
+  onStop,
   sessionId,
   agentMode,
   setAgentMode,
@@ -33,7 +34,8 @@ const PromptComposer = ({
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [newPrompt]);
 
-  const canSubmit = Boolean(newPrompt.trim()) && !loading;
+  const isBusy = Boolean(loading || isStreaming);
+  const canSubmit = Boolean(newPrompt.trim()) && !isBusy;
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -73,10 +75,20 @@ const PromptComposer = ({
       )}
 
       {/* Live Agent Phase Pill */}
-      {isStreaming && agentPhase && (
-        <div className="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
-          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0" />
-          <span className="truncate">{agentPhase}</span>
+      {isBusy && (agentPhase || isStreaming) && (
+        <div className="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-[#252524] border border-zinc-200 dark:border-zinc-700/60 flex items-center justify-between gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0" />
+            <span className="truncate">{agentPhase || "Generating code..."}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onStop?.()}
+            className="shrink-0 px-2 py-0.5 rounded-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <Square size={9} className="fill-current" />
+            <span>Stop</span>
+          </button>
         </div>
       )}
 
@@ -124,31 +136,33 @@ const PromptComposer = ({
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => onSubmit(newPrompt, sessionId)}
-            disabled={loading || !newPrompt.trim()}
-            title={loading ? "Generating..." : "Send prompt"}
-            aria-label={loading ? "Generating" : "Send prompt"}
-            className={`h-8 ${
-              loading ? "px-3" : "w-8"
-            } rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-              loading
-                ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-                : newPrompt.trim()
-                ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 shadow-sm"
-                : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
-            }`}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={13} className="animate-spin" />
-                <Square size={10} className="fill-current" />
-              </>
-            ) : (
+          {isBusy ? (
+            <button
+              type="button"
+              onClick={() => onStop?.()}
+              title="Stop generation"
+              aria-label="Stop generation"
+              className="h-8 px-3 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400"
+            >
+              <Square size={10} className="fill-current" />
+              <span>Stop</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onSubmit(newPrompt, sessionId)}
+              disabled={!newPrompt.trim()}
+              title="Send prompt"
+              aria-label="Send prompt"
+              className={`h-8 w-8 rounded-full text-xs font-medium flex items-center justify-center transition-all ${
+                newPrompt.trim()
+                  ? "cursor-pointer bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 shadow-sm"
+                  : "cursor-not-allowed opacity-40 bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
+              }`}
+            >
               <ArrowUp size={15} />
-            )}
-          </button>
+            </button>
+          )}
         </div>
       </div>
     </div>

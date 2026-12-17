@@ -89,91 +89,74 @@ function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-black text-white py-14 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.45 }}
+          className="text-center mb-12"
         >
-          <motion.div className="flex justify-center mb-8">
-            <motion.div
-              animate={{
-                scale: [1, 1.1, 1],
-                rotate: [0, 5, -5, 0],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="text-2xl"
-            >
-              💸
-            </motion.div>
-            <motion.span className="ml-1 text-sm md:text-lg  text-gray-600 dark:text-white">
-              Simple & Transparent Pricing
-            </motion.span>
-          </motion.div>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 rounded-full bg-[#1d1d1c] border border-white/10 text-xs font-mono text-zinc-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            Simple &amp; Transparent Pricing
+          </div>
           <h1
-            className="text-4xl md:text-5xl  mb-3 md:mb-6 text-white">
-            Pricing built for <br className="sm:hidden" />
-            every stage
+            style={{ fontFamily: "'Syne', sans-serif" }}
+            className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight mb-3 text-white"
+          >
+            Pricing built for{" "}
+            <span
+              style={{ fontFamily: "'Instrument Serif', serif" }}
+              className="italic font-normal text-zinc-200 text-[1.1em]"
+            >
+              every stage.
+            </span>
           </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+          <p className="text-sm text-zinc-400 max-w-xl mx-auto">
             Start free, then upgrade as you grow. No hidden fees, cancel
             anytime.
           </p>
 
           {/* Toggle */}
-          <div className="flex items-center justify-center mt-8 mb-12">
-            <span
-              className={`mr-4 font-medium ${
-                !isAnnual ? "text-gray-900 dark:text-white" : "text-gray-500"
+          <div className="inline-flex items-center gap-3 mt-7 p-1.5 rounded-full bg-[#1d1d1c] border border-white/10">
+            <button
+              type="button"
+              onClick={() => setIsAnnual(false)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                !isAnnual ? "bg-[#272726] text-white" : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               Monthly
-            </span>
-            <button
-              onClick={() => setIsAnnual(!isAnnual)}
-              className="relative w-14 h-8 rounded-full bg-gray-200 dark:bg-gray-800 focus:outline-none"
-            >
-              <div
-                className={`absolute top-1 w-6 h-6 rounded-full transition-all duration-300 ${
-                  isAnnual
-                    ? "bg-blue-500 left-7"
-                    : "bg-gray-500 dark:bg-gray-600 left-1"
-                }`}
-              />
             </button>
-            <span
-              className={`ml-4 font-medium ${
-                isAnnual ? "text-gray-900 dark:text-white" : "text-gray-500"
+            <button
+              type="button"
+              onClick={() => setIsAnnual(true)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                isAnnual ? "bg-[#272726] text-white" : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              Annual{" "}
-              <span className="text-sm text-blue-500 dark:text-blue-400">
-                (Save 20%)
+              Annual
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                -20%
               </span>
-            </span>
+            </button>
           </div>
         </motion.div>
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {plans.map((plan, index) => (
             <motion.div
               key={plan.name}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              whileHover={{ y: -5 }}
-              className={`relative rounded-2xl p-6 transition-all duration-300 border ${
+              transition={{ duration: 0.4, delay: index * 0.08 }}
+              className={`relative rounded-[24px] p-5 transition-colors border flex flex-col justify-between ${
                 plan.primary
-                  ? "border-blue-500/30 dark:border-blue-500/30 bg-gradient-to-b from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-900 shadow-lg shadow-blue-500/10 dark:shadow-blue-500/10 transform scale-[1.02]"
-                  : "border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-gray-300 dark:hover:border-gray-700"
+                  ? "border-white/25 bg-[#272726] shadow-2xl"
+                  : "border-white/10 bg-[#1d1d1c] hover:border-white/20"
               }`}
             >
               {plan.offer && (

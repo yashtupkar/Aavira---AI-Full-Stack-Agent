@@ -171,21 +171,21 @@ const UserProfileTab = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left Column - Profile Info */}
         <div className="lg:col-span-4">
-          <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm text-center sticky top-20">
-            <div className="relative inline-block mb-4">
+          <div className="bg-[#1d1d1c] border border-white/10 rounded-[22px] p-5 shadow-xl text-center sticky top-20">
+            <div className="relative inline-block mb-3">
               <CustomAvatar
                 user={user}
                 size="large"
                 className="w-20 h-20 text-2xl rounded-full"
               />
             </div>
-            <h2 className="text-lg font-bold text-zinc-900 dark:text-white mb-0.5">
+            <h2 className="text-base font-semibold text-white mb-0.5">
               {profileData.name || "User"}
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4 font-medium">
+            <p className="text-xs text-zinc-400 mb-3.5 font-medium">
               @{profileData.username || "username"}
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800/50 rounded-full text-xs font-medium text-zinc-600 dark:text-zinc-300 border border-zinc-100 dark:border-zinc-700/50">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#272726] rounded-full text-xs font-medium text-zinc-300 border border-white/10">
               <Mail size={12} />
               {profileData.email}
             </div>
@@ -195,18 +195,18 @@ const UserProfileTab = () => {
         {/* Right Column - Form */}
         <div className="lg:col-span-8 space-y-4">
           {/* Profile Information Section */}
-          <div className="bg-white dark:bg-zinc-900/50 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div className="bg-[#1d1d1c] rounded-[22px] shadow-xl border border-white/10 overflow-hidden">
             <div className="p-4 sm:p-5">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
-                    <User className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
+                  <div className="p-2 bg-[#272726] border border-white/10 rounded-xl">
+                    <User className="w-4 h-4 text-zinc-300" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                    <h3 className="text-sm font-semibold text-white">
                       Personal Details
                     </h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="text-xs text-zinc-400">
                       Manage your public profile information
                     </p>
                   </div>
@@ -215,9 +215,9 @@ const UserProfileTab = () => {
                   <button
                     type="button"
                     onClick={handleEdit}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-lg text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors shadow-sm"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white text-zinc-950 rounded-full text-xs font-medium hover:bg-zinc-200 transition-colors cursor-pointer"
                   >
-                    <Edit3 size={14} />
+                    <Edit3 size={13} />
                     Edit
                   </button>
                 )}

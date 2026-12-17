@@ -18,6 +18,7 @@ import {
 import { AlertTriangle, Lock, Mail } from "lucide-react";
 import Logo from "../components/globalComponents/Logo";
 import { Helmet } from "react-helmet";
+import LetterGlitch from "../ReactBits/LetterGlitch";
 
 const LoginPage = ({ onClose = () => {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -139,45 +140,68 @@ const LoginPage = ({ onClose = () => {} }) => {
   }
 
   return (
-    <div className="flex min-h-screen overflow-hidden bg-white dark:bg-black">
+    <div className="relative flex min-h-screen overflow-hidden bg-black text-white items-center justify-center px-4 py-10">
       <Helmet>
         <title>User Sign In - Devplex</title>
       </Helmet>
 
-      {/* Left side - Login form */}
-      <div className="w-full    overflow-hidden flex flex-col justify-center">
-        {/* <div style={{ width: "100%", height: "100vh", position: "absolute" }}>
-          <PrismaticBurst animationType="rotate3d" intensity={2} />
-        </div> */}
-        <div className="max-w-lg  rounded-xl  overflow-hidden bg-black  z-50 md:px-10 py-10 mx-auto w-full">
+      {/* Subtle LetterGlitch Backdrop */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none">
+        <LetterGlitch
+          glitchColors={["#ffffff", "#61dca3"]}
+          glitchAmount={0.4}
+          speed={0.9}
+          flow={0.4}
+          baseColor="#ffffff"
+          fontSize={14}
+          spacing={0.6}
+          density={0.85}
+          baseOpacity={0.12}
+          smooth
+          edgeFade={0}
+          centerFade={0}
+          interactive={false}
+          intro={false}
+          lightMode={false}
+        />
+      </div>
+
+      {/* Centered Auth Form */}
+      <div className="relative z-20 max-w-md w-full px-6 sm:px-8 py-8">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-8 text-center"
+            transition={{ duration: 0.4 }}
+            className="mb-7 text-center"
           >
             {/* Logo at the top */}
             <div
               onClick={() => {
                 navigate("/");
               }}
-              className="flex justify-center mb-6"
+              className="flex justify-center mb-5 cursor-pointer"
             >
               <Logo />
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-medium text-white mb-2">
-              Build & Ship
-            </h1>
-            <h1 className="text-2xl md:text-3xl font-medium text-white">
-              Full-Stack Apps in Minutes
+            <h1
+              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] leading-tight text-white"
+            >
+              Build &amp; ship,{" "}
+              <span
+                style={{ fontFamily: "'Instrument Serif', serif" }}
+                className="italic font-normal text-zinc-200 text-[1.12em]"
+              >
+                faster.
+              </span>
             </h1>
 
-            <p className="mt-4 text-gray-400">
+            <p className="mt-2.5 text-xs text-zinc-400">
               Don't have an account?{" "}
               <button
                 onClick={() => navigate("/signup")}
-                className="text-white underline hover:text-gray-200 transition-colors cursor-pointer"
+                className="text-white underline hover:text-zinc-200 transition-colors cursor-pointer"
               >
                 Sign up
               </button>
@@ -207,48 +231,48 @@ const LoginPage = ({ onClose = () => {} }) => {
               transition={{ delay: 0.2 }}
               className="space-y-4 mb-6"
             >
-              <div className="flex flex-col space-y-4">
+              <div className="flex flex-col space-y-2.5">
                 <button
                   onClick={googleLogin}
                   disabled={isSocialLoading}
-                  className="relative flex items-center justify-center w-full py-3 px-6 bg-white hover:bg-gray-100 rounded-full text-black transition-all duration-300 font-medium"
+                  className="relative flex items-center justify-center w-full py-2.5 px-5 bg-white hover:bg-zinc-200 rounded-full text-zinc-950 transition-colors text-xs font-medium cursor-pointer"
                 >
-                  <FcGoogle className="mr-3 text-xl" />
-                  <span className="text-base">Continue with Google</span>
+                  <FcGoogle className="mr-2.5 text-base" />
+                  <span>Continue with Google</span>
                   {lastUsedAuthMethod === "google" && (
-                    <span className="absolute right-4 -top-3 text-[10px] font-semibold bg-emerald-500 text-white px-2 py-0.5 rounded-full  uppercase tracking-wide">
+                    <span className="absolute right-4 -top-2.5 text-[10px] font-semibold bg-emerald-500 text-white px-2 py-0.5 rounded-full uppercase tracking-wide">
                       Last used
                     </span>
                   )}
                 </button>
 
-                <button className="relative flex items-center justify-center w-full py-3 px-6 bg-zinc-900 hover:bg-zinc-800 rounded-full text-white transition-all duration-300 border border-zinc-800 font-medium">
-                  <IoLogoGithub className="mr-3 text-xl" />
-                  <span className="text-base">Continue with GitHub</span>
+                <button className="relative flex items-center justify-center w-full py-2.5 px-5 bg-[#272726] hover:bg-[#30302f] rounded-full text-white transition-colors border border-white/10 text-xs font-medium cursor-pointer">
+                  <IoLogoGithub className="mr-2.5 text-base" />
+                  <span>Continue with GitHub</span>
                   {lastUsedAuthMethod === "github" && (
-                    <span className="absolute right-4 -top-3 text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full  uppercase tracking-wide">
+                    <span className="absolute right-4 -top-2.5 text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wide">
                       Last used
                     </span>
                   )}
                 </button>
               </div>
 
-              <div className="flex items-center my-6">
-                <div className="flex-grow border-t border-zinc-800"></div>
-                <span className="mx-4 text-zinc-500 text-sm font-medium">
+              <div className="flex items-center my-4">
+                <div className="flex-grow border-t border-white/10"></div>
+                <span className="mx-3 text-zinc-500 text-[11px] font-medium">
                   OR
                 </span>
-                <div className="flex-grow border-t border-zinc-800"></div>
+                <div className="flex-grow border-t border-white/10"></div>
               </div>
 
               <button
                 onClick={() => setShowEmailForm(true)}
-                className="relative flex items-center justify-center w-full py-3 px-6 bg-zinc-800 hover:bg-zinc-700 text-white rounded-full transition-all duration-300 group"
+                className="relative flex items-center justify-center w-full py-2.5 px-5 bg-[#272726] hover:bg-[#30302f] border border-white/10 text-white rounded-full transition-colors text-xs font-medium cursor-pointer"
               >
-                <Mail className="mr-3 h-5 w-5" />
-                <span className="text-base">Continue with Email</span>
+                <Mail className="mr-2.5 h-4 w-4" />
+                <span>Continue with Email</span>
                 {lastUsedAuthMethod === "email" && (
-                  <span className="absolute right-4 -top-3 text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full  uppercase tracking-wide">
+                  <span className="absolute right-4 -top-2.5 text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wide">
                     Last used
                   </span>
                 )}
@@ -273,7 +297,7 @@ const LoginPage = ({ onClose = () => {} }) => {
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 bg-zinc-900 border text-sm border-zinc-800 rounded-full py-3 px-4 text-white focus:outline-none focus:ring-1 focus:ring-zinc-700 focus:border-zinc-700 transition-all duration-300 pr-10"
+                    className="w-full pl-10 bg-[#272726] border text-xs border-white/10 rounded-full py-2.5 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors pr-10"
                     required
                   />
                   {validateEmail(email) && (
@@ -307,7 +331,7 @@ const LoginPage = ({ onClose = () => {} }) => {
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 bg-zinc-900 border text-sm border-zinc-800 rounded-full py-3 px-4 text-white focus:outline-none focus:ring-1 focus:ring-zinc-700 focus:border-zinc-700 transition-all duration-300 pr-10"
+                    className="w-full pl-10 bg-[#272726] border text-xs border-white/10 rounded-full py-2.5 px-4 text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors pr-10"
                     required
                   />
                   <button
@@ -400,7 +424,6 @@ const LoginPage = ({ onClose = () => {} }) => {
             </p>
           </motion.div>
         </div>
-      </div>
     </div>
   );
 };

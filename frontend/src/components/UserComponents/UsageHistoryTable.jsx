@@ -76,71 +76,74 @@ const UsageHistoryTable = ({ userId: propUserId }) => {
   const endRange = startRange + logs.length - 1;
 
   return (
-    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-      <div className="p-6 border-b border-gray-200 dark:border-zinc-800">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+    <div className="bg-[#1d1d1c] rounded-[22px] border border-white/10 shadow-xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-white">
           Usage Events
         </h2>
+        <span className="text-[11px] font-mono text-zinc-400">
+          {totalLogs || logs.length} events
+        </span>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" />
+          <Loader2 className="animate-spin text-zinc-300" size={18} />
         </div>
       ) : error ? (
-        <div className="p-6 text-red-500 flex gap-2 items-center justify-center">
-          <AlertCircle size={18} /> {error}
+        <div className="p-6 text-red-400 text-xs flex gap-2 items-center justify-center">
+          <AlertCircle size={16} /> {error}
         </div>
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-zinc-800/50">
+              <thead className="bg-[#272726]/80">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-5 py-2.5 text-left text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                     Time
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-5 py-2.5 text-left text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                     Mode
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-5 py-2.5 text-left text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                     Model
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider flex gap-1 items-center">
-                    Bill (USD) <Info size={14} />
+                  <th className="px-5 py-2.5 text-left text-[11px] font-medium text-zinc-400 uppercase tracking-wider flex gap-1 items-center">
+                    Bill (USD) <Info size={12} />
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-5 py-2.5 text-left text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                     Request Cost
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-5 py-2.5 text-left text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                     Source
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-white/[0.06]">
                 {logs.length ? (
                   logs.map((log) => (
                     <tr
                       key={log._id}
-                      className="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors"
+                      className="hover:bg-white/[0.03] transition-colors"
                     >
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-mono">
+                      <td className="px-5 py-3 whitespace-nowrap text-xs text-zinc-400 font-mono">
                         {formatDate(log.createdAt)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                      <td className="px-5 py-3 whitespace-nowrap text-xs text-zinc-200">
                         {log.requestType || "-"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                      <td className="px-5 py-3 whitespace-nowrap text-xs font-medium text-white">
                         {getModelName(log.model)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                      <td className="px-5 py-3 whitespace-nowrap text-xs text-zinc-500">
                         N/A
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                      <td className="px-5 py-3 whitespace-nowrap text-xs font-mono text-zinc-200">
                         ${Number(log.costUSD || 0).toFixed(6)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <td className="px-5 py-3 whitespace-nowrap text-xs text-zinc-400">
                         {log.subscriptionPlan
                           ? `${log.subscriptionPlan} plan`
                           : "Free plan"}
@@ -151,7 +154,7 @@ const UsageHistoryTable = ({ userId: propUserId }) => {
                   <tr>
                     <td
                       colSpan="6"
-                      className="text-center py-10 text-gray-500 dark:text-gray-400"
+                      className="text-center py-10 text-xs text-zinc-500"
                     >
                       No usage history found
                     </td>
@@ -163,28 +166,28 @@ const UsageHistoryTable = ({ userId: propUserId }) => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="bg-white dark:bg-zinc-900 px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-sm text-gray-500 dark:text-gray-400">
+            <div className="bg-[#1d1d1c] px-5 py-3 border-t border-white/10 flex items-center justify-between">
+              <div className="text-xs text-zinc-400">
                 Showing {startRange} to {endRange}{" "}
                 {totalLogs > 0 ? `of ${totalLogs}` : ""} entries
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5 items-center">
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-2 border border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-400"
+                  className="h-7 w-7 border border-white/10 bg-[#272726] rounded-full hover:bg-[#30302f] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-zinc-300 flex items-center justify-center cursor-pointer"
                 >
-                  <ChevronLeft size={20} />
+                  <ChevronLeft size={14} />
                 </button>
-                <span className="flex items-center px-4 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span className="flex items-center px-3 text-xs font-medium text-zinc-300">
                   Page {page} of {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="p-2 border border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-400"
+                  className="h-7 w-7 border border-white/10 bg-[#272726] rounded-full hover:bg-[#30302f] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-zinc-300 flex items-center justify-center cursor-pointer"
                 >
-                  <ChevronRight size={20} />
+                  <ChevronRight size={14} />
                 </button>
               </div>
             </div>

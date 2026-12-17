@@ -3,45 +3,43 @@ import { Star } from "lucide-react";
 
 function HeroBottom() {
   return (
-    <div className="h-fit bg-transparent  flex items-center justify-center">
-      <div className="text-white flex flex-col items-center max-w-xl">
-        <h2 className="text-lg font-light text-gray-300 mb-2">
-          100+ founders are building with Devplex
-        </h2>
-
-        <div className="flex items-center gap-4">
-          {/* Profile Images Stack */}
-          <div className="flex -space-x-3">
-            {[
-              "/assets/img1.jpg",
-              "/assets/img2.jpg",
-              "/assets/img3.jpg",
-              "/assets/img4.jpg",
-              "/assets/img5.jpg",
-            ].map((src, index) => (
-              <div
-                key={index}
-                className="w-10 h-10 rounded-full border-2 border-white/20 overflow-hidden"
-              >
-                <img
-                  src={src}
-                  alt={`Founder ${index + 1}`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Star Rating */}
-          <div className="flex items-center gap-1">
-            {[...Array(5)].map((_, index) => (
-              <Star
-                key={index}
-                size={20}
-                className="fill-yellow-400 text-yellow-400"
+    <div className="h-fit bg-transparent flex items-center justify-center">
+      <div className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-full bg-[#1d1d1c]/85 backdrop-blur-md border border-white/10 shadow-lg">
+        {/* Profile Images Stack */}
+        <div className="flex -space-x-2">
+          {[
+            "/assets/img1.jpg",
+            "/assets/img2.jpg",
+            "/assets/img3.jpg",
+            "/assets/img4.jpg",
+            "/assets/img5.jpg",
+          ].map((src, index) => (
+            <div
+              key={index}
+              className="w-6 h-6 rounded-full border border-[#1d1d1c] overflow-hidden"
+            >
+              <img
+                src={src}
+                alt={`Founder ${index + 1}`}
+                className="w-full h-full object-cover"
               />
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
+
+        <span className="text-xs text-zinc-300 font-medium">
+          100+ founders building with Devplex
+        </span>
+
+        {/* Star Rating */}
+        <div className="flex items-center gap-0.5">
+          {[...Array(5)].map((_, index) => (
+            <Star
+              key={index}
+              size={12}
+              className="fill-amber-400 text-amber-400"
+            />
+          ))}
         </div>
       </div>
     </div>

@@ -35,14 +35,14 @@ const InfiniteScrollPrompts = ({ prompts, onClick }) => {
   }, [isPaused]);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-full py-4">
-      {/* Gradient overlays for better UX */}
-      {/* <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-white dark:from-zinc-900 z-10" />
-      <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-white dark:from-zinc-900 z-10" /> */}
+    <div className="relative w-full overflow-hidden py-2">
+      {/* Smooth Edge Fades */}
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-24 bg-gradient-to-r from-black to-transparent z-10" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-24 bg-gradient-to-l from-black to-transparent z-10" />
 
-      <motion.div
+      <div
         ref={scrollerRef}
-        className="flex gap-3 w-max"
+        className="flex gap-2.5 w-max"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -50,15 +50,13 @@ const InfiniteScrollPrompts = ({ prompts, onClick }) => {
           <PromptExample
             key={`${promptProps.text}-${index}`}
             {...promptProps}
-            delay={0} // Remove individual delays for smooth animation
           />
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };
 
-// Your original PromptExample component (with small responsive improvements)
 const PromptExample = ({
   icon: Icon,
   colors,
@@ -66,27 +64,22 @@ const PromptExample = ({
   text,
   prompt,
   onClick,
-  delay,
 }) => (
-  <motion.div
-    initial={{ scale: 0.9, opacity: 0, y: 20 }}
-    whileInView={{ scale: 1, opacity: 1, y: 0 }}
-    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay }}
-    whileHover={{ y: -5, transition: { duration: 0.2 } }}
+  <button
+    type="button"
     onClick={() => onClick(prompt)}
-    className="group relative w-fit p-2 md:py-2 md:px-4 rounded-lg md:rounded-2xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 flex items-center gap-2 md:gap-3 text-sm shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer flex-shrink-0"
-    style={{ minWidth: "fit-content" }}
+    className="group relative w-fit px-3.5 py-2 rounded-full bg-[#1d1d1c]/90 hover:bg-[#272726] backdrop-blur-md border border-white/10 hover:border-white/20 flex items-center gap-2 text-xs shadow-sm transition-colors overflow-hidden cursor-pointer shrink-0"
   >
     <div
-      className={`absolute inset-0 bg-gradient-to-r ${hoverGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+      className={`absolute inset-0 bg-gradient-to-r ${hoverGradient} opacity-0 group-hover:opacity-60 transition-opacity duration-300`}
     />
-    <div className={`relative z-10 ${colors}`}>
-      <Icon size={16} />
-    </div>
-    <p className="relative z-10 text-xs md:text-sm truncate max-w-[120px] md:max-w-[180px] lg:max-w-[200px] text-gray-200">
+    <span className={`relative z-10 ${colors} shrink-0`}>
+      <Icon size={14} />
+    </span>
+    <span className="relative z-10 text-xs font-medium truncate max-w-[140px] sm:max-w-[190px] text-zinc-200 group-hover:text-white">
       {text}
-    </p>
-  </motion.div>
+    </span>
+  </button>
 );
 
 export default InfiniteScrollPrompts;

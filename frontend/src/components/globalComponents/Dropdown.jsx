@@ -176,25 +176,25 @@ export function DropdownMenu({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              className="absolute right-0 mt-2 w-64 rounded-2xl shadow-xl shadow-black/20 z-50 origin-top-right 
-                         border border-gray-200 dark:border-white/10 bg-white dark:bg-zinc-900 overflow-hidden"
+              className="absolute right-0 mt-2 w-60 rounded-2xl shadow-2xl z-50 origin-top-right 
+                         border border-white/10 bg-[#1d1d1c]/95 backdrop-blur-xl overflow-hidden"
               onMouseEnter={!isMobile ? handleMouseEnter : undefined}
               onMouseLeave={!isMobile ? handleMouseLeave : undefined}
             >
               {userDetails && (
-                <div className="px-4 py-4 border-b border-gray-100 dark:border-white/5">
-                  <div className="flex items-center gap-3">
+                <div className="px-3.5 py-3 border-b border-white/10">
+                  <div className="flex items-center gap-2.5">
                     <CustomAvatar
                       user={userDetails}
                       isOnline={true}
                       showStatus={true}
                       size="xs"
-                    />{" "}
+                    />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                      <p className="text-xs font-semibold text-white truncate">
                         {capitalizeFirst(displayUsername)}
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      <p className="text-[11px] text-zinc-400 truncate">
                         {userDetails?.email}
                       </p>
                     </div>
@@ -202,20 +202,20 @@ export function DropdownMenu({
                 </div>
               )}
 
-              <div className="p-2 space-y-0.5">
+              <div className="p-1.5 space-y-0.5">
                 {menuItems.map((item) => (
                   <button
                     key={item.label}
                     onClick={item.action}
-                    className="group flex w-full items-center justify-between rounded-lg 
-                               px-3 py-2 text-sm text-gray-600 dark:text-gray-300 
-                               hover:bg-gray-100 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors"
+                    className="group flex w-full items-center justify-between rounded-xl 
+                               px-3 py-2 text-xs text-zinc-300 
+                               hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <item.icon
-                        size={16}
+                        size={14}
                         strokeWidth={2}
-                        className="text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors"
+                        className="text-zinc-400 group-hover:text-white transition-colors"
                       />
                       <span className="font-medium">{item.label}</span>
                     </div>
@@ -223,9 +223,9 @@ export function DropdownMenu({
                 ))}
               </div>
 
-              <div className="h-px bg-gray-100 dark:bg-white/5 mx-2 my-1" />
+              <div className="h-px bg-white/10 mx-2" />
 
-              <div className="p-2 pt-1 space-y-0.5">
+              <div className="p-1.5 space-y-0.5">
                 {isAdminUser &&
                   (location.pathname.startsWith("/admin") ? (
                     <button
@@ -233,12 +233,12 @@ export function DropdownMenu({
                         navigate("/");
                         setIsOpen(false);
                       }}
-                      className="group flex w-full items-center justify-between rounded-lg 
-                                  px-3 py-2 text-sm text-indigo-600 dark:text-indigo-400 
-                                  hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                      className="group flex w-full items-center justify-between rounded-xl 
+                                  px-3 py-2 text-xs text-blue-400 
+                                  hover:bg-blue-500/10 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-3">
-                        <LayoutDashboard size={16} strokeWidth={2} />
+                      <div className="flex items-center gap-2.5">
+                        <LayoutDashboard size={14} strokeWidth={2} />
                         <span className="font-medium">Homepage</span>
                       </div>
                     </button>
@@ -248,12 +248,12 @@ export function DropdownMenu({
                         navigate("/admin/dashboard");
                         setIsOpen(false);
                       }}
-                      className="group flex w-full items-center justify-between rounded-lg 
-                                  px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400 
-                                  hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
+                      className="group flex w-full items-center justify-between rounded-xl 
+                                  px-3 py-2 text-xs text-emerald-400 
+                                  hover:bg-emerald-500/10 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-3">
-                        <ShieldCheck size={16} strokeWidth={2} />
+                      <div className="flex items-center gap-2.5">
+                        <ShieldCheck size={14} strokeWidth={2} />
                         <span className="font-medium">Admin dashboard</span>
                       </div>
                     </button>
@@ -261,12 +261,12 @@ export function DropdownMenu({
 
                 <button
                   onClick={handleLogout}
-                  className="group flex w-full items-center justify-between rounded-lg 
-                              px-3 py-2 text-sm text-red-600 dark:text-red-400 
-                              hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                  className="group flex w-full items-center justify-between rounded-xl 
+                              px-3 py-2 text-xs text-red-400 
+                              hover:bg-red-500/10 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <LogOut size={16} strokeWidth={2} />
+                  <div className="flex items-center gap-2.5">
+                    <LogOut size={14} strokeWidth={2} />
                     <span className="font-medium">Sign out</span>
                   </div>
                 </button>

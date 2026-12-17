@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Loader2, FileCode } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { getLanguageFromFilename } from "../../utils/fileUtils";
@@ -135,42 +135,30 @@ const StreamingCodeViewer = React.memo(
             ref={(el) => {
               if (el) fileElementRefs.current[filename] = el;
             }}
-            className={`bg-zinc-950 rounded-lg overflow-hidden border ${
+            className={`bg-[#1d1d1c] rounded-2xl overflow-hidden border ${
               isCurrentlyGenerating
-                ? "border-indigo-500/60"
-                : "border-zinc-800/90"
+                ? "border-blue-500/40"
+                : "border-white/10"
             } transition-colors duration-200 will-change-transform`}
             style={{
               willChange: isCurrentlyGenerating ? "transform, opacity" : "auto",
             }}
           >
             {/* File Header */}
-            <div className="bg-zinc-800 px-4 py-2.5 font-mono text-sm text-zinc-200 flex items-center gap-2 border-b border-zinc-700">
+            <div className="bg-[#272726]/80 px-3.5 py-2 font-mono text-xs text-zinc-200 flex items-center gap-2 border-b border-white/10">
               {isCurrentlyGenerating ? (
-                <div
-                  className="w-4 h-4 flex-shrink-0 relative"
-                  style={{ willChange: "transform" }}
-                >
-                  <Loader2 className="w-4 h-4 text-blue-400 animate-spin" />
-                </div>
+                <Loader2 className="w-3.5 h-3.5 text-blue-400 animate-spin shrink-0" />
               ) : (
-                <FileCode className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               )}
               <span className="truncate flex-1">{filename}</span>
-              {isCurrentlyGenerating && (
-                <span
-                  className="text-xs text-blue-300 font-semibold px-2 py-0.5 bg-blue-700/50 rounded border border-blue-600/50"
-                  style={{
-                    animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-                    willChange: "opacity",
-                  }}
-                >
-                  STREAMING
+              {isCurrentlyGenerating ? (
+                <span className="text-[10px] text-blue-300 font-medium px-2 py-0.5 bg-blue-500/15 rounded-full border border-blue-500/25">
+                  Streaming
                 </span>
-              )}
-              {!isCurrentlyGenerating && (
-                <span className="text-xs text-green-300 font-semibold px-2 py-0.5 bg-green-700/50 rounded border border-green-600/50">
-                  COMPLETE
+              ) : (
+                <span className="text-[10px] text-emerald-300 font-medium px-2 py-0.5 bg-emerald-500/15 rounded-full border border-emerald-500/25">
+                  Done
                 </span>
               )}
             </div>
@@ -180,7 +168,7 @@ const StreamingCodeViewer = React.memo(
               ref={(el) => {
                 if (el) containerRefs.current[filename] = el;
               }}
-              className="relative max-h-[500px] overflow-y-auto scrollbar-custom bg-[#1e1e1e]"
+              className="relative max-h-[420px] overflow-y-auto scrollbar-custom bg-[#141413]"
               style={{
                 willChange: isCurrentlyGenerating ? "scroll-position" : "auto",
               }}
@@ -191,9 +179,9 @@ const StreamingCodeViewer = React.memo(
                   ...vscDarkPlus,
                   'code[class*="language-"]': {
                     ...vscDarkPlus['code[class*="language-"]'],
-                    fontFamily: "monospace",
-                    fontSize: "13px",
-                    lineHeight: "1.5",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: "12.5px",
+                    lineHeight: "1.55",
                     direction: "ltr",
                     textAlign: "left",
                     whiteSpace: "pre",
@@ -205,7 +193,7 @@ const StreamingCodeViewer = React.memo(
                   'pre[class*="language-"]': {
                     ...vscDarkPlus['pre[class*="language-"]'],
                     margin: 0,
-                    padding: "1rem",
+                    padding: "0.875rem 1rem",
                     overflow: "visible", // Let parent handle overflow
                     background: "transparent",
                   },
@@ -215,7 +203,7 @@ const StreamingCodeViewer = React.memo(
                 lineNumberStyle={{
                   minWidth: "2.5em",
                   paddingRight: "1em",
-                  color: "#6e7681",
+                  color: "#52525b",
                   textAlign: "right",
                 }}
               >
@@ -223,21 +211,14 @@ const StreamingCodeViewer = React.memo(
               </SyntaxHighlighter>
               {isCurrentlyGenerating && (
                 <div
-                  className="absolute bottom-4 right-4 flex items-center gap-2 bg-zinc-800/90 px-3 py-1.5 rounded-lg border border-zinc-700 z-10 backdrop-blur-sm"
+                  className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-[#1d1d1c]/90 px-2.5 py-1 rounded-full border border-white/10 z-10 backdrop-blur-md"
                   style={{
                     willChange: "opacity, transform",
                   }}
                 >
-                  <span
-                    className="inline-block w-2 h-4 bg-blue-500"
-                    style={{
-                      animation:
-                        "pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-                      willChange: "opacity",
-                    }}
-                  />
-                  <span className="text-xs text-blue-400 font-medium">
-                    Typing...
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                  <span className="text-[11px] text-zinc-300 font-medium">
+                    Writing...
                   </span>
                 </div>
               )}
@@ -253,10 +234,10 @@ const StreamingCodeViewer = React.memo(
             </div>
 
             {/* File Stats */}
-            <div className="px-4 py-2 bg-zinc-800 border-t border-zinc-700 flex items-center justify-between text-xs text-zinc-400">
+            <div className="px-3.5 py-1.5 bg-[#1d1d1c] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-zinc-500">
               <span>{lineCount} lines</span>
-              <span>{code.length} characters</span>
-              <span className="text-zinc-500">{language}</span>
+              <span>{code.length} chars</span>
+              <span>{language}</span>
             </div>
           </div>
         );
@@ -264,46 +245,35 @@ const StreamingCodeViewer = React.memo(
     }, [fileEntries, currentGeneratingFile]);
 
     return (
-      <div className="w-full h-full bg-zinc-950 text-zinc-100 rounded-lg flex flex-col overflow-hidden">
+      <div className="w-full h-full bg-[#141413] text-zinc-100 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-zinc-900 px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
+        <div className="h-10 shrink-0 bg-[#1d1d1c] px-4 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div
-              className="w-5 h-5 relative"
-              style={{ willChange: "transform" }}
-            >
-              <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
-            </div>
-            <h3 className="text-lg font-semibold text-white">
-              Streaming Code Generation
+            <Loader2 className="w-3.5 h-3.5 text-blue-400 animate-spin" />
+            <h3 className="text-xs font-medium text-zinc-200">
+              Generating Workspace
             </h3>
           </div>
-          <span
-            className="text-xs text-blue-300 font-semibold px-3 py-1 bg-blue-700/50 rounded-full border border-blue-600/50"
-            style={{
-              animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-              willChange: "opacity",
-            }}
-          >
-            LIVE STREAMING
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-blue-300 font-mono px-2.5 py-0.5 bg-blue-500/10 rounded-full border border-blue-500/25">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+            {fileEntries.length} {fileEntries.length === 1 ? "file" : "files"}
           </span>
         </div>
 
         {/* Streaming Files Container */}
         <div
           ref={mainContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-custom bg-zinc-950"
+          className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 scrollbar-custom bg-[#141413]"
           style={{ willChange: "scroll-position" }}
         >
           {fileEntries.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-zinc-400">
-              <div
-                className="w-12 h-12 relative"
-                style={{ willChange: "transform" }}
-              >
-                <Loader2 className="w-12 h-12 animate-spin text-blue-500 mb-4" />
+              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1d1d1c] border border-white/10">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400" />
+                <p className="text-xs text-zinc-300">
+                  Waiting for files to stream...
+                </p>
               </div>
-              <p className="text-sm">Waiting for code to stream...</p>
             </div>
           ) : (
             CodeFile
