@@ -5,7 +5,7 @@ const {
 } = require("../llmClient");
 const { createStreamParser } = require("../streamParser");
 const {
-  BUILDER_SYSTEM_PROMPT,
+  PATCH_SYSTEM_PROMPT,
   buildErrorFixUserPrompt,
 } = require("../compactPrompts");
 
@@ -45,9 +45,9 @@ async function fixerNode(state, config) {
     streaming: true,
   });
 
-  const parser = createStreamParser(onStream, "error_fix");
+  const parser = createStreamParser(onStream, "error_fix", mergedFiles);
   const stream = await llm.stream([
-    { role: "system", content: BUILDER_SYSTEM_PROMPT },
+    { role: "system", content: PATCH_SYSTEM_PROMPT },
     { role: "user", content: prompt },
   ]);
 
@@ -62,6 +62,7 @@ async function fixerNode(state, config) {
 
   return {
     modifiedFiles: parsedData.files || {},
+    patchErrors: parsedData.patchErrors || [],
     streamResult: parsedData,
     retryCount: (retryCount || 0) + 1,
     usage: extractUsage(lastChunk),

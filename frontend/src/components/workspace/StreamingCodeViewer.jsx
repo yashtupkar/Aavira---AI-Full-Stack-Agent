@@ -4,9 +4,62 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { getLanguageFromFilename } from "../../utils/fileUtils";
 
+// Render live SEARCH/REPLACE patch hunks with VS Code-style diff highlighting
+function PatchDiffPreview({ diffText }) {
+  const lines = (diffText || "").split("\n");
+  let section = "neutral"; // neutral | search | replace
+
+  return (
+    <pre className="m-0 p-3.5 font-mono text-[12.5px] leading-[1.55] overflow-x-auto bg-[#141413]">
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed === "<<<<<<< SEARCH") {
+          section = "search";
+          return (
+            <div key={idx} className="text-zinc-500 text-[11px] select-none py-0.5">
+              {line}
+            </div>
+          );
+        }
+        if (trimmed === "=======") {
+          section = "replace";
+          return (
+            <div key={idx} className="text-zinc-500 text-[11px] select-none py-0.5">
+              {line}
+            </div>
+          );
+        }
+        if (trimmed === ">>>>>>> REPLACE") {
+          section = "neutral";
+          return (
+            <div key={idx} className="text-zinc-500 text-[11px] select-none py-0.5 mb-2">
+              {line}
+            </div>
+          );
+        }
+
+        const rowClass =
+          section === "search"
+            ? "bg-red-500/15 text-red-200 border-l-2 border-red-400/70 pl-2"
+            : section === "replace"
+            ? "bg-emerald-500/15 text-emerald-200 border-l-2 border-emerald-400/70 pl-2"
+            : "text-zinc-300 pl-2";
+        const prefix = section === "search" ? "- " : section === "replace" ? "+ " : "  ";
+
+        return (
+          <div key={idx} className={`${rowClass} whitespace-pre`}>
+            <span className="opacity-60 select-none">{prefix}</span>
+            {line}
+          </div>
+        );
+      })}
+    </pre>
+  );
+}
+
 // Optimized Streaming Code Viewer Component with React.memo
 const StreamingCodeViewer = React.memo(
-  ({ streamingFiles, currentGeneratingFile }) => {
+  ({ streamingFiles, currentGeneratingFile, streamingPatches = {} }) => {
     const codeEndRef = useRef(null);
     const containerRefs = useRef({});
     const scrollTimeoutRef = useRef(null);
@@ -127,6 +180,15 @@ const StreamingCodeViewer = React.memo(
             currentGeneratingFile === `/${filename}`);
 
         const language = getLanguageFromFilename(filename);
+        const normalizedKey = filename.startsWith("/") ? filename : `/${filename}`;
+        const patchInfo =
+          streamingPatches[filename] ||
+          streamingPatches[normalizedKey] ||
+          streamingPatches[filename.replace(/^\//, "")];
+        const isPatchStreaming = Boolean(
+          patchInfo?.isPatch && !patchInfo?.applied && isCurrentlyGenerating
+        );
+        const isPatchedDone = Boolean(patchInfo?.applied && !isCurrentlyGenerating);
         const lineCount = code.split("\n").length;
 
         return (
@@ -153,12 +215,18 @@ const StreamingCodeViewer = React.memo(
               )}
               <span className="truncate flex-1">{filename}</span>
               {isCurrentlyGenerating ? (
-                <span className="text-[10px] text-blue-300 font-medium px-2 py-0.5 bg-blue-500/15 rounded-full border border-blue-500/25">
-                  Streaming
+                <span
+                  className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${
+                    isPatchStreaming
+                      ? "text-amber-300 bg-amber-500/15 border-amber-500/25"
+                      : "text-blue-300 bg-blue-500/15 border-blue-500/25"
+                  }`}
+                >
+                  {isPatchStreaming ? "Patching" : "Streaming"}
                 </span>
               ) : (
                 <span className="text-[10px] text-emerald-300 font-medium px-2 py-0.5 bg-emerald-500/15 rounded-full border border-emerald-500/25">
-                  Done
+                  {isPatchedDone ? "Patched" : "Done"}
                 </span>
               )}
             </div>
@@ -173,42 +241,46 @@ const StreamingCodeViewer = React.memo(
                 willChange: isCurrentlyGenerating ? "scroll-position" : "auto",
               }}
             >
-              <SyntaxHighlighter
-                language={language}
-                style={{
-                  ...vscDarkPlus,
-                  'code[class*="language-"]': {
-                    ...vscDarkPlus['code[class*="language-"]'],
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "12.5px",
-                    lineHeight: "1.55",
-                    direction: "ltr",
-                    textAlign: "left",
-                    whiteSpace: "pre",
-                    wordSpacing: "normal",
-                    wordBreak: "normal",
-                    tabSize: 2,
-                    hyphens: "none",
-                  },
-                  'pre[class*="language-"]': {
-                    ...vscDarkPlus['pre[class*="language-"]'],
-                    margin: 0,
-                    padding: "0.875rem 1rem",
-                    overflow: "visible", // Let parent handle overflow
-                    background: "transparent",
-                  },
-                }}
-                showLineNumbers={true}
-                wrapLines={true}
-                lineNumberStyle={{
-                  minWidth: "2.5em",
-                  paddingRight: "1em",
-                  color: "#52525b",
-                  textAlign: "right",
-                }}
-              >
-                {code}
-              </SyntaxHighlighter>
+              {isPatchStreaming ? (
+                <PatchDiffPreview diffText={patchInfo?.diffText || ""} />
+              ) : (
+                <SyntaxHighlighter
+                  language={language}
+                  style={{
+                    ...vscDarkPlus,
+                    'code[class*="language-"]': {
+                      ...vscDarkPlus['code[class*="language-"]'],
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: "12.5px",
+                      lineHeight: "1.55",
+                      direction: "ltr",
+                      textAlign: "left",
+                      whiteSpace: "pre",
+                      wordSpacing: "normal",
+                      wordBreak: "normal",
+                      tabSize: 2,
+                      hyphens: "none",
+                    },
+                    'pre[class*="language-"]': {
+                      ...vscDarkPlus['pre[class*="language-"]'],
+                      margin: 0,
+                      padding: "0.875rem 1rem",
+                      overflow: "visible", // Let parent handle overflow
+                      background: "transparent",
+                    },
+                  }}
+                  showLineNumbers={true}
+                  wrapLines={true}
+                  lineNumberStyle={{
+                    minWidth: "2.5em",
+                    paddingRight: "1em",
+                    color: "#52525b",
+                    textAlign: "right",
+                  }}
+                >
+                  {code}
+                </SyntaxHighlighter>
+              )}
               {isCurrentlyGenerating && (
                 <div
                   className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-[#1d1d1c]/90 px-2.5 py-1 rounded-full border border-white/10 z-10 backdrop-blur-md"
@@ -242,7 +314,7 @@ const StreamingCodeViewer = React.memo(
           </div>
         );
       });
-    }, [fileEntries, currentGeneratingFile]);
+    }, [fileEntries, currentGeneratingFile, streamingPatches]);
 
     return (
       <div className="w-full h-full bg-[#141413] text-zinc-100 flex flex-col overflow-hidden">
@@ -295,6 +367,20 @@ const StreamingCodeViewer = React.memo(
     // Check if current generating file changed
     if (prevProps.currentGeneratingFile !== nextProps.currentGeneratingFile)
       return false;
+
+    // Check if patch diff text changed
+    if (prevProps.streamingPatches !== nextProps.streamingPatches) {
+      const prevPatchKeys = Object.keys(prevProps.streamingPatches || {});
+      const nextPatchKeys = Object.keys(nextProps.streamingPatches || {});
+      if (prevPatchKeys.length !== nextPatchKeys.length) return false;
+      for (const k of nextPatchKeys) {
+        const p = prevProps.streamingPatches?.[k];
+        const n = nextProps.streamingPatches?.[k];
+        if (p?.applied !== n?.applied || p?.diffText !== n?.diffText) {
+          return false;
+        }
+      }
+    }
 
     // Check if any file content changed significantly (only check currently generating file)
     if (prevProps.currentGeneratingFile) {

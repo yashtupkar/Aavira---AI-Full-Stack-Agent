@@ -1,8 +1,32 @@
 /**
  * Incremental SSE Marker Parser
  * Parses INTRO_START/END, TITLE_START/END, EXPLANATION_START/END,
- * SETUP_START/END, UPDATE: op|file, and FILE_START/END markers from LLM streams.
+ * SETUP_START/END, UPDATE: op|file, FILE_START/END, and PATCH_START/END markers from LLM streams.
  */
+
+const { applyPatch } = require("./patchApplier");
+
+function findExistingFile(existingFiles = {}, targetName = "") {
+  if (!targetName) return undefined;
+  const normalized = targetName.replace(/^\//, "");
+  if (Object.prototype.hasOwnProperty.call(existingFiles, targetName)) {
+    return existingFiles[targetName];
+  }
+  if (Object.prototype.hasOwnProperty.call(existingFiles, normalized)) {
+    return existingFiles[normalized];
+  }
+  if (Object.prototype.hasOwnProperty.call(existingFiles, `/${normalized}`)) {
+    return existingFiles[`/${normalized}`];
+  }
+  return undefined;
+}
+
+function cleanPatchContent(content) {
+  return content
+    .replace(/^```[\w]*\n/gm, "")
+    .replace(/\n```$/gm, "")
+    .trim();
+}
 
 function isValidFileName(fileName) {
   if (!fileName || fileName.length < 3) return false;
@@ -36,19 +60,23 @@ function finalizeMetaField(field, content, parsedData, onStream) {
   }
 }
 
-function createStreamParser(onStream, operationMode = "generation") {
+function createStreamParser(onStream, operationMode = "generation", existingFiles = {}) {
   const parsedData = {
     response: "",
     updates: [],
     projectTitle: "",
     explanation: "",
     files: {},
+    patchErrors: [],
     setupInstructions: "",
     operationMode,
   };
 
   let fullContent = "";
   let currentFile = null;
+  let currentFileMode = null; // "file" | "patch"
+  let currentFileStartIdx = 0;
+  let scanFromIndex = 0;
   let currentFileContent = "";
   let lastStreamedLength = 0;
 
@@ -147,69 +175,111 @@ function createStreamParser(onStream, operationMode = "generation") {
     }
   }
 
-  function processFiles() {
-    if (currentFile) {
-      const endMarker = `FILE_END: ${currentFile}`;
-      const endIndex = fullContent.indexOf(endMarker);
-
-      if (endIndex !== -1) {
-        const startMarker = `FILE_START: ${currentFile}`;
-        const startIndex = fullContent.indexOf(startMarker);
-        if (startIndex !== -1 && startIndex < endIndex) {
-          const rawCode = fullContent.substring(
-            startIndex + startMarker.length,
-            endIndex
-          );
-          const cleanCode = cleanFileContent(rawCode);
-          parsedData.files[currentFile] = cleanCode;
-          processedFiles.add(currentFile);
+  function finalizeCurrentBlock(rawBody) {
+    if (currentFileMode === "patch") {
+      const cleanPatch = cleanPatchContent(rawBody);
+      const originalCode = findExistingFile(existingFiles, currentFile);
+      if (originalCode === undefined) {
+        parsedData.patchErrors.push(
+          `File: ${currentFile} - Cannot apply PATCH_START/PATCH_END because file does not exist. Use FILE_START/FILE_END for new files.`
+        );
+      } else {
+        const result = applyPatch(originalCode, cleanPatch, currentFile);
+        if (result.success) {
+          parsedData.files[currentFile] = result.patchedCode;
           if (onStream) {
             onStream({
               type: "file_complete",
               file: currentFile,
-              code: cleanCode,
+              code: result.patchedCode,
+              isPatch: true,
+              patchDiff: cleanPatch,
+              appliedCount: result.appliedCount,
             });
           }
-          currentFile = null;
-          currentFileContent = "";
-          lastStreamedLength = 0;
-        }
-      } else {
-        const startMarker = `FILE_START: ${currentFile}`;
-        const startIndex = fullContent.indexOf(startMarker);
-        if (startIndex !== -1) {
-          const afterStart = fullContent.substring(
-            startIndex + startMarker.length
-          );
-          if (afterStart.length > lastStreamedLength) {
-            const newChunk = afterStart.substring(lastStreamedLength);
-            if (onStream && newChunk.trim()) {
-              onStream({
-                type: "code_chunk",
-                file: currentFile,
-                chunk: newChunk,
-                totalLength: afterStart.length,
-              });
-            }
-            currentFileContent = afterStart;
-            lastStreamedLength = afterStart.length;
-          }
+        } else {
+          parsedData.patchErrors.push(...result.errors);
         }
       }
     } else {
-      const fileStartRegex = /FILE_START:\s*([^\n\r]+)/g;
-      let match;
-      let lastValid = null;
-      while ((match = fileStartRegex.exec(fullContent)) !== null) {
-        const filename = match[1].trim();
-        if (isValidFileName(filename)) lastValid = filename;
+      const cleanCode = cleanFileContent(rawBody);
+      parsedData.files[currentFile] = cleanCode;
+      if (onStream) {
+        onStream({
+          type: "file_complete",
+          file: currentFile,
+          code: cleanCode,
+        });
       }
+    }
+  }
 
-      if (lastValid && !processedFiles.has(lastValid)) {
-        currentFile = lastValid;
+  function processFiles() {
+    if (currentFile) {
+      const prefix = currentFileMode === "patch" ? "PATCH" : "FILE";
+      const startMarker = `${prefix}_START: ${currentFile}`;
+      const endMarker = `${prefix}_END: ${currentFile}`;
+      const startIndex = fullContent.indexOf(startMarker, currentFileStartIdx);
+      const endIndex =
+        startIndex !== -1
+          ? fullContent.indexOf(endMarker, startIndex + startMarker.length)
+          : -1;
+
+      if (endIndex !== -1) {
+        const rawBody = fullContent.substring(
+          startIndex + startMarker.length,
+          endIndex
+        );
+        finalizeCurrentBlock(rawBody);
+        processedFiles.add(currentFile);
+        scanFromIndex = endIndex + endMarker.length;
+        currentFile = null;
+        currentFileMode = null;
         currentFileContent = "";
         lastStreamedLength = 0;
-        if (onStream) onStream({ type: "file_start", file: lastValid });
+        // Check immediately if another FILE_START or PATCH_START follows in the same chunk
+        processFiles();
+      } else if (startIndex !== -1) {
+        const afterStart = fullContent.substring(
+          startIndex + startMarker.length
+        );
+        if (afterStart.length > lastStreamedLength) {
+          const newChunk = afterStart.substring(lastStreamedLength);
+          if (onStream && newChunk.trim()) {
+            onStream({
+              type: "code_chunk",
+              file: currentFile,
+              chunk: newChunk,
+              totalLength: afterStart.length,
+              isPatch: currentFileMode === "patch",
+            });
+          }
+          currentFileContent = afterStart;
+          lastStreamedLength = afterStart.length;
+        }
+      }
+    } else {
+      const markerRegex = /(FILE_START|PATCH_START):\s*([^\n\r]+)(?:\r?\n)/g;
+      markerRegex.lastIndex = scanFromIndex;
+      let match;
+      while ((match = markerRegex.exec(fullContent)) !== null) {
+        const markerType = match[1];
+        const filename = match[2].trim();
+        if (isValidFileName(filename) && !processedFiles.has(filename)) {
+          currentFile = filename;
+          currentFileMode = markerType === "PATCH_START" ? "patch" : "file";
+          currentFileStartIdx = match.index;
+          currentFileContent = "";
+          lastStreamedLength = 0;
+          if (onStream) {
+            onStream({
+              type: "file_start",
+              file: filename,
+              isPatch: currentFileMode === "patch",
+            });
+          }
+          break;
+        }
       }
     }
   }
@@ -231,15 +301,8 @@ function createStreamParser(onStream, operationMode = "generation") {
         );
       }
       if (currentFile && currentFileContent && !processedFiles.has(currentFile)) {
-        const cleanCode = cleanFileContent(currentFileContent);
-        parsedData.files[currentFile] = cleanCode;
-        if (onStream) {
-          onStream({
-            type: "file_complete",
-            file: currentFile,
-            code: cleanCode,
-          });
-        }
+        finalizeCurrentBlock(currentFileContent);
+        processedFiles.add(currentFile);
       }
       return parsedData;
     },

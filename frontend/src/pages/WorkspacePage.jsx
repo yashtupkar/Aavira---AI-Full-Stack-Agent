@@ -302,6 +302,7 @@ const WorkspacePageContent = () => {
       return (
         <StreamingCodeViewer
           streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
         />
       );
@@ -363,6 +364,7 @@ const WorkspacePageContent = () => {
   // Streaming state
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingFiles, setStreamingFiles] = useState({});
+  const [streamingPatches, setStreamingPatches] = useState({});
   const [streamingMetadata, setStreamingMetadata] = useState({
     intro: "",
     title: "",
@@ -509,6 +511,7 @@ const WorkspacePageContent = () => {
       return (
         <StreamingCodeViewer
           streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
         />
       );
@@ -604,6 +607,7 @@ const WorkspacePageContent = () => {
       return (
         <StreamingCodeViewer
           streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
         />
       );
@@ -837,6 +841,7 @@ const WorkspacePageContent = () => {
     });
     setStreamingUpdates([]);
     setStreamingFiles({});
+    setStreamingPatches({});
 
     try {
       const modelToSendRaw =
@@ -1033,6 +1038,7 @@ const WorkspacePageContent = () => {
     };
     setStreamingUpdates([]);
     setStreamingFiles({});
+    setStreamingPatches({});
 
     try {
       const modelToSendRaw =
@@ -1499,6 +1505,12 @@ const WorkspacePageContent = () => {
             ? data.file
             : `/${data.file}`;
           setCurrentGeneratingFile(normalizedFile);
+          if (data.isPatch) {
+            setStreamingPatches((prev) => ({
+              ...prev,
+              [normalizedFile]: { isPatch: true, applied: false, diffText: "" },
+            }));
+          }
           setStreamingFiles((prev) => ({
             ...prev,
             [normalizedFile]: prev[normalizedFile] || "",
@@ -1535,10 +1547,21 @@ const WorkspacePageContent = () => {
               )
             );
           }
-          setStreamingFiles((prev) => ({
-            ...prev,
-            [normalizedFile]: (prev[normalizedFile] || "") + data.chunk,
-          }));
+          if (data.isPatch) {
+            setStreamingPatches((prev) => ({
+              ...prev,
+              [normalizedFile]: {
+                isPatch: true,
+                applied: false,
+                diffText: (prev[normalizedFile]?.diffText || "") + data.chunk,
+              },
+            }));
+          } else {
+            setStreamingFiles((prev) => ({
+              ...prev,
+              [normalizedFile]: (prev[normalizedFile] || "") + data.chunk,
+            }));
+          }
           // Debounce refetch to prevent flickering - only refetch every 500ms
           if (refetchTimeoutRef.current) {
             clearTimeout(refetchTimeoutRef.current);
@@ -1555,6 +1578,17 @@ const WorkspacePageContent = () => {
           const normalizedFile = data.file.startsWith("/")
             ? data.file
             : `/${data.file}`;
+          if (data.isPatch) {
+            setStreamingPatches((prev) => ({
+              ...prev,
+              [normalizedFile]: {
+                ...(prev[normalizedFile] || {}),
+                isPatch: true,
+                applied: true,
+                diffText: data.patchDiff || prev[normalizedFile]?.diffText || "",
+              },
+            }));
+          }
           setStreamingFiles((prev) => ({
             ...prev,
             [normalizedFile]: data.code,
@@ -2029,6 +2063,7 @@ const WorkspacePageContent = () => {
       return (
         <StreamingCodeViewer
           streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
         />
       );

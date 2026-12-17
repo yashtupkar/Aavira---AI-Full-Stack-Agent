@@ -7,6 +7,7 @@ const {
 const { createStreamParser } = require("../streamParser");
 const {
   BUILDER_SYSTEM_PROMPT,
+  PATCH_SYSTEM_PROMPT,
   buildNewAppUserPrompt,
   buildTargetedEditUserPrompt,
   buildErrorFixUserPrompt,
@@ -138,9 +139,13 @@ async function codegenNode(state, config) {
     streaming: true,
   });
 
-  const parser = createStreamParser(onStream, opMode);
+  const usePatchPrompt = intent === "targeted_edit" || intent === "bug_fix";
+  const parser = createStreamParser(onStream, opMode, existingFiles);
   const messages = [
-    { role: "system", content: BUILDER_SYSTEM_PROMPT },
+    {
+      role: "system",
+      content: usePatchPrompt ? PATCH_SYSTEM_PROMPT : BUILDER_SYSTEM_PROMPT,
+    },
     ...trimHistory(conversationHistory),
     { role: "user", content: taskPrompt },
   ];
@@ -160,6 +165,7 @@ async function codegenNode(state, config) {
 
   return {
     modifiedFiles: parsedData.files || {},
+    patchErrors: parsedData.patchErrors || [],
     streamResult: parsedData,
     usage: extractUsage(lastChunk),
   };

@@ -83,6 +83,10 @@ const AgentState = Annotation.Root({
   }),
 
   // Build verification & self-healing loop
+  patchErrors: Annotation({
+    reducer: (_, next) => next,
+    default: () => [],
+  }),
   buildErrors: Annotation({
     reducer: (_, next) => next,
     default: () => [],

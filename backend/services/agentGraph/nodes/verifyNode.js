@@ -74,7 +74,7 @@ function checkBalancedDelimiters(code) {
 
 async function verifyNode(state, config) {
   const onStream = config?.configurable?.onStream;
-  const { intent, existingFiles, modifiedFiles } = state;
+  const { intent, existingFiles, modifiedFiles, patchErrors } = state;
 
   if (intent === "question_only") {
     return { buildErrors: [] };
@@ -93,7 +93,7 @@ async function verifyNode(state, config) {
     ...(modifiedFiles || {}),
   };
 
-  const errors = [];
+  const errors = [...(patchErrors || [])];
 
   // Only validate files touched in this run (plus App.jsx)
   const filesToCheck = new Set(Object.keys(modifiedFiles || {}));
