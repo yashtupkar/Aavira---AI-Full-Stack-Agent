@@ -12,6 +12,7 @@ const { createExecutionPlan, validatePlan } = require("./PlanningService");
 const { executeStep, executePlan } = require("./ExecutionEngine");
 const { reflectOnExecution } = require("./ReflectionService");
 const { logUsageFromStream } = require("../TokenManagementService");
+const { DEFAULT_MODELS } = require("../../config/models");
 
 /**
  * Main unified agent function with multi-step workflow
@@ -31,7 +32,7 @@ async function UnifiedAgentV2({
   userPrompt,
   project = null,
   conversationHistory = [],
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
   onStream = null,
   webScrapeData = null,
   userId = null,

@@ -4,6 +4,7 @@
  */
 
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../../config/models");
 
 /**
  * Reviews code and applies fixes if necessary
@@ -16,7 +17,7 @@ const axios = require("axios");
 async function reviewAndFix({
   generatedFiles,
   userPrompt,
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;
   const API_URL = `https://openrouter.ai/api/v1/chat/completions`;
@@ -127,7 +128,7 @@ async function reflectOnExecution({
   plan,
   reasoning,
   userPrompt,
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
   onStream = null,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;

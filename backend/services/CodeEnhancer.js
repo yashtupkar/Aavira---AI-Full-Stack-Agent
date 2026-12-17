@@ -382,7 +382,7 @@ const enhanceGeneratedCode = async (
     };
   }
 
-  const API_URL = `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent?key=${API_KEY}`;
+  const API_URL = `https://generativelanguage.googleapis.com/v1/models/${require("../config/models").DEFAULT_MODELS.codeEnhancerGemini}:generateContent?key=${API_KEY}`;
 
   // Format the existing files for the prompt - include more code to give better context
   const filesDescription = Object.entries(existingFiles)

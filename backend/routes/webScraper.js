@@ -203,6 +203,7 @@ const {
   deductUserTokens,
 } = require("../utils/userTokenManager");
 const { createLog } = require("../utils/activityLogger");
+const { DEFAULT_MODELS } = require("../config/models");
 
 const router = express.Router();
 
@@ -306,7 +307,7 @@ router.post("/create-clone-session", async (req, res) => {
     const {
       url,
       userId,
-      model = "anthropic/claude-3.7-sonnet",
+      model = DEFAULT_MODELS.webCloner,
     } = req.body;
 
     if (!url || typeof url !== "string" || url.trim() === "") {
@@ -420,7 +421,7 @@ router.post("/scrape-and-clone/stream", async (req, res) => {
     return res.status(400).json({ error: "Valid userId is required" });
   }
 
-  const modelToUse = model || "anthropic/claude-3.7-sonnet";
+  const modelToUse = model || DEFAULT_MODELS.webCloner;
   if (!sessionId || typeof sessionId !== "string" || sessionId.trim() === "") {
     sessionId = uuidv4();
   }

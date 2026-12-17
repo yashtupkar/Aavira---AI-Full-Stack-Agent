@@ -285,6 +285,7 @@
 // module.exports = WebCloner;
 
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../config/models");
 
 /**
  * WebCloner Service
@@ -475,7 +476,7 @@ Screenshot: ${screenshotInfo}
     const response = await axios.post(
       API_URL,
       {
-        model: model || "anthropic/claude-3.7-sonnet",
+        model: model || DEFAULT_MODELS.webCloner,
         messages: [{ role: "user", content: CODE_GEN_PROMPT }],
         temperature: 0.7,
       },

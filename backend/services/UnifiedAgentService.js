@@ -14,6 +14,7 @@ const {
   detectOperationMode,
 } = require("../utils/promptTemplates");
 const { logUsageFromStream } = require("./TokenManagementService");
+const { DEFAULT_MODELS } = require("../config/models");
 
 /**
  * Main unified agent function
@@ -31,7 +32,7 @@ const UnifiedAgent = async ({
   userPrompt,
   project = null,
   conversationHistory = [],
-  model = "anthropic/claude-sonnet-4.5",
+  model = DEFAULT_MODELS.unifiedAgent,
   onStream = null,
   onFinal = null,
   webScrapeData = null,
@@ -191,7 +192,7 @@ const UnifiedAgent = async ({
     const response = await axios.post(
       API_URL,
       {
-        model: model || "anthropic/claude-sonnet-4.5",
+        model: model || DEFAULT_MODELS.unifiedAgent,
         messages: messages,
         stream: true,
         // Enable usage accounting to get real cost from OpenRouter
@@ -359,7 +360,7 @@ const UnifiedAgent = async ({
           const projectId = project ? project._id || project.id : null;
           logUsageFromStream(usageData, {
             userId: userId,
-            model: model || "anthropic/claude-sonnet-4.5",
+            model: model || DEFAULT_MODELS.unifiedAgent,
             projectId: projectId,
             sessionId: sessionId,
             requestType: operationMode || "generation",

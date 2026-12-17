@@ -11,6 +11,7 @@ require("dotenv").config({
 const UnifiedAgentV2 = require("./UnifiedAgentV2");
 const fs = require("fs");
 const path = require("path");
+const { DEFAULT_MODELS } = require("../../config/models");
 
 // Mock data for testing
 const testPrompt =
@@ -43,7 +44,7 @@ async function runTest() {
       userPrompt: testPrompt,
       project: null,
       conversationHistory: [],
-      model: "tngtech/deepseek-r1t2-chimera:free",
+      model: DEFAULT_MODELS.agentV2,
       onStream: (streamData) => {
         // Track unique event types
         if (streamData.type !== lastEventType) {

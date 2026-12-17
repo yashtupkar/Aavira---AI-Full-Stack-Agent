@@ -18,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 
 import {
   AlertCircleIcon,
-  ArrowUpFromDot,
+  ArrowUp,
   BicepsFlexed,
   Codesandbox,
   CopyCheck,
@@ -38,7 +38,8 @@ import TemplateSelector from "../globalComponents/TemplateSelector";
 import AdvancedsettingPanel from "../modals/AdvancedSettingPannel";
 import UpgradePopup from "../modals/UpgradePopup";
 import RotatingText from "../../ReactBits/RotatingText";
-import PrismaticBurst from "../../ReactBits/PrismaticBurst";
+import LetterGlitch from "../../ReactBits/LetterGlitch";
+import BRAND from "../../config/brand";
 
 const HeroBottom = lazy(() => import("./heroBottom"));
 const InfiniteScrollPrompts = lazy(() => import("./InfiniteScrollPrompts"));
@@ -645,129 +646,76 @@ const Hero = () => {
         />
       )}
 
-      <div className="relative overflow-hidden min-h-screen h-full bg-zinc-900 flex flex-col items-center justify-center text-center px-2 sm:px-6 text-white">
-        {/* Animated background elements - lowest z-index */}
-        <div style={{ width: "100%", height: "100vh", position: "absolute" }}>
-          <PrismaticBurst animationType="rotate3d" intensity={2} />
+      <div className="relative overflow-hidden min-h-screen bg-black flex flex-col items-center text-center text-white">
+        {/* Full-page LetterGlitch Backdrop behind Hero + Recent Projects */}
+        <div className="absolute inset-0 w-full h-full pointer-events-none">
+          <LetterGlitch
+            glitchColors={["#ffffff", "#61dca3"]}
+            glitchAmount={0.5}
+            speed={1}
+            flow={0.5}
+            clickEffect="tear"
+            baseColor="#ffffff"
+            fontSize={14}
+            spacing={0.6}
+            density={0.9}
+            baseOpacity={0.16}
+            smooth
+            edgeFade={0}
+            centerFade={0}
+            interactive
+            cursorRadius={140}
+            intro
+            lightMode={false}
+          />
         </div>
 
-        {/* Offer Banner */}
-
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-          className="w-fit py-1 pl-1 pr-2 mb-4 mt-20 z-20 rounded-xl border border-white/20 bg-black/30 backdrop-blur-sm flex items-center gap-2 text-sm"
-        >
-          <div className="w-fit py-1 px-2 bg-indigo-500 rounded-lg border border-white/10 flex items-center gap-2 text-xs">
-            <span className="w-2 h-2 text-white rounded-full bg-cyan-500 animate-pulse"></span>
-            We're Live
-          </div>
-          <RotatingText
-            texts={[
-              "Create Your First Website Now",
-              "Start Building in Minutes",
-              "Deploy Your App Today",
-              "Launch Something Great",
-            ]}
-            mainClassName="font-medium text-xs md:text-sm overflow-hidden text-white"
-            staggerFrom={"last"}
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "-120%" }}
-            staggerDuration={0.025}
-            splitLevelClassName="overflow-hidden"
-            transition={{ type: "spring", damping: 30, stiffness: 400 }}
-            rotationInterval={2500}
-          />
-        </motion.div>
-
+        {/* Hero Stage (76vh so Recent Projects peeks into the bottom of the first screen) */}
+        <section className="relative w-full min-h-[76vh] flex flex-col items-center justify-center px-3 sm:px-6 pt-20 pb-10 z-10">
+          {/* Monospace Status Pill */}
+          {/* <motion.div
+            initial={{ scale: 0.95, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            className="w-fit px-3.5 py-1.5 mb-6 z-20 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 backdrop-blur-md flex items-center gap-2 text-xs text-zinc-300 shadow-sm"
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+            <RotatingText
+              texts={[
+                "Create Your First Website Now",
+                "Start Building in Minutes",
+                "Deploy Your App Today",
+                "Launch Something Great",
+              ]}
+              mainClassName="font-mono text-xs overflow-hidden text-zinc-300"
+              staggerFrom={"last"}
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "-120%" }}
+              staggerDuration={0.025}
+              splitLevelClassName="overflow-hidden"
+              transition={{ type: "spring", damping: 30, stiffness: 400 }}
+              rotationInterval={2500}
+            />
+          </motion.div> */}
         {/* Title */}
         <motion.h1
-        
-          className="text-4xl md:text-5xl mb-3 md:mb-6 text-white z-10"
+          style={{ fontFamily: "'Syne', sans-serif" }}
+          className="max-w-3xl mx-auto sm:whitespace-nowrap text-2xl sm:text-3xl md:text-[34px] font-semibold tracking-[-0.03em] leading-tight mb-5 text-white z-10"
         >
-          Build faster, Launch smarter.
+          Let&apos;s build something,     {user?.name?.trim()?.split(/\s+/)[0]
+              ? `${user.name.trim().split(/\s+/)[0]}`
+              : "great..."}
+          
         </motion.h1>
 
-        {/* Tabs Navigation - higher z-index */}
-        <motion.div
-      
-          className="relative flex bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 mb-2 rounded-full  p-1 shadow-lg z-20"
-        >
-          {tabs.map((tab) => (
-            <div key={tab.id} className="relative group">
-              <button
-                onClick={() => {
-                  (setPrompt(""), setActiveTab(tab.id));
-                }}
-                className={`relative px-4 py-2 rounded-full cursor-pointer text-xs font-medium transition-all duration-300 ease-out ${
-                  activeTab === tab.id
-                    ? "text-white"
-                    : "text-gray-200 hover:text-white"
-                }`}
-              >
-                {activeTab === tab.id && (
-                  <motion.div
-                    layoutId="activeTab"
-                    className="absolute inset-0 bg-indigo-500 rounded-full shadow-[0_0_20px_rgba(37,99,235,0.5)]"
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 35,
-                      mass: 0.8,
-                    }}
-                  />
-                )}
-
-                <span
-                  className={`relative z-10 flex ${
-                    activeTab === tab.id && "text-white"
-                  } items-center gap-1`}
-                >
-                  <span className="text-sm ">{tab.icon}</span>
-                  <span className="hidden md:block">{tab.label}</span>
-                </span>
-              </button>
-
-              {/* Tooltip - highest z-index */}
-              <div className="absolute w-max max-w-xs z-50 flex flex-wrap bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 dark:bg-zinc-700 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-normal text-center">
-                {tab.tooltip}
-                <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900 dark:border-t-zinc-700"></div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Limit Alert */}
-        {showLimitExceedAlert && (
-          <motion.div
-         
-            className="mt-4 flex text-xs md:text-sm mb-1 justify-between p-2 items-center w-full bg-yellow-100/70 dark:bg-yellow-900/40 backdrop-blur-sm max-w-xl border border-yellow-400 dark:border-yellow-600 text-yellow-800 dark:text-yellow-600 rounded-md relative z-40 hover:border-gray-400 dark:hover:border-gray-600 transition-all"
-          >
-            <span className="flex gap-2 items-center">
-              <AlertCircleIcon /> You've reached your limit!
-              <span className="hidden md:block">Please upgrade.</span>
-            </span>
-            <div className="flex gap-2 items-center text-gray-800 dark:text-white">
-              <p
-                onClick={() => navigate("/pricing")}
-                className="text-gray-800 flex gap-1 dark:text-white underline cursor-pointer"
-              >
-                Upgrade <span className="hidden md:block">Plan</span>
-              </p>
-              <div onClick={closeLimitAlert} className="cursor-pointer">
-                <X size={16} />
-              </div>
-            </div>
-          </motion.div>
-        )}
+    
 
         {/* Main Input Box */}
         {activeTab === "cloner" ? (
           <motion.div
-      
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 rounded-xl  shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-2xl bg-[#272726] border border-white/10 rounded-[26px] shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
             <div className="relative w-full h-26 flex items-start md:px-5 p-2 md:py-4">
@@ -831,12 +779,9 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen,
                       )
                     }
-                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-45 transition-all"
+                    className="h-8 w-8 text-sm cursor-pointer rounded-full flex items-center justify-center bg-[#262625] border border-zinc-700/60 text-zinc-300 hover:text-white hover:border-zinc-600 transition-colors"
                   >
-                    <SlidersHorizontal
-                      size={14}
-                      className="text-gray-600 dark:text-zinc-300"
-                    />
+                    <SlidersHorizontal size={14} />
                   </motion.label>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
                     Advanced Settings
@@ -851,11 +796,13 @@ const Hero = () => {
                     disabled={loading}
                     whileHover={!loading ? { scale: 1.03 } : {}}
                     whileTap={!loading ? { scale: 0.97 } : {}}
-                    className={`px-4 py-2 text-sm cursor-pointer font-medium ${
+                    className={`h-8 ${
+                      loading ? "px-3.5" : "w-8"
+                    } text-xs cursor-pointer font-medium ${
                       prompt
-                        ? "bg-white text-black"
-                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white"
-                    } rounded-lg shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                        ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                        : "bg-[#262625] border border-zinc-700/60 text-zinc-400"
+                    } rounded-full shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5`}
                   >
                     {loading ? (
                       <>
@@ -863,7 +810,7 @@ const Hero = () => {
                         <span>Stop</span>
                       </>
                     ) : (
-                      <ArrowUpFromDot className="rotate-90" size={14} />
+                      <ArrowUp size={15} />
                     )}
                   </motion.button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -876,8 +823,7 @@ const Hero = () => {
           </motion.div>
         ) : (
           <motion.div
-         
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-[#1d1e1d] backdrop-blur-lg border border-zinc-700 rounded-xl md:rounded-xl shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-2xl bg-[#272726] border border-white/10 rounded-[26px] shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* Image Preview */}
             {(isLoading || previewUrl) && (
@@ -913,10 +859,10 @@ const Hero = () => {
               type="text"
               placeholder={
                 activeTab === "chat"
-                  ? `Ask anything to Devplex...`
+                  ? `Ask ${BRAND.name} anything...`
                   : activeTab === "search"
                     ? `Search anything...`
-                    : `Ask Devplex to create ${placeholder}`
+                    : `Ask ${BRAND.name} to create ${placeholder}`
               }
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -933,16 +879,16 @@ const Hero = () => {
             />
 
             {/* Action Buttons */}
-            <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
-              <div className="flex gap-2">
+            <div className="flex justify-between px-3.5 pb-3 pt-1 items-center w-full">
+              <div className="flex items-center gap-1.5">
                 {/* Attach File Button with Tooltip */}
                 <div className="relative group">
                   <motion.label
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-45 transition-all"
+                    className="h-8 w-8 text-sm cursor-pointer rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
                   >
-                    <Paperclip size={14} className="text-white -rotate-45" />
+                    <Paperclip size={14} />
                     <input
                       type="file"
                       className="hidden"
@@ -993,13 +939,13 @@ const Hero = () => {
                         repeat: isPromptEnhancing ? Infinity : 0,
                         ease: "easeInOut",
                       }}
-                      className={`p-2 text-sm shadow-lg transition-all rounded-lg flex items-center gap-2
+                      className={`h-8 w-8 text-sm transition-colors rounded-full flex items-center justify-center
                 ${
                   !prompt
-                    ? "bg-transparent text-gray-300 shadow-none"
+                    ? "bg-transparent text-zinc-500"
                     : isPromptEnhancing
-                      ? "bg-gradient-to-r from-emerald-500 cursor-pointer  to-emerald-400 text-white"
-                      : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 cursor-pointer hover:rotate-12"
+                      ? "bg-emerald-500 cursor-pointer text-white"
+                      : "bg-[#262625] border border-zinc-700/60 text-zinc-300 hover:text-white hover:border-zinc-600 cursor-pointer"
                 }`}
                     >
                       {isPromptEnhancing ? (
@@ -1036,9 +982,9 @@ const Hero = () => {
                         !isAdvancedSettingPannelOpen,
                       )
                     }
-                    className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-90 transition-all"
+                    className="h-8 w-8 text-sm cursor-pointer rounded-full flex items-center justify-center bg-[#262625] border border-zinc-700/60 text-zinc-300 hover:text-white hover:border-zinc-600 transition-colors"
                   >
-                    <SlidersHorizontal size={14} className="text-white " />
+                    <SlidersHorizontal size={14} />
                   </motion.label>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
                     Advanced Settings
@@ -1053,11 +999,13 @@ const Hero = () => {
                     disabled={loading}
                     whileHover={!loading ? { scale: 1.03 } : {}}
                     whileTap={!loading ? { scale: 0.97 } : {}}
-                    className={`px-4 py-2 text-sm cursor-pointer font-medium ${
+                    className={`h-8 ${
+                      loading ? "px-3.5" : "w-8"
+                    } text-xs cursor-pointer font-medium ${
                       prompt
-                        ? "bg-white text-black"
-                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white"
-                    } rounded-lg shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                        ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                        : "bg-[#262625] border border-zinc-700/60 text-zinc-400"
+                    } rounded-full shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5`}
                   >
                     {loading ? (
                       <>
@@ -1065,7 +1013,7 @@ const Hero = () => {
                         <span>Stop</span>
                       </>
                     ) : (
-                      <ArrowUpFromDot className="rotate-90" size={14} />
+                      <ArrowUp size={15} />
                     )}
                   </motion.button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -1082,6 +1030,56 @@ const Hero = () => {
           isOpen={isAdvancedSettingPannelOpen}
           onClose={() => setIsAdvancedSettingPannelOpen(false)}
         />
+
+        {/* Limit Alert */}
+        {showLimitExceedAlert && (
+          <motion.div
+            className="mt-3 flex text-xs justify-between px-3 py-2 items-center w-full bg-amber-950/60 backdrop-blur-sm max-w-xl border border-amber-700/60 text-amber-200 rounded-xl relative z-40"
+          >
+            <span className="flex gap-2 items-center">
+              <AlertCircleIcon size={14} /> You've reached your limit!
+              <span className="hidden md:block">Please upgrade.</span>
+            </span>
+            <div className="flex gap-2 items-center text-white">
+              <p
+                onClick={() => navigate("/pricing")}
+                className="underline cursor-pointer"
+              >
+                Upgrade
+              </p>
+              <div onClick={closeLimitAlert} className="cursor-pointer">
+                <X size={14} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Bottom Mode Pills (below input box) */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 z-20">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <div key={tab.id} className="relative group">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPrompt("");
+                    setActiveTab(tab.id);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-full cursor-pointer text-xs font-medium border transition-colors flex items-center gap-1.5 backdrop-blur-md ${
+                    isActive
+                      ? "bg-[#272726] border-white/20 text-white shadow-sm"
+                      : "bg-[#191918]/85 border-white/10 text-zinc-300 hover:text-white hover:border-white/20"
+                  }`}
+                >
+                  <span className="text-xs">{tab.icon}</span>
+                  <span>{tab.label}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        </section>
 
         {/* Image Preview Modal - highest z-index for modal */}
         {isPreviewOpen && (
@@ -1100,13 +1098,14 @@ const Hero = () => {
           </div>
         )}
 
-        <Suspense
-          fallback={
-            <div className="flex justify-center p-8 w-full z-20">
-              <RecentProjects />{" "}
-            </div>
-          }
-        >
+        <div className="w-full px-3 sm:px-6 pb-16 -mt-4 relative z-20">
+          <Suspense
+            fallback={
+              <div className="flex justify-center p-8 w-full z-20">
+                <RecentProjects />{" "}
+              </div>
+            }
+          >
           {user ? (
             <RecentProjects />
           ) : (
@@ -1130,7 +1129,8 @@ const Hero = () => {
               </motion.div>
             </>
           )}
-        </Suspense>
+          </Suspense>
+        </div>
 
         {/* Glow Effects - lowest z-index */}
       </div>

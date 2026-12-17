@@ -1,6 +1,7 @@
 const axios = require("axios");
 const { PassThrough } = require("stream");
 const { logUsageFromStream } = require("./TokenManagementService");
+const { DEFAULT_MODELS } = require("../config/models");
 
 const ChatResponse = async (
   userPrompt,
@@ -84,7 +85,7 @@ PRIVACY:
   ];
 
   const baseRequestConfig = {
-    model: model || "deepseek/deepseek-r1-0528-qwen3-8b",
+    model: model || DEFAULT_MODELS.chatAssistant,
     messages: messages,
     temperature: 0.7,
     max_tokens: 4000,

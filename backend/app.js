@@ -140,6 +140,7 @@ app.use("/api/admin", require("./routes/adminDashboard"));
 app.use("/api/admin/service-health", require("./routes/adminServiceHealth"));
 app.use("/api", collaboratorsRoute);
 app.use("/api/notifications", notificationRoute);
+app.use("/api/deploy", require("./routes/deployRoute"));
 app.use("/api/deploy-zip", deployZipRoute);
 
 const ServiceHealthService = require("./services/ServiceHealthService");

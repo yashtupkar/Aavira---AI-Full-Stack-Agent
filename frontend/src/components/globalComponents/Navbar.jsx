@@ -23,6 +23,7 @@ import { userData } from "../../context/UserDetailContext";
 import TokenCounter from "./tokenCounterUpgrade";
 import InboxDropdown from "./InboxDropdown";
 import Logo from "../globalComponents/Logo";
+import BRAND from "../../config/brand";
 import { TbMenuDeep } from "react-icons/tb";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
@@ -118,15 +119,15 @@ const Navbar = ({ scrollContainerRef }) => {
       >
         <nav
           className={`transition-all duration-300 ease-out
-          w-full px-4 md:px-6 py-3
+          w-full h-14 px-4 md:px-8
           flex items-center justify-between
         
           ${
             isScrolled
-              ? `bg-white/80 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800`
+              ? "bg-black/85 backdrop-blur-xl border-b border-zinc-800/80 shadow-sm"
               : "bg-transparent border-b border-transparent"
           }
-          text-black dark:text-white`}
+          text-zinc-100`}
         >
           {/* Left: Logo + Desktop Nav */}
           <div className="flex items-center gap-8">
@@ -135,19 +136,19 @@ const Navbar = ({ scrollContainerRef }) => {
               className="cursor-pointer flex gap-2 items-center hover:opacity-80 transition-all duration-200"
             >
               <Logo width={8} height={8} className="rounded" />
-              <h1 className="text-lg md:text-2xl  tracking-tight">Devplex</h1>
+              <h1 className="text-lg md:text-xl font-semibold tracking-tight">{BRAND.name}</h1>
             </div>
 
             {/* Desktop Menu Items */}
-            <ul className="hidden lg:flex items-center space-x-1 text-sm font-medium">
+            <ul className="hidden lg:flex items-center space-x-1 text-xs font-medium">
               {menuItems.map((item, index) => (
                 <li key={index}>
                   <Link
                     to={item.link}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 focus:outline-none ${
                       location.pathname === item.link
-                        ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
+                        ? "text-white bg-white/15"
+                        : "text-zinc-300 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     {item.name}
@@ -161,18 +162,6 @@ const Navbar = ({ scrollContainerRef }) => {
           <div className="flex items-center gap-2 sm:gap-3">
             {user ? (
               <>
-                {/* Always Visible: Inbox */}
-                <InboxDropdown />
-
-                {/* Desktop: Projects Button */}
-                <button
-                  onClick={() => navigate("/projects")}
-                  className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                >
-                  <Folders size={18} />
-                  My Projects
-                </button>
-
                 {/* Desktop: Token Counter */}
                 <div className="hidden md:block">
                   <TokenCounter />
@@ -190,15 +179,15 @@ const Navbar = ({ scrollContainerRef }) => {
                   <InboxDropdown />
                   <button
                     onClick={() => navigate("/login")}
-                    className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
                   >
                     Login
                   </button>
                   <button
                     onClick={() => navigate("/signup")}
-                    className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 shadow-lg shadow-indigo-600/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                    className="bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer shadow-sm"
                   >
-                    Join Waitlist
+                    Get Started
                   </button>
                 </div>
 

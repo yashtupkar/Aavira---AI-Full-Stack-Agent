@@ -99,7 +99,7 @@ const ResizableSplitPane = ({
   return (
     <div
       ref={containerRef}
-      className="flex w-full h-screen relative"
+      className="flex w-full h-full min-h-0 relative"
       style={{ userSelect: isDragging ? "none" : "auto" }}
     >
       {/* Left Panel */}
@@ -114,15 +114,11 @@ const ResizableSplitPane = ({
         {children[0]}
       </div>
 
-      {/* Divider */}
+      {/* Invisible Divider merged into right panel edge */}
       <div
         ref={dividerRef}
         onMouseDown={handleMouseDown}
-        className={`relative w-0.5  cursor-col-resize rounded-full bg-gray-200 dark:bg-zinc-800 transition-all duration-200 ease-out group ${
-          isDragging
-            ? "bg-blue-500 dark:bg-blue-500"
-            : "hover:bg-blue-500/60 dark:hover:bg-blue-500/60"
-        }`}
+        className="relative w-2 -mx-1 z-20 shrink-0 cursor-col-resize bg-transparent flex items-center justify-center group"
         style={{
           userSelect: "none",
         }}
@@ -130,16 +126,14 @@ const ResizableSplitPane = ({
         aria-label="Resize panels"
         aria-orientation="vertical"
       >
-        {/* Hover / drag indicator */}
-        <div className="absolute inset-y-0 -left-3 -right-3 flex items-center justify-center pointer-events-none">
-          <div
-            className={`rounded-full transition-all h-10 w-1  duration-200 ease-out shadow-none ${
-              isDragging
-                ? "h-10 w-1 bg-blue-500 dark:bg-blue-400 shadow-[0_0_0_1px_rgba(59,130,246,0.6)]"
-                : "h-10 w-1   bg-zinc-700 hover:bg-blue-500/60 dark:hover:bg-blue-500/60"
-            }`}
-          />
-        </div>
+        {/* Subtle indicator only on hover / drag */}
+        <div
+          className={`rounded-full w-0.5 transition-all duration-150 pointer-events-none ${
+            isDragging
+              ? "h-14 opacity-100 bg-blue-500"
+              : "h-10 opacity-0 group-hover:opacity-100 bg-blue-500/70"
+          }`}
+        />
       </div>
 
       {/* Right Panel */}

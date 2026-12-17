@@ -4,6 +4,7 @@
  */
 
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../../config/models");
 
 /**
  * Analyzes user prompt to understand intent, complexity, and technical requirements
@@ -19,7 +20,7 @@ async function analyzeIntent({
   userPrompt,
   project = null,
   conversationHistory = [],
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
   onStream = null,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;

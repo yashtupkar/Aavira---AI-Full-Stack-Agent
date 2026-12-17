@@ -85,21 +85,17 @@ import CollaboratorPopup from "../components/workspace/CollaboratorPopup";
 import { DropdownMenu } from "../components/globalComponents/Dropdown";
 import WorkspaceHeaderDropdown from "../components/globalComponents/WorkspaceHeaderDropdown";
 import RenameProjectModal from "../components/globalComponents/RenameProjectModal";
+import {
+  LeftPanelHeader,
+  RightPanelHeader,
+} from "../components/workspace/WorkspaceHeader";
+import PromptComposer from "../components/workspace/PromptComposer";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
   const location = useLocation();
   const { user, token } = useSelector((state) => state.auth);
   const workspaceNav = useWorkspaceNav();
-
-  useEffect(() => {
-    // WebContainers require Cross-Origin Isolation.
-    // If not isolated, reload the page to ensure headers are applied by the server.
-    if (!window.crossOriginIsolated) {
-      console.log("WebContainer requires cross-origin isolation. Reloading...");
-      window.location.reload();
-    }
-  }, []);
 
   const [newPrompt, setNewPrompt] = useState("");
   const [agentMode, setAgentMode] = useState("agent");
@@ -188,14 +184,15 @@ const WorkspacePageContent = () => {
       setUpdatingVisibility(false);
     }
   };
-  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState("false");
+  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState(false);
   const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
   const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
   const [isGitHubExportPopupOpen, setIsGitHubExportPopupOpen] = useState(false);
   const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
   const [sandpackError, setSandpackError] = useState(null);
+  const [agentPhase, setAgentPhase] = useState(null);
   const [selectedModel, setSelectedModel] = useState(
-    "anthropic/claude-opus-4.5"
+    "anthropic/claude-sonnet-4.5"
   );
 
   const enableFreeModel = import.meta.env?.VITE_ENABLE_FREE_MODEL === "true";
@@ -233,7 +230,97 @@ const WorkspacePageContent = () => {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          currentGeneratingFile={currentGeneratingFile}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
+  return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Check GitHub connection once when token is available
@@ -348,10 +435,190 @@ const WorkspacePageContent = () => {
   // Format tokens for display - use the same logic as Dropdown.jsx
   const formatTokens = (num) => {
     if (num >= 1000000) {
-      return (num / 1000000).toFixed(1) + "M";
+      const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          currentGeneratingFile={currentGeneratingFile}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
+  return (num / 1000000).toFixed(1) + "M";
     }
     if (num >= 1000) {
-      return (num / 1000).toFixed(1) + "K";
+      const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          currentGeneratingFile={currentGeneratingFile}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
+  return (num / 1000).toFixed(1) + "K";
     }
     return num?.toString() || "0";
   };
@@ -548,11 +815,11 @@ const WorkspacePageContent = () => {
 
     try {
       const modelToSendRaw =
-        model || selectedModel || "anthropic/claude-opus-4.5";
+        model || selectedModel || "anthropic/claude-sonnet-4.5";
       const modelToSend =
         !allowFreeModel &&
           modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
-          ? "anthropic/claude-opus-4.5"
+          ? "anthropic/claude-sonnet-4.5"
           : modelToSendRaw;
 
       const response = await fetch(`${apiURL}/api/unified-agent`, {
@@ -661,6 +928,7 @@ const WorkspacePageContent = () => {
     } finally {
       setIsStreaming(false);
       setLoading(false);
+      setAgentPhase(null);
       streamingRef.current = false;
       // Clear any pending refetch timeout
       if (refetchTimeoutRef.current) {
@@ -734,11 +1002,11 @@ const WorkspacePageContent = () => {
 
     try {
       const modelToSendRaw =
-        model || selectedModel || "anthropic/claude-opus-4.5";
+        model || selectedModel || "anthropic/claude-sonnet-4.5";
       const modelToSend =
         !allowFreeModel &&
           modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
-          ? "anthropic/claude-opus-4.5"
+          ? "anthropic/claude-sonnet-4.5"
           : modelToSendRaw;
 
       const response = await fetch(
@@ -848,6 +1116,7 @@ const WorkspacePageContent = () => {
     } finally {
       setIsStreaming(false);
       setLoading(false);
+      setAgentPhase(null);
       streamingRef.current = false;
       if (refetchTimeoutRef.current) {
         clearTimeout(refetchTimeoutRef.current);
@@ -876,6 +1145,14 @@ const WorkspacePageContent = () => {
     switch (data.type) {
       case "connected":
         console.log("Stream connected");
+        break;
+
+      case "agent_phase":
+        setAgentPhase(data.message || data.phase || null);
+        break;
+
+      case "agent_verify_failed":
+        setAgentPhase(data.message || "Auto-fixing detected issues...");
         break;
 
       case "status":
@@ -1656,6 +1933,96 @@ const WorkspacePageContent = () => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory]);
 
+  const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          currentGeneratingFile={currentGeneratingFile}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
   return (
     <>
       <Helmet>
@@ -1712,78 +2079,118 @@ const WorkspacePageContent = () => {
           initialKey={supabaseConfig.anonKey}
         />
       )}
-      <div className="w-full overflow-y-hidden bg-white dark:bg-black h-screen flex flex-col gap-2 overflow-hidden">
-        {/* Workspace navigation bar */}
+      <div className="w-full h-screen flex flex-col overflow-hidden bg-zinc-50 dark:bg-[#1d1d1c]">
+        {/* Mobile Header */}
+        <div className="md:hidden shrink-0">
+          <RightPanelHeader
+            navigate={navigate}
+            isChatSectionHide={isChatSectionHide}
+            onToggleChatSection={handleChatSectionToogle}
+            projectTitle={projectData?.projectTitle}
+            onOpenProjectDropdown={(anchor) =>
+              setActiveDropdownAnchor((prev) =>
+                prev === anchor ? null : anchor
+              )
+            }
+            workspaceNav={workspaceNav}
+            onRefresh={() => {
+              if (workspaceNav?.onRefresh) {
+                workspaceNav.onRefresh();
+              } else {
+                setRefetch((prev) => !prev);
+              }
+            }}
+            githubPromptRef={githubPromptRef}
+            isGithubConnectPromptOpen={isGithubConnectPromptOpen}
+            isGithubConnected={isGithubConnected}
+            onCloseGithubPrompt={() => setIsGithubConnectPromptOpen(false)}
+            onOpenGithubExport={() => setIsGitHubExportPopupOpen(true)}
+            collaboratorPopupRef={collaboratorPopupRef}
+            isCollaboratorPopupOpen={isCollaboratorPopupOpen}
+            onToggleCollaboratorPopup={() =>
+              setIsCollaboratorPopupOpen((prev) => !prev)
+            }
+            onCloseCollaboratorPopup={() => setIsCollaboratorPopupOpen(false)}
+            projectData={projectData}
+            user={user}
+            token={token}
+            apiURL={apiURL}
+            sessionId={sessionId}
+            fetchProject={fetchProject}
+            isExportPopupOpen={isExportPopupOpen}
+            onToggleExportPopup={() => setIsExportPopupOpen((prev) => !prev)}
+            onCloseExportPopup={() => setIsExportPopupOpen(false)}
+            isDeployPopupOpen={isDeployPopupOpen}
+            onToggleDeployPopup={() => setIsDeployPopupOpen((prev) => !prev)}
+            onCloseDeployPopup={() => setIsDeployPopupOpen(false)}
+          />
+        </div>
 
-        {/* Workspace content */}
-        <div className=" overflow-visible">
-          {/* Desktop Layout with Resizable Split Pane */}
-          <div className="hidden md:block h-[92vh]  overflow-visible">
+        {/* Mobile View Switcher */}
+        <div className="md:hidden flex items-center gap-1 px-2 py-1.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#1d1d1c] overflow-x-auto whitespace-nowrap shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsCodeEditorOpen(false)}
+            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+              !isCodeEditorOpen
+                ? "bg-blue-600 text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+            }`}
+          >
+            Chat
+          </button>
+          {[
+            { id: "preview", label: "Preview" },
+            { id: "code", label: "Code" },
+            { id: "supabase", label: "Database" },
+            { id: "payments", label: "Payments" },
+          ].map((tab) => {
+            const active =
+              isCodeEditorOpen && workspaceNav?.activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  workspaceNav?.setActiveTab(tab.id);
+                  setIsCodeEditorOpen(true);
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? "bg-blue-600 text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Workspace Main Content */}
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          {/* Desktop Layout with Two-Section Split Header & Rounded Right Canvas */}
+          <div className="hidden md:flex flex-1 min-h-0 p-2 overflow-hidden">
             <ResizableSplitPane
               defaultLeftWidth={35}
-              minLeftWidth={isChatSectionHide ? 0 : 30}
+              minLeftWidth={isChatSectionHide ? 0 : 28}
               minRightWidth={isChatSectionHide ? 100 : 25}
               storageKey="workspace-split-pane-width"
             >
-              {/* Left Panel - Message Area */}
-
+              {/* Left Panel - Header, Chat & Prompt Composer */}
               {isChatSectionHide ? null : (
-                <div className="h-full  flex flex-col justify-between pb-2 overflow-visible ">
-                  <div className="w-full bg-zinc-900 border-b border-zinc-800 flex items-center gap-1  p-1  h-fit ">
-                    <div>
-                      <button
-                        onClick={() => navigate(-1)}
-                        className="p-2 rounded-sm cursor-pointer hover:bg-zinc-800"
-                      >
-                        <ArrowLeft size={14} />
-                      </button>
-                    </div>
-                    <div>
-                      <button
-                        onClick={handleChatSectionToogle}
-                        className="p-1 rounded-sm cursor-pointer hover:bg-zinc-800"
-                      >
-                        {isChatSectionHide ? (
-                          <BsLayoutSidebarInset size={12} />
-                        ) : (
-                          <BsLayoutSidebar size={12} />
-                        )}
-                      </button>
-                    </div>
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const current = e.currentTarget;
-                        setActiveDropdownAnchor((prev) =>
-                          prev === current ? null : current
-                        );
-                      }}
-                      className="cursor-pointer hover:bg-zinc-800 rounded-sm px-3 flex items-center gap-2  "
-                    >
-                      <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
-                        <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
-                          {projectData?.projectTitle ? (
-                            <span className="truncate max-w-[150px]">
-                              {projectData?.projectTitle}
-                            </span>
-                          ) : (
-                            <span className="animate-pulse">New Project</span>
-                          )}
-                        </span>
-                      </h1>
-                      <div className="relative">
-                        <button
-                          className="p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
-                          aria-label="Open projects"
-                        >
-                          <ChevronDown size={16} />
-                        </button>
-                      </div>
-                    </div>
+                <div className="h-full min-h-0 flex flex-col justify-between pr-1 bg-zinc-50 dark:bg-[#1d1d1c]">
+                  <LeftPanelHeader
+                    navigate={navigate}
+                    projectTitle={projectData?.projectTitle}
+                    onOpenProjectDropdown={(anchor) =>
+                      setActiveDropdownAnchor((prev) =>
+                        prev === anchor ? null : anchor
+                      )
+                    }
+                    onToggleChatSection={handleChatSectionToogle}
+                  />
 
-
-                  </div>
-                  {/* Chat Section */}
                   <MessageArea
                     chatHistory={chatHistory}
                     error={error}
@@ -1805,1400 +2212,141 @@ const WorkspacePageContent = () => {
                     parseContent={parseContent}
                   />
 
-                  {/* Low Credits Status Bar */}
-                  {isTokensLow && userDetails && showLowCreditsBar && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{
-                        delay: 0.7,
-                        duration: 0.6,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="w-[90%] mx-auto flex items-center justify-between px-4 py-2 bg-gray-900 dark:bg-zinc-900  rounded-t-2xl md:rounded-t-3xl"
-                    >
-                      <span className="text-white text-xs font-medium">
-                        {formatTokens(remainingTokens)} credits remaining
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => navigate("/pricing")}
-                          className="bg-blue-600 text-xs hover:bg-blue-700 cursor-pointer text-white px-4 py-1 rounded-md  font-medium transition-colors flex items-center gap-1.5"
-                        >
-                          Add credits
-                        </button>
-                        <button
-                          onClick={() => setShowLowCreditsBar(false)}
-                          className="text-gray-400 hover:text-white cursor-pointer hover:bg-gray-700/50 rounded-md p-1 transition-colors"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                  {/* Input Section */}
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{
-                      delay: 0.7,
-                      duration: 0.6,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    // Layout Fix: Removed w-full to prevent overlap with right panel.
-                    // Using mx-2/mx-4 with flex-col (stretch) ensures proper containment within the left panel.
-                    className="flex flex-col  items-center bg-white/70 dark:bg-[#1d1e1d] backdrop-blur-sm border border-gray-300 dark:border-zinc-700 rounded-xl  shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all "
-                  >
-                    <textarea
-                      aria-label="Ask Devplex"
-                      type="text"
-                      placeholder="Ask Devplex..."
-                      value={newPrompt}
-                      onChange={(e) => setNewPrompt(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          if (!loading) {
-                            enhanceProject(newPrompt, sessionId);
-                          }
-                        }
-                      }}
-                      className={`w-full h-26 text-sm md:h-16 p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
-                      autoFocus
-                    />
-
-                    {/* Action Buttons */}
-                    <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
-                      <div className="flex gap-2">
-                        {/* Attach File Button with Tooltip */}
-                        <div className="relative group">
-                          <motion.label
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
-                            className="p-2 text-sm cursor-pointer shadow-lg rounded-lg flex items-center gap-2 bg-zinc-900 backdrop-blur-sm border border-zinc-700 hover:rotate-45 transition-all"
-                          >
-                            <Paperclip
-                              size={14}
-                              className="text-white -rotate-45"
-                            />
-                            <input
-                              type="file"
-                              className="hidden"
-                              onChange={(e) => {
-                                // Handle file upload if needed
-                                console.log("File selected:", e.target.files);
-                              }}
-                            />
-                          </motion.label>
-                          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                            Attach files
-                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                          </div>
-                        </div>
-
-                        <AgentModeSelector
-                          selectedMode={agentMode}
-                          onModeSelect={setAgentMode}
-                        />
-
-                        <ModelSelectorDropdown
-                          agent="code"
-                          onModelSelect={(modelId, modelData) => {
-                            setSelectedModel(modelId);
-                            userSelectedModelRef.current = true;
-                            if (
-                              typeof window !== "undefined" &&
-                              window.localStorage
-                            ) {
-                              window.localStorage.setItem(
-                                "selectedModel",
-                                modelId
-                              );
-                            }
-                            console.log("Model selected:", modelId, modelData);
-                          }}
-                          onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
-                          selectedModel={selectedModel}
-                        />
-                      </div>
-
-                      <div className="flex gap-2 items-center">
-                        {/* Generate Button with Tooltip */}
-                        <div className="relative group">
-                          <motion.button
-                            onClick={() => {
-                              enhanceProject(newPrompt, sessionId);
-                            }}
-                            disabled={loading || !newPrompt.trim()}
-                            whileHover={
-                              !loading && newPrompt.trim()
-                                ? { scale: 1.03 }
-                                : {}
-                            }
-                            whileTap={
-                              !loading && newPrompt.trim()
-                                ? { scale: 0.97 }
-                                : {}
-                            }
-                            className={`px-4 py-2 text-sm cursor-pointer font-medium  ${
-                              newPrompt.trim()
-                              ? "bg-white text-black"
-                              : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white"
-                              } rounded-lg shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
-                          >
-                            {loading ? (
-                              <>
-                                <Loader2 size={14} className="animate-spin" />
-                                <span>Stop</span>
-                              </>
-                            ) : (
-                              <ArrowUpFromDot className="rotate-90" size={14} />
-                            )}
-                          </motion.button>
-                          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                            {loading ? "Stop generation" : "Generate code"}
-                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
+                  <PromptComposer
+                    newPrompt={newPrompt}
+                    setNewPrompt={setNewPrompt}
+                    loading={loading}
+                    isStreaming={isStreaming}
+                    agentPhase={agentPhase}
+                    onSubmit={enhanceProject}
+                    sessionId={sessionId}
+                    agentMode={agentMode}
+                    setAgentMode={setAgentMode}
+                    selectedModel={selectedModel}
+                    onModelSelect={handleModelSelect}
+                    onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
+                    isTokensLow={isTokensLow}
+                    userDetails={userDetails}
+                    showLowCreditsBar={showLowCreditsBar}
+                    onDismissLowCredits={() => setShowLowCreditsBar(false)}
+                    remainingTokens={remainingTokens}
+                    formatTokens={formatTokens}
+                    onNavigatePricing={() => navigate("/pricing")}
+                  />
                 </div>
               )}
 
-              {/* Right Panel - Code Editor */}
-              <motion.div
-                className="w-full relative h-[89vh]"
-                initial={{ x: 100, opacity: 0, scale: 0.95 }}
-                animate={{ x: 0, opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
-              >
-                {/* code editor nav */}
-                <div className="w-full flex items-center justify-between m-0 h-fit">
-                  {/* Project Title Section - Hidden by default */}
-
-
-                  <div
-                    className={` ${isChatSectionHide ? "flex" : "hidden"
-                      } items-center w-fit pr-4 h-fit`}
-                  >
-                    <div>
-                      <button
-                        onClick={() => navigate(-1)}
-                        className="p-2 rounded-sm cursor-pointer hover:bg-zinc-800"
-                      >
-                        <ArrowLeft size={14} />
-                      </button>
-                    </div>
-                    <div>
-                      <button
-                        onClick={handleChatSectionToogle}
-                        className="p-1 rounded-sm cursor-pointer hover:bg-zinc-800"
-                      >
-                        {isChatSectionHide ? (
-                          <BsLayoutSidebarInset size={12} />
-                        ) : (
-                          <BsLayoutSidebar size={12} />
-                        )}
-                      </button>
-                    </div>
-
-
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const current = e.currentTarget;
-                        setActiveDropdownAnchor((prev) =>
-                          prev === current ? null : current
-                        );
-                      }}
-                      className="cursor-pointer hover:bg-zinc-800 rounded-sm px-2 flex items-center gap-1  "
-                    >
-                      <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
-                        <span className="truncate text-xs max-w-[150px] md:max-w-[200px]">
-                          {projectData?.projectTitle ? (
-                            <span className="truncate max-w-[150px]">
-                              {projectData?.projectTitle}
-                            </span>
-                          ) : (
-                            <span className="animate-pulse">New Project</span>
-                          )}
-                        </span>
-                      </h1>
-                      <div className="relative">
-                        <button
-                          className="p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
-                          aria-label="Open projects"
-                        >
-                          <ChevronDown size={16} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-
-                  {/* Code / Preview / database /payments  */}
-                  <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
-                    {/* Segmented Toggle */}
-                    <div className="relative inline-flex items-center ">
-                      <div className="flex items-center justify-center">
-                        <button
-                          onClick={() => workspaceNav?.setActiveTab("preview")}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
-                        >
-                          {workspaceNav?.activeTab === "preview" && (
-                            <motion.span
-                              layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
-                              transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                              }}
-                            />
-                          )}
-                          <span className="relative flex items-center cursor-pointer gap-1.5">
-                            Preview
-                          </span>
-                        </button>
-                        <button
-                          onClick={() => workspaceNav?.setActiveTab("code")}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
-                        >
-                          {workspaceNav?.activeTab === "code" && (
-                            <motion.span
-                              layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
-                              transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                              }}
-                            />
-                          )}
-                          <span className="relative font-medium flex items-center cursor-pointer gap-1.5">
-                            Code
-                          </span>
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            workspaceNav?.setActiveTab("supabase");
-                          }}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
-                        >
-                          {workspaceNav?.activeTab === "supabase" && (
-                            <motion.span
-                              layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
-                              transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                              }}
-                            />
-                          )}
-                          <span className="relative flex items-center cursor-pointer gap-1.5">
-                            Dataabase
-                          </span>
-                        </button>
-                        <button
-                          onClick={() => workspaceNav?.setActiveTab("payments")}
-                          className="relative z-10  flex items-center justify-center border border-zinc-800  py-2 px-3 text-xs font-medium text-gray-800 dark:text-gray-200"
-                        >
-                          {workspaceNav?.activeTab === "payments" && (
-                            <motion.span
-                              layoutId="workspaceTabIndicator"
-                              className="absolute inset-0  bg-white dark:bg-zinc-700 cursor-pointer shadow"
-                              transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                              }}
-                            />
-                          )}
-                          <span className="relative font-medium flex items-center cursor-pointer gap-1.5">
-                            Payments
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex w-fit items-center  flex-wrap shrink-0">
-                    {/* Refresh Button */}
-                    <button
-                      onClick={() => {
-                        if (workspaceNav?.onRefresh) {
-                          workspaceNav.onRefresh();
-                        } else {
-                          setRefetch((prev) => !prev);
-                        }
-                      }}
-                      className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
-                    >
-                      <RefreshCw size={16} />
-                    </button>{" "}
-                    {/* GitHub Button */}
-                    <div
-                      className="relative inline-block"
-                      ref={githubPromptRef}
-                    >
-                      <div className="relative group inline-block">
-                        <button
-                          onClick={() => {
-                            workspaceNav?.setActiveTab("github");
-                          }}
-                          className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
-                        >
-                          <FaGithub size={16} />
-                        </button>
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                          Sync your project to GitHub
-                          <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                        </div>
-                      </div>
-
-                      {isGithubConnectPromptOpen && !isGithubConnected && (
-                        <div className="absolute right-0 mt-2 w-80 z-30 rounded-xl bg-zinc-900 text-white shadow-xl border border-zinc-800 p-4">
-                          <h3 className="text-lg font-semibold mb-1">GitHub</h3>
-                          <p className="text-sm text-zinc-300 mb-3">
-                            Sync your project with GitHub to collaborate at
-                            source.
-                          </p>
-                          <div className="border-t border-zinc-800 pt-3 flex justify-between items-center">
-                            <div className="flex items-center gap-2 text-xs text-zinc-400">
-                              <span className="w-4 h-4 rounded-full border border-zinc-700 flex items-center justify-center">
-                                ?
-                              </span>
-                            </div>
-                            <button
-                              onClick={() => {
-                                setIsGithubConnectPromptOpen(false);
-                                setIsGitHubExportPopupOpen(true);
-                              }}
-                              className="px-4 py-2 bg-white text-black rounded-lg text-sm font-medium hover:bg-zinc-100 flex items-center gap-2"
-                            >
-                              <FaGithub className="w-4 h-4" />
-                              Connect GitHub
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    {/* Collaborators */}
-                    <div
-                      className="relative group inline-block"
-                      ref={collaboratorPopupRef}
-                    >
-                      <button
-                        onClick={() =>
-                          setIsCollaboratorPopupOpen(!isCollaboratorPopupOpen)
-                        }
-                        className="text-white h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
-                      >
-                        <Users size={16} />
-                      </button>
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Invite Collaborators
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
-                      <CollaboratorPopup
-                        isOpen={isCollaboratorPopupOpen}
-                        onClose={() => setIsCollaboratorPopupOpen(false)}
-                        projectData={projectData}
-                        user={user}
-                        workspaceNav={workspaceNav}
-                        token={token}
-                        apiURL={apiURL}
-                        sessionId={sessionId}
-                        fetchProject={fetchProject}
-                      />
-                    </div>
-                    {/* Export Button */}
-                    <div className="relative group inline-block">
-                      <button
-                        onClick={() => {
-                          setIsExportPopupOpen(!isExportPopupOpen);
-                        }}
-                        className="text-purple-400 h-8 w-10 text-xs  cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
-                      >
-                        <CloudDownload size={16} />
-                      </button>
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Export project
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
-                      <ExportProjectModal
-                        isOpen={isExportPopupOpen}
-                        onClose={() => setIsExportPopupOpen(false)}
-                        sessionId={sessionId}
-                      />
-                    </div>
-                    {/* Publish Button */}
-                    <div className="relative group inline-block">
-                      <button
-                        onClick={() => {
-                          setIsDeployPopupOpen(!isDeployPopupOpen);
-                        }}
-                        className=" h-8 w-10 text-xs text-teal-400 cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors"
-                      >
-                        <Globe size={16} />
-                      </button>
-                      <div className="absolute text-xs top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-gray-900 bg-white dark:bg-white rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40 shadow">
-                        Publish your project
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white" />
-                      </div>
-                      <DeployProjectModal
-                        isOpen={isDeployPopupOpen}
-                        onClose={() => setIsDeployPopupOpen(false)}
-                        sessionId={sessionId}
-                      />
-                    </div>
-                    {/* User Avatar */}
-                    <div className="text-gray-700 h-8 w-10 text-xs dark:text-gray-300 cursor-pointer flex items-center  justify-center border border-zinc-800  hover:bg-gray-300 dark:hover:bg-zinc-800 transition-colors">
-                      <DropdownMenu user={user} size="xxs" />
-                    </div>
-                  </div>
-                </div>
-
-                {loading && !isStreaming && (
-                  <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white">
-                    <div className="relative flex flex-col items-center bg-white dark:bg-black border border-gray-200 dark:border-white/20 px-2 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
-                      <Zap className="w-12 h-12 animate-pulse fill-blue-500 text-blue-500 mb-2" />
-                      <span className="text-sm tracking-wide">
-                        Working On...
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Show streaming code viewer during streaming, CodeEditor after completion */}
-                {isStreaming ? (
-                  <StreamingCodeViewer
-                    streamingFiles={streamingFiles}
-                    currentGeneratingFile={currentGeneratingFile}
-                  />
-                ) : workspaceNav?.activeTab === "supabase" ? (
-                  <SupabasePanel
-                    initialUrl={supabaseConfig.url}
-                    initialKey={supabaseConfig.anonKey}
-                    isConfigured={supabaseConfig.configured}
-                    onSave={async (config) => {
-                      const updatedConfig = {
-                        url: config.url || "",
-                        anonKey: config.anonKey || "",
-                        configured:
-                          typeof config.configured === "boolean"
-                            ? config.configured
-                            : Boolean(config.url && config.anonKey),
-                      };
-                      setSupabaseConfig(updatedConfig);
-                      try {
-                        await axios.put(`${apiURL}/api/projects/${sessionId}`, {
-                          files: [],
-                          supabaseConfig: updatedConfig,
-                        });
-                        // Refresh CodeEditor/Sandpack env vars
-                        setRefetch(true);
-                      } catch (error) {
-                        console.error("Error saving Supabase config:", error);
-                      }
-                    }}
-                  />
-                ) : workspaceNav?.activeTab === "github" ? (
-                  <GitHubPanel sessionId={sessionId} />
-                ) : workspaceNav?.activeTab === "collaborators" ? (
-                  <CollaboratorsPanel sessionId={sessionId} />
-                ) : (
-                  <CodeEditor
-                    key={`code-editor-${workspaceNav?.activeTab || "code"}`}
-                    sessionId={sessionId}
-                    refetch={refetch}
-                    onError={handleCodeEditorError}
-                    currentGeneratingFile={currentGeneratingFile}
-                    isStreaming={isStreaming}
-                    activeTab={workspaceNav?.activeTab}
-                    onActiveTabChange={workspaceNav?.setActiveTab}
-                    onRefresh={() => {
+              {/* Right Panel - Rounded Workspace Card with Integrated Header */}
+              <div className="w-full h-full min-h-0 flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800/90 overflow-hidden bg-white dark:bg-[#1d1d1c] shadow-sm">
+                <RightPanelHeader
+                  navigate={navigate}
+                  isChatSectionHide={isChatSectionHide}
+                  onToggleChatSection={handleChatSectionToogle}
+                  projectTitle={projectData?.projectTitle}
+                  onOpenProjectDropdown={(anchor) =>
+                    setActiveDropdownAnchor((prev) =>
+                      prev === anchor ? null : anchor
+                    )
+                  }
+                  workspaceNav={workspaceNav}
+                  onRefresh={() => {
+                    if (workspaceNav?.onRefresh) {
+                      workspaceNav.onRefresh();
+                    } else {
                       setRefetch((prev) => !prev);
-                    }}
-                  />
-                )}
-              </motion.div>
+                    }
+                  }}
+                  githubPromptRef={githubPromptRef}
+                  isGithubConnectPromptOpen={isGithubConnectPromptOpen}
+                  isGithubConnected={isGithubConnected}
+                  onCloseGithubPrompt={() => setIsGithubConnectPromptOpen(false)}
+                  onOpenGithubExport={() => setIsGitHubExportPopupOpen(true)}
+                  collaboratorPopupRef={collaboratorPopupRef}
+                  isCollaboratorPopupOpen={isCollaboratorPopupOpen}
+                  onToggleCollaboratorPopup={() =>
+                    setIsCollaboratorPopupOpen((prev) => !prev)
+                  }
+                  onCloseCollaboratorPopup={() =>
+                    setIsCollaboratorPopupOpen(false)
+                  }
+                  projectData={projectData}
+                  user={user}
+                  token={token}
+                  apiURL={apiURL}
+                  sessionId={sessionId}
+                  fetchProject={fetchProject}
+                  isExportPopupOpen={isExportPopupOpen}
+                  onToggleExportPopup={() =>
+                    setIsExportPopupOpen((prev) => !prev)
+                  }
+                  onCloseExportPopup={() => setIsExportPopupOpen(false)}
+                  isDeployPopupOpen={isDeployPopupOpen}
+                  onToggleDeployPopup={() =>
+                    setIsDeployPopupOpen((prev) => !prev)
+                  }
+                  onCloseDeployPopup={() => setIsDeployPopupOpen(false)}
+                />
+                <div className="relative flex-1 min-h-0 flex flex-col">
+                  {renderWorkspaceOverlay()}
+                  {renderWorkspacePanel("code-editor")}
+                </div>
+              </div>
             </ResizableSplitPane>
           </div>
 
-          {/* Mobile Layout - Unchanged */}
-          <div className="w-full md:hidden h-[90vh] flex flex-col justify-between ml-0">
-            {/* Chat Section */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.6, duration: 0.8 }}
-              className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[80vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent p-4 md:pr-2"
-            >
-              {chatHistory.map((chat, index) => {
-                const isStreaming = chat.streaming === true;
-                const hasContent =
-                  chat.content && chat.content.trim().length > 0;
-
-                return (
-                  <div
-                    key={index}
-                    className={` ${
-                      chat.role === "user"
-                      ? "bg-blue-50 dark:bg-zinc-800 border w-[80%] self-end border-blue-200 dark:border-zinc-500/40 flex items-start gap-3 shadow-sm md:py-3 p-3 md:px-4 md:rounded-t-xl md:rounded-bl-xl"
-                      : "w-full" // No styling for assistant messages
-                      } transition-all duration-200`}
-                  >
-                    <div
-                      className={
-                        chat.role === "user"
-                          ? "flex-1 min-w-0 max-w-full"
-                          : "w-full max-w-full min-w-0"
-                      }
-                    >
-                      {/* Processing loader - show until content appears */}
-                      {chat.role === "assistant" &&
-                        isStreaming &&
-                        !hasContent && (
-                          <div className="flex items-center gap-2 py-2">
-                            <Loader className="w-4 h-4 text-blue-500 animate-spin" />
-                            <span className="text-sm text-gray-500 dark:text-gray-400">
-                              Processing next step...
-                            </span>
-                          </div>
-                        )}
-
-                      {/* Title - Show prominently if available */}
-                      {chat.title && (
-                        <div className="mb-3">
-                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                            {chat.title}
-                          </h3>
-                        </div>
-                      )}
-
-                      {/* Content - Show even if empty during streaming */}
-                      {(chat.content ||
-                        (chat.role === "assistant" && isStreaming)) && (
-                          <div className="mb-3 w-full overflow-hidden">
-                            {chat.content && chat.content.trim().length > 0 ? (
-                              <>
-                                {chat.role === "assistant" ? (
-                                  <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 w-full max-w-full min-w-0 overflow-x-auto">
-                                    <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                      <ReactMarkdown
-                                        remarkPlugins={[remarkGfm]}
-                                        components={{
-                                          code: ({
-                                            node,
-                                            inline,
-                                            className,
-                                            children,
-                                            ...props
-                                          }) => {
-                                            const match = /language-(\w+)/.exec(
-                                              className || ""
-                                            );
-                                            const language = match
-                                              ? match[1]
-                                              : "";
-                                            const code = String(children).replace(
-                                              /\n$/,
-                                              ""
-                                            );
-
-                                            if (inline) {
-                                              return (
-                                                <code
-                                                  className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                  {...props}
-                                                >
-                                                  {children}
-                                                </code>
-                                              );
-                                            }
-
-                                            return (
-                                              <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700 max-w-full">
-                                                <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                                  <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                                    {language || "code"}
-                                                  </span>
-                                                </div>
-                                                <div className="overflow-x-auto">
-                                                  <SyntaxHighlighter
-                                                    language={language}
-                                                    style={vscDarkPlus}
-                                                    customStyle={{
-                                                      margin: 0,
-                                                      padding: "1rem",
-                                                      borderRadius: 0,
-                                                      background: "#1e1e1e",
-                                                      fontSize: "0.85rem",
-                                                      maxWidth: "100%",
-                                                    }}
-                                                    wrapLongLines={true}
-                                                    wrapLines={true}
-                                                  >
-                                                    {code}
-                                                  </SyntaxHighlighter>
-                                                </div>
-                                              </div>
-                                            );
-                                          },
-                                          h1: ({ node, ...props }) => (
-                                            <h1
-                                              className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                              {...props}
-                                            />
-                                          ),
-                                          h2: ({ node, ...props }) => (
-                                            <h2
-                                              className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                              {...props}
-                                            />
-                                          ),
-                                          h3: ({ node, ...props }) => (
-                                            <h3
-                                              className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white break-words max-w-full"
-                                              {...props}
-                                            />
-                                          ),
-                                          p: ({ node, ...props }) => (
-                                            <p
-                                              className="mb-2 text-gray-800 dark:text-gray-200 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                              {...props}
-                                            />
-                                          ),
-                                          ul: ({ node, ...props }) => (
-                                            <ul
-                                              className="list-disc pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                              {...props}
-                                            />
-                                          ),
-                                          ol: ({ node, ...props }) => (
-                                            <ol
-                                              className="list-decimal pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                              {...props}
-                                            />
-                                          ),
-                                          li: ({ node, ...props }) => (
-                                            <li
-                                              className="text-gray-800 dark:text-gray-200"
-                                              {...props}
-                                            />
-                                          ),
-                                          strong: ({ node, ...props }) => (
-                                            <strong
-                                              className="font-semibold text-gray-900 dark:text-white"
-                                              {...props}
-                                            />
-                                          ),
-                                          em: ({ node, ...props }) => (
-                                            <em
-                                              className="italic text-gray-800 dark:text-gray-200"
-                                              {...props}
-                                            />
-                                          ),
-                                          blockquote: ({ node, ...props }) => (
-                                            <blockquote
-                                              className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-2 text-gray-700 dark:text-gray-300"
-                                              {...props}
-                                            />
-                                          ),
-                                          pre: ({ node, ...props }) => (
-                                            <pre
-                                              className="overflow-x-auto max-w-full my-4"
-                                              {...props}
-                                            />
-                                          ),
-                                          table: ({ node, ...props }) => (
-                                            <div className="overflow-x-auto my-4">
-                                              <table
-                                                className="min-w-full border-collapse"
-                                                {...props}
-                                              />
-                                            </div>
-                                          ),
-                                        }}
-                                      >
-                                        {chat.content}
-                                      </ReactMarkdown>
-                                    </div>
-                                    {isStreaming && chat.role === "assistant" && (
-                                      <span className="inline-block w-2 h-4 ml-1 bg-blue-500 animate-pulse" />
-                                    )}
-                                  </div>
-                                ) : (
-                                  <>
-                                    {(() => {
-                                      const isLongMessage =
-                                        chat.content && chat.content.length > 200;
-                                      const isExpanded =
-                                        expandedMessages.has(index);
-                                      const shouldShowExpandButton =
-                                        isLongMessage && !isStreaming;
-
-                                      return (
-                                        <div className="w-full">
-                                          <p
-                                            className={`text-gray-800 dark:text-gray-100 text-sm leading-relaxed break-words whitespace-pre-wrap ${isLongMessage && !isExpanded
-                                              ? "line-clamp-5"
-                                              : ""
-                                              }`}
-                                          >
-                                            {chat.content}
-                                          </p>
-                                          {shouldShowExpandButton && (
-                                            <button
-                                              onClick={() => {
-                                                setExpandedMessages((prev) => {
-                                                  const newSet = new Set(prev);
-                                                  if (isExpanded) {
-                                                    newSet.delete(index);
-                                                  } else {
-                                                    newSet.add(index);
-                                                  }
-                                                  return newSet;
-                                                });
-                                              }}
-                                              className="mt-3 flex ml-auto items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/50 hover:bg-zinc-200 dark:hover:bg-zinc-700/70 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-200 shadow-sm hover:shadow"
-                                            >
-                                              {isExpanded ? (
-                                                <>
-                                                  <ChevronsUp
-                                                    size={14}
-                                                    className="text-zinc-500 dark:text-zinc-400"
-                                                  />
-                                                  <span>Show less</span>
-                                                </>
-                                              ) : (
-                                                <>
-                                                  <ChevronsDown
-                                                    size={14}
-                                                    className="text-zinc-500 dark:text-zinc-400"
-                                                  />
-                                                  <span>Show more</span>
-                                                </>
-                                              )}
-                                            </button>
-                                          )}
-                                        </div>
-                                      );
-                                    })()}
-                                  </>
-                                )}
-                              </>
-                            ) : isStreaming ? (
-                              // Show placeholder cursor during streaming when content is empty
-                              <div className="flex items-center gap-2">
-                                <span className="text-gray-400 dark:text-gray-500 text-sm">
-                                  Waiting for content...
-                                </span>
-                                <span className="inline-block w-2 h-4 bg-blue-500 animate-pulse" />
-                              </div>
-                            ) : null}
-                          </div>
-                        )}
-
-                      {/* Explanation - Show separately if available and not in content */}
-                      {chat.explanation &&
-                        !chat.content?.includes(chat.explanation) && (
-                          <div className="mb-3 mt-3 pt-3 border-t border-gray-200 dark:border-zinc-700 w-full max-w-full min-w-0 overflow-hidden">
-                            <div className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 w-full max-w-full min-w-0 overflow-x-auto">
-                              <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                <ReactMarkdown
-                                  remarkPlugins={[remarkGfm]}
-                                  components={{
-                                    code: ({
-                                      node,
-                                      inline,
-                                      className,
-                                      children,
-                                      ...props
-                                    }) => {
-                                      const match = /language-(\w+)/.exec(
-                                        className || ""
-                                      );
-                                      const language = match ? match[1] : "";
-                                      const code = String(children).replace(
-                                        /\n$/,
-                                        ""
-                                      );
-
-                                      if (inline) {
-                                        return (
-                                          <code
-                                            className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                            {...props}
-                                          >
-                                            {children}
-                                          </code>
-                                        );
-                                      }
-
-                                      return (
-                                        <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700">
-                                          <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                            <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                              {language || "code"}
-                                            </span>
-                                          </div>
-                                          <SyntaxHighlighter
-                                            language={language}
-                                            style={vscDarkPlus}
-                                            customStyle={{
-                                              margin: 0,
-                                              padding: "1rem",
-                                              borderRadius: 0,
-                                              background: "#1e1e1e",
-                                              fontSize: "0.85rem",
-                                            }}
-                                            wrapLongLines={true}
-                                          >
-                                            {code}
-                                          </SyntaxHighlighter>
-                                        </div>
-                                      );
-                                    },
-                                    h1: ({ node, ...props }) => (
-                                      <h1
-                                        className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                    h2: ({ node, ...props }) => (
-                                      <h2
-                                        className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                    h3: ({ node, ...props }) => (
-                                      <h3
-                                        className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                    p: ({ node, ...props }) => (
-                                      <p
-                                        className="mb-2 text-gray-700 dark:text-gray-300 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                        {...props}
-                                      />
-                                    ),
-                                    ul: ({ node, ...props }) => (
-                                      <ul
-                                        className="list-disc pl-6 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
-                                        {...props}
-                                      />
-                                    ),
-                                    ol: ({ node, ...props }) => (
-                                      <ol
-                                        className="list-decimal pl-6 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
-                                        {...props}
-                                      />
-                                    ),
-                                    li: ({ node, ...props }) => (
-                                      <li
-                                        className="text-gray-700 dark:text-gray-300"
-                                        {...props}
-                                      />
-                                    ),
-                                    strong: ({ node, ...props }) => (
-                                      <strong
-                                        className="font-semibold text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                  }}
-                                >
-                                  {chat.explanation}
-                                </ReactMarkdown>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                      {/* File Updates with beautiful UI */}
-                      {chat.updates && chat.updates.length > 0 && (
-                        <div className="mt-4 bg-zinc-50 dark:bg-zinc-950/30 rounded-xl p-4 border border-zinc-200/70 dark:border-zinc-800 shadow-sm">
-                          <div className="flex items-center gap-2 mb-3">
-                            <Terminal className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
-                            <h4 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                              Building Project
-                            </h4>
-                            {isStreaming && (
-                              <Loader2 className="w-3 h-3 text-zinc-500 animate-spin ml-auto" />
-                            )}
-                          </div>
-                          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
-                            {chat.updates.map((update, i) => {
-                              // Get status from streamingUpdates (source of truth) or fallback to update.status
-                              const streamingUpdate = streamingUpdates.find(
-                                (u) => u.file === update.file
-                              );
-                              const status =
-                                streamingUpdate?.status ||
-                                update.status ||
-                                "pending";
-                              const isInProgress = status === "in-progress";
-                              const isCompleted = status === "complete";
-                              // Also check if this is the currently generating file
-                              const isCurrentlyGenerating =
-                                currentGeneratingFile &&
-                                (update.file === currentGeneratingFile ||
-                                  update.file ===
-                                  currentGeneratingFile.replace(/^\//, "") ||
-                                  currentGeneratingFile === `/${update.file}`);
-
-                              // If streaming is complete, all files should show as completed
-                              const showAsCompleted =
-                                !isStreaming || isCompleted;
-                              const showAsPending =
-                                isStreaming &&
-                                !isInProgress &&
-                                !isCurrentlyGenerating &&
-                                !isCompleted;
-
-                              return (
-                                <div
-                                  key={i}
-                                  className={`flex items-center gap-3 p-2.5 rounded-lg transition-all ${
-                                    isInProgress || isCurrentlyGenerating
-                                    ? "bg-zinc-100 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800"
-                                    : showAsCompleted
-                                      ? "bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800"
-                                      : "bg-zinc-100 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800"
-                                    }`}
-                                >
-                                  {isInProgress || isCurrentlyGenerating ? (
-                                    <Loader2 className="w-4 h-4 text-zinc-500 dark:text-zinc-400 animate-spin flex-shrink-0" />
-                                  ) : showAsCompleted ? (
-                                    <CheckCircle className="w-4 h-4 text-green-500 dark:text-green-400 flex-shrink-0" />
-                                  ) : (
-                                    <Clock className="w-4 h-4 text-zinc-400 dark:text-zinc-500 flex-shrink-0" />
-                                  )}
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400 capitalize">
-                                        {update.operation}
-                                      </span>
-                                      <FileCode className="w-3 h-3 text-zinc-400" />
-                                      <span className="text-zinc-800 dark:text-zinc-200 font-mono text-xs truncate flex-1">
-                                        {update.file}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Model Badge and Usage Info - Show below message when not streaming */}
-                      {chat.role === "assistant" &&
-                        chat.model &&
-                        !isStreaming && (
-                          <div className="flex items-center gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
-                            {/* Model Badge */}
-                            <div className="flex items-center gap-1.5 text-xs appearance-none px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                              {(() => {
-                                const data = getModelInfo(chat.model);
-
-                                return (
-                                  <>
-                                    {data.logo && (
-                                      <img
-                                        src={data.logo}
-                                        alt={data.provider}
-                                        className="w-5 h-5 object-contain"
-                                      />
-                                    )}
-                                    <span>{data.name}</span>
-                                  </>
-                                );
-                              })()}
-                            </div>
-
-                            {/* Tokens Badge */}
-                            <TokenUsageBadge usage={chat.usage} />
-                          </div>
-                        )}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Loading indicator with bolt */}
-              {loading && !isStreaming && (
-                <div className="w-full bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white py-3 px-4 flex items-center gap-3 rounded-md">
-                  <Zap className="w-4 h-4 animate-pulse fill-blue-500 text-blue-500" />
-                </div>
-              )}
-
-              {/* Sandpack Error */}
-              {sandpackError && (
-                <div className="w-full bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-700 rounded-lg p-4 mb-2 shadow-sm">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="bg-amber-100 dark:bg-yellow-900/30 p-1.5 rounded-full flex-shrink-0 mt-0.5">
-                      <svg
-                        className="w-4 h-4 text-amber-600 dark:text-yellow-500"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-base font-semibold text-amber-800 dark:text-yellow-200 mb-1">
-                        Compilation Error
-                      </h4>
-                      <p className="text-amber-600 dark:text-yellow-400 text-xs mb-3">
-                        Your code has syntax errors that need to be resolved
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setSandpackError(null)}
-                      className="flex-shrink-0 text-amber-500 hover:text-amber-700 dark:text-yellow-400 dark:hover:text-yellow-200 transition-colors p-1"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div className="bg-white max-w-sm dark:bg-gray-800 rounded-md p-3 mb-3 max-h-32 overflow-y-auto border border-amber-200 dark:border-gray-600">
-                    <pre className="text-xs font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
-                      {sandpackError}
-                    </pre>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => {
-                        const fixPrompt = `Fix this compilation error: ${sandpackError}`;
-                        setNewPrompt(fixPrompt);
-                        // Automatically send the prompt
-                        enhanceProject(fixPrompt, sessionId);
-                        setSandpackError(null);
-                      }}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
-                    >
-                      <svg
-                        className="w-3 h-3"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
-                      Fix with AI
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        navigator.clipboard.writeText(sandpackError)
-                      }
-                      className="bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-gray-300 dark:border-gray-600 flex items-center gap-1.5"
-                    >
-                      <svg
-                        className="w-3 h-3"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                        />
-                      </svg>
-                      Copy
-                    </button>
-
-                    <button
-                      onClick={() => setSandpackError(null)}
-                      className="text-amber-600 dark:text-yellow-400 hover:text-amber-800 dark:hover:text-yellow-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                    >
-                      Dismiss
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div ref={bottomRef} className="h-0" />
-            </motion.div>
-
-            {/* Input Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                delay: 0.7,
-                duration: 0.6,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="flex flex-col mb-4 md:mb-0 items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white/70 dark:bg-zinc-500 backdrop-blur-sm border border-gray-300 dark:border-zinc-800 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all overflow-visible"
-            >
-              {/* Low Credits Status Bar */}
-              {isTokensLow && userDetails && showLowCreditsBar && (
-                <div className="w-full flex items-center justify-between px-4 py-2.5 bg-gray-900 dark:bg-zinc-800 border-b border-gray-700 dark:border-zinc-700 rounded-t-2xl md:rounded-t-3xl">
-                  <span className="text-white text-sm font-medium">
-                    {formatTokens(remainingTokens)} credits remaining
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => navigate("/pricing")}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5"
-                    >
-                      Add credits
-                    </button>
-                    <button
-                      onClick={() => setShowLowCreditsBar(false)}
-                      className="text-gray-400 hover:text-white transition-colors"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
-              <textarea
-                type="text"
-                placeholder="Ask Devplex..."
-                value={newPrompt}
-                onChange={(e) => setNewPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    if (!loading) {
-                      enhanceProject(newPrompt, sessionId);
-                    }
-                  }
-                }}
-                className={`w-full h-26 text-sm md:h-22 p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
-                autoFocus
-              />
-
-              {/* Action Buttons */}
-              <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
-                <div className="flex gap-2">
-                  {/* Attach File Button with Tooltip */}
-                  <div className="relative group">
-                    <motion.label
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      htmlFor="file-upload-workspace-mobile"
-                      className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-45 transition-all"
-                    >
-                      <Paperclip
-                        size={18}
-                        className="text-gray-600 -rotate-45 dark:text-zinc-300"
-                      />
-                      <input
-                        id="file-upload-workspace-mobile"
-                        type="file"
-                        className="hidden"
-                        onChange={(e) => {
-                          // Handle file upload if needed
-                          console.log("File selected:", e.target.files);
-                        }}
-                      />
-                    </motion.label>
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                      Attach files
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                    </div>
-                  </div>
-
-                  {/* Chat Button */}
-                  <div className="relative group">
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="px-4 py-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 transition-all border border-gray-200 dark:border-zinc-700"
-                    >
-                      <MessageSquare
-                        size={18}
-                        className="text-gray-600 dark:text-zinc-300"
-                      />
-                      <span className="text-gray-700 dark:text-zinc-300 text-sm font-medium">
-                        Chat
-                      </span>
-                    </motion.button>
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                      Chat with AI
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                    </div>
-                  </div>
-
-                  <ModelSelectorDropdown
-                    agent="code"
-                    onModelSelect={(modelId, modelData) => {
-                      setSelectedModel(modelId);
-                      userSelectedModelRef.current = true;
-                      if (
-                        typeof window !== "undefined" &&
-                        window.localStorage
-                      ) {
-                        window.localStorage.setItem("selectedModel", modelId);
-                      }
-                      console.log("Model selected:", modelId, modelData);
-                    }}
-                    selectedModel={selectedModel}
-                  />
-                </div>
-
-                <div className="flex gap-2 items-center">
-                  {/* Generate Button with Tooltip */}
-                  <div className="relative group">
-                    <motion.button
-                      onClick={() => {
-                        enhanceProject(newPrompt, sessionId);
-                      }}
-                      disabled={loading || !newPrompt.trim()}
-                      whileHover={
-                        !loading && newPrompt.trim() ? { scale: 1.03 } : {}
-                      }
-                      whileTap={
-                        !loading && newPrompt.trim() ? { scale: 0.97 } : {}
-                      }
-                      className={`px-5 py-3 text-sm cursor-pointer font-medium ${newPrompt.trim()
-                        ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                        : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                        } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
-                    >
-                      {loading ? (
-                        <>
-                          <Loader2 size={18} className="animate-spin" />
-                          <span>Stop</span>
-                        </>
-                      ) : (
-                        <ArrowUpFromDot className="rotate-90" size={18} />
-                      )}
-                    </motion.button>
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                      {loading ? "Stop generation" : "Generate code"}
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/*For mobile screens */}
-          <div
-            className={`fixed w-full bottom-0 left-0 block md:hidden transform transition-transform duration-500 ease-in-out ${isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
-              }`}
-          >
-            <div
-              onClick={() =>
-                setIsCodeEditorOpen((prev) =>
-                  prev === "true" ? "false" : "true"
-                )
-              }
-              className="fixed bottom-[97vh] z-20 left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500"
-            >
-              <h2 className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer transition">
-                {isCodeEditorOpen === "true" ? (
-                  <>
-                    Close
-                    <ChevronsDown size={20} />
-                  </>
-                ) : (
-                  <>
-                    Open
-                    <ChevronsUp size={20} />
-                  </>
-                )}
-              </h2>
-            </div>
-
-            {/* Code Editor */}
-            <div className="relative w-full h-[97vh] z-40">
-              {loading && !isStreaming && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white">
-                  <div className="flex flex-col items-center bg-white dark:bg-black border border-gray-200 dark:border-white/20 px-4 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
-                    <Zap className="w-12 h-12 animate-pulse fill-blue-500 text-blue-500 mb-2" />
-                    <span className="text-sm tracking-wide">Working On...</span>
-                  </div>
-                </div>
-              )}
-              {/* Show streaming code viewer during streaming, CodeEditor after completion */}
-              {isStreaming ? (
-                <StreamingCodeViewer
-                  streamingFiles={streamingFiles}
-                  currentGeneratingFile={currentGeneratingFile}
-                />
-              ) : workspaceNav?.activeTab === "supabase" ? (
-                <SupabasePanel
-                  initialUrl={supabaseConfig.url}
-                  initialKey={supabaseConfig.anonKey}
-                  isConfigured={supabaseConfig.configured}
-                  onSave={async (config) => {
-                    const updatedConfig = {
-                      url: config.url || "",
-                      anonKey: config.anonKey || "",
-                      configured:
-                        typeof config.configured === "boolean"
-                          ? config.configured
-                          : Boolean(config.url && config.anonKey),
-                    };
-                    setSupabaseConfig(updatedConfig);
-                    try {
-                      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
-                        files: [],
-                        supabaseConfig: updatedConfig,
-                      });
-                      setRefetch(true);
-                    } catch (error) {
-                      console.error("Error saving Supabase config:", error);
-                    }
-                  }}
-                />
-              ) : workspaceNav?.activeTab === "github" ? (
-                <GitHubPanel sessionId={sessionId} />
-              ) : workspaceNav?.activeTab === "collaborators" ? (
-                <CollaboratorsPanel sessionId={sessionId} />
-              ) : (
-                <CodeEditor
-                  key={`code-editor-mobile-${workspaceNav?.activeTab || "code"
-                    }`}
-                  sessionId={sessionId}
-                  refetch={refetch}
+          {/* Mobile Layout */}
+          <div className="flex-1 min-h-0 flex flex-col md:hidden overflow-hidden">
+            {!isCodeEditorOpen ? (
+              <div className="flex-1 min-h-0 flex flex-col justify-between bg-white dark:bg-[#1d1d1c]">
+                <MessageArea
+                  chatHistory={chatHistory}
+                  error={error}
+                  setError={setError}
+                  streamingUpdates={streamingUpdates}
                   currentGeneratingFile={currentGeneratingFile}
                   isStreaming={isStreaming}
-                  activeTab={workspaceNav?.activeTab}
-                  onActiveTabChange={workspaceNav?.setActiveTab}
-                  onRefresh={() => {
-                    setRefetch((prev) => !prev);
-                  }}
+                  loading={loading}
+                  sandpackError={sandpackError}
+                  setSandpackError={setSandpackError}
+                  setNewPrompt={setNewPrompt}
+                  enhanceProject={enhanceProject}
+                  sessionId={sessionId}
+                  bottomRef={bottomRef}
+                  expandedMessages={expandedMessages}
+                  setExpandedMessages={setExpandedMessages}
+                  expandedTitleExplanations={expandedTitleExplanations}
+                  setExpandedTitleExplanations={setExpandedTitleExplanations}
+                  parseContent={parseContent}
                 />
-              )}
-            </div>
+
+                <PromptComposer
+                  newPrompt={newPrompt}
+                  setNewPrompt={setNewPrompt}
+                  loading={loading}
+                  isStreaming={isStreaming}
+                  agentPhase={agentPhase}
+                  onSubmit={enhanceProject}
+                  sessionId={sessionId}
+                  agentMode={agentMode}
+                  setAgentMode={setAgentMode}
+                  selectedModel={selectedModel}
+                  onModelSelect={handleModelSelect}
+                  onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
+                  isTokensLow={isTokensLow}
+                  userDetails={userDetails}
+                  showLowCreditsBar={showLowCreditsBar}
+                  onDismissLowCredits={() => setShowLowCreditsBar(false)}
+                  remainingTokens={remainingTokens}
+                  formatTokens={formatTokens}
+                  onNavigatePricing={() => navigate("/pricing")}
+                />
+              </div>
+            ) : (
+              <div className="relative flex-1 min-h-0 w-full flex flex-col bg-zinc-50 dark:bg-[#1d1d1c]">
+                {renderWorkspaceOverlay()}
+                {renderWorkspacePanel("code-editor-mobile")}
+              </div>
+            )}
           </div>
         </div>
       </div>

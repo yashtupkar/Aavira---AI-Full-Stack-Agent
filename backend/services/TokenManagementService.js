@@ -10,6 +10,7 @@ const {
   calculateCost,
   getModelPricing,
 } = require("../config/openrouterPricing");
+const { DEFAULT_MODELS } = require("../config/models");
 const User = require("../models/User");
 
 // Retry configuration for failed logs
@@ -150,7 +151,7 @@ async function makeRequest(requestConfig, context = {}) {
   } = context;
 
   const {
-    model = "anthropic/claude-sonnet-4.5",
+    model = DEFAULT_MODELS.tokenManagement,
     messages = [],
     stream = false,
     ...otherOptions

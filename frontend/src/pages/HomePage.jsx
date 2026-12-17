@@ -12,24 +12,23 @@ import HowItWorks from "../components/HomePageComponents/HowItWorks";
 import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
+import BRAND from "../config/brand";
 const Home = () => {
   const [showChatModal, setShowChatModal] = useState(false);
 
   return (
     <Layout>
       <Helmet>
-        <title>Devplex - AI Website Builder</title>
+        <title>{BRAND.name} — {BRAND.tagline}</title>
       </Helmet>
       <EmailVerifyAlert />
 
-      <div className={`bg-black h-full min-h-screen  `}>
+      <div className="bg-zinc-950 h-full min-h-screen text-zinc-100">
         <UpgradePopup />
 
         <Hero />
         <HowItWorks />
         <Feature />
-        {/* <ProjectSlider /> */}
-
         <Testimonials />
         <JoinWaitlist />
         <CTAButton />

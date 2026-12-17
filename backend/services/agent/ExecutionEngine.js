@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../../config/models");
 
 /**
  * Executes the plan step by step with real-time streaming
@@ -28,7 +29,7 @@ async function executePlan({
   userPrompt,
   project = null,
   onStream = null,
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;
   const API_URL = `https://openrouter.ai/api/v1/chat/completions`;
@@ -186,7 +187,7 @@ async function executeStep({
   project = null,
   allPreviousSteps = [],
   onStream = null,
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;
   const API_URL = `https://openrouter.ai/api/v1/chat/completions`;

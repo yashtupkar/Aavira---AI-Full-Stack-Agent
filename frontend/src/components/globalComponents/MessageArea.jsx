@@ -9,6 +9,9 @@ import {
   FileCode,
   ChevronsUp,
   ChevronsDown,
+  ChevronUp,
+  ChevronDown,
+  CheckCircle2,
   Terminal,
   Loader,
   Sparkles,
@@ -130,7 +133,7 @@ const MessageArea = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       onScroll={handleScroll}
-      className="flex flex-col gap-6 h-[80vh] md:h-[75vh] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent px-4 pt-4 pb-2 md:pr-2"
+      className="flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent px-3 pt-2 pb-2 md:pr-2"
     >
       {error && (
         <motion.div
@@ -180,18 +183,16 @@ const MessageArea = ({
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="flex flex-col items-end gap-2"
+                className="flex flex-col items-end gap-1"
               >
-                <div className="flex items-center gap-2 mb-1">
-                <span className="text-zinc-600">----------------------</span>
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-500">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     {chat.senderInfo?.name || "User"}
                   </span>
-                    <CustomAvatar user={chat.senderInfo} size="xs" className="rounded-sm " />
-               
+                  <CustomAvatar user={chat.senderInfo} size="xs" className="rounded-full" />
                 </div>
                 <div className="relative">
-                  <div className="relative bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-2xl px-4 py-3 shadow-sm">
+                  <div className="relative bg-zinc-100 dark:bg-[#2a2a29] border border-zinc-200/80 dark:border-zinc-700/50 rounded-2xl px-3.5 py-2">
                     {(() => {
                       const isLongMessage =
                         chat.content && chat.content.length > 200;
@@ -202,7 +203,7 @@ const MessageArea = ({
                       return (
                         <div className="w-full">
                           <p
-                            className={`text-gray-800 dark:text-gray-100 text-sm leading-relaxed whitespace-pre-wrap
+                            className={`text-zinc-800 dark:text-zinc-100 text-[13px] leading-relaxed whitespace-pre-wrap
                               ${
                                 isLongMessage && !isExpanded
                                   ? "line-clamp-5"
@@ -276,9 +277,9 @@ const MessageArea = ({
                 {(chat.content ||
                   (chat.role === "assistant" && isMsgStreaming)) &&
                   hasContent && (
-                    <div className="bg-gradient-to-br from-gray-50 to-white dark:from-zinc-900 dark:to-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+                    <div className="px-0.5 py-1">
                       {chat.role === "assistant" && (
-                        <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 w-full">
+                        <div className="prose prose-sm dark:prose-invert max-w-none text-[13px] leading-relaxed text-zinc-800 dark:text-zinc-200 w-full">
                           {(() => {
                             const parsed = parseContent(chat.content);
                             const titleFromMessage = chat.title || parsed.title;
@@ -418,42 +419,29 @@ const MessageArea = ({
                                           return newSet;
                                         })
                                       }
-                                      className="w-full group/title"
+                                      className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700/60 bg-zinc-50 dark:bg-[#252524] overflow-hidden text-left transition-colors cursor-pointer"
                                     >
-                                      <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-gray-100 to-gray-200 dark:from-zinc-900 dark:to-zinc-800 border border-gray-300 dark:border-zinc-700 transition-all duration-200 group-hover/title:border-emerald-400/30">
-                                        <div className="flex items-center gap-3">
-                                          <div className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700">
-                                            <FileCode
-                                              size={16}
-                                              className="text-emerald-600 dark:text-emerald-400"
-                                            />
-                                          </div>
-                                          <div className="text-left">
-                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                                              {titleFromMessage}
-                                            </h3>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                                              Click to{" "}
-                                              {isExpanded
-                                                ? "collapse"
-                                                : "expand"}{" "}
-                                              details
-                                            </p>
-                                          </div>
+                                      <div className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/40 transition-colors">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                          <FileCode
+                                            size={14}
+                                            className="text-emerald-500 dark:text-emerald-400 shrink-0"
+                                          />
+                                          <h3 className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                                            {titleFromMessage}
+                                          </h3>
                                         </div>
-                                        <div className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 transition-transform group-hover/title:scale-110">
-                                          {isExpanded ? (
-                                            <ChevronsUp
-                                              size={16}
-                                              className="text-gray-500 dark:text-gray-400"
-                                            />
-                                          ) : (
-                                            <ChevronsDown
-                                              size={16}
-                                              className="text-gray-500 dark:text-gray-400"
-                                            />
-                                          )}
-                                        </div>
+                                        {isExpanded ? (
+                                          <ChevronUp
+                                            size={14}
+                                            className="text-zinc-400 shrink-0"
+                                          />
+                                        ) : (
+                                          <ChevronDown
+                                            size={14}
+                                            className="text-zinc-400 shrink-0"
+                                          />
+                                        )}
                                       </div>
                                     </button>
 
@@ -462,33 +450,33 @@ const MessageArea = ({
                                       <motion.div
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: "auto" }}
-                                        className="mt-3 p-4 rounded-xl bg-gray-50/50 dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-800"
+                                        className="mt-1.5 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#252524] border border-zinc-200 dark:border-zinc-700/60"
                                       >
-                                        <div className="prose prose-sm dark:prose-invert max-w-none">
+                                        <div className="prose prose-sm dark:prose-invert max-w-none text-xs">
                                           <ReactMarkdown
                                             remarkPlugins={[remarkGfm]}
                                             components={{
                                               p: ({ node, ...props }) => (
                                                 <p
-                                                  className="mb-2 text-gray-700 dark:text-gray-300 leading-relaxed"
+                                                  className="mb-1.5 last:mb-0 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed"
                                                   {...props}
                                                 />
                                               ),
                                               ul: ({ node, ...props }) => (
                                                 <ul
-                                                  className="list-disc pl-5 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
+                                                  className="list-disc pl-4 mb-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-300"
                                                   {...props}
                                                 />
                                               ),
                                               ol: ({ node, ...props }) => (
                                                 <ol
-                                                  className="list-decimal pl-5 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
+                                                  className="list-decimal pl-4 mb-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-300"
                                                   {...props}
                                                 />
                                               ),
                                               strong: ({ node, ...props }) => (
                                                 <strong
-                                                  className="font-semibold text-gray-900 dark:text-white"
+                                                  className="font-semibold text-zinc-900 dark:text-zinc-100"
                                                   {...props}
                                                 />
                                               ),
@@ -509,7 +497,7 @@ const MessageArea = ({
 
                       {/* File Updates */}
                       {chat.updates && chat.updates.length > 0 && (
-                        <div className="group/file-updates rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950 shadow-sm dark:shadow-none backdrop-blur-sm transition-all duration-200 group-hover/file-updates:border-emerald-400/30">
+                        <div className="mt-2 rounded-xl border border-zinc-200 dark:border-zinc-700/60 bg-zinc-50 dark:bg-[#252524] overflow-hidden">
                           <button
                             type="button"
                             onClick={() =>
@@ -523,49 +511,34 @@ const MessageArea = ({
                                 return next;
                               })
                             }
-                            className="w-full group/title focus:outline-none"
+                            className="w-full focus:outline-none cursor-pointer"
                           >
-                            <div className="flex items-center justify-between p-4  rounded-2xl bg-gradient-to-r from-gray-100 to-gray-200 dark:from-zinc-900 dark:to-zinc-800 border border-gray-100 dark:border-zinc-800 hover:border-emerald-400/30 transition-all duration-200">
-                              <div className="flex items-center gap-3">
-                                <div className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700">
-                                  <Terminal className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                                </div>
-                                <div className="text-left">
-                                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
-                                    File Updates
-                                  </h4>
-                                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    Live progress from the current build
-                                    session.
-                                  </p>
-                                </div>
+                            <div className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/40 transition-colors">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Terminal className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
+                                <h4 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                                  File Updates
+                                </h4>
                               </div>
-                              <div className="flex items-center gap-3">
-                                <div className="text-xs font-medium">
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="text-[11px] font-medium">
                                   {isStreaming ? (
                                     <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                                      <div
-                                        className="w-3 h-3 relative"
-                                        style={{ willChange: "transform" }}
-                                      >
-                                        <Loader2 className="w-3 h-3 animate-spin" />
-                                      </div>
-                                      Updating...
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                      Updating
                                     </span>
                                   ) : (
                                     <span className="text-zinc-500 dark:text-zinc-400">
-                                      {chat.updates.length} update
+                                      {chat.updates.length} file
                                       {chat.updates.length === 1 ? "" : "s"}
                                     </span>
                                   )}
-                                </div>
-                                <div className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 transition-transform group-hover/title:scale-110">
-                                  {isFileUpdatesExpanded ? (
-                                    <ChevronsUp className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                                  ) : (
-                                    <ChevronsDown className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                                  )}
-                                </div>
+                                </span>
+                                {isFileUpdatesExpanded ? (
+                                  <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+                                )}
                               </div>
                             </div>
                           </button>
@@ -573,7 +546,7 @@ const MessageArea = ({
                             <motion.div
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
-                              className="space-y-2 px-4 py-4 max-h-[320px] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-400 dark:scrollbar-thumb-zinc-600 pr-2"
+                              className="space-y-1 px-2.5 py-2 max-h-[260px] overflow-y-auto border-t border-zinc-200/80 dark:border-zinc-700/50 scrollbar-thin scrollbar-thumb-zinc-400 dark:scrollbar-thumb-zinc-600"
                             >
                               {chat.updates.map((update, i) => {
                                 const streamingUpdate = streamingUpdates.find(
@@ -598,62 +571,25 @@ const MessageArea = ({
 
                                 const showAsCompleted =
                                   !isStreaming || isCompleted;
-                                const showAsPending =
-                                  isStreaming &&
-                                  !isInProgress &&
-                                  !isCurrentlyGenerating &&
-                                  !isCompleted;
-
-                                const statusLabel =
-                                  isInProgress || isCurrentlyGenerating
-                                    ? "In progress"
-                                    : showAsCompleted
-                                    ? "Completed"
-                                    : "Pending";
-
-                                const statusBadgeClasses =
-                                  isInProgress || isCurrentlyGenerating
-                                    ? "text-blue-600 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-900/40 border-blue-200/60 dark:border-blue-700/40"
-                                    : showAsCompleted
-                                    ? "text-emerald-600 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/35 border-emerald-200/60 dark:border-emerald-700/40"
-                                    : "text-zinc-600 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800/50 border-zinc-300/60 dark:border-zinc-700/40";
 
                                 return (
                                   <div
                                     key={i}
-                                    className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all duration-200 ${
-                                      isInProgress || isCurrentlyGenerating
-                                        ? "bg-zinc-100/80 dark:bg-zinc-900/40 border-zinc-200/70 dark:border-zinc-800 shadow-sm"
-                                        : showAsCompleted
-                                        ? "bg-zinc-50/80 dark:bg-zinc-900/30 border-zinc-200/70 dark:border-zinc-800 shadow-sm"
-                                        : "bg-zinc-100/70 dark:bg-zinc-900/50 border-zinc-200/70 dark:border-zinc-800/60"
-                                    }`}
+                                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-[#1d1d1c]/80 border border-zinc-200/70 dark:border-zinc-800/80"
                                   >
                                     {isInProgress || isCurrentlyGenerating ? (
-                                      <div
-                                        className="w-4 h-4 relative shrink-0"
-                                        style={{ willChange: "transform" }}
-                                      >
-                                        <Loader className="w-4 h-4 text-zinc-500 dark:text-zinc-400 animate-spin" />
-                                      </div>
+                                      <Loader2 className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 animate-spin shrink-0" />
                                     ) : showAsCompleted ? (
-                                      <FaCircleCheck className="w-4 h-4 text-green-500 dark:text-emerald-300 shrink-0" />
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                                     ) : (
-                                      <Clock className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0" />
+                                      <Clock className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
                                     )}
-                                    <div className="flex-1 min-w-0">
-                                      <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-zinc-200/60 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300">
-                                          {update.operation}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 font-mono text-xs truncate max-w-full">
-                                          <FileCode className="w-3 h-3" />
-                                          <span className="truncate">
-                                            {update.file}
-                                          </span>
-                                        </span>
-                                      </div>
-                                    </div>
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wide bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
+                                      {update.operation}
+                                    </span>
+                                    <span className="text-zinc-700 dark:text-zinc-200 font-mono text-[11px] truncate flex-1">
+                                      {update.file}
+                                    </span>
                                   </div>
                                 );
                               })}
@@ -664,11 +600,11 @@ const MessageArea = ({
 
                       {/* Model Badge and Usage Info */}
                       {chat.model && !isStreaming && (
-                        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-zinc-800">
+                        <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/80">
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5">
                               {/* Model Badge */}
-                              <div className="flex items-center gap-1.5 text-xs appearance-none shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium">
+                              <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-400 font-medium">
                                 {(() => {
                                   const data = getModelInfo(chat.model);
 
@@ -678,10 +614,10 @@ const MessageArea = ({
                                         <img
                                           src={data.logo}
                                           alt={data.provider}
-                                          className="w-5 h-5 object-contain"
+                                          className="w-4 h-4 object-contain"
                                         />
                                       )}
-                                      <span className="text-gray-500 truncate max-w-[100px] dark:text-gray-400">
+                                      <span className="truncate max-w-[120px]">
                                         {data.name}
                                       </span>
                                     </>
@@ -707,22 +643,12 @@ const MessageArea = ({
 
       {/* Loading indicator */}
       {loading && !isStreaming && (
-        <div className="flex items-center justify-center">
-          <div className="px-4 py-3 rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 dark:from-zinc-900 dark:to-zinc-950 border border-gray-200 dark:border-zinc-800">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="w-6 h-6 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 animate-spin"></div>
-                <Zap className="absolute inset-0 m-auto w-3 h-3 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Processing request
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  This may take a moment...
-                </p>
-              </div>
-            </div>
+        <div className="flex items-center justify-start">
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-[#252524] border border-zinc-200 dark:border-zinc-700/60">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500 dark:text-blue-400 shrink-0" />
+            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              Thinking...
+            </span>
           </div>
         </div>
       )}

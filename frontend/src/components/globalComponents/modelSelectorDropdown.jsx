@@ -252,17 +252,18 @@ export default function ModelSelectorDropdown({
       >
         {/* Trigger Button */}
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className={`relative group text-sm px-2 h-8 shadow-lg rounded-lg
-                    
+          className={`relative group text-xs px-3 h-8 rounded-full
+                    font-medium
                     focus:outline-none
-                    transition-all cursor-pointer
-                    w-fit min-w-[60px] 
-                    flex items-center justify-center gap-2
+                    transition-colors cursor-pointer
+                    w-fit
+                    flex items-center justify-center gap-1.5
                     ${
                       theme === "light"
-                        ? "bg-white/70 text-gray-900 hover:bg-white"
-                        : "bg-zinc-900 backdrop-blur-sm border border-zinc-700 text-white hover:bg-zinc-700"
+                        ? "bg-white/80 text-zinc-900 hover:bg-white border border-zinc-200"
+                        : "bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                     }`}
         >{autoMode ? (
           <div className="flex items-center gap-1">
@@ -305,17 +306,16 @@ export default function ModelSelectorDropdown({
         {/* Dropdown Menu */}
         {isOpen && (
           <div
-            className={`absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-70
+            className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[90vw] max-w-70
                       -translate-x-1/2 md:translate-x-0
                       ${
                         theme === "light"
-                          ? "bg-white border-gray-200"
-                          : "bg-zinc-900 border-zinc-800"
+                          ? "bg-white border-zinc-200"
+                          : "bg-[#1f1f1e] border-zinc-700/70"
                       }
                       border
-                      rounded-lg shadow-xl
-                      overflow-hidden z-50
-                      animate-in fade-in slide-in-from-top-2 duration-200`}
+                      rounded-2xl shadow-2xl
+                      overflow-hidden z-50`}
           >
             <div
               className={`flex items-center justify-between px-3 py-2 border-b ${
@@ -380,19 +380,19 @@ export default function ModelSelectorDropdown({
                     <div key={model.id}>
                       <button
                         onClick={() => handleModelSelect(model.id)}
-                        className={`w-full md:px-3 cursor-pointer px-2 py-1 md:py-2 text-left
+                        className={`w-full md:px-3 cursor-pointer px-2.5 py-2 text-left
                             transition-colors duration-150
                             flex items-start gap-3 group
                             ${
                               theme === "light"
-                                ? "hover:bg-gray-50 text-gray-900"
-                                : "hover:bg-zinc-800 text-white"
+                                ? "hover:bg-zinc-100 text-zinc-900"
+                                : "hover:bg-white/5 text-white"
                             }
                             ${
                               selectedModelInternal === model.id
                                 ? theme === "light"
-                                  ? "bg-emerald-50"
-                                  : "bg-emerald-900/40"
+                                  ? "bg-zinc-100"
+                                  : "bg-white/10"
                                 : ""
                             }
                            `}

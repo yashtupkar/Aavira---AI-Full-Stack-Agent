@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../config/models");
 
 // Create axios instance for Perplexity API
 const createClient = (apiKey) => {
@@ -102,7 +103,7 @@ const search = async (apiKey, query, options = {}) => {
     const client = createClient(apiKey);
 
     const {
-      model = "sonar",
+      model = DEFAULT_MODELS.webSearch,
       maxResults = 5,
       includeImages = true,
       includeVideos = true,
@@ -196,13 +197,13 @@ const batchSearch = async (apiKey, queries) => {
  * Get available models from Perplexity
  */
 const getAvailableModels = () => {
-  return ["sonar"];
+  return [DEFAULT_MODELS.webSearch];
 };
 
 const streamSearch = async (apiKey, query, options = {}) => {
   const client = createClient(apiKey);
   const {
-    model = "sonar",
+    model = DEFAULT_MODELS.webSearch,
     includeImages = true,
     includeVideos = true,
   } = options;

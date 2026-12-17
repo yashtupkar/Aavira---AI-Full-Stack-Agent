@@ -4,6 +4,7 @@
  */
 
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../../config/models");
 
 /**
  * Creates a detailed execution plan from reasoning analysis
@@ -19,7 +20,7 @@ async function createExecutionPlan({
   reasoning,
   userPrompt,
   project = null,
-  model = "tngtech/deepseek-r1t2-chimera:free",
+  model = DEFAULT_MODELS.agentV2,
   onStream = null,
 }) {
   const API_KEY = process.env.OPENROUTER_API_KEY;

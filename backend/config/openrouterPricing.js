@@ -1,24 +1,8 @@
-// Hardcoded pricing for all models (in USD per 1M tokens)
-const MODEL_PRICING = {
-  // DeepSeek Models
-  "deepseek/deepseek-r1": {
-    prompt: 0.3,
-    completion: 1.2,
-  },
-
-  // OpenAI Models
-  "openai/gpt-5": { prompt: 1.25, completion: 10.0 },
-
-  // Google Models
-  "google/gemini-2.5-pro": { prompt: 1.25, completion: 10.0 }, // Pricing not provided
-
-  // Anthropic Claude Models
-  "anthropic/claude-sonnet-4.5": { prompt: 3.0, completion: 15.0 },
-  "anthropic/claude-sonnet-4": { prompt: 3.0, completion: 15.0 },
-  "anthropic/claude-sonnet-3.7": { prompt: 3.0, completion: 15.0 },
-
-  "perplexity/sonar": { prompt: 1.0, completion: 1.0 }, // Generic sonar match
-};
+const {
+  MODEL_PRICING,
+  MODEL_ALIASES,
+  DEFAULT_PRICING,
+} = require("./models");
 
 /**
  * Get pricing for a specific model
@@ -51,10 +35,7 @@ async function getModelPricing(modelId) {
 
   // Default pricing if model not found
   console.warn(`Pricing not found for model: ${modelId}, using default`);
-  return {
-    prompt: 0.001, // $0.001 per 1M tokens (default)
-    completion: 0.003, // $0.003 per 1M tokens (default)
-  };
+  return DEFAULT_PRICING;
 }
 
 /**
@@ -73,15 +54,7 @@ function normalizeModelId(modelId) {
   }
 
   // Handle common variations and shortcuts
-  const variations = {
-    "claude-sonnet-4.5": "anthropic/claude-sonnet-4.5",
-    "claude-sonnet-4": "anthropic/claude-sonnet-4",
-    "claude-sonnet-3.7": "anthropic/claude-sonnet-3.7",
-    "gpt-5": "openai/gpt-5",
-    "gemini-2.5-pro": "google/gemini-2.5-pro",
-    "deepseek-r1": "deepseek/deepseek-r1",
-    sonar: "perplexity/sonar",
-  };
+  const variations = MODEL_ALIASES;
 
   const normalized = trimmed.toLowerCase();
 

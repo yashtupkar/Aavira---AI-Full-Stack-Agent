@@ -22,10 +22,7 @@ export default defineConfig({
       name: "configure-response-headers",
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
-          if (
-            req.url.startsWith("/workspace") ||
-            req.url.startsWith("/webcontainer")
-          ) {
+          if (req.url.startsWith("/webcontainer")) {
             res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
             res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
           }

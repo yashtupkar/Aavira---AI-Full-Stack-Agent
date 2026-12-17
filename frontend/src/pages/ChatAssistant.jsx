@@ -1418,27 +1418,25 @@ export default function ChatAssistant() {
         }
       />
 
-      <div className="flex items-center">
-    
+      <div className="flex h-screen w-full overflow-hidden bg-zinc-950">
         <AppSideBar />
         {/* Main Chat Interface */}
-        <div className=" w-full h-screen  bg-white dark:bg-black text-gray-800 dark:text-gray-200 overflow-hidden">
-          <div className="flex flex-col flex-1 max-w-5xl mx-auto h-full overflow-hidden p-4">
+        <div className="flex-1 min-w-0 h-screen bg-zinc-950 text-zinc-100 overflow-hidden">
+          <div className="flex flex-col flex-1 max-w-4xl mx-auto h-full overflow-hidden px-3 sm:px-6 py-3">
             {/* Header */}
-            <div className="flex items-center bg-gray-100 dark:bg-zinc-900 p-2 rounded-full justify-between mb-2">
+            <div className="flex items-center justify-between bg-zinc-900/70 border border-zinc-800/80 px-3 py-2 rounded-xl mb-3">
               <button
                 onClick={handleNewChat}
-                className="flex items-center gap-2 appearance-none text-sm px-4 py-3 shadow-lg rounded-full
-                    text-gray-900 dark:text-zinc-300 font-medium
-                   bg-gray-50 dark:bg-zinc-800 transition-all duration-200 hover:shadow-lg"
+                className="flex items-center gap-2 text-xs sm:text-sm px-3 py-1.5 rounded-lg
+                    text-zinc-200 font-medium bg-zinc-800/90 hover:bg-zinc-700/80 border border-zinc-700/60 transition-colors"
               >
-                <CircleFadingPlus size={18} />
+                <CircleFadingPlus size={16} />
                 <span className="hidden sm:inline">New Chat</span>
               </button>
 
               <div className="flex items-center gap-2">
                 <TokenCounter />
-                <DropdownMenu  />
+                <DropdownMenu />
               </div>
             </div>
 
@@ -1463,7 +1461,7 @@ export default function ChatAssistant() {
             <main
               ref={messagesContainerRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent p-3 md:p-4 space-y-4 md:space-y-6 bg-white dark:bg-black"
+              className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent px-1 sm:px-3 py-4 space-y-5 bg-zinc-950 relative"
             >
               {/* Empty State */}
               {messages.length === 0 && (
@@ -1507,13 +1505,13 @@ export default function ChatAssistant() {
 
                       {/* Message Content */}
                       <div
-                        className={`max-w-lg md:max-w-2xl lg:max-w-4xl rounded-xl ${
+                        className={`max-w-lg md:max-w-2xl lg:max-w-3xl rounded-xl ${
                           msg.role === "user"
-                            ? "bg-white px-4 py-3 md:px-8 md:py-3 dark:bg-zinc-800 shadow-sm"
+                            ? "bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-zinc-100"
                             : msg.isError
-                              ? "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50"
+                              ? "bg-red-950/40 border border-red-800/50 px-4 py-3"
                               : "bg-transparent"
-                        } backdrop-blur-sm`}
+                        }`}
                       >
                         {msg.role === "ai" ? (
                           <div
@@ -1602,13 +1600,13 @@ export default function ChatAssistant() {
 
               {/* Scroll to Bottom Button */}
               {!shouldAutoScroll && messages.length > 0 && (
-                <div className="absolute bottom-20 md:bottom-34 left-[50%]">
+                <div className="sticky bottom-3 flex justify-center pointer-events-none">
                   <button
                     onClick={scrollToBottom}
-                    className="p-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white rounded-full shadow-lg transition-colors"
+                    className="pointer-events-auto p-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 rounded-full shadow-lg transition-colors"
                     title="Scroll to bottom"
                   >
-                    <ArrowDown size={20} />
+                    <ArrowDown size={16} />
                   </button>
                 </div>
               )}
@@ -1617,7 +1615,7 @@ export default function ChatAssistant() {
             </main>
 
             {/* Input Area */}
-            <div className="p-2 md:px-8 md:py-4 bg-white shadow-lg dark:bg-[#1d1e1d] border border-zinc-700 w-full rounded-xl">
+            <div className="p-3 md:px-5 md:py-3.5 bg-zinc-900/90 border border-zinc-800 focus-within:border-zinc-700 w-full rounded-2xl transition-colors">
               <div className="flex gap-2 items-center">
                 <textarea
                   ref={(el) => {

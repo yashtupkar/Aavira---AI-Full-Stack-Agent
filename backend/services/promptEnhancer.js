@@ -1,8 +1,9 @@
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../config/models");
 
 // Configuration
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-const DEEPSEEK_MODEL = "deepseek/deepseek-r1:free";
+const DEEPSEEK_MODEL = DEFAULT_MODELS.promptEnhancer;
 
 // Improved prompt enhancement function
 async function enhancePrompt(userPrompt) {

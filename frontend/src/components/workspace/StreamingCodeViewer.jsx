@@ -135,11 +135,11 @@ const StreamingCodeViewer = React.memo(
             ref={(el) => {
               if (el) fileElementRefs.current[filename] = el;
             }}
-            className={`bg-zinc-900 rounded-lg overflow-hidden border-2 ${
+            className={`bg-zinc-950 rounded-lg overflow-hidden border ${
               isCurrentlyGenerating
-                ? "border-blue-500/70 shadow-lg shadow-blue-500/20"
-                : "border-zinc-800"
-            } transition-all duration-200 will-change-transform`}
+                ? "border-indigo-500/60"
+                : "border-zinc-800/90"
+            } transition-colors duration-200 will-change-transform`}
             style={{
               willChange: isCurrentlyGenerating ? "transform, opacity" : "auto",
             }}

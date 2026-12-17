@@ -610,10 +610,13 @@ const CodeEditor = ({
       )}
 
       <SandpackProvider
+        template="react"
         files={files}
         theme="dark"
         options={{
           activeFile: activeFile,
+          recompileMode: "delayed",
+          recompileDelay: 500,
           externalResources: [
             "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4",
           ],
@@ -633,6 +636,7 @@ const CodeEditor = ({
         customSetup={{
           dependencies: {
             ...Lookup.DEPENDENCY,
+            "lucide-react": "^0.479.0",
           },
           entry: "/index.js",
           env: {

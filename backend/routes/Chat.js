@@ -16,7 +16,9 @@ const {
 const FullStackGenerator = require("../services/FullStackGeneratorWithStreaming");
 const UnifiedAgent = require("../services/UnifiedAgentService");
 const UnifiedAgentV2 = require("../services/agent/UnifiedAgentV2");
+const { runBuilderAgent } = require("../services/agentGraph/buildGraph");
 const { scrapeWebsite } = require("../webScrapper/scraper");
+const { DEFAULT_MODELS } = require("../config/models");
 
 const router = express.Router();
 
@@ -635,7 +637,7 @@ router.post("/create-fullstack-session", async (req, res) => {
     const {
       userId,
       prompt,
-      model = "anthropic/claude-sonnet-4.5",
+      model = DEFAULT_MODELS.chatRoutes,
       templateType = "frontend",
       supabaseConfig = null,
     } = req.body;
@@ -857,7 +859,7 @@ router.post("/generate-code/stream", async (req, res) => {
     sessionId,
     prompt,
     userId,
-    model = "anthropic/claude-sonnet-4.5",
+    model = DEFAULT_MODELS.chatRoutes,
   } = req.body;
 
   if (!prompt) {
@@ -1044,7 +1046,7 @@ router.post("/generate-code/stream", async (req, res) => {
       res.end();
     } catch (innerError) {
       // Error in streaming
-      if (!res.headersSent) {
+      if (!res.writableEnded) {
         sendEvent({
           type: "error",
           message: innerError.message || "Stream error occurred",
@@ -1096,7 +1098,7 @@ router.post("/unified-agent", async (req, res) => {
     sessionId,
     prompt,
     userId,
-    model = "anthropic/claude-sonnet-4.5",
+    model = DEFAULT_MODELS.chatRoutes,
     templateType = "frontend",
     supabaseConfig = null,
   } = req.body;
@@ -1225,8 +1227,8 @@ router.post("/unified-agent", async (req, res) => {
     };
 
     try {
-      // Call Unified Agent with streaming callback
-      await UnifiedAgent({
+      // Call LangGraph Builder Agent with streaming callback
+      await runBuilderAgent({
         userPrompt: prompt,
         project: project,
         templateType: templateType,
@@ -1520,7 +1522,7 @@ router.post("/unified-agent", async (req, res) => {
       res.end();
     } catch (innerError) {
       // Error in unified agent streaming
-      if (!res.headersSent) {
+      if (!res.writableEnded) {
         sendEvent({
           type: "error",
           message: innerError.message || "Stream error occurred",
@@ -1536,11 +1538,14 @@ router.post("/unified-agent", async (req, res) => {
         error: error.message || "Failed to process request",
       });
     }
-    sendEvent({
-      type: "error",
-      message: error.message || "Failed to process request",
-    });
-    res.end();
+    if (!res.writableEnded) {
+      res.write(
+        `data: ${JSON.stringify({
+          type: "error",
+          message: error.message || "Failed to process request",
+        })}\n\n`
+      );
+    }
 
     // Update database with error state
     try {
@@ -1568,7 +1573,9 @@ router.post("/unified-agent", async (req, res) => {
       // Error updating database with error
     }
 
-    res.end();
+    if (!res.writableEnded) {
+      res.end();
+    }
   }
 });
 
@@ -1578,7 +1585,7 @@ router.post("/unified-agent-v2", async (req, res) => {
     sessionId,
     prompt,
     userId,
-    model = "anthropic/claude-sonnet-4.5",
+    model = DEFAULT_MODELS.chatRoutes,
     templateType = "frontend",
     supabaseConfig = null,
   } = req.body;
@@ -1835,7 +1842,7 @@ router.post("/unified-agent-v2", async (req, res) => {
       res.end();
     } catch (innerError) {
       console.error("❌ Enhanced agent V2 error:", innerError.message);
-      if (!res.headersSent) {
+      if (!res.writableEnded) {
         sendEvent({
           type: "error",
           message: innerError.message || "Stream error occurred",

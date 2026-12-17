@@ -877,7 +877,7 @@ router.get("/user/:id", async (req, res) => {
       .populate("subscription")
       .populate({
         path: "projects",
-        select: "_id sessionId projectTitle createdAt userId collaborators", // Include collaborators
+        select: "_id sessionId projectTitle createdAt userId collaborators netlifyUrl publishedUrl", // Include collaborators & deployed URLs
         populate: [
           {
             path: "userId",

@@ -2,40 +2,40 @@ import React from "react";
 import { Twitter, Linkedin, Mail, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 import Logo from "../globalComponents/Logo";
+import BRAND from "../../config/brand";
 
 const Footer = () => {
   return (
-    <footer className="bg-gradient-to-b from-gray-100 to-white dark:from-zinc-900 dark:to-black text-gray-800 dark:text-white pt-12 px-4 md:px-10 border-t border-indigo-400/30 dark:border-zinc-800">
+    <footer className="bg-zinc-950 text-zinc-100 pt-14 px-4 md:px-10 border-t border-zinc-800/80">
       <div className="container mx-auto px-6 md:px-20">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-10">
           {/* Logo and Social Links */}
           <div className="col-span-2 flex flex-col items-center md:items-start justify-between">
             <div>
-              <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2 mb-4 md:mb-6">
-                <Logo />
-                <span className="text-4xl text-gray-900 font-bold dark:text-white">
-                  Devplex
+              <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2.5 mb-4 md:mb-5">
+                <Logo width={8} height={8} />
+                <span className="text-2xl font-semibold tracking-tight text-white">
+                  {BRAND.name}
                 </span>
               </div>
-              <p className="text-md text-center md:text-start text-gray-600 dark:text-zinc-400 mb-6 max-w-md">
-                Build AI-powered websites effortlessly with cutting-edge
-                technology that transforms your vision into reality.
+              <p className="text-sm text-center md:text-start text-zinc-400 mb-6 max-w-md leading-relaxed">
+                {BRAND.description}
               </p>
             </div>
-            <div className="flex gap-4 mb-6 md:mb-0">
+            <div className="flex gap-3 mb-6 md:mb-0">
               <a
                 href="https://www.linkedin.com/company/devplexai/"
-                className="text-gray-500 hover:text-indigo-500 dark:text-zinc-400 dark:hover:text-indigo-400 transition-colors duration-300"
+                className="p-2 rounded-lg border border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
                 aria-label="LinkedIn"
               >
-                <Linkedin size={22} />
+                <Linkedin size={18} />
               </a>
               <a
-                href="mailto:devplexai@yahoo.com"
-                className="text-gray-500 hover:text-indigo-500 dark:text-zinc-400 dark:hover:text-indigo-400 transition-colors duration-300"
+                href={`mailto:${BRAND.supportEmail}`}
+                className="p-2 rounded-lg border border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
                 aria-label="Email"
               >
-                <Mail size={22} />
+                <Mail size={18} />
               </a>
             </div>
           </div>
@@ -112,13 +112,12 @@ const Footer = () => {
         </div>
 
         {/* Copyright Section */}
-        <div className="border-t border-gray-200 dark:border-zinc-800 py-6 text-center md:text-left text-gray-500 dark:text-zinc-500 text-sm flex flex-col md:flex-row justify-between items-center">
+        <div className="border-t border-zinc-800/80 py-6 text-center md:text-left text-zinc-500 text-xs flex flex-col md:flex-row justify-between items-center">
           <div>
-            &copy; {new Date().getFullYear()} Devplex Technologies Pvt. Ltd. All rights reserved.
+            &copy; {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </div>
-          <div className="mt-2 md:mt-0">
-            Made with <span className="text-red-500">♥</span> for developers
-            worldwide
+          <div className="mt-2 md:mt-0 text-zinc-500">
+            Built for modern software teams
           </div>
         </div>
       </div>

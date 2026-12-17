@@ -1,5 +1,4 @@
  import { SiClaude, SiOpenai, SiPerplexity } from "react-icons/si";
-import { RiGeminiFill } from "react-icons/ri";
 
 export const MODEL_CONFIG = {
   "openai/gpt-5.2-pro": {
@@ -45,40 +44,11 @@ export const MODEL_CONFIG = {
     badge: "New",
     logo: "/assets/AiProvidersIcons/openaidark.png",
   },
-  "google/gemini-3-pro-preview": {
-    id: "google/gemini-3-pro-preview",
-    name: "Gemini 3 Pro Preview",
-    provider: "Google",
-    description: "Multimodal AI with strong capabilities",
-    icon: RiGeminiFill,
-    iconColor: "#4285F4",
-    badge: "New",
-    logo: "/assets/AiProvidersIcons/gemini.png",
-  },
-  "anthropic/claude-3.7-sonnet": {
-    id: "anthropic/claude-3.7-sonnet",
-    name: "Claude Sonnet 3.7",
-    provider: "Anthropic",
-    description: "Powerful, large model for complex challenges",
-    icon: SiClaude,
-    iconColor: "#FF5C00",
-    logo: "/assets/AiProvidersIcons/claude.png",
-  },
   "anthropic/claude-sonnet-4.5": {
     id: "anthropic/claude-sonnet-4.5",
     name: "Claude Sonnet 4.5",
     provider: "Anthropic",
     description: "Smartest model. Efficient for everyday use.",
-    icon: SiClaude,
-    iconColor: "#FF5C00",
-    badge: "Beta",
-    logo: "/assets/AiProvidersIcons/claude.png",
-  },
-  "anthropic/claude-sonnet-4": {
-    id: "anthropic/claude-sonnet-4",
-    name: "Claude Sonnet 4",
-    provider: "Anthropic",
-    description: "Balanced performance and speed",
     icon: SiClaude,
     iconColor: "#FF5C00",
     badge: "Beta",
@@ -94,15 +64,6 @@ export const MODEL_CONFIG = {
     darkIconColor: "#FFFFFF",
     logo: "/assets/AiProvidersIcons/openaidark.png",
   },
-  "google/gemini-2.5-pro": {
-    id: "google/gemini-2.5-pro",
-    name: "Gemini 2.5 Pro",
-    provider: "Google",
-    description: "Multimodal AI with strong capabilities",
-    icon: RiGeminiFill,
-    iconColor: "#4285F4",
-    logo: "/assets/AiProvidersIcons/gemini.png",
-  },
   "perplexity/sonar": {
     id: "perplexity/sonar",
     name: "Perplexity Sonar",
@@ -113,26 +74,13 @@ export const MODEL_CONFIG = {
     darkIconColor: "#20808D",
     logo: "/assets/AiProvidersIcons/perplexity.png",
   },
-  "deepseek/deepseek-r1": {
-    id: "deepseek/deepseek-r1",
-    name: "DeepSeek R1",
+  "deepseek/deepseek-v4.1-flash-1017": {
+    id: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek V4.1 Flash",
     provider: "DeepSeek",
-    description: "Efficient reasoning model",
-    logo: "/assets/AiProvidersIcons/deepseek.png",
-  },
-  "tngtech/deepseek-r1t2-chimera:free": {
-    id: "tngtech/deepseek-r1t2-chimera:free",
-    name: "DeepSeek R1 T2 Chimera",
-    provider: "DeepSeek",
-    description: "Free reasoning model",
+    description: "Fast, free reasoning & chat model",
     badge: "Free",
     logo: "/assets/AiProvidersIcons/deepseek.png",
-  },
-  "anthropic/claude-3-opus": {
-    id: "anthropic/claude-3-opus",
-    name: "Claude 3 Opus",
-    provider: "Anthropic",
-    logo: "/assets/AiProvidersIcons/claude.png",
   },
 };
 
@@ -141,48 +89,37 @@ export const BASE_MODEL_IDS = [
   "openai/gpt-5.2-chat",
   "anthropic/claude-opus-4.5",
   "openai/gpt-5.1-codex",
-  "google/gemini-3-pro-preview",
-  "anthropic/claude-3.7-sonnet",
   "anthropic/claude-sonnet-4.5",
-  "anthropic/claude-sonnet-4",
   "openai/gpt-5",
-  "google/gemini-2.5-pro",
   "perplexity/sonar",
-  "deepseek/deepseek-r1",
+  "deepseek/deepseek-v4.1-flash-1017",
 ];
 
-export const DEV_ONLY_MODEL_IDS = ["tngtech/deepseek-r1t2-chimera:free"];
+export const DEV_ONLY_MODEL_IDS = ["deepseek/deepseek-v4.1-flash-1017"];
 
 export const MODEL_RANK_MAP = {
   "openai/gpt-5": 100,
   "openai/gpt-5.2-pro": 95,
   "anthropic/claude-opus-4.5": 90,
   "anthropic/claude-sonnet-4.5": 85,
-  "google/gemini-2.5-pro": 80,
   "openai/gpt-5.1-codex": 75,
   "openai/gpt-5.2-chat": 70,
-  "anthropic/claude-3.7-sonnet": 65,
-  "deepseek/deepseek-r1": 60,
-  "google/gemini-3-pro-preview": 55,
   "perplexity/sonar": 50,
-  "tngtech/deepseek-r1t2-chimera:free": 45,
+  "deepseek/deepseek-v4.1-flash-1017": 45,
 };
 
 export const MODEL_ALIASES = {
-  "gemini-3-pro-preview": "google/gemini-3-pro-preview",
   "gpt-5": "openai/gpt-5",
-  "claude-3-opus": "anthropic/claude-3-opus",
+  "claude-opus-4.5": "anthropic/claude-opus-4.5",
   "claude-sonnet-4.5": "anthropic/claude-sonnet-4.5",
-  "claude-sonnet-4": "anthropic/claude-sonnet-4",
   "gpt-5.1-codex": "openai/gpt-5.1-codex",
-  "gemini-2.5-pro": "google/gemini-2.5-pro",
 };
 
 export const DEFAULT_MODEL_BY_AGENT = {
-  chat: "deepseek/deepseek-r1",
-  code: "anthropic/claude-opus-4.5",
+  chat: "deepseek/deepseek-v4.1-flash-1017",
+  code: "anthropic/claude-sonnet-4.5",
   search: "perplexity/sonar",
-  default: "anthropic/claude-opus-4.5",
+  default: "anthropic/claude-sonnet-4.5",
 };
 
 export const BASE_MODELS = BASE_MODEL_IDS.map((id) => MODEL_CONFIG[id]).filter(
