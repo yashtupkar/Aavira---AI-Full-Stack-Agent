@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
+﻿import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
@@ -2203,7 +2203,7 @@ const WorkspacePageContent = () => {
   return (
     <>
       <Helmet>
-        <title>Workspace - Devplex</title>
+        <title>Workspace - aavira</title>
       </Helmet>
 
       <GitHubExportModal

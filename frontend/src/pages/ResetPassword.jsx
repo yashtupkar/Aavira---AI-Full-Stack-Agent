@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useRef } from "react";
+﻿import React, { useContext, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
@@ -220,7 +220,7 @@ const ResetPassword = () => {
   return (
     <div className="flex min-h-screen overflow-hidden bg-white dark:bg-black">
       <Helmet>
-        <title>Reset Password - Devplex</title>
+        <title>Reset Password - aavira</title>
       </Helmet>
       <div className="w-full p-6 md:p-12 lg:p-12 overflow-hidden flex flex-col justify-center">
         <div className="max-w-lg rounded-2xl overflow-hidden bg-black md:backdrop-blur-sm md:px-10 py-4 mx-auto w-full">

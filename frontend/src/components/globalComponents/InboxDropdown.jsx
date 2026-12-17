@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
@@ -41,9 +41,9 @@ const InboxDropdown = () => {
     },
     {
       id: 1,
-      title: "Claude Opus 4.5 Added to Devplex",
+      title: "Claude Opus 4.5 Added to aavira",
       description:
-        "You can now use Claude Opus 4.5 in Devplex. It's the smartest model for everyday use. Try it out in the model selector!",
+        "You can now use Claude Opus 4.5 in aavira. It's the smartest model for everyday use. Try it out in the model selector!",
       image: "/assets/whatsNewClaudeOpus4.5Added.png",
       date: "Nov 24 2025",
       isNew: true,

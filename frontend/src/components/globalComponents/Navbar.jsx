@@ -136,7 +136,9 @@ const Navbar = ({ scrollContainerRef }) => {
               className="cursor-pointer flex gap-2 items-center hover:opacity-80 transition-all duration-200"
             >
               <Logo width={8} height={8} className="rounded" />
-              <h1 className="text-lg md:text-xl font-semibold tracking-tight">{BRAND.name}</h1>
+              <h1 className="text-lg md:text-xl font-semibold tracking-tight lowercase">
+                {BRAND.name}
+              </h1>
             </div>
 
             {/* Desktop Menu Items */}

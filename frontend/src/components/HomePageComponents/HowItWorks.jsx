@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { motion } from 'framer-motion';
 
 const HowItWorks = () => {
@@ -22,7 +22,7 @@ const HowItWorks = () => {
             >
               <div className="inline-block mb-4 px-4 py-1.5 rounded-full border border-gray-800 bg-gray-900/50 backdrop-blur-sm">
                 <span className="text-gray-300 font-medium tracking-wide text-sm">
-                  How Devplex AI does it
+                  How aavira does it
                 </span>
               </div>
               
@@ -61,7 +61,7 @@ const HowItWorks = () => {
                 <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-transparent z-10 pointer-events-none" />
                 <img
                   src="/assets/retro_computer_garden.png"
-                  alt="Devplex AI Workflow"
+                  alt="aavira Workflow"
                   className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out"
                 />
                 
@@ -110,7 +110,7 @@ const HowItWorks = () => {
                 <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-transparent z-10 pointer-events-none" />
                 <img
                   src="/assets/AiLogos.png"
-                  alt="Devplex AI Workflow"
+                  alt="aavira Workflow"
                   className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out"
                 />
                 
@@ -151,7 +151,7 @@ const HowItWorks = () => {
               </h2>
               
               <p className="text-gray-400 text-base md:text-lg lg:text-xl mt-6 lg:mt-8 max-w-xl leading-relaxed font-light">
-                Experience the power of choice. Devplex integrates the world's most advanced AI models—including GPT-4, Claude 3.5, and Gemini Ultra. 
+                Experience the power of choice. aavira integrates the world's most advanced AI models—including GPT-4, Claude 3.5, and Gemini Ultra. 
                 Switch instantly to leverage the unique strengths of each model for your specific development needs.
               </p>
 
@@ -197,7 +197,7 @@ const HowItWorks = () => {
               </h2>
               
               <p className="text-gray-400 text-base md:text-lg lg:text-xl mt-6 lg:mt-8 max-w-xl leading-relaxed font-light">
-                Found a website you love? Just paste the URL. Devplex analyzes the design and structure, recreating a pixel-perfect clone that you can customize and make your own.
+                Found a website you love? Just paste the URL. aavira analyzes the design and structure, recreating a pixel-perfect clone that you can customize and make your own.
               </p>
 
               <div className="mt-8 lg:mt-10 flex items-center gap-4">

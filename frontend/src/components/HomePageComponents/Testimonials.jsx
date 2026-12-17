@@ -1,11 +1,11 @@
-import React from "react";
+﻿import React from "react";
 import { motion } from "framer-motion";
 import { FaDiscord, FaLinkedin, FaTwitter, FaGithub, FaHeart } from "react-icons/fa";
 
 const testimonials = [
   {
     content:
-      "I've been using Devplex since day one. By the looks of it, this could be the next big thing. I'm very impressed by the presentation, onboarding, and mostly the phenomenal output.",
+      "I've been using aavira since day one. By the looks of it, this could be the next big thing. I'm very impressed by the presentation, onboarding, and mostly the phenomenal output.",
     author: "Stri-len",
     role: "Product Manager",
     avatar: "/assets/avatar4.png",
@@ -13,7 +13,7 @@ const testimonials = [
   },
   {
     content:
-      "We had a web design ready for months but deployment was dragging. We tried Devplex recently, and it honestly blew our minds. It has opened up so many new doors.",
+      "We had a web design ready for months but deployment was dragging. We tried aavira recently, and it honestly blew our minds. It has opened up so many new doors.",
     author: "Kshitij Mishra",
     role: "GTM Engineer | AI Sales Systems",
     avatar: "/assets/avatar3.png",
@@ -21,7 +21,7 @@ const testimonials = [
   },
   {
     content:
-      "Devplex saved me more time in 10 minutes than my last 3 frameworks combined. Big respect for what you built!",
+      "aavira saved me more time in 10 minutes than my last 3 frameworks combined. Big respect for what you built!",
     author: "CaptainDev",
     role: "Senior Developer",
     avatar: "/assets/avatar2.png",
@@ -111,7 +111,7 @@ function Testimonials() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-3xl md:text-5xl font-bold text-white mb-4 md:mb-8 tracking-tight"
         >
-          Developer Love's Devplex
+          Developer Love's aavira
         </motion.h2>
         
         <motion.p

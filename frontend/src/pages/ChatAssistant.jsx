@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import {
   Copy,
   Check,
@@ -1392,7 +1392,7 @@ export default function ChatAssistant() {
   return (
     <>
       <Helmet>
-        <title>Chat Assistant - Devplex</title>
+        <title>Chat Assistant - aavira</title>
       </Helmet>
 
       {/* Modals */}

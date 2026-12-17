@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+﻿import { useState, useEffect, useMemo } from "react";
 import {
   CreditCard,
   Smartphone,
@@ -446,7 +446,7 @@ export default function PaymentCheckoutPage() {
   return (
     <Layout>
       <Helmet>
-        <title>Payment Checkout - Devplex</title>
+        <title>Payment Checkout - aavira</title>
       </Helmet>
 
       {/* Full Screen Loader Overlay */}

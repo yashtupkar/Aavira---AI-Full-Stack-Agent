@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -60,7 +60,7 @@ export default function Careers() {
   return (
     <Layout>
       <Helmet>
-        <title>Careers – Devplex</title>
+        <title>Careers – aavira</title>
       </Helmet>
 
       <div className="relative bg-black min-h-screen pt-32 pb-20 overflow-hidden">
@@ -186,14 +186,14 @@ export default function Careers() {
             className="mt-32 mb-20 text-center"
           >
             <h2 className="text-3xl md:text-4xl font-semibold text-white mb-4 leading-tight">
-              Devplex truly values work-life balance. We work hard<br className="hidden md:block" /> and deliver, but at the end of the day you can switch off.
+              aavira truly values work-life balance. We work hard<br className="hidden md:block" /> and deliver, but at the end of the day you can switch off.
             </h2>
             <div className="mt-12 flex flex-col items-center">
               <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-yellow-400 to-orange-500 mb-4 overflow-hidden border-2 border-zinc-900">
                 <img src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="Avatar" className="w-full h-full object-cover" />
               </div>
               <div className="text-white font-medium">Frankie Sullivan</div>
-              <div className="text-zinc-500 text-sm">Web Developer, Devplex</div>
+              <div className="text-zinc-500 text-sm">Web Developer, aavira</div>
             </div>
           </motion.div>
 

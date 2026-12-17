@@ -1,144 +1,136 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import {
+  Zap,
+  Coins,
+  Clock,
+  Sparkles,
+  ShieldCheck,
+  Headphones,
+} from "lucide-react";
+import BRAND from "../../config/brand";
 
 const features = [
   {
-    image: "/assets/speedIcon.png",
+    icon: Zap,
+    tag: "01",
     title: "90% Faster",
-    description: "Launch your product 90% faster with AI-driven workflows.",
+    description:
+      "Move from prompt to production-ready interfaces and workflows in a fraction of the time.",
   },
   {
-    image: "/assets/moneyIcon.png",
-    title: "50% Cheaper",
-    description: "Cut development costs by over half.",
+    icon: Coins,
+    tag: "02",
+    title: "50% Lower Cost",
+    description:
+      "Reduce engineering overhead with intelligent routing across fast and frontier AI models.",
   },
   {
-    image: "/assets/clockIcon.png",
+    icon: Clock,
+    tag: "03",
     title: "Instant Start",
-    description: "Go from idea to build in minutes.",
+    description:
+      "Go from a raw idea to an interactive workspace in seconds—zero boilerplate setup.",
   },
   {
-    image: "/assets/aiIcon.png",
-    title: "AI-Powered Coding",
-    description: "Code smarter, not harder, with intelligent AI agents.",
+    icon: Sparkles,
+    tag: "04",
+    title: "AI-Powered Creation",
+    description:
+      "Create, converse, and discover inside one unified canvas built for builders and teams.",
   },
   {
-    image: "/assets/enterpriseIcon.png",
-    title: "Enterprise Security",
-    description: "Built-in protection that scales with you.",
+    icon: ShieldCheck,
+    tag: "05",
+    title: "Private by Default",
+    description:
+      "Your prompts, files, and spaces stay encrypted with zero-retention safeguards.",
   },
   {
-    image: "/assets/supportIcon.png",
-    title: "Dev Support",
-    description: "Assisted help when you need it most.",
+    icon: Headphones,
+    tag: "06",
+    title: "Dedicated Support",
+    description:
+      "Responsive engineering and onboarding support whenever your team needs a hand.",
   },
 ];
 
-const cardHover = {
-  rest: { scale: 1, y: 0 },
-  hover: {
-    scale: 1.03,
-    y: -8,
-    transition: {
-      type: "spring",
-      stiffness: 300,
-      damping: 10,
-    },
-  },
-};
-
-function BentoFeatureCard({ image, title, description, className = "" }) {
-  return (
-    <motion.div
-      className={`bg-white dark:bg-zinc-900/50 rounded-3xl border border-gray-100 dark:border-zinc-800 overflow-hidden hover:border-indigo-200 dark:hover:border-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/10 flex flex-col ${className}`}
-      initial="rest"
-      whileHover="hover"
-      variants={cardHover}
-    >
-      <div className="h-48 bg-gray-50 dark:bg-zinc-900/80 relative overflow-hidden flex items-center justify-center p-6">
-        {/* <div className="absolute inset-0 bg-[url('/assets/grid.svg')] opacity-[0.05]" /> */}
-        {/* Image representation */}
-        <div className="relative z-10 w-full h-full flex items-center justify-center">
-          <div className="w-34 h-34 rounded-2xl bg-white dark:bg-zinc-800 shadow-lg flex items-center justify-center transform group-hover:scale-110 transition-transform duration-500 p-4">
-            <img
-              src={image}
-              alt={title}
-              className="w-full h-full object-contain"
-            />
-          </div>
-          {/* Decorative elements */}
-          <div className="absolute -right-4 top-1/2 -translate-y-1/2 w-12 h-24 bg-indigo-50 dark:bg-indigo-500/10 rounded-l-xl" />
-          <div className="absolute -left-4 top-1/2 -translate-y-1/2 w-12 h-24 bg-indigo-50 dark:bg-indigo-500/10 rounded-r-xl" />
-        </div>
-      </div>
-      <div className="p-8 flex-1 flex flex-col">
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
-          {title}
-        </h3>
-        <p className="text-gray-600 dark:text-zinc-400 leading-relaxed text-sm">
-          {description}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
 function Feature() {
-  const navigate = useNavigate();
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="text-center mb-12"
+    <section
+      id="features"
+      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-zinc-950 overflow-hidden"
     >
-      <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center mb-20">
-            <motion.div className="flex justify-center mb-8">
-              <motion.div
-                animate={{
-                  scale: [1, 1.1, 1],
-                  rotate: [0, 5, -5, 0],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                🔥
-              </motion.div>
-              <motion.span className="ml-1 text-sm md:text-lg text-gray-600 dark:text-zinc-400">
-                Our Features
-              </motion.span>
-            </motion.div>
-            <h2 className="text-4xl md:text-5xl text-gray-900 dark:text-white mb-6">
-              Everything you need to <br /> build faster and better.
-            </h2>
-            <p className="text-xl text-gray-500 dark:text-zinc-400 max-w-2xl mx-auto">
-              Empowering you to achieve your goals with flexible, reliable, and
-              stress-free development solutions.
-            </p>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[240px] bg-white/[0.025] blur-3xl rounded-full"
+      />
+
+      <div className="max-w-6xl mx-auto relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45 }}
+          className="text-center mb-14"
+        >
+          <div
+            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            className="w-fit mx-auto px-3.5 py-1.5 mb-5 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 backdrop-blur-md flex items-center gap-2 text-xs text-zinc-300 shadow-sm"
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+            <span>Capabilities • {BRAND.name}</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <BentoFeatureCard
-                key={index}
-                image={feature.image}
-                title={feature.title}
-                description={feature.description}
-                className={index === 3 || index === 6 ? "md:col-span-1" : ""}
-              />
-            ))}
-          </div>
+          <h2
+            style={{ fontFamily: "'Syne', sans-serif" }}
+            className="text-2xl sm:text-3xl md:text-[38px] font-semibold tracking-[-0.03em] leading-tight text-white max-w-2xl mx-auto"
+          >
+            Everything you need to create without limits.
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-2xl mx-auto">
+            {BRAND.description}
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <motion.div
+                key={feature.tag}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.05 }}
+                className="group p-6 sm:p-7 rounded-[24px] bg-[#18181a] border border-white/10 hover:border-white/20 hover:bg-[#272726]/65 transition-all duration-200 flex flex-col justify-between gap-6"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-full bg-[#262625] border border-zinc-700/60 flex items-center justify-center text-zinc-200 group-hover:bg-white group-hover:text-zinc-950 transition-colors duration-200">
+                    <Icon size={16} />
+                  </div>
+                  <span
+                    style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                    className="text-xs text-zinc-500 group-hover:text-amber-400 transition-colors"
+                  >
+                    {feature.tag}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-2 tracking-tight">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-zinc-400 leading-relaxed">
+                    {feature.description}
+                  </p>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
-      </section>
-    </motion.div>
+      </div>
+    </section>
   );
 }
 

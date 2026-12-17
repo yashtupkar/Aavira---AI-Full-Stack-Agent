@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { IoLogoGithub } from "react-icons/io5";
 import { FcGoogle } from "react-icons/fc";
@@ -142,7 +142,7 @@ const LoginPage = ({ onClose = () => {} }) => {
   return (
     <div className="relative flex min-h-screen overflow-hidden bg-black text-white items-center justify-center px-4 py-10">
       <Helmet>
-        <title>User Sign In - Devplex</title>
+        <title>User Sign In - aavira</title>
       </Helmet>
 
       {/* Subtle LetterGlitch Backdrop */}

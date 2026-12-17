@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
 import { setUser } from "../../../redux/authSlice";
@@ -248,7 +248,7 @@ const UserProfileTab = () => {
                     </div>
                   )}
                   <p className="text-zinc-500 dark:text-zinc-500 text-[10px] mt-1 pl-1">
-                    Public: devplex.dev/@
+                    Public: aavira.ai/@
                     {profileData.username || "username"}
                   </p>
                 </div>

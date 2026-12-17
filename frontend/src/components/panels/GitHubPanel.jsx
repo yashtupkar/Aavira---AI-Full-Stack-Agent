@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
 
@@ -132,7 +132,7 @@ export default function GitHubPanel({ sessionId }) {
         repoDescription: repoFormData.repoDescription,
         isPrivate: repoFormData.isPrivate,
         existingRepo: repoFormData.useExisting ? repoFormData.existingRepo : undefined,
-        commitMessage: `Export ${projectTitle || "project"} from Devplex`,
+        commitMessage: `Export ${projectTitle || "project"} from aavira`,
       };
 
       const response = await axios.post(

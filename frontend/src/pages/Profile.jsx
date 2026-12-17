@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import Footer from "../components/globalComponents/Footer";
 import { useSelector } from "react-redux";
 import MySubscription from "../components/globalComponents/MySubscription";
@@ -48,7 +48,7 @@ const ProfileSettings = () => {
   return (
     <Layout>
       <Helmet>
-        <title>Profile Settings - Devplex</title>
+        <title>Profile Settings - aavira</title>
       </Helmet>
       <div className="min-h-screen pt-20 bg-black text-zinc-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">

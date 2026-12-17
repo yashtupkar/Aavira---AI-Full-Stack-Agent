@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { Star } from "lucide-react";
 
 function HeroBottom() {
@@ -28,7 +28,7 @@ function HeroBottom() {
         </div>
 
         <span className="text-xs text-zinc-300 font-medium">
-          100+ founders building with Devplex
+          100+ founders building with aavira
         </span>
 
         {/* Star Rating */}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+﻿import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Search,
   Filter,
@@ -570,7 +570,7 @@ const UserManagement = () => {
   return (
     <AdminPageLayout
       title="User Management"
-      subtitle={`Manage and monitor all DevPlex AI users (${stats.total} total)`}
+      subtitle={`Manage and monitor all aavira users (${stats.total} total)`}
       actions={
         <div className="flex gap-3">
           {selectedUsers.length > 0 && (

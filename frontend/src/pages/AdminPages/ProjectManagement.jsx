@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+﻿import React, { useEffect, useState, useMemo } from "react";
 import {
   Search,
   Filter,
@@ -349,7 +349,7 @@ const ProjectManagement = () => {
   return (
     <AdminPageLayout
       title="Project Management"
-      subtitle={`Manage and monitor all DevPlex AI projects (${allProjects.length} total)`}
+      subtitle={`Manage and monitor all aavira projects (${allProjects.length} total)`}
       actions={
         <div className="flex gap-3">
           {selectedProjects.length > 0 && (

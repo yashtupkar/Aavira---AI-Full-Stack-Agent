@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check, Lock, Crown, AtomIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -361,7 +361,7 @@ export default function ModelSelectorDropdown({
                   theme === "light" ? "text-gray-700" : "text-zinc-300"
                 }`}
               >
-                Devplex helps to select best and premium models
+                aavira helps to select best and premium models
               </div>
             ) : (
               <div className="max-h-[22vh] md:max-h-[280px] overflow-y-auto scrollbar-custom">

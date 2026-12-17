@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
 import Layout from "../layout/layout";
@@ -254,7 +254,7 @@ export default function ProfileForm() {
   return (
     <Layout>
       <Helmet>
-        <title>Join Us – Devplex</title>
+        <title>Join Us – aavira</title>
       </Helmet>
 
       <section className="relative pt-32 pb-16 lg:pt-48 lg:pb-24 overflow-hidden">
@@ -265,7 +265,7 @@ export default function ProfileForm() {
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-6">
-            Join <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Devplex</span>
+            Join <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">aavira</span>
           </h1>
           <p className="max-w-2xl mx-auto text-lg md:text-xl text-zinc-300">
             Help us build the AI-powered future of software creation.
@@ -278,7 +278,7 @@ export default function ProfileForm() {
               View Roles
             </button>
             <a
-              href="mailto:careers@devplex.ai"
+              href="mailto:careers@aavira.ai"
               className="px-6 py-3 rounded-full bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all hover:scale-105 flex items-center gap-2 backdrop-blur-sm"
             >
               <Mail size={18} /> Contact Hiring
@@ -548,7 +548,7 @@ export default function ProfileForm() {
                 Open Roles
               </button>
               <a
-                href="mailto:devplexai@yahoo.com"
+                href="mailto:support@aavira.ai"
                 className="px-5 py-3 rounded-full bg-transparent border border-indigo-300 dark:border-indigo-600 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 flex items-center gap-2"
               >
                 <Mail size={16} /> Contact Hiring

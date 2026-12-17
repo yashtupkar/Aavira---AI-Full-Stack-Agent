@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import {
   ChevronDown,
   Check,
@@ -180,7 +180,7 @@ export default function TemplateSelector({
                 theme === "light" ? "text-zinc-700" : "text-zinc-300"
               }`}
             >
-              Devplex helps to select best templates
+              aavira helps to select best templates
             </div>
           ) : (
             <div className="max-h-[22vh] md:max-h-[280px] overflow-y-auto scrollbar-custom space-y-0.5">

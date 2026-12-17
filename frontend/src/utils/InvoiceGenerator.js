@@ -1,4 +1,4 @@
-import jsPDF from "jspdf";
+﻿import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { plans } from "../components/globalComponents/Pricing";
 
@@ -105,7 +105,7 @@ export const generateInvoicePDF = async (order, user = null) => {
       user?.email || 
       "";
 
-    const planLabel = order.planName || "Devplex AI Subscription";
+    const planLabel = order.planName || "aavira Subscription";
     const planDurationLabel = order.planDuration?.label || "";
 
     let baseTotalPaise = Number(order.planPrice || 0);
@@ -177,7 +177,7 @@ export const generateInvoicePDF = async (order, user = null) => {
     let cy = 40;
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...dark);
-    doc.text("Devplex Technologies Pvt Ltd", 80, cy);
+    doc.text("aavira Technologies", 80, cy);
 
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...gray);
@@ -185,7 +185,7 @@ export const generateInvoicePDF = async (order, user = null) => {
     doc.text("Bengaluru Karnataka, India", 80, cy);
     cy += 5;
     doc.setTextColor(0, 0, 255);
-    doc.textWithLink("helpdesk@devplex.in", 80, cy, { url: "mailto:helpdesk@devplex.in" });
+    doc.textWithLink("support@aavira.ai", 80, cy, { url: "mailto:support@aavira.ai" });
     doc.setTextColor(...gray);
     // add more lines here if you have address / GSTIN
 
@@ -220,7 +220,7 @@ export const generateInvoicePDF = async (order, user = null) => {
     // Short description
     doc.setTextColor(...gray);
     doc.setFontSize(10);
-    doc.text(`Devplex AI Invoice for #${invoiceNumber}`, 20, bigY + 18);
+    doc.text(`aavira Invoice for #${invoiceNumber}`, 20, bigY + 18);
 
     // ---------- ITEMS TABLE ----------
     const matchingPlan = plans.find((p) => p.name === planLabel);
@@ -344,7 +344,7 @@ export const generateInvoicePDF = async (order, user = null) => {
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...gray);
     doc.text(
-      "Devplex Technologies Pvt Ltd  — This is a system generated invoice.",
+      "aavira Technologies  — This is a system generated invoice.",
       pageWidth / 2,
       footerY + 6,
       { align: "center" }

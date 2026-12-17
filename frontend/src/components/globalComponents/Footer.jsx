@@ -14,7 +14,7 @@ const Footer = () => {
             <div>
               <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2.5 mb-4 md:mb-5">
                 <Logo width={8} height={8} />
-                <span className="text-2xl font-semibold tracking-tight text-white">
+                <span className="text-2xl font-semibold tracking-tight text-white lowercase">
                   {BRAND.name}
                 </span>
               </div>

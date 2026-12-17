@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Rocket,
@@ -285,7 +285,7 @@ function AboutUs() {
     <div className={darkMode ? "dark" : ""}>
       <Layout>
         <Helmet>
-          <title>About - Devplex</title>
+          <title>About - aavira</title>
         </Helmet>
         <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300 relative">
        
@@ -310,7 +310,7 @@ function AboutUs() {
                   </h1>
                   
                   <p className="max-w-2xl mx-auto text-xl text-gray-600 dark:text-gray-300 mb-12">
-                    At Devplex, we combine human creativity with AI intelligence to create tools that empower developers to build faster, smarter, and better.
+                    At aavira, we combine human creativity with AI intelligence to create tools that empower developers to build faster, smarter, and better.
                   </p>
               </motion.div>
 
@@ -384,7 +384,7 @@ function AboutUs() {
                         <div>
                             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Our Mission</h3>
                             <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
-                                Our platform simplifies managing code. Building, testing, deploying, or tracking bugs is easy with our powerful tools. Join thousands who trust Devplex AI.
+                                Our platform simplifies managing code. Building, testing, deploying, or tracking bugs is easy with our powerful tools. Join thousands who trust aavira.
                             </p>
                         </div>
                     </div>
@@ -503,11 +503,11 @@ function AboutUs() {
                 </div>
                 
                 <h2 className="text-5xl md:text-7xl  text-gray-900 dark:text-white tracking-tight mb-8">
-                  Want to know more <br /> about <span className="text-indigo-600 dark:text-indigo-400">Devplex AI?</span>
+                  Want to know more <br /> about <span className="text-indigo-600 dark:text-indigo-400">aavira?</span>
                 </h2>
                 
                 <p className="text-xl text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
-                  Book a free demo and learn more about Devplex, its offerings and use-cases. We would love to help you with all your queries.
+                  Book a free demo and learn more about aavira, its offerings and use-cases. We would love to help you with all your queries.
                 </p>
                 
                 <div className="flex flex-col sm:flex-row justify-center gap-4">

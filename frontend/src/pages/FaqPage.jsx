@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
@@ -8,32 +8,32 @@ import LightPillar from "../ReactBits/LightPillar";
 
 const faqs = [
   {
-    question: "What is Devplex AI?",
+    question: "What is aavira?",
     answer:
-      "Devplex AI is an AI-powered SaaS factory that helps founders and developers build fully functional software products in hours, without needing a technical team.",
+      "aavira is an AI-powered SaaS factory that helps founders and developers build fully functional software products in hours, without needing a technical team.",
   },
   {
-    question: "How does Devplex AI work?",
+    question: "How does aavira work?",
     answer:
       "Users describe their idea in natural language, and our AI agents handle the coding, UI/UX design, debugging, API integrations, and deployment automatically.",
   },
   {
-    question: "Who can use Devplex AI?",
+    question: "Who can use aavira?",
     answer:
       "Non-technical founders who want to build products without hiring developers. Developers looking to speed up coding and automate repetitive tasks. Startups, indie hackers, and businesses that need rapid software development.",
   },
   {
-    question: "What kind of applications can I build with Devplex AI?",
+    question: "What kind of applications can I build with aavira?",
     answer:
       "You can build web apps, SaaS products, APIs, automation tools, dashboards, and more. The platform is optimized for startup-friendly, scalable applications.",
   },
   {
-    question: "Do I need coding knowledge to use Devplex AI?",
+    question: "Do I need coding knowledge to use aavira?",
     answer:
       "No! The platform is designed for both technical and non-technical users. Developers can refine the AI-generated code, while non-tech users can launch without writing a single line of code.",
   },
   {
-    question: "How much does Devplex AI cost?",
+    question: "How much does aavira cost?",
     answer:
       "We offer a tiered pricing model with Free, Starter, Business, and Enterprise plans. Each plan provides different levels of AI usage, automation, and support.",
   },
@@ -95,7 +95,7 @@ function FAQ() {
   return (
     <Layout>
       <Helmet>
-        <title>FAQ's - Devplex</title>
+        <title>FAQ's - aavira</title>
       </Helmet>
 
       <div className="min-h-screen relative overflow-hidden bg-black text-white">
@@ -137,7 +137,7 @@ function FAQ() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.6 }}
             >
-              Everything you need to know about Devplex AI and how it can help
+              Everything you need to know about aavira and how it can help
               you build better software.
             </motion.p>
           </motion.div>

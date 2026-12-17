@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
 import { Clock, Mail, MapPin, Send } from "lucide-react";
@@ -84,7 +84,7 @@ const ContactForm = () => {
   return (
     <Layout>
       <Helmet>
-        <title>Contact Us - Devplex</title>
+        <title>Contact Us - aavira</title>
       </Helmet>
       
       <div className="min-h-screen relative overflow-hidden bg-black text-white">
@@ -127,7 +127,7 @@ const ContactForm = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.6 }}
             >
-              Connect with the Devplex Team for support, inquiries, or just to say hello.
+              Connect with the aavira Team for support, inquiries, or just to say hello.
             </motion.p>
           </motion.div>
 
@@ -151,8 +151,8 @@ const ContactForm = () => {
                     </div>
                     <div className="ml-4">
                       <p className="text-indigo-400 text-sm font-medium mb-1">Email us</p>
-                      <a href="mailto:devplexai@yahoo.com" className="text-gray-200 text-lg hover:text-white transition-colors">
-                        devplexai@yahoo.com
+                      <a href="mailto:support@aavira.ai" className="text-gray-200 text-lg hover:text-white transition-colors">
+                        support@aavira.ai
                       </a>
                     </div>
                   </motion.div>

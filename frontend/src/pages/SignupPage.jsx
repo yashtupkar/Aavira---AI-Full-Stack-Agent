@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -176,7 +176,7 @@ const SignupPage = ({ onClose = () => {} }) => {
   return (
     <div className="relative flex min-h-screen overflow-hidden bg-black text-white items-center justify-center px-4 py-10">
       <Helmet>
-        <title>User Sign Up - Devplex</title>
+        <title>User Sign Up - aavira</title>
       </Helmet>
 
       {/* Subtle LetterGlitch Backdrop */}

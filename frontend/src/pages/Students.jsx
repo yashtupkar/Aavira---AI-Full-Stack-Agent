@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { Helmet } from "react-helmet";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "../layout/layout";
@@ -31,7 +31,7 @@ export default function Students() {
       icon: Sparkles,
       title: "AI Tools Access",
       description:
-        "Full access to Devplex AI builders, cloners, and assistants.",
+        "Full access to aavira builders, cloners, and assistants.",
       color: "text-purple-600 dark:text-purple-400",
     },
     {
@@ -53,7 +53,7 @@ export default function Students() {
     {
       icon: BookOpen,
       title: "University Program",
-      description: "Partner with us to provide campus-wide Devplex access.",
+      description: "Partner with us to provide campus-wide aavira access.",
       badge: "Institutions",
     },
     {
@@ -99,7 +99,7 @@ export default function Students() {
   return (
     <Layout>
       <Helmet>
-        <title>Students – Devplex</title>
+        <title>Students – aavira</title>
       </Helmet>
 
       <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
@@ -110,7 +110,7 @@ export default function Students() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl md:text-7xl text-white tracking-tight mb-8">
-            Devplex for Students
+            aavira for Students
           </h1>
           <p className="max-w-2xl mx-auto text-lg md:text-xl text-zinc-300 mb-10">
             Build portfolio-ready projects fast. Learn modern stacks. Launch
@@ -180,7 +180,7 @@ export default function Students() {
                   <p className="text-xs px-2 py-1 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-400">
                     {p.badge}
                   </p>
-                  <p className="text-gray-400 text-xs">Devplex</p>
+                  <p className="text-gray-400 text-xs">aavira</p>
                 </div>
                 <p className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                   {p.title}

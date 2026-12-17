@@ -127,8 +127,8 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
             >
               <Logo width={8} height={8}/>
               <div className="flex flex-col">
-                <span className="text-lg  text-gray-900 dark:text-white tracking-tight">
-                  Devplex
+                <span className="text-lg text-gray-900 dark:text-white tracking-tight lowercase">
+                  aavira
                 </span>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-300 dark:text-gray-300">
                   Admin Portal

@@ -699,6 +699,20 @@ const Hero = () => {
               rotationInterval={2500}
             />
           </motion.div> */}
+        {/* Brand Logo */}
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="mb-4 z-10 flex items-center justify-center"
+        >
+          <img
+            src={BRAND.logoPath}
+            alt={`${BRAND.name} Logo`}
+            className="w-11 h-9 object-contain"
+          />
+        </motion.div>
+
         {/* Title */}
         <motion.h1
           style={{ fontFamily: "'Syne', sans-serif" }}

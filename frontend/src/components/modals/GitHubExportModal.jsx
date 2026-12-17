@@ -1,4 +1,4 @@
-import axios from "axios";
+﻿import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Github, Loader2, CheckCircle, FolderGit2, Lock, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -123,7 +123,7 @@ const GitHubExportModal = ({ isOpen, onClose, sessionId }) => {
         repoDescription: repoFormData.repoDescription,
         isPrivate: repoFormData.isPrivate,
         existingRepo: repoFormData.useExisting ? repoFormData.existingRepo : undefined,
-        commitMessage: `Export ${projectData?.projectTitle || "project"} from Devplex`,
+        commitMessage: `Export ${projectData?.projectTitle || "project"} from aavira`,
       };
 
       const response = await axios.post(

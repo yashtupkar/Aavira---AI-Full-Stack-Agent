@@ -12,6 +12,7 @@ import HowItWorks from "../components/HomePageComponents/HowItWorks";
 import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
+import FAQSection from "../components/HomePageComponents/FAQSection";
 import BRAND from "../config/brand";
 const Home = () => {
   const [showChatModal, setShowChatModal] = useState(false);
@@ -31,6 +32,7 @@ const Home = () => {
         <Feature />
         
         <JoinWaitlist />
+        <FAQSection />
         <CTAButton />
         <Footer />
 

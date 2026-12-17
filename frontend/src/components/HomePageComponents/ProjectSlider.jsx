@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+﻿import React, { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   ChevronLeft,
@@ -148,7 +148,7 @@ const ProjectSlider = () => {
               transition={{ delay: 0.1 }}
               className="text-3xl md:text-5xl  text-white mb-4 leading-tight"
             >
-              Built with <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Devplex AI</span>
+              Built with <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">aavira</span>
             </motion.h2>
             
             <motion.p
