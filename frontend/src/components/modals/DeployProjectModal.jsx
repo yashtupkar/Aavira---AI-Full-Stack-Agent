@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 
-const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
+const DeployProjectModal = ({ isOpen, onClose, sessionId, onDeploySuccess }) => {
   const [projectData, setProjectData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -13,13 +13,16 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
   const [deployComplete, setDeployComplete] = useState(false);
   const [deploymentUrl, setDeploymentUrl] = useState("");
   const dropdownRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const apiURL = import.meta.env.VITE_BASE_URL;
 
-  // Close when clicking outside
+  // Close when clicking outside (ignore trigger button so toggle works cleanly)
   useEffect(() => {
     const handleClickOutside = (event) => {
+      if (event.target.closest?.('[data-modal-trigger="deploy"]')) return;
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        onClose();
+        onCloseRef.current?.();
       }
     };
 
@@ -29,7 +32,7 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const fetchProject = async () => {
     try {
@@ -37,9 +40,11 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
       const response = await axios.get(
         `${apiURL}/api/projectDetails/${sessionId}`
       );
-      setProjectData(response.data.project);
-      if (response.data.project?.publishedUrl) {
-        setDeploymentUrl(response.data.project.publishedUrl);
+      const proj = response.data.project;
+      setProjectData(proj);
+      const live = proj?.netlifyUrl || proj?.publishedUrl || "";
+      if (live) {
+        setDeploymentUrl(live);
       }
       setError(null);
     } catch (err) {
@@ -61,8 +66,10 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
         `${apiURL}/api/deploy/netlify/${sessionId}`
       );
 
-      setDeploymentUrl(response?.data?.siteUrl || "");
+      const siteUrl = response?.data?.siteUrl || "";
+      setDeploymentUrl(siteUrl);
       setDeployComplete(true);
+      onDeploySuccess?.(siteUrl);
       toast.success("Project built & deployed to Netlify");
     } catch (err) {
       console.error("Deployment failed:", err);
@@ -94,35 +101,43 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
       {isOpen && (
         <motion.div
           ref={dropdownRef}
-          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          onClick={(e) => e.stopPropagation()}
+          initial={{ opacity: 0, y: 8, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 10, scale: 0.95 }}
-          transition={{ duration: 0.2 }}
-          className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl z-50 overflow-hidden origin-top-right"
+          exit={{ opacity: 0, y: 8, scale: 0.96 }}
+          transition={{ duration: 0.18 }}
+          className="absolute top-full right-0 mt-2 w-80 sm:w-96 bg-[#1d1d1c]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden origin-top-right"
         >
-          <div className="p-3">
-            <div className="flex flex-col gap-0.5 mb-3">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Deploy to Netlify
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                {projectData?.projectTitle || "Untitled Project"}
-              </p>
+          <div className="p-4 sm:p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-white">
+                  Publish to Netlify
+                </h3>
+                <p className="text-xs text-zinc-400 truncate mt-0.5">
+                  {projectData?.projectTitle || "Untitled Project"}
+                </p>
+              </div>
+              {deploymentUrl && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-medium text-emerald-300 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  Live
+                </span>
+              )}
             </div>
 
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-teal-500 animate-spin mb-1" />
-                <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                  Loading details...
-                </p>
+              <div className="flex flex-col items-center justify-center py-6">
+                <Loader2 className="w-5 h-5 text-blue-400 animate-spin mb-2" />
+                <p className="text-xs text-zinc-400">Loading project details...</p>
               </div>
             ) : error ? (
-              <div className="text-center py-2">
-                <p className="text-red-500 text-xs mb-1">{error}</p>
+              <div className="text-center py-4 space-y-2">
+                <p className="text-red-400 text-xs">{error}</p>
                 <button
+                  type="button"
                   onClick={fetchProject}
-                  className="text-[10px] text-teal-500 hover:text-teal-600 font-medium"
+                  className="px-3 py-1 rounded-full bg-[#272726] border border-white/10 text-xs text-zinc-200 hover:text-white cursor-pointer"
                 >
                   Retry
                 </button>
@@ -130,47 +145,48 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
             ) : (
               <>
                 {!deployComplete ? (
-                  <>
-                    <div className="flex items-center gap-2 mb-3 p-2 bg-gray-50 dark:bg-zinc-800 rounded-md">
-                      <div className="p-1.5 bg-teal-100 dark:bg-teal-500/20 rounded-full">
-                        <Globe className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 p-3 bg-[#272726] border border-white/10 rounded-xl">
+                      <div className="p-2 bg-emerald-500/15 border border-emerald-500/25 rounded-full">
+                        <Globe className="w-4 h-4 text-emerald-400" />
                       </div>
-                      <div>
-                        <p className="text-xs font-medium text-gray-900 dark:text-white">
-                          Netlify
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-white">
+                          Netlify Hosting
                         </p>
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                          Static Site Hosting
+                        <p className="text-[11px] text-zinc-400">
+                          Instant production build &amp; global CDN
                         </p>
                       </div>
                     </div>
 
                     {deploymentUrl && (
-                      <div className="mb-3 p-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 flex items-center justify-between gap-2">
+                      <div className="p-2.5 rounded-xl border border-white/10 bg-[#141413] flex items-center justify-between gap-2">
                         <a
                           href={deploymentUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[11px] text-zinc-700 dark:text-zinc-300 hover:underline truncate flex items-center gap-1"
+                          className="text-xs text-zinc-200 hover:text-white hover:underline truncate flex items-center gap-1.5"
                         >
-                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                           <span className="truncate">{deploymentUrl}</span>
                         </a>
                         <button
                           onClick={copyUrl}
                           type="button"
                           title="Copy URL"
-                          className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500"
+                          className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer shrink-0"
                         >
-                          <Copy className="w-3 h-3" />
+                          <Copy className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     )}
 
                     <button
+                      type="button"
                       onClick={deployToNetlify}
                       disabled={isDeploying}
-                      className="w-full py-1.5 px-3 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed text-xs"
+                      className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-xs cursor-pointer"
                     >
                       {isDeploying ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -185,32 +201,37 @@ const DeployProjectModal = ({ isOpen, onClose, sessionId }) => {
                           : "Deploy to Netlify"}
                       </span>
                     </button>
-                  </>
+                  </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-3 text-center">
-                    <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center mb-2">
-                      <Check className="w-4 h-4 text-emerald-500" />
+                  <div className="flex flex-col items-center justify-center py-3 text-center space-y-3">
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                      <Check className="w-5 h-5 text-emerald-400" />
                     </div>
-                    <p className="text-zinc-900 dark:text-zinc-100 font-medium text-xs mb-2">
-                      Live on Netlify
-                    </p>
+                    <div>
+                      <p className="text-white font-medium text-sm">
+                        Live on Netlify
+                      </p>
+                      <p className="text-xs text-zinc-400 mt-0.5">
+                        Your site is published and ready to share
+                      </p>
+                    </div>
                     {deploymentUrl && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 w-full justify-center pt-1">
                         <a
                           href={deploymentUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium hover:opacity-90"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-zinc-950 text-xs font-medium hover:bg-zinc-200 transition-colors"
                         >
                           <span>Open Site</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                         <button
                           onClick={copyUrl}
                           type="button"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#272726] border border-white/10 text-xs text-zinc-200 hover:bg-[#30302f] cursor-pointer transition-colors"
                         >
-                          <Copy className="w-3 h-3" />
+                          <Copy className="w-3.5 h-3.5" />
                           <span>Copy</span>
                         </button>
                       </div>

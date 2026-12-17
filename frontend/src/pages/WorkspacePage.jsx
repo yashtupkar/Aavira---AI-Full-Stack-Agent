@@ -185,6 +185,7 @@ const WorkspacePageContent = () => {
     }
   };
   const [isCodeEditorOpen, setIsCodeEditorOpen] = useState(false);
+  const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
   const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
   const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
   const [isGitHubExportPopupOpen, setIsGitHubExportPopupOpen] = useState(false);
@@ -323,7 +324,7 @@ const WorkspacePageContent = () => {
     }
     return (
       <CodeEditor
-        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        key={keyPrefix}
         sessionId={sessionId}
         refetch={refetch}
         onError={handleCodeEditorError}
@@ -331,6 +332,8 @@ const WorkspacePageContent = () => {
         isStreaming={isStreaming}
         activeTab={workspaceNav?.activeTab}
         onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
         onRefresh={() => {
           setRefetch((prev) => !prev);
         }}
@@ -528,7 +531,7 @@ const WorkspacePageContent = () => {
     }
     return (
       <CodeEditor
-        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        key={keyPrefix}
         sessionId={sessionId}
         refetch={refetch}
         onError={handleCodeEditorError}
@@ -536,6 +539,8 @@ const WorkspacePageContent = () => {
         isStreaming={isStreaming}
         activeTab={workspaceNav?.activeTab}
         onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
         onRefresh={() => {
           setRefetch((prev) => !prev);
         }}
@@ -621,7 +626,7 @@ const WorkspacePageContent = () => {
     }
     return (
       <CodeEditor
-        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        key={keyPrefix}
         sessionId={sessionId}
         refetch={refetch}
         onError={handleCodeEditorError}
@@ -629,6 +634,8 @@ const WorkspacePageContent = () => {
         isStreaming={isStreaming}
         activeTab={workspaceNav?.activeTab}
         onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
         onRefresh={() => {
           setRefetch((prev) => !prev);
         }}
@@ -2044,7 +2051,7 @@ const WorkspacePageContent = () => {
     }
     return (
       <CodeEditor
-        key={`${keyPrefix}-${workspaceNav?.activeTab || "code"}`}
+        key={keyPrefix}
         sessionId={sessionId}
         refetch={refetch}
         onError={handleCodeEditorError}
@@ -2052,6 +2059,8 @@ const WorkspacePageContent = () => {
         isStreaming={isStreaming}
         activeTab={workspaceNav?.activeTab}
         onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
         onRefresh={() => {
           setRefetch((prev) => !prev);
         }}
@@ -2274,7 +2283,7 @@ const WorkspacePageContent = () => {
               )}
 
               {/* Right Panel - Rounded Workspace Card with Integrated Header */}
-              <div className="w-full h-full min-h-0 flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800/90 overflow-hidden bg-white dark:bg-[#1d1d1c] shadow-sm">
+              <div className="w-full h-full min-h-0 flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#1d1d1c] shadow-sm">
                 <RightPanelHeader
                   navigate={navigate}
                   isChatSectionHide={isChatSectionHide}
@@ -2322,8 +2331,17 @@ const WorkspacePageContent = () => {
                     setIsDeployPopupOpen((prev) => !prev)
                   }
                   onCloseDeployPopup={() => setIsDeployPopupOpen(false)}
+                  onDeploySuccess={(url) =>
+                    setProjectData((prev) =>
+                      prev ? { ...prev, netlifyUrl: url, publishedUrl: url } : prev
+                    )
+                  }
+                  isPreviewMaximized={isPreviewMaximized}
+                  onTogglePreviewMaximize={() =>
+                    setIsPreviewMaximized((prev) => !prev)
+                  }
                 />
-                <div className="relative flex-1 min-h-0 flex flex-col">
+                <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden rounded-b-xl">
                   {renderWorkspaceOverlay()}
                   {renderWorkspacePanel("code-editor")}
                 </div>

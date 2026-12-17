@@ -6,14 +6,16 @@ import {
   Code2,
   CreditCard,
   Database,
-  Download,
+  ExternalLink,
   Globe,
+  Maximize2,
+  Minimize2,
   PanelLeft,
   PanelLeftClose,
   RefreshCw,
-  Users,
-  Github,
 } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
+import { HiUsers, HiCloudArrowDown } from "react-icons/hi2";
 import CollaboratorPopup from "./CollaboratorPopup";
 import ExportProjectModal from "../modals/ExportProjectModal";
 import DeployProjectModal from "../modals/DeployProjectModal";
@@ -114,13 +116,16 @@ export const RightPanelHeader = ({
   isDeployPopupOpen,
   onToggleDeployPopup,
   onCloseDeployPopup,
+  onDeploySuccess,
+  isPreviewMaximized,
+  onTogglePreviewMaximize,
 }) => {
-  const activeTabObj =
-    WORKSPACE_TABS.find((t) => t.id === workspaceNav?.activeTab) ||
-    WORKSPACE_TABS[0];
+  const deployedUrl =
+    projectData?.netlifyUrl || projectData?.publishedUrl || "";
+  const isPublished = Boolean(deployedUrl);
 
   return (
-    <header className="h-12 shrink-0 px-3 border-b border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 flex items-center justify-between gap-2">
+    <header className="h-12 shrink-0 px-3 rounded-t-xl border-b border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 flex items-center justify-between gap-2 relative z-30">
       {/* Left: Collapsed-chat restore controls + Rounded Pill Tab Switcher */}
       <div className="flex items-center gap-2 min-w-0">
         {isChatSectionHide && (
@@ -224,33 +229,55 @@ export const RightPanelHeader = ({
         </nav>
       </div>
 
-      {/* Center: Rounded Refresh / View Status Pill (Desktop) */}
-      <div className="hidden lg:flex items-center gap-2 h-8 px-3 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 min-w-[160px] max-w-[260px]">
-        <button
-          type="button"
-          onClick={onRefresh}
-          title="Refresh workspace"
-          aria-label="Refresh workspace"
-          className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer shrink-0"
+      {/* Center: Live Deployed URL Pill (only when deployed) */}
+      {deployedUrl && (
+        <a
+          href={deployedUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={deployedUrl}
+          className="hidden lg:flex items-center gap-2 h-8 px-3 rounded-full bg-zinc-100 dark:bg-[#272726] border border-zinc-200 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/20 text-xs text-zinc-700 dark:text-zinc-200 max-w-[240px] xl:max-w-[320px] transition-colors"
         >
-          <RefreshCw size={12} />
-        </button>
-        <span className="truncate flex-1 text-center font-medium text-zinc-700 dark:text-zinc-300">
-          {activeTabObj.label}
-        </span>
-      </div>
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+          <span className="truncate font-mono text-[11px]">
+            {deployedUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+          </span>
+          <ExternalLink size={11} className="text-zinc-400 shrink-0" />
+        </a>
+      )}
 
       {/* Right: Actions & Publish Pill */}
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onRefresh}
           title="Refresh workspace"
           aria-label="Refresh workspace"
-          className={`${iconBtnClass} lg:hidden`}
+          className={iconBtnClass}
         >
-          <RefreshCw size={14} />
+          <RefreshCw size={15} />
         </button>
+
+        {onTogglePreviewMaximize && (
+          <button
+            type="button"
+            onClick={() => {
+              if (workspaceNav?.activeTab !== "preview") {
+                workspaceNav?.setActiveTab("preview");
+              }
+              onTogglePreviewMaximize();
+            }}
+            title={isPreviewMaximized ? "Exit fullscreen" : "Expand preview"}
+            aria-label={isPreviewMaximized ? "Exit fullscreen" : "Expand preview"}
+            className={iconBtnClass}
+          >
+            {isPreviewMaximized ? (
+              <Minimize2 size={14} />
+            ) : (
+              <Maximize2 size={14} />
+            )}
+          </button>
+        )}
 
         {/* GitHub */}
         <div className="relative" ref={githubPromptRef}>
@@ -261,25 +288,25 @@ export const RightPanelHeader = ({
             aria-label="Sync with GitHub"
             className={iconBtnClass}
           >
-            <Github size={15} />
+            <FaGithub size={16} />
           </button>
 
           {isGithubConnectPromptOpen && !isGithubConnected && (
-            <div className="absolute right-0 mt-2 w-72 z-40 rounded-xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xl border border-zinc-200 dark:border-zinc-800 p-4">
+            <div className="absolute right-0 mt-2 w-72 z-40 rounded-2xl bg-[#1d1d1c] text-zinc-100 shadow-2xl border border-white/10 p-4">
               <h3 className="text-sm font-semibold mb-1">Connect GitHub</h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-3">
+              <p className="text-xs text-zinc-400 mb-3">
                 Sync your project with GitHub to collaborate at source.
               </p>
-              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3 flex justify-end">
+              <div className="border-t border-white/10 pt-3 flex justify-end">
                 <button
                   type="button"
                   onClick={() => {
                     onCloseGithubPrompt();
                     onOpenGithubExport();
                   }}
-                  className="px-3 py-1.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 rounded-full text-xs font-medium hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-zinc-950 rounded-full text-xs font-medium hover:bg-zinc-200 flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Github size={14} />
+                  <FaGithub size={14} />
                   Connect GitHub
                 </button>
               </div>
@@ -296,7 +323,7 @@ export const RightPanelHeader = ({
             aria-label="Share & Collaborators"
             className={iconBtnClass}
           >
-            <Users size={15} />
+            <HiUsers size={16} />
           </button>
           <CollaboratorPopup
             isOpen={isCollaboratorPopupOpen}
@@ -315,12 +342,16 @@ export const RightPanelHeader = ({
         <div className="relative">
           <button
             type="button"
-            onClick={onToggleExportPopup}
-            title="Export project"
-            aria-label="Export project"
+            data-modal-trigger="export"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleExportPopup();
+            }}
+            title="Export project ZIP"
+            aria-label="Export project ZIP"
             className={iconBtnClass}
           >
-            <Download size={15} />
+            <HiCloudArrowDown size={17} />
           </button>
           <ExportProjectModal
             isOpen={isExportPopupOpen}
@@ -329,26 +360,41 @@ export const RightPanelHeader = ({
           />
         </div>
 
-        {/* Publish Primary Pill CTA */}
+        {/* Publish / Published Primary Pill CTA */}
         <div className="relative ml-0.5">
           <button
             type="button"
-            onClick={onToggleDeployPopup}
-            className="h-8 px-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition-colors text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-sm"
+            data-modal-trigger="deploy"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleDeployPopup();
+            }}
+            className={`h-8 px-3.5 rounded-full transition-colors text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-sm ${
+              isPublished
+                ? "bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300"
+                : "bg-blue-600 hover:bg-blue-500 text-white"
+            }`}
           >
-            <Globe size={13} />
-            <span className="hidden sm:inline">Publish</span>
+            {isPublished ? (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            ) : (
+              <Globe size={13} />
+            )}
+            <span className="hidden sm:inline">
+              {isPublished ? "Published" : "Publish"}
+            </span>
           </button>
           <DeployProjectModal
             isOpen={isDeployPopupOpen}
             onClose={onCloseDeployPopup}
             sessionId={sessionId}
+            onDeploySuccess={onDeploySuccess}
           />
         </div>
 
         {/* User Avatar */}
         <div className="ml-1 flex items-center justify-center">
-          <DropdownMenu user={user} size="xxs" />
+          <DropdownMenu user={user} size="xs" />
         </div>
       </div>
     </header>

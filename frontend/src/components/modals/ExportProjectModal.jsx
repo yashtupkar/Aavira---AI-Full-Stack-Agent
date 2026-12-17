@@ -11,13 +11,16 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadComplete, setDownloadComplete] = useState(false);
   const dropdownRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const apiURL = import.meta.env.VITE_BASE_URL;
 
   // Close when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
+      if (event.target.closest?.('[data-modal-trigger="export"]')) return;
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        onClose();
+        onCloseRef.current?.();
       }
     };
 
@@ -27,7 +30,7 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const fetchProject = async () => {
     try {
@@ -103,35 +106,37 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
       {isOpen && (
         <motion.div
           ref={dropdownRef}
-          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          onClick={(e) => e.stopPropagation()}
+          initial={{ opacity: 0, y: 8, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 10, scale: 0.95 }}
-          transition={{ duration: 0.2 }}
-          className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-xl z-50 overflow-hidden origin-top-right"
+          exit={{ opacity: 0, y: 8, scale: 0.96 }}
+          transition={{ duration: 0.18 }}
+          className="absolute top-full right-0 mt-2 w-80 sm:w-96 bg-[#1d1d1c]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden origin-top-right"
         >
-          <div className="p-3">
-            <div className="flex flex-col gap-0.5 mb-3">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+          <div className="p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-white">
                 Export Project
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+              <p className="text-xs text-zinc-400 truncate mt-0.5">
                 {projectData?.projectTitle || "Untitled Project"}
               </p>
             </div>
 
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-emerald-500 animate-spin mb-1" />
-                <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                  Loading details...
+              <div className="flex flex-col items-center justify-center py-6">
+                <Loader2 className="w-5 h-5 text-emerald-400 animate-spin mb-2" />
+                <p className="text-xs text-zinc-400">
+                  Loading project details...
                 </p>
               </div>
             ) : error ? (
-              <div className="text-center py-2">
-                <p className="text-red-500 text-xs mb-1">{error}</p>
+              <div className="text-center py-4 space-y-2">
+                <p className="text-red-400 text-xs">{error}</p>
                 <button
+                  type="button"
                   onClick={fetchProject}
-                  className="text-[10px] text-emerald-500 hover:text-emerald-600 font-medium"
+                  className="px-3 py-1 rounded-full bg-[#272726] border border-white/10 text-xs text-zinc-200 hover:text-white cursor-pointer"
                 >
                   Retry
                 </button>
@@ -139,21 +144,21 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
             ) : (
               <>
                 {!downloadComplete ? (
-                  <>
-                    <div className="grid grid-cols-2 gap-2 mb-3">
-                      <div className="p-1.5 bg-gray-50 dark:bg-zinc-800 rounded-md text-center">
-                        <p className="text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold">
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="p-2.5 bg-[#272726] border border-white/10 rounded-xl text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-medium">
                           Format
                         </p>
-                        <p className="text-xs font-medium text-gray-900 dark:text-white">
-                          ZIP
+                        <p className="text-xs font-semibold text-white mt-0.5">
+                          ZIP Archive
                         </p>
                       </div>
-                      <div className="p-1.5 bg-gray-50 dark:bg-zinc-800 rounded-md text-center">
-                        <p className="text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold">
+                      <div className="p-2.5 bg-[#272726] border border-white/10 rounded-xl text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-medium">
                           Created
                         </p>
-                        <p className="text-xs font-medium text-gray-900 dark:text-white">
+                        <p className="text-xs font-semibold text-white mt-0.5">
                           {new Date(
                             projectData?.createdAt || Date.now()
                           ).toLocaleDateString()}
@@ -162,9 +167,10 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => exportProject(sessionId)}
                       disabled={isDownloading}
-                      className="w-full py-1.5 px-3 rounded-md bg-emerald-500 hover:bg-emerald-600 text-white font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed text-xs"
+                      className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-xs cursor-pointer"
                     >
                       {isDownloading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -172,14 +178,18 @@ const ExportProjectModal = ({ isOpen, onClose, sessionId }) => {
                         <Download className="w-3.5 h-3.5" />
                       )}
                       <span>
-                        {isDownloading ? "Exporting..." : "Download ZIP"}
+                        {isDownloading ? "Preparing ZIP..." : "Download ZIP"}
                       </span>
                     </button>
-                  </>
+                  </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-3 text-emerald-500">
-                    <Check className="w-8 h-8 mb-1" />
-                    <p className="font-medium text-sm">Download Started!</p>
+                  <div className="flex flex-col items-center justify-center py-4 text-center space-y-2">
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                      <Check className="w-5 h-5 text-emerald-400" />
+                    </div>
+                    <p className="text-white font-medium text-sm">
+                      Download Started!
+                    </p>
                   </div>
                 )}
               </>

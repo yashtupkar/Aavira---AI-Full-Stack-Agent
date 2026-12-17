@@ -35,6 +35,8 @@ const CodeEditor = ({
   onActiveTabChange,
   onRefresh,
   readOnly = false,
+  isMaximized: externalIsMaximized,
+  onToggleMaximize,
 }) => {
   const [internalActiveTab, setInternalActiveTab] = useState("code");
   // ... (keeping existing code) ...
@@ -46,7 +48,18 @@ const CodeEditor = ({
     externalActiveTab !== undefined ? externalActiveTab : internalActiveTab;
   const setActiveTab = onActiveTabChange || setInternalActiveTab;
   const [files, setFiles] = useState(Lookup?.DEFAULT_FILE);
-  const [isMaximized, setIsMaximized] = useState(false);
+  const [internalIsMaximized, setInternalIsMaximized] = useState(false);
+  const isMaximized =
+    externalIsMaximized !== undefined
+      ? externalIsMaximized
+      : internalIsMaximized;
+  const handleToggleMaximize = () => {
+    if (onToggleMaximize) {
+      onToggleMaximize();
+    } else {
+      setInternalIsMaximized((prev) => !prev);
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { isDarkTheme } = useAppTheme();
@@ -697,28 +710,40 @@ const CodeEditor = ({
                 </>
               )}
             </>
-          ) : (
-            <div
-              ref={previewContainerRef}
-              className={`transition-all duration-300 bg-white dark:bg-gray-900 ${
-                isMaximized
-                  ? "fixed top-0 left-0 w-full h-screen z-9999"
-                  : "relative w-full h-[92vh] "
-              }`}
-            >
-              <button
-                onClick={togglePreviewFullscreen}
-                className="absolute top-0 right-0 z-40 px-4 py-2 bg-white dark:bg-zinc-900 text-gray-600 dark:text-white rounded-md cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-800 transition"
-              >
-                {isMaximized ? <Minimize size={20} /> : <Maximize size={20} />}
-              </button>
+          ) : null}
+
+          {/* Always-mounted SandpackPreview so dependencies install in background and switching to Preview is instant */}
+          <div
+            ref={previewContainerRef}
+            className={`transition-all duration-200 bg-white dark:bg-gray-900 flex flex-col ${
+              activeTab !== "preview" && activeTab !== "code"
+                ? "absolute inset-0 w-full h-[92vh] opacity-0 pointer-events-none -z-10"
+                : activeTab === "code"
+                ? "absolute inset-0 w-full h-[92vh] opacity-0 pointer-events-none -z-10"
+                : isMaximized
+                ? "fixed top-0 left-0 w-full h-screen z-9999"
+                : "relative w-full h-[92vh]"
+            }`}
+          >
+            <div className="relative flex-1 min-h-0">
+              {isMaximized && (
+                <button
+                  type="button"
+                  onClick={handleToggleMaximize}
+                  title="Exit fullscreen"
+                  aria-label="Exit fullscreen"
+                  className="absolute top-3 right-3 z-40 h-8 w-8 rounded-full bg-[#1d1d1c]/85 hover:bg-[#272726] backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white shadow-lg flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <Minimize size={14} />
+                </button>
+              )}
               <SandpackPreview
-                showNavigator
+                showNavigator={false}
                 className="w-full h-full"
                 style={{ background: isDarkMode ? "#1E1E1E" : "#FFFFFF" }}
               />
             </div>
-          )}
+          </div>
         </SandpackLayout>
       </SandpackProvider>
     </div>
