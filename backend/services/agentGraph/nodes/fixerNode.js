@@ -5,13 +5,14 @@ const {
 } = require("../llmClient");
 const { createStreamParser } = require("../streamParser");
 const {
+  BUILDER_SYSTEM_PROMPT,
   PATCH_SYSTEM_PROMPT,
   buildErrorFixUserPrompt,
 } = require("../compactPrompts");
 
 async function fixerNode(state, config) {
   const onStream = config?.configurable?.onStream;
-  const { existingFiles, modifiedFiles, buildErrors, retryCount } = state;
+  const { existingFiles, modifiedFiles, buildErrors, retryCount, userPrompt, model } = state;
 
   if (onStream) {
     onStream({
@@ -33,29 +34,60 @@ async function fixerNode(state, config) {
   }
 
   const errorText = buildErrors.join("\n");
-  const prompt = buildErrorFixUserPrompt({
+  const hasPatchError =
+    /Could not find matching code block|No valid .* blocks|Cannot apply PATCH_START/i.test(
+      errorText
+    );
+
+  const basePrompt = buildErrorFixUserPrompt({
     errorText,
     existingFiles: mergedFiles,
     failingFiles,
   });
 
-  const llm = createOpenRouterLLM({
-    model: FAST_TIER_MODEL,
-    temperature: 0.1,
-    streaming: true,
-  });
+  const prompt = hasPatchError
+    ? `ORIGINAL USER REQUEST:\n${userPrompt || "Apply the requested edits."}\n\n${basePrompt}\n\nIMPORTANT: A previous SEARCH/REPLACE patch failed to match. Do NOT use PATCH_START for the failing file(s). Instead, output the complete updated file(s) with the user's requested changes applied using FILE_START: <filename> and FILE_END: <filename>.`
+    : basePrompt;
 
+  const primaryModel = model || FAST_TIER_MODEL;
   const parser = createStreamParser(onStream, "error_fix", mergedFiles);
-  const stream = await llm.stream([
-    { role: "system", content: PATCH_SYSTEM_PROMPT },
+  const messages = [
+    {
+      role: "system",
+      content: hasPatchError ? BUILDER_SYSTEM_PROMPT : PATCH_SYSTEM_PROMPT,
+    },
     { role: "user", content: prompt },
-  ]);
+  ];
 
   let lastChunk = null;
-  for await (const chunk of stream) {
-    lastChunk = chunk;
-    const text = typeof chunk.content === "string" ? chunk.content : "";
-    if (text) parser.push(text);
+  try {
+    const llm = createOpenRouterLLM({
+      model: primaryModel,
+      temperature: 0.1,
+      streaming: true,
+    });
+    const stream = await llm.stream(messages);
+    for await (const chunk of stream) {
+      lastChunk = chunk;
+      const text = typeof chunk.content === "string" ? chunk.content : "";
+      if (text) parser.push(text);
+    }
+  } catch (err) {
+    if (primaryModel !== FAST_TIER_MODEL) {
+      const fallbackLlm = createOpenRouterLLM({
+        model: FAST_TIER_MODEL,
+        temperature: 0.1,
+        streaming: true,
+      });
+      const fallbackStream = await fallbackLlm.stream(messages);
+      for await (const chunk of fallbackStream) {
+        lastChunk = chunk;
+        const text = typeof chunk.content === "string" ? chunk.content : "";
+        if (text) parser.push(text);
+      }
+    } else {
+      throw err;
+    }
   }
 
   const parsedData = parser.finalize();

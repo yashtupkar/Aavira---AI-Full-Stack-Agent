@@ -48,6 +48,7 @@ const chatSchema = new mongoose.Schema({
       ],
       title: { type: String },
       explanation: { type: String },
+      versionNumber: { type: Number },
       model: { type: String },
       usage: {
         prompt_tokens: { type: Number },

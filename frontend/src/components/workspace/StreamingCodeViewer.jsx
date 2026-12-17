@@ -4,6 +4,10 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { getLanguageFromFilename } from "../../utils/fileUtils";
 
+const SEARCH_MARKER_RE = /^[<>]{5,10}\s*SEARCH\b/i;
+const DIVIDER_MARKER_RE = /^={5,10}$/;
+const REPLACE_MARKER_RE = /^[<>]{5,10}\s*REPLACE\b/i;
+
 // Render live SEARCH/REPLACE patch hunks with VS Code-style diff highlighting
 function PatchDiffPreview({ diffText }) {
   const lines = (diffText || "").split("\n");
@@ -13,7 +17,7 @@ function PatchDiffPreview({ diffText }) {
     <pre className="m-0 p-3.5 font-mono text-[12.5px] leading-[1.55] overflow-x-auto bg-[#141413]">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
-        if (trimmed === "<<<<<<< SEARCH") {
+        if (SEARCH_MARKER_RE.test(trimmed)) {
           section = "search";
           return (
             <div key={idx} className="text-zinc-500 text-[11px] select-none py-0.5">
@@ -21,7 +25,7 @@ function PatchDiffPreview({ diffText }) {
             </div>
           );
         }
-        if (trimmed === "=======") {
+        if (DIVIDER_MARKER_RE.test(trimmed)) {
           section = "replace";
           return (
             <div key={idx} className="text-zinc-500 text-[11px] select-none py-0.5">
@@ -29,7 +33,7 @@ function PatchDiffPreview({ diffText }) {
             </div>
           );
         }
-        if (trimmed === ">>>>>>> REPLACE") {
+        if (REPLACE_MARKER_RE.test(trimmed)) {
           section = "neutral";
           return (
             <div key={idx} className="text-zinc-500 text-[11px] select-none py-0.5 mb-2">
@@ -59,7 +63,12 @@ function PatchDiffPreview({ diffText }) {
 
 // Optimized Streaming Code Viewer Component with React.memo
 const StreamingCodeViewer = React.memo(
-  ({ streamingFiles, currentGeneratingFile, streamingPatches = {} }) => {
+  ({
+    streamingFiles,
+    currentGeneratingFile,
+    streamingPatches = {},
+    onRetryPatch,
+  }) => {
     const codeEndRef = useRef(null);
     const containerRefs = useRef({});
     const scrollTimeoutRef = useRef(null);
@@ -186,9 +195,17 @@ const StreamingCodeViewer = React.memo(
           streamingPatches[normalizedKey] ||
           streamingPatches[filename.replace(/^\//, "")];
         const isPatchStreaming = Boolean(
-          patchInfo?.isPatch && !patchInfo?.applied && isCurrentlyGenerating
+          patchInfo?.isPatch &&
+            !patchInfo?.applied &&
+            !patchInfo?.failed &&
+            isCurrentlyGenerating
         );
-        const isPatchedDone = Boolean(patchInfo?.applied && !isCurrentlyGenerating);
+        const isPatchFailed = Boolean(
+          patchInfo?.isPatch && patchInfo?.failed && !isCurrentlyGenerating
+        );
+        const isPatchedDone = Boolean(
+          patchInfo?.applied && !patchInfo?.failed && !isCurrentlyGenerating
+        );
         const lineCount = code.split("\n").length;
 
         return (
@@ -224,6 +241,21 @@ const StreamingCodeViewer = React.memo(
                 >
                   {isPatchStreaming ? "Patching" : "Streaming"}
                 </span>
+              ) : isPatchFailed ? (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10px] text-amber-300 font-medium px-2 py-0.5 bg-amber-500/15 rounded-full border border-amber-500/25">
+                    Patch Failed
+                  </span>
+                  {onRetryPatch && (
+                    <button
+                      type="button"
+                      onClick={() => onRetryPatch(filename)}
+                      className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
               ) : (
                 <span className="text-[10px] text-emerald-300 font-medium px-2 py-0.5 bg-emerald-500/15 rounded-full border border-emerald-500/25">
                   {isPatchedDone ? "Patched" : "Done"}
@@ -241,7 +273,7 @@ const StreamingCodeViewer = React.memo(
                 willChange: isCurrentlyGenerating ? "scroll-position" : "auto",
               }}
             >
-              {isPatchStreaming ? (
+              {isPatchStreaming || (isPatchFailed && patchInfo?.diffText) ? (
                 <PatchDiffPreview diffText={patchInfo?.diffText || ""} />
               ) : (
                 <SyntaxHighlighter

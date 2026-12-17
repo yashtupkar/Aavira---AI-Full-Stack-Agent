@@ -8,8 +8,34 @@ function normalizeNewlines(str) {
   return (str || "").replace(/\r\n/g, "\n");
 }
 
+const SEARCH_MARKER_RE = /^[<>]{5,10}\s*SEARCH\b.*$/i;
+const DIVIDER_MARKER_RE = /^={5,10}$/;
+const REPLACE_MARKER_RE = /^[<>]{5,10}\s*REPLACE\b.*$/i;
+const LINE_NUM_PREFIX_RE = /^\s*\d+\s*\|\s?/;
+
+/**
+ * Strip accidental prompt line-number prefixes (e.g. "12 | code") if present
+ * on non-empty SEARCH lines and not literally present in the original code.
+ */
+function stripAccidentalLineNumbers(searchLines, originalCode) {
+  const nonEmpty = searchLines.filter((l) => l.trim() !== "");
+  if (nonEmpty.length === 0) return searchLines;
+
+  const allPrefixed = nonEmpty.every((l) => LINE_NUM_PREFIX_RE.test(l));
+  if (!allPrefixed) return searchLines;
+
+  // Avoid stripping if originalCode itself literally uses "N | " prefixes
+  const normOrig = normalizeNewlines(originalCode || "");
+  if (normOrig.split("\n").some((l) => LINE_NUM_PREFIX_RE.test(l))) {
+    return searchLines;
+  }
+
+  return searchLines.map((l) => l.replace(LINE_NUM_PREFIX_RE, ""));
+}
+
 /**
  * Parse SEARCH/REPLACE blocks from raw patch text using a line state machine.
+ * Tolerant of minor marker variations (e.g. >>>>>>> SEARCH or <<<<<< SEARCH).
  * @param {string} rawPatch
  * @returns {Array<{ search: string, replace: string }>}
  */
@@ -22,17 +48,17 @@ function parseSearchReplaceBlocks(rawPatch) {
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed === "<<<<<<< SEARCH") {
+    if (SEARCH_MARKER_RE.test(trimmed)) {
       mode = "SEARCH";
       searchLines = [];
       replaceLines = [];
       continue;
     }
-    if (mode === "SEARCH" && trimmed === "=======") {
+    if (mode === "SEARCH" && DIVIDER_MARKER_RE.test(trimmed)) {
       mode = "REPLACE";
       continue;
     }
-    if (mode === "REPLACE" && trimmed === ">>>>>>> REPLACE") {
+    if (mode === "REPLACE" && REPLACE_MARKER_RE.test(trimmed)) {
       blocks.push({
         search: searchLines.join("\n"),
         replace: replaceLines.join("\n"),
@@ -85,7 +111,8 @@ function applyHunk(code, search, replace) {
 
   // Tier 2: Line-trimmed match
   const codeLines = normCode.split("\n");
-  const searchLines = normSearch.split("\n");
+  const rawSearchLines = normSearch.split("\n");
+  const searchLines = stripAccidentalLineNumbers(rawSearchLines, normCode);
   const trimmedSearch = searchLines.map((l) => l.trim());
 
   if (searchLines.length > 0 && searchLines.length <= codeLines.length) {
@@ -105,6 +132,39 @@ function applyHunk(code, search, replace) {
           ...codeLines.slice(i + searchLines.length),
         ];
         return { ok: true, code: updatedLines.join("\n") };
+      }
+    }
+  }
+
+  // Tier 3: Whitespace-collapsed & blank-line-tolerant match
+  const collapseWs = (s) => s.trim().replace(/\s+/g, " ");
+  const nonEmptySearch = trimmedSearch.map(collapseWs).filter(Boolean);
+  if (nonEmptySearch.length > 0) {
+    const codeNonEmpty = [];
+    for (let idx = 0; idx < codeLines.length; idx++) {
+      const c = collapseWs(codeLines[idx]);
+      if (c) codeNonEmpty.push({ idx, text: c });
+    }
+    if (nonEmptySearch.length <= codeNonEmpty.length) {
+      for (let i = 0; i <= codeNonEmpty.length - nonEmptySearch.length; i++) {
+        let matched = true;
+        for (let j = 0; j < nonEmptySearch.length; j++) {
+          if (codeNonEmpty[i + j].text !== nonEmptySearch[j]) {
+            matched = false;
+            break;
+          }
+        }
+        if (matched) {
+          const startLine = codeNonEmpty[i].idx;
+          const endLine = codeNonEmpty[i + nonEmptySearch.length - 1].idx;
+          const replaceLines = normReplace === "" ? [] : normReplace.split("\n");
+          const updatedLines = [
+            ...codeLines.slice(0, startLine),
+            ...replaceLines,
+            ...codeLines.slice(endLine + 1),
+          ];
+          return { ok: true, code: updatedLines.join("\n") };
+        }
       }
     }
   }

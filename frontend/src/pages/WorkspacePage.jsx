@@ -90,6 +90,7 @@ import {
   RightPanelHeader,
 } from "../components/workspace/WorkspaceHeader";
 import PromptComposer from "../components/workspace/PromptComposer";
+import VersionHistoryPanel from "../components/workspace/VersionHistoryPanel";
 
 const WorkspacePageContent = () => {
   const { sessionId } = useParams();
@@ -100,6 +101,28 @@ const WorkspacePageContent = () => {
   const [newPrompt, setNewPrompt] = useState("");
   const [agentMode, setAgentMode] = useState("agent");
   const [refetch, setRefetch] = useState(false);
+  const [isVersionPanelOpen, setIsVersionPanelOpen] = useState(false);
+  const [switchingToVersion, setSwitchingToVersion] = useState(null);
+
+  const handleSwitchVersionFromChat = async (versionNumber) => {
+    if (!sessionId || !token || switchingToVersion) return;
+    setSwitchingToVersion(versionNumber);
+    try {
+      const res = await axios.post(
+        `${apiURL}/api/projects/${sessionId}/versions/${versionNumber}/rollback`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.data?.success) {
+        await fetchProject();
+        setRefetch((prev) => !prev);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to switch version.");
+    } finally {
+      setSwitchingToVersion(null);
+    }
+  };
   const [isCollaboratorPopupOpen, setIsCollaboratorPopupOpen] = useState(false);
   const collaboratorPopupRef = useRef(null);
   const [projectData, setProjectData] = useState(null);
@@ -304,6 +327,7 @@ const WorkspacePageContent = () => {
           streamingFiles={streamingFiles}
           streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
         />
       );
     }
@@ -384,7 +408,7 @@ const WorkspacePageContent = () => {
   });
   const [expandedMessages, setExpandedMessages] = useState(new Set());
   const [expandedTitleExplanations, setExpandedTitleExplanations] =
-    useState(true);
+    useState(() => new Set());
   const [templateType, setTemplateType] = useState("frontend");
   const [supabaseConfig, setSupabaseConfig] = useState({
     url: "",
@@ -399,7 +423,7 @@ const WorkspacePageContent = () => {
     if (!content) return { intro: "", title: "", explanation: "" };
 
     // Check if content has title section (## Title)
-    const titleRegex = /##\s+(.+?)(?=\n\n|$)/;
+    const titleRegex = /^##\s+(.+?)$/m;
     const titleMatch = content.match(titleRegex);
 
     if (titleMatch) {
@@ -513,6 +537,7 @@ const WorkspacePageContent = () => {
           streamingFiles={streamingFiles}
           streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
         />
       );
     }
@@ -609,6 +634,7 @@ const WorkspacePageContent = () => {
           streamingFiles={streamingFiles}
           streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
         />
       );
     }
@@ -1508,8 +1534,16 @@ const WorkspacePageContent = () => {
           if (data.isPatch) {
             setStreamingPatches((prev) => ({
               ...prev,
-              [normalizedFile]: { isPatch: true, applied: false, diffText: "" },
+              [normalizedFile]: { isPatch: true, applied: false, failed: false, diffText: "" },
             }));
+          } else {
+            // Clear any previous failed patch state if fixerNode rewrites the full file
+            setStreamingPatches((prev) => {
+              if (!prev[normalizedFile]) return prev;
+              const next = { ...prev };
+              delete next[normalizedFile];
+              return next;
+            });
           }
           setStreamingFiles((prev) => ({
             ...prev,
@@ -1573,7 +1607,7 @@ const WorkspacePageContent = () => {
         break;
 
       case "file_complete":
-        if (data.file && data.code) {
+        if (data.file && data.code !== undefined) {
           // Normalize file path to have leading slash
           const normalizedFile = data.file.startsWith("/")
             ? data.file
@@ -1584,7 +1618,9 @@ const WorkspacePageContent = () => {
               [normalizedFile]: {
                 ...(prev[normalizedFile] || {}),
                 isPatch: true,
-                applied: true,
+                applied: !data.patchFailed,
+                failed: Boolean(data.patchFailed),
+                error: data.error || "",
                 diffText: data.patchDiff || prev[normalizedFile]?.diffText || "",
               },
             }));
@@ -1597,14 +1633,60 @@ const WorkspacePageContent = () => {
           if (currentGeneratingFile === normalizedFile) {
             setCurrentGeneratingFile(null);
           }
-          // Update status of update to complete
-          setStreamingUpdates((prev) =>
-            prev.map((u) =>
-              u.file === normalizedFile || u.file === data.file
-                ? { ...u, status: "complete" }
-                : u
-            )
-          );
+          // Update status of update to complete (or add if LLM omitted UPDATE: line)
+          setStreamingUpdates((prev) => {
+            const exists = prev.some(
+              (u) => u.file === normalizedFile || u.file === data.file
+            );
+            if (exists) {
+              return prev.map((u) =>
+                u.file === normalizedFile || u.file === data.file
+                  ? { ...u, status: "complete" }
+                  : u
+              );
+            }
+            if (data.patchFailed) return prev;
+            return [
+              ...prev,
+              {
+                operation: data.isPatch ? "updating" : "creating",
+                file: data.file.replace(/^\//, ""),
+                status: "complete",
+              },
+            ];
+          });
+          if (!data.patchFailed) {
+            setChatHistory((prev) => {
+              const last = prev[prev.length - 1];
+              if (!last || last.role !== "assistant" || !last.streaming) {
+                return prev;
+              }
+              const cleanName = data.file.replace(/^\//, "");
+              const existing = last.updates || [];
+              if (
+                existing.some(
+                  (u) => u.file === cleanName || u.file === normalizedFile
+                )
+              ) {
+                return prev;
+              }
+              return prev.map((msg, idx) =>
+                idx === prev.length - 1
+                  ? {
+                      ...msg,
+                      updates: [
+                        ...existing,
+                        {
+                          operation: data.isPatch ? "updating" : "creating",
+                          file: cleanName,
+                          status: "complete",
+                        },
+                      ],
+                    }
+                  : msg
+              );
+            });
+          }
           // Clear any pending refetch timeout
           if (refetchTimeoutRef.current) {
             clearTimeout(refetchTimeoutRef.current);
@@ -2004,6 +2086,20 @@ const WorkspacePageContent = () => {
     await startUnifiedStreaming(newPrompt, selectedModel);
   };
 
+  const handleRetryPatch = (failedFilename) => {
+    if (!sessionId) return;
+    const lastUserMsg = [...chatHistory]
+      .reverse()
+      .find((m) => m.role === "user" && m.content?.trim());
+    const cleanName = (failedFilename || "").replace(/^\//, "");
+    const retryPrompt = lastUserMsg
+      ? `Rewrite ${cleanName} completely using FILE_START / FILE_END (do not use PATCH_START) to apply: ${lastUserMsg.content}`
+      : `Rewrite ${cleanName} completely using FILE_START / FILE_END to fix the failed patch.`;
+    setIsStreaming(false);
+    streamingRef.current = false;
+    enhanceProject(retryPrompt, sessionId);
+  };
+
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -2065,6 +2161,7 @@ const WorkspacePageContent = () => {
           streamingFiles={streamingFiles}
           streamingPatches={streamingPatches}
           currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
         />
       );
     }
@@ -2203,6 +2300,8 @@ const WorkspacePageContent = () => {
             isDeployPopupOpen={isDeployPopupOpen}
             onToggleDeployPopup={() => setIsDeployPopupOpen((prev) => !prev)}
             onCloseDeployPopup={() => setIsDeployPopupOpen(false)}
+            currentVersion={projectData?.currentVersion || 1}
+            onToggleVersionPanel={() => setIsVersionPanelOpen((prev) => !prev)}
           />
         </div>
 
@@ -2290,6 +2389,9 @@ const WorkspacePageContent = () => {
                     expandedTitleExplanations={expandedTitleExplanations}
                     setExpandedTitleExplanations={setExpandedTitleExplanations}
                     parseContent={parseContent}
+                    currentVersion={projectData?.currentVersion || 1}
+                    onSwitchVersion={handleSwitchVersionFromChat}
+                    switchingToVersion={switchingToVersion}
                   />
 
                   <PromptComposer
@@ -2372,6 +2474,10 @@ const WorkspacePageContent = () => {
                     )
                   }
                   isPreviewMaximized={isPreviewMaximized}
+                  currentVersion={projectData?.currentVersion || 1}
+                  onToggleVersionPanel={() =>
+                    setIsVersionPanelOpen((prev) => !prev)
+                  }
                   onTogglePreviewMaximize={() =>
                     setIsPreviewMaximized((prev) => !prev)
                   }
@@ -2407,6 +2513,9 @@ const WorkspacePageContent = () => {
                   expandedTitleExplanations={expandedTitleExplanations}
                   setExpandedTitleExplanations={setExpandedTitleExplanations}
                   parseContent={parseContent}
+                  currentVersion={projectData?.currentVersion || 1}
+                  onSwitchVersion={handleSwitchVersionFromChat}
+                  switchingToVersion={switchingToVersion}
                 />
 
                 <PromptComposer
@@ -2441,6 +2550,18 @@ const WorkspacePageContent = () => {
           </div>
         </div>
       </div>
+
+      <VersionHistoryPanel
+        isOpen={isVersionPanelOpen}
+        onClose={() => setIsVersionPanelOpen(false)}
+        sessionId={sessionId}
+        apiURL={apiURL}
+        token={token}
+        onRollbackSuccess={async () => {
+          await fetchProject();
+          setRefetch((prev) => !prev);
+        }}
+      />
     </>
   );
 };

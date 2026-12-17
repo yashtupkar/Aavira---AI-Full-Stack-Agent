@@ -20,6 +20,11 @@ const MODELS = {
     provider: "anthropic",
     pricing: { prompt: 3.0, completion: 15.0 },
   },
+  "anthropic/claude-haiku-5.5": {
+    id: "anthropic/claude-haiku-5.5",
+    provider: "anthropic",
+    pricing: { prompt: 0.1, completion: 0.5 },
+  },
 
   // OpenAI
   "openai/gpt-5.2-pro": {
@@ -42,20 +47,83 @@ const MODELS = {
     provider: "openai",
     pricing: { prompt: 1.25, completion: 10.0 },
   },
+  "openai/gpt-6-luna": {
+    id: "openai/gpt-6-luna",
+    provider: "openai",
+    pricing: { prompt: 0.1, completion: 0.5 },
+  },
 
-  // Direct Google Generative Language API (used in CodeEnhancer)
+  // Google
   "gemini-1.5-pro": {
     id: "gemini-1.5-pro",
     provider: "google-direct",
     pricing: null,
   },
+  "google/gemini-3.1-flash-lite-preview": {
+    id: "google/gemini-3.1-flash-lite-preview",
+    provider: "google",
+    pricing: { prompt: 0.25, completion: 1.5 },
+  },
 
   // DeepSeek
+  "deepseek/deepseek-v4.1-flash-1214": {
+    id: "deepseek/deepseek-v4.1-flash-1214",
+    provider: "deepseek",
+    pricing: { prompt: 0.034, completion: 0.46 },
+  },
   "deepseek/deepseek-v4.1-flash-1017": {
     id: "deepseek/deepseek-v4.1-flash-1017",
     provider: "deepseek",
     isFree: true,
-    pricing: { prompt: 0, completion: 0 },
+    pricing: { prompt: 0.036, completion: 0.5 },
+  },
+  "deepseek/deepseek-v4-flash": {
+    id: "deepseek/deepseek-v4-flash",
+    provider: "deepseek",
+    pricing: { prompt: 0.07, completion: 0.14 },
+  },
+
+  // Z.ai (GLM)
+  "z-ai/glm-5.3-flash": {
+    id: "z-ai/glm-5.3-flash",
+    provider: "z-ai",
+    pricing: { prompt: 0.042, completion: 0.184 },
+  },
+  "z-ai/glm-5.3-flashx": {
+    id: "z-ai/glm-5.3-flashx",
+    provider: "z-ai",
+    pricing: { prompt: 0.37, completion: 1.25 },
+  },
+
+  // MiniMax
+  "minimax/minimax-m3.1-flash": {
+    id: "minimax/minimax-m3.1-flash",
+    provider: "minimax",
+    pricing: { prompt: 0.09, completion: 0.45 },
+  },
+
+  // Qwen
+  "qwen/qwen3-coder-next": {
+    id: "qwen/qwen3-coder-next",
+    provider: "qwen",
+    pricing: { prompt: 0.12, completion: 0.8 },
+  },
+  "qwen/qwen4-35b-a3b": {
+    id: "qwen/qwen4-35b-a3b",
+    provider: "qwen",
+    pricing: { prompt: 0.02, completion: 0.15 },
+  },
+
+  // Tencent & Particle AI
+  "tencent/hy4-flash": {
+    id: "tencent/hy4-flash",
+    provider: "tencent",
+    pricing: { prompt: 0.035, completion: 0.1405 },
+  },
+  "particle-ai/particle-1": {
+    id: "particle-ai/particle-1",
+    provider: "particle-ai",
+    pricing: { prompt: 0.07, completion: 0.5 },
   },
 
   // Perplexity
@@ -102,11 +170,22 @@ const DEFAULT_MODELS = {
 const MODEL_ALIASES = {
   "claude-opus-4.5": "anthropic/claude-opus-4.5",
   "claude-sonnet-4.5": "anthropic/claude-sonnet-4.5",
+  "claude-haiku-5.5": "anthropic/claude-haiku-5.5",
   "gpt-5.2-pro": "openai/gpt-5.2-pro",
   "gpt-5.2-chat": "openai/gpt-5.2-chat",
   "gpt-5.1-codex": "openai/gpt-5.1-codex",
   "gpt-5": "openai/gpt-5",
+  "gpt-6-luna": "openai/gpt-6-luna",
   "deepseek-v4.1-flash": "deepseek/deepseek-v4.1-flash-1017",
+  "deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
+  "deepseek-v4-flash": "deepseek/deepseek-v4-flash",
+  "glm-5.3-flash": "z-ai/glm-5.3-flash",
+  "glm-5.3-flashx": "z-ai/glm-5.3-flashx",
+  "minimax-m3.1-flash": "minimax/minimax-m3.1-flash",
+  "qwen3-coder-next": "qwen/qwen3-coder-next",
+  "qwen4-35b-a3b": "qwen/qwen4-35b-a3b",
+  "hy4-flash": "tencent/hy4-flash",
+  "particle-1": "particle-ai/particle-1",
   sonar: "perplexity/sonar",
 };
 

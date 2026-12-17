@@ -8,6 +8,7 @@ import {
   Database,
   ExternalLink,
   Globe,
+  History,
   Maximize2,
   Minimize2,
   PanelLeft,
@@ -119,6 +120,8 @@ export const RightPanelHeader = ({
   onDeploySuccess,
   isPreviewMaximized,
   onTogglePreviewMaximize,
+  onToggleVersionPanel,
+  currentVersion,
 }) => {
   const deployedUrl =
     projectData?.netlifyUrl || projectData?.publishedUrl || "";
@@ -248,6 +251,19 @@ export const RightPanelHeader = ({
 
       {/* Right: Actions & Publish Pill */}
       <div className="flex items-center gap-1.5 shrink-0">
+        {onToggleVersionPanel && (
+          <button
+            type="button"
+            onClick={onToggleVersionPanel}
+            title="Version History"
+            aria-label="Version History"
+            className="h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-mono font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
+          >
+            <History size={13} />
+            <span>v{currentVersion || 1}</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onRefresh}

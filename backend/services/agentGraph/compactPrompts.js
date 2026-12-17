@@ -84,7 +84,7 @@ STRICT CODE RULES:
 3. Always use default exports (export default Name;) and matching default imports (import Name from './components/Name';).
 4. Use lucide-react for icons and Tailwind CSS utility classes for clean, responsive UI.
 5. Never import packages or files you did not create or that aren't standard (react, react-dom, lucide-react, framer-motion, axios, recharts).
-6. In SEARCH blocks, copy the exact code (excluding the line-number prefix like "12 | ") so the patch matches cleanly.
+6. In SEARCH blocks, ALWAYS start with exactly <<<<<<< SEARCH (7 less-than signs, never >>>>>>> SEARCH) and copy the exact code WITHOUT the line-number prefix (no "12 | ").
 7. Output ONLY the files that need changes—do NOT re-output unchanged files.`;
 
 function formatCodeWithLineNumbers(code = "") {

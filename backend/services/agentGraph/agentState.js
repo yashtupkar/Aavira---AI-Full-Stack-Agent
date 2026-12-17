@@ -65,12 +65,25 @@ const AgentState = Annotation.Root({
     default: () => ({}),
   }),
   streamResult: Annotation({
-    reducer: (prev, next) => ({
-      ...prev,
-      ...next,
-      files: { ...(prev?.files || {}), ...(next?.files || {}) },
-      updates: next?.updates?.length ? next.updates : prev?.updates || [],
-    }),
+    reducer: (prev, next) => {
+      const mergedUpdates = [...(prev?.updates || [])];
+      for (const u of next?.updates || []) {
+        if (u?.file && !mergedUpdates.some((m) => m.file === u.file)) {
+          mergedUpdates.push(u);
+        }
+      }
+      return {
+        ...prev,
+        ...next,
+        response: next?.response || prev?.response || "",
+        projectTitle: next?.projectTitle || prev?.projectTitle || "",
+        explanation: next?.explanation || prev?.explanation || "",
+        setupInstructions:
+          next?.setupInstructions || prev?.setupInstructions || "",
+        files: { ...(prev?.files || {}), ...(next?.files || {}) },
+        updates: mergedUpdates,
+      };
+    },
     default: () => ({
       response: "",
       updates: [],

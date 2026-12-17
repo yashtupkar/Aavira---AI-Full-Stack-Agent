@@ -175,18 +175,44 @@ function createStreamParser(onStream, operationMode = "generation", existingFile
     }
   }
 
+  function ensureUpdateRecorded(file, op) {
+    const cleanFile = file.replace(/^\//, "");
+    const alreadyRecorded = parsedData.updates.some(
+      (u) => u.file.replace(/^\//, "") === cleanFile
+    );
+    if (!alreadyRecorded && isValidFileName(cleanFile)) {
+      const update = { operation: op, file: cleanFile };
+      parsedData.updates.push(update);
+      sentUpdates.add(`${op}|${cleanFile}`);
+      if (onStream) {
+        onStream({ type: "update", operation: op, file: cleanFile });
+      }
+    }
+  }
+
   function finalizeCurrentBlock(rawBody) {
     if (currentFileMode === "patch") {
       const cleanPatch = cleanPatchContent(rawBody);
       const originalCode = findExistingFile(existingFiles, currentFile);
       if (originalCode === undefined) {
-        parsedData.patchErrors.push(
-          `File: ${currentFile} - Cannot apply PATCH_START/PATCH_END because file does not exist. Use FILE_START/FILE_END for new files.`
-        );
+        const errMsg = `File: ${currentFile} - Cannot apply PATCH_START/PATCH_END because file does not exist. Use FILE_START/FILE_END for new files.`;
+        parsedData.patchErrors.push(errMsg);
+        if (onStream) {
+          onStream({
+            type: "file_complete",
+            file: currentFile,
+            code: "",
+            isPatch: true,
+            patchFailed: true,
+            patchDiff: cleanPatch,
+            error: errMsg,
+          });
+        }
       } else {
         const result = applyPatch(originalCode, cleanPatch, currentFile);
         if (result.success) {
           parsedData.files[currentFile] = result.patchedCode;
+          ensureUpdateRecorded(currentFile, "updating");
           if (onStream) {
             onStream({
               type: "file_complete",
@@ -199,11 +225,27 @@ function createStreamParser(onStream, operationMode = "generation", existingFile
           }
         } else {
           parsedData.patchErrors.push(...result.errors);
+          if (onStream) {
+            onStream({
+              type: "file_complete",
+              file: currentFile,
+              code: originalCode,
+              isPatch: true,
+              patchFailed: true,
+              patchDiff: cleanPatch,
+              error: result.errors.join("; "),
+            });
+          }
         }
       }
     } else {
       const cleanCode = cleanFileContent(rawBody);
       parsedData.files[currentFile] = cleanCode;
+      const op =
+        findExistingFile(existingFiles, currentFile) !== undefined
+          ? "updating"
+          : "creating";
+      ensureUpdateRecorded(currentFile, op);
       if (onStream) {
         onStream({
           type: "file_complete",
@@ -217,32 +259,32 @@ function createStreamParser(onStream, operationMode = "generation", existingFile
   function processFiles() {
     if (currentFile) {
       const prefix = currentFileMode === "patch" ? "PATCH" : "FILE";
-      const startMarker = `${prefix}_START: ${currentFile}`;
-      const endMarker = `${prefix}_END: ${currentFile}`;
-      const startIndex = fullContent.indexOf(startMarker, currentFileStartIdx);
-      const endIndex =
-        startIndex !== -1
-          ? fullContent.indexOf(endMarker, startIndex + startMarker.length)
-          : -1;
+      const escapedFile = currentFile.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const startRegex = new RegExp(`${prefix}_START:\\s*${escapedFile}\\s*\\r?\\n`);
+      const startMatch = startRegex.exec(fullContent.slice(currentFileStartIdx));
+      const startIndex = startMatch ? currentFileStartIdx + startMatch.index : -1;
+      const bodyStartIndex = startMatch ? startIndex + startMatch[0].length : -1;
+
+      const endRegex = new RegExp(`(?:${prefix}_END:\\s*${escapedFile}|${prefix}_END)\\b`);
+      const endMatch =
+        bodyStartIndex !== -1
+          ? endRegex.exec(fullContent.slice(bodyStartIndex))
+          : null;
+      const endIndex = endMatch ? bodyStartIndex + endMatch.index : -1;
 
       if (endIndex !== -1) {
-        const rawBody = fullContent.substring(
-          startIndex + startMarker.length,
-          endIndex
-        );
+        const rawBody = fullContent.substring(bodyStartIndex, endIndex);
         finalizeCurrentBlock(rawBody);
         processedFiles.add(currentFile);
-        scanFromIndex = endIndex + endMarker.length;
+        scanFromIndex = endIndex + endMatch[0].length;
         currentFile = null;
         currentFileMode = null;
         currentFileContent = "";
         lastStreamedLength = 0;
         // Check immediately if another FILE_START or PATCH_START follows in the same chunk
         processFiles();
-      } else if (startIndex !== -1) {
-        const afterStart = fullContent.substring(
-          startIndex + startMarker.length
-        );
+      } else if (bodyStartIndex !== -1) {
+        const afterStart = fullContent.substring(bodyStartIndex);
         if (afterStart.length > lastStreamedLength) {
           const newChunk = afterStart.substring(lastStreamedLength);
           if (onStream && newChunk.trim()) {
@@ -278,6 +320,7 @@ function createStreamParser(onStream, operationMode = "generation", existingFile
               isPatch: currentFileMode === "patch",
             });
           }
+          processFiles();
           break;
         }
       }

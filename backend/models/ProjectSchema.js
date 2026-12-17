@@ -66,6 +66,7 @@ const ProjectSchema = new mongoose.Schema({
     deployedAt: { type: Date },
     lastUpdated: { type: Date }
   },
+  currentVersion: { type: Number, default: 1 },
   createdAt: { type: Date, default: Date.now },
 });
 

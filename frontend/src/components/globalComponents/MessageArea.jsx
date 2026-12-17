@@ -46,6 +46,9 @@ const MessageArea = ({
   expandedTitleExplanations,
   setExpandedTitleExplanations,
   parseContent,
+  currentVersion,
+  onSwitchVersion,
+  switchingToVersion,
 }) => {
   const [expandedFileUpdates, setExpandedFileUpdates] = React.useState(
     () => new Set()
@@ -431,17 +434,18 @@ const MessageArea = ({
                                             {titleFromMessage}
                                           </h3>
                                         </div>
-                                        {isExpanded ? (
-                                          <ChevronUp
-                                            size={14}
-                                            className="text-zinc-400 shrink-0"
-                                          />
-                                        ) : (
-                                          <ChevronDown
-                                            size={14}
-                                            className="text-zinc-400 shrink-0"
-                                          />
-                                        )}
+                                        {hasExplanation &&
+                                          (isExpanded ? (
+                                            <ChevronUp
+                                              size={14}
+                                              className="text-zinc-400 shrink-0"
+                                            />
+                                          ) : (
+                                            <ChevronDown
+                                              size={14}
+                                              className="text-zinc-400 shrink-0"
+                                            />
+                                          ))}
                                       </div>
                                     </button>
 
@@ -519,6 +523,50 @@ const MessageArea = ({
                                 <h4 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
                                   File Updates
                                 </h4>
+                                {chat.versionNumber && (
+                                  <span
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (
+                                        onSwitchVersion &&
+                                        chat.versionNumber !== currentVersion
+                                      ) {
+                                        onSwitchVersion(chat.versionNumber);
+                                      }
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter" || e.key === " ") {
+                                        e.stopPropagation();
+                                        if (
+                                          onSwitchVersion &&
+                                          chat.versionNumber !== currentVersion
+                                        ) {
+                                          onSwitchVersion(chat.versionNumber);
+                                        }
+                                      }
+                                    }}
+                                    title={
+                                      chat.versionNumber === currentVersion
+                                        ? `Active version v${chat.versionNumber}`
+                                        : `Switch to v${chat.versionNumber}`
+                                    }
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-medium border transition-colors ${
+                                      chat.versionNumber === currentVersion
+                                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                                        : "bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:bg-zinc-900 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-900 cursor-pointer"
+                                    }`}
+                                  >
+                                    {switchingToVersion === chat.versionNumber
+                                      ? "..."
+                                      : `v${chat.versionNumber}${
+                                          chat.versionNumber === currentVersion
+                                            ? " · Active"
+                                            : ""
+                                        }`}
+                                  </span>
+                                )}
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <span className="text-[11px] font-medium">
@@ -597,6 +645,38 @@ const MessageArea = ({
                           )}
                         </div>
                       )}
+
+                      {/* Standalone Version Tab when no File Updates block is present */}
+                      {chat.versionNumber &&
+                        (!chat.updates || chat.updates.length === 0) &&
+                        !isMsgStreaming && (
+                          <div className="mt-2">
+                            <button
+                              type="button"
+                              disabled={
+                                chat.versionNumber === currentVersion ||
+                                switchingToVersion === chat.versionNumber
+                              }
+                              onClick={() =>
+                                onSwitchVersion &&
+                                onSwitchVersion(chat.versionNumber)
+                              }
+                              className={`px-2 py-0.5 rounded text-[11px] font-mono font-medium border transition-colors ${
+                                chat.versionNumber === currentVersion
+                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                                  : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-900 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-900 cursor-pointer"
+                              }`}
+                            >
+                              {switchingToVersion === chat.versionNumber
+                                ? "Switching..."
+                                : `v${chat.versionNumber}${
+                                    chat.versionNumber === currentVersion
+                                      ? " · Active"
+                                      : " · Switch"
+                                  }`}
+                            </button>
+                          </div>
+                        )}
 
                       {/* Model Badge and Usage Info */}
                       {chat.model && !isStreaming && (

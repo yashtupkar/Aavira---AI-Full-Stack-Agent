@@ -63,15 +63,7 @@ export default function ModelSelectorDropdown({
 
   const models =
     agent === "code"
-      ? allModels.filter(
-          (model) =>
-            model.id === "openai/gpt-5.2-pro" ||
-            model.id === "openai/gpt-5.2-chat" ||
-            model.id === "anthropic/claude-opus-4.5" ||
-            model.id === "google/gemini-3-pro-preview" ||
-          model.id === "anthropic/claude-sonnet-4.5" ||
-          model.id === "tngtech/deepseek-r1t2-chimera:free"
-        )
+      ? allModels.filter((model) => model.id !== "perplexity/sonar")
       : agent === "search"
       ? allModels.filter((model) => model.id === "perplexity/sonar")
       : allModels;

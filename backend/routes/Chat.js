@@ -19,6 +19,42 @@ const UnifiedAgentV2 = require("../services/agent/UnifiedAgentV2");
 const { runBuilderAgent } = require("../services/agentGraph/buildGraph");
 const { scrapeWebsite } = require("../webScrapper/scraper");
 const { DEFAULT_MODELS } = require("../config/models");
+const VersionControlService = require("../services/VersionControlService");
+
+async function captureSnapshotSafe(project, { userId, source, label }) {
+  if (!project || !Array.isArray(project.files) || project.files.length === 0) {
+    return null;
+  }
+  try {
+    const result = await VersionControlService.createVersionSnapshot({
+      project,
+      userId,
+      source,
+      label,
+    });
+    return result?.version?.versionNumber || null;
+  } catch (err) {
+    console.error("[VersionControl] Snapshot failed:", err.message);
+    return null;
+  }
+}
+
+async function attachVersionToLatestAssistantMsg(sessionId, versionNumber) {
+  if (!sessionId || !versionNumber) return;
+  try {
+    const chatDoc = await Chat.findOne({ sessionId });
+    if (!chatDoc || !Array.isArray(chatDoc.messages) || chatDoc.messages.length === 0) {
+      return;
+    }
+    const lastMsg = chatDoc.messages[chatDoc.messages.length - 1];
+    if (lastMsg && lastMsg.role === "assistant") {
+      lastMsg.versionNumber = versionNumber;
+      await chatDoc.save();
+    }
+  } catch (err) {
+    console.error("[VersionControl] Attach version to chat failed:", err.message);
+  }
+}
 
 const router = express.Router();
 
@@ -1492,6 +1528,16 @@ router.post("/unified-agent", async (req, res) => {
               );
             }
 
+            const createdVersion = await captureSnapshotSafe(projectDoc, {
+              userId,
+              source: "ai_generate",
+              label:
+                finalData.projectTitle ||
+                streamedData.projectTitle ||
+                "Initial generation",
+            });
+            await attachVersionToLatestAssistantMsg(sessionId, createdVersion);
+
             // Deduct tokens after completion
             if (
               finalData.usage &&
@@ -1763,6 +1809,7 @@ router.post("/unified-agent-v2", async (req, res) => {
 
         // Update or create project
         let projectDoc = await Project.findOne({ sessionId });
+        const isExistingProject = Boolean(projectDoc);
         if (projectDoc) {
           projectDoc.response = finalResult.response || "";
           projectDoc.updates = finalResult.updates || [];
@@ -1811,6 +1858,15 @@ router.post("/unified-agent-v2", async (req, res) => {
             { new: true }
           );
         }
+
+        const createdVersion = await captureSnapshotSafe(projectDoc, {
+          userId,
+          source: isExistingProject ? "ai_edit" : "ai_generate",
+          label: isExistingProject
+            ? `AI update: ${String(prompt || "").slice(0, 80)}`
+            : finalResult.projectTitle || "Initial generation",
+        });
+        await attachVersionToLatestAssistantMsg(sessionId, createdVersion);
 
         // Deduct tokens after completion
         if (
@@ -2011,17 +2067,30 @@ router.post("/enhance-chat", async (req, res) => {
       Chat.findById(chat._id).lean(),
     ]);
 
+    if (!aiError && updatedProject) {
+      const createdVersion = await captureSnapshotSafe(updatedProject, {
+        userId: req.user?._id || req.user?.id || updatedProject.userId,
+        source: "ai_edit",
+        label: `AI: ${String(prompt || "Updated project").slice(0, 90)}`,
+      });
+      await attachVersionToLatestAssistantMsg(sessionId, createdVersion);
+    }
+
+    const refreshedChat = await Chat.findById(chat._id).lean();
+    const finalChatMessages = (refreshedChat?.messages || updatedChat.messages).map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+      ...(msg.updates && { updates: msg.updates }),
+      ...(msg.versionNumber && { versionNumber: msg.versionNumber }),
+      timestamp: msg.timestamp,
+    }));
+
     return res.status(200).json({
       success: !aiError,
       status: aiError ? "partial_success" : "complete_success",
       enhancedFiles: updatedProject.files,
       chat: {
-        messages: updatedChat.messages.map((msg) => ({
-          role: msg.role,
-          content: msg.content,
-          ...(msg.updates && { updates: msg.updates }),
-          timestamp: msg.timestamp,
-        })),
+        messages: finalChatMessages,
         sessionId: updatedChat.sessionId,
       },
       project: {
@@ -2158,6 +2227,7 @@ router.get("/projects/:sessionId", async (req, res) => {
 
     res.json({
       files: project.files,
+      currentVersion: project.currentVersion || 1,
       templateType: project.templateType || "frontend",
       supabaseConfig: project.supabaseConfig || {
         url: "",
@@ -2292,6 +2362,14 @@ router.put("/projects/:sessionId", async (req, res) => {
 
     // Save the project
     await project.save();
+
+    if (updates.length > 0) {
+      await captureSnapshotSafe(project, {
+        userId: req.user?._id || req.user?.id || project.userId,
+        source: "manual_save",
+        label: `Manual edit (${updates.length} file${updates.length > 1 ? "s" : ""})`,
+      });
+    }
 
     return res.status(200).json({
       success: true,
