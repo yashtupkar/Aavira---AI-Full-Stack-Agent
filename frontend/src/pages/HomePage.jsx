@@ -27,9 +27,9 @@ const Home = () => {
         <UpgradePopup />
 
         <Hero />
-        <HowItWorks />
+     
         <Feature />
-        <Testimonials />
+        
         <JoinWaitlist />
         <CTAButton />
         <Footer />
