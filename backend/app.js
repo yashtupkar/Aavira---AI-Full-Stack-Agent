@@ -40,6 +40,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const allowedOrigins = [
+  "https://aavira-ai.vercel.app",
   "https://devplex-staging.vercel.app",
   "https://www.devplex.in",
   "https://devplex.in",
@@ -51,7 +52,9 @@ const allowedOrigins = [
   "http://127.0.0.1:5174",
   "https://test.payu.in",
   "https://secure.payu.in",
-];
+  process.env.FRONTEND_URL,
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
