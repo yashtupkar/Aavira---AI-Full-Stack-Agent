@@ -11,8 +11,8 @@ import axios from "axios";
 import { motion } from "framer-motion";
 import PropTypes from "prop-types";
 import toast from "react-hot-toast";
-import { FaSpotify } from "react-icons/fa6";
-import { SiAmazon, SiNetflix, SiYoutube } from "react-icons/si";
+import { FaAmazon, FaSpotify } from "react-icons/fa6";
+import { SiNetflix, SiYoutube } from "react-icons/si";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -189,7 +189,7 @@ function usePromptExamples(setActiveTab, handlePromptExample) {
         },
       },
       {
-        icon: SiAmazon,
+        icon: FaAmazon,
         colors: "text-orange-500",
         hoverGradient: "from-orange-500/10 to-orange-500/10",
         text: "Clone Amazon",
