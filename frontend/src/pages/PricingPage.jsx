@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import Navbar from "../components/globalComponents/Navbar";
 import Pricing from "../components/globalComponents/Pricing";
 import Footer from "../components/globalComponents/Footer";
@@ -12,7 +12,7 @@ const PricingPage = () => {
       <Helmet>
         <title>Pricing & Plans - aavira</title>
       </Helmet>
-      <div className="pt-10">
+      <div className="pt-14 bg-zinc-950 min-h-screen">
         <Pricing />
         <Footer />
       </div>

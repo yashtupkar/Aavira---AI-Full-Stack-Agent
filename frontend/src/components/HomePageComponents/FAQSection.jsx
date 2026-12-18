@@ -68,7 +68,7 @@ const FAQSection = () => {
   return (
     <section
       id="faq"
-      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-zinc-950 overflow-hidden"
+      className="relative py-14 sm:py-24 px-3 sm:px-6 lg:px-8 bg-zinc-950 overflow-hidden"
     >
       {/* Subtle Hero-matched radial ambient glow */}
       <div

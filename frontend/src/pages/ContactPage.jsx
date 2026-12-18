@@ -1,10 +1,11 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet } from "react-helmet";
 import { Clock, Mail, MapPin, Send } from "lucide-react";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
 import axios from "axios";
+import BRAND from "../config/brand";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
@@ -19,8 +20,7 @@ const ContactForm = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
-  const [submitStatus, setSubmitStatus] = useState(""); // "success" or "error"
-  const [activeField, setActiveField] = useState(null);
+  const [submitStatus, setSubmitStatus] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -81,133 +81,149 @@ const ContactForm = () => {
     }
   };
 
+  const inputClass =
+    "w-full px-4 py-3 text-sm bg-[#272726] border border-white/10 hover:border-white/20 focus:border-white/30 rounded-xl text-white placeholder-zinc-400 focus:outline-none transition-colors";
+
   return (
     <Layout>
       <Helmet>
-        <title>Contact Us - aavira</title>
+        <title>Contact Us — {BRAND.name}</title>
       </Helmet>
-      
-      <div className="min-h-screen relative overflow-hidden bg-black text-white">
-     
 
-        <div className="max-w-6xl mx-auto px-6 py-24 md:py-32 relative z-10">
+      <div className="min-h-screen relative overflow-hidden bg-zinc-950 text-zinc-100">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(640px,100vw)] h-[260px] bg-white/[0.03] blur-3xl rounded-full"
+        />
+
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-16 sm:pb-24 relative z-10">
+          {/* Header */}
           <motion.div
-            className="text-center mb-12 md:mb-16"
-            initial={{ opacity: 0, y: -20 }}
+            className="text-center mb-10 sm:mb-14"
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.45 }}
           >
-            <motion.div className="flex justify-center items-center gap-2 mb-6">
-              <motion.div
-                animate={{
-                  rotate: [0, 10, -10, 0],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  repeatDelay: 3,
-                  ease: "easeInOut",
-                }}
-                className="text-xl"
-              >
-                📞
-              </motion.div>
-              <span className="text-sm md:text-base ">
-                Contact Us
-              </span>
-            </motion.div>
-            
-            <h1 className="text-4xl md:text-5xl  mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">
-              We'd love to hear from you
-            </h1>
-            
-            <motion.p
-              className="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
+            <div
+              style={{ fontFamily: "'JetBrains Mono', monospace" }}
+              className="w-fit max-w-full mx-auto px-3.5 py-1.5 mb-5 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 backdrop-blur-md flex items-center gap-2 text-[11px] sm:text-xs text-zinc-300 shadow-sm"
             >
-              Connect with the aavira Team for support, inquiries, or just to say hello.
-            </motion.p>
+              <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+              <span className="truncate">Contact • {BRAND.name}</span>
+            </div>
+
+            <h1
+              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.03em] leading-tight text-white mb-4"
+            >
+              We&apos;d love to hear from you.
+            </h1>
+
+            <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+              Connect with the {BRAND.name} team for support, custom plans, or
+              any questions.
+            </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+          {/* Main Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
             {/* Contact Info Column */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
-              className="space-y-8"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1, duration: 0.45 }}
+              className="bg-[#18181a] border border-white/10 rounded-2xl sm:rounded-[24px] p-5 sm:p-8 flex flex-col justify-between gap-6"
             >
-              <div className="bg-zinc-900  border border-white/10 rounded-2xl p-6 md:p-8  transition-all duration-300">
-                <h2 className="text-2xl font-bold text-white mb-6">
+              <div>
+                <h2
+                  style={{ fontFamily: "'Syne', sans-serif" }}
+                  className="text-xl sm:text-2xl font-semibold text-white mb-2 tracking-[-0.02em]"
+                >
                   Contact Information
                 </h2>
-                
-                <div className="space-y-6">
-                  <motion.div whileHover={{ x: 5 }} className="flex items-start group">
-                    <div className="flex-shrink-0 p-3 text-indigo-400 bg-indigo-500/10 rounded-xl group-hover:bg-indigo-500/20 transition-all duration-300 border border-indigo-500/20">
-                      <Mail size={20} />
+                <p className="text-xs sm:text-sm text-zinc-400 mb-6">
+                  Reach out directly through any of the channels below.
+                </p>
+
+                <div className="space-y-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-full bg-[#262625] border border-zinc-700/60 flex items-center justify-center text-zinc-200 shrink-0">
+                      <Mail size={16} />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-indigo-400 text-sm font-medium mb-1">Email us</p>
-                      <a href="mailto:support@aavira.ai" className="text-gray-200 text-lg hover:text-white transition-colors">
-                        support@aavira.ai
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-zinc-400 mb-0.5">
+                        Email us
+                      </p>
+                      <a
+                        href={`mailto:${BRAND.supportEmail || "support@aavira.ai"}`}
+                        className="text-sm sm:text-base text-white hover:text-zinc-300 transition-colors break-all"
+                      >
+                        {BRAND.supportEmail || "support@aavira.ai"}
                       </a>
                     </div>
-                  </motion.div>
+                  </div>
 
-                  <motion.div whileHover={{ x: 5 }} className="flex items-start group">
-                    <div className="flex-shrink-0 p-3 text-indigo-400 bg-indigo-500/10 rounded-xl group-hover:bg-indigo-500/20 transition-all duration-300 border border-indigo-500/20">
-                      <MapPin size={20} />
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-full bg-[#262625] border border-zinc-700/60 flex items-center justify-center text-zinc-200 shrink-0">
+                      <MapPin size={16} />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-indigo-400 text-sm font-medium mb-1">Location</p>
-                      <p className="text-gray-200 text-lg leading-relaxed">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-zinc-400 mb-0.5">
+                        Location
+                      </p>
+                      <p className="text-sm sm:text-base text-white leading-relaxed">
                         BTM Layout, 2nd Stage, Bengaluru, Karnataka, 560076
                       </p>
-                      <p className="text-sm text-gray-500 mt-1">Mobile: +91 70639 63001</p>
+                      <p className="text-xs text-zinc-400 mt-1">
+                        Mobile: +91 70639 63001
+                      </p>
                     </div>
-                  </motion.div>
+                  </div>
 
-                  <motion.div whileHover={{ x: 5 }} className="flex items-start group">
-                    <div className="flex-shrink-0 p-3 text-indigo-400 bg-indigo-500/10 rounded-xl group-hover:bg-indigo-500/20 transition-all duration-300 border border-indigo-500/20">
-                      <Clock size={20} />
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-full bg-[#262625] border border-zinc-700/60 flex items-center justify-center text-zinc-200 shrink-0">
+                      <Clock size={16} />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-indigo-400 text-sm font-medium mb-1">Working Hours</p>
-                      <p className="text-gray-200 text-lg">Monday - Friday</p>
-                      <p className="text-sm text-gray-500 mt-1">11:00 AM - 5:00 PM IST</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-zinc-400 mb-0.5">
+                        Working Hours
+                      </p>
+                      <p className="text-sm sm:text-base text-white">
+                        Monday - Friday
+                      </p>
+                      <p className="text-xs text-zinc-400 mt-1">
+                        11:00 AM - 5:00 PM IST
+                      </p>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               </div>
-
-              {/* Map */}
-            
             </motion.div>
 
             {/* Contact Form Column */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
-              className="bg-zinc-900 border border-white/10 rounded-2xl p-6 md:p-8 hover:border-white/20 transition-all duration-300"
+              transition={{ delay: 0.2, duration: 0.45 }}
+              className="bg-[#18181a] border border-white/10 rounded-2xl sm:rounded-[24px] p-5 sm:p-8"
             >
-              <h3 className="text-2xl font-bold text-white mb-6">
+              <h3
+                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="text-xl sm:text-2xl font-semibold text-white mb-6 tracking-[-0.02em]"
+              >
                 Send us a message
               </h3>
 
               <AnimatePresence>
                 {submitMessage && (
                   <motion.div
-                    initial={{ opacity: 0, y: -20 }}
+                    initial={{ opacity: 0, y: -12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    className={`mb-6 p-4 rounded-xl text-center text-sm font-medium ${
+                    exit={{ opacity: 0, y: -12 }}
+                    className={`mb-5 p-3.5 rounded-xl text-center text-xs sm:text-sm font-medium ${
                       submitStatus === "success"
-                        ? "bg-green-500/10 border border-green-500/20 text-green-400"
-                        : "bg-red-500/10 border border-red-500/20 text-red-400"
+                        ? "bg-emerald-500/10 border border-emerald-500/25 text-emerald-300"
+                        : "bg-red-500/10 border border-red-500/25 text-red-300"
                     }`}
                   >
                     {submitMessage}
@@ -215,127 +231,93 @@ const ContactForm = () => {
                 )}
               </AnimatePresence>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="relative">
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      onFocus={() => setActiveField("name")}
-                      onBlur={() => setActiveField(null)}
-                      required
-                      className={`w-full p-3.5 bg-black/20 border rounded-xl text-white placeholder-gray-500 focus:outline-none transition-all duration-300 ${
-                        activeField === "name" ? "border-indigo-500 ring-1 ring-indigo-500/50" : "border-white/10 hover:border-white/20"
-                      }`}
-                      placeholder="Your Name"
-                    />
-                  </div>
-
-                  <div className="relative">
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      onFocus={() => setActiveField("email")}
-                      onBlur={() => setActiveField(null)}
-                      required
-                      className={`w-full p-3.5 bg-black/20 border rounded-xl text-white placeholder-gray-500 focus:outline-none transition-all duration-300 ${
-                        activeField === "email" ? "border-indigo-500 ring-1 ring-indigo-500/50" : "border-white/10 hover:border-white/20"
-                      }`}
-                      placeholder="Email Address"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="relative">
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      onFocus={() => setActiveField("phone")}
-                      onBlur={() => setActiveField(null)}
-                      required
-                      className={`w-full p-3.5 bg-black/20 border rounded-xl text-white placeholder-gray-500 focus:outline-none transition-all duration-300 ${
-                        activeField === "phone" ? "border-indigo-500 ring-1 ring-indigo-500/50" : "border-white/10 hover:border-white/20"
-                      }`}
-                      placeholder="Phone Number"
-                    />
-                  </div>
-
-                  <div className="relative">
-                    <input
-                      type="text"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      onFocus={() => setActiveField("subject")}
-                      onBlur={() => setActiveField(null)}
-                      required
-                      className={`w-full p-3.5 bg-black/20 border rounded-xl text-white placeholder-gray-500 focus:outline-none transition-all duration-300 ${
-                        activeField === "subject" ? "border-indigo-500 ring-1 ring-indigo-500/50" : "border-white/10 hover:border-white/20"
-                      }`}
-                      placeholder="Subject"
-                    />
-                  </div>
-                </div>
-
-                <div className="relative">
-                  <textarea
-                    name="message"
-                    rows="5"
-                    value={formData.message}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
                     onChange={handleChange}
-                    onFocus={() => setActiveField("message")}
-                    onBlur={() => setActiveField(null)}
                     required
-                    className={`w-full p-3.5 bg-black/20 border rounded-xl text-white placeholder-gray-500 focus:outline-none transition-all duration-300 resize-none ${
-                      activeField === "message" ? "border-indigo-500 ring-1 ring-indigo-500/50" : "border-white/10 hover:border-white/20"
-                    }`}
-                    placeholder="How can we help you?"
+                    className={inputClass}
+                    placeholder="Your Name"
+                  />
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className={inputClass}
+                    placeholder="Email Address"
                   />
                 </div>
 
-                <motion.button
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    required
+                    className={inputClass}
+                    placeholder="Phone Number"
+                  />
+                  <input
+                    type="text"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    required
+                    className={inputClass}
+                    placeholder="Subject"
+                  />
+                </div>
+
+                <textarea
+                  name="message"
+                  rows="5"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  className={`${inputClass} resize-none`}
+                  placeholder="How can we help you?"
+                />
+
+                <button
                   type="submit"
                   disabled={isSubmitting}
-                  whileHover={!isSubmitting ? { scale: 1.02 } : {}}
-                  whileTap={!isSubmitting ? { scale: 0.98 } : {}}
-                  className="w-full relative overflow-hidden bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-medium py-4 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full py-3 px-6 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 font-medium text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-zinc-400 border-t-zinc-950 rounded-full animate-spin" />
                       <span>Sending...</span>
                     </>
                   ) : (
                     <>
                       <span>Send Message</span>
-                      <Send size={18} />
+                      <Send size={15} />
                     </>
                   )}
-                </motion.button>
+                </button>
               </form>
             </motion.div>
-
-             
           </div>
-           <div className="h-64 mt-10 w-full md:h-80 rounded-2xl overflow-hidden border border-white/10 shadow-lg">
-                <iframe
-                  title="btm-map"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d18371.53525160084!2d77.60046496837931!3d12.907566208222283!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae14fc4200bfe1%3A0x987ebf87e35428b5!2sBTM%202nd%20Stage%2C%20BTM%20Layout%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1757400829076!5m2!1sen!2sin"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0,  }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                ></iframe>
-              </div>
+
+          {/* Map */}
+          <div className="h-56 sm:h-72 md:h-80 mt-6 sm:mt-10 w-full rounded-2xl sm:rounded-[24px] overflow-hidden border border-white/10 shadow-2xl">
+            <iframe
+              title="btm-map"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d18371.53525160084!2d77.60046496837931!3d12.907566208222283!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae14fc4200bfe1%3A0x987ebf87e35428b5!2sBTM%202nd%20Stage%2C%20BTM%20Layout%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1757400829076!5m2!1sen!2sin"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         </div>
       </div>
       <Footer />

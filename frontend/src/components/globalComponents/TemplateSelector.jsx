@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   ChevronDown,
   Check,
@@ -118,7 +118,7 @@ export default function TemplateSelector({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative group text-xs px-3 h-8 rounded-full
+        className={`relative group text-xs px-2.5 sm:px-3 h-8 rounded-full
                     font-medium
                     focus:outline-none
                     transition-colors cursor-pointer
@@ -153,8 +153,7 @@ export default function TemplateSelector({
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[64vw] max-w-60
-                      -translate-x-1/2 md:translate-x-0
+          className={`absolute bottom-full md:bottom-10 left-0 mt-2 w-[min(240px,calc(100vw-3rem))]
                       ${
                         theme === "light"
                           ? "bg-white border-zinc-200"

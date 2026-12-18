@@ -6,11 +6,11 @@ import BRAND from "../../config/brand";
 
 const Footer = () => {
   return (
-    <footer className="bg-zinc-950 text-zinc-100 pt-14 px-4 md:px-10 border-t border-zinc-800/80">
-      <div className="container mx-auto px-6 md:px-20">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-10">
+    <footer className="bg-zinc-950 text-zinc-100 pt-12 sm:pt-14 px-4 sm:px-6 md:px-10 border-t border-zinc-800/80">
+      <div className="container mx-auto px-1 sm:px-6 md:px-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 mb-10">
           {/* Logo and Social Links */}
-          <div className="col-span-2 flex flex-col items-center md:items-start justify-between">
+          <div className="col-span-1 sm:col-span-2 flex flex-col items-center md:items-start justify-between">
             <div>
               <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-2.5 mb-4 md:mb-5">
                 <Logo width={8} height={8} />
@@ -41,7 +41,7 @@ const Footer = () => {
           </div>
 
           <div className="md:ml-8">
-            <h3 className="text-lg font-semibold mb-2 relative text-gray-900 dark:text-white">
+            <h3 className="text-lg font-semibold mb-2 relative text-white">
               Product
             </h3>
             <ul className="space-y-3">
@@ -63,7 +63,7 @@ const Footer = () => {
           </div>
 
           <div className="md:ml-8">
-            <h3 className="text-lg font-semibold mb-2 relative text-gray-900 dark:text-white">
+            <h3 className="text-lg font-semibold mb-2 relative text-white">
               Company
             </h3>
             <ul className="space-y-3">
@@ -88,7 +88,7 @@ const Footer = () => {
 
           {/* Legal Links */}
           <div>
-            <h3 className="text-lg font-semibold mb-2 relative text-gray-900 dark:text-white">
+            <h3 className="text-lg font-semibold mb-2 relative text-white">
               Legal
             </h3>
             <ul className="space-y-3">

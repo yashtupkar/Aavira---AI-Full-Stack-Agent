@@ -41,9 +41,6 @@ app.use(express.urlencoded({ extended: true }));
 
 const allowedOrigins = [
   "https://aavira-ai.vercel.app",
-  "https://devplex-staging.vercel.app",
-  "https://www.devplex.in",
-  "https://devplex.in",
   "http://localhost:5173",
   "http://localhost:5174",
   "http://localhost:5175",

@@ -155,14 +155,14 @@ const JoinWaitlist = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
-          className="p-7 sm:p-10 md:p-12 rounded-[26px] bg-[#18181a] border border-white/10 shadow-2xl text-center"
+          className="p-5 sm:p-10 md:p-12 rounded-2xl sm:rounded-[26px] bg-[#18181a] border border-white/10 shadow-2xl text-center"
         >
           <div
             style={{ fontFamily: "'JetBrains Mono', monospace" }}
-            className="w-fit mx-auto px-3.5 py-1.5 mb-5 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 backdrop-blur-md flex items-center gap-2 text-xs text-zinc-300 shadow-sm"
+            className="w-fit max-w-full mx-auto px-3 sm:px-3.5 py-1.5 mb-5 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 backdrop-blur-md flex items-center justify-center gap-2 text-[11px] sm:text-xs text-zinc-300 shadow-sm"
           >
             <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-            <span>Early Access • 100+ founders building with {BRAND.name}</span>
+            <span className="truncate">Early Access • 100+ founders building with {BRAND.name}</span>
           </div>
 
           <h2

@@ -1,10 +1,10 @@
-﻿import React from "react";
+import React from "react";
 import { Star } from "lucide-react";
 
 function HeroBottom() {
   return (
-    <div className="h-fit bg-transparent flex items-center justify-center">
-      <div className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-full bg-[#1d1d1c]/85 backdrop-blur-md border border-white/10 shadow-lg">
+    <div className="h-fit bg-transparent flex items-center justify-center max-w-full px-1">
+      <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[#1d1d1c]/85 backdrop-blur-md border border-white/10 shadow-lg max-w-full">
         {/* Profile Images Stack */}
         <div className="flex -space-x-2">
           {[

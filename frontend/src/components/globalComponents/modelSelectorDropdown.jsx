@@ -246,7 +246,7 @@ export default function ModelSelectorDropdown({
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className={`relative group text-xs px-3 h-8 rounded-full
+          className={`relative group text-xs px-2.5 sm:px-3 h-8 rounded-full
                     font-medium
                     focus:outline-none
                     transition-colors cursor-pointer
@@ -298,7 +298,7 @@ export default function ModelSelectorDropdown({
         {/* Dropdown Menu */}
         {isOpen && (
           <div
-            className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[90vw] max-w-70
+            className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[min(280px,calc(100vw-2rem))]
                       -translate-x-1/2 md:translate-x-0
                       ${
                         theme === "light"

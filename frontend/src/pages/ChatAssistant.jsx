@@ -1644,9 +1644,9 @@ export default function ChatAssistant() {
                 />
               </div>
 
-              <div className="flex mt-2 items-center justify-between gap-3">
+              <div className="flex flex-wrap mt-2 items-center justify-between gap-2 sm:gap-3">
                 {/* Left Side Controls */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
                   {/* File Attachment */}
                   <motion.label
                     whileHover={{ scale: 1.05 }}
@@ -1663,7 +1663,7 @@ export default function ChatAssistant() {
                   {/* Search Mode Toggle */}
                   <button
                     onClick={() => setSearchMode(!searchMode)}
-                    className={`flex cursor-pointer items-center gap-2 appearance-none text-sm px-4 py-2 shadow-lg rounded-full font-medium transition-all duration-200 ${
+                    className={`flex cursor-pointer items-center gap-2 appearance-none text-sm px-2.5 sm:px-4 py-2 shadow-lg rounded-full font-medium transition-all duration-200 ${
                       searchMode
                         ? "bg-blue-600 text-white hover:bg-blue-700"
                         : "bg-gray-50 dark:bg-zinc-900 text-gray-900 dark:text-zinc-300 hover:shadow-lg border border-zinc-700"
@@ -1685,7 +1685,7 @@ export default function ChatAssistant() {
                 </div>
 
                 {/* Right Side Controls */}
-                <div className="flex items-center gap-3 md:gap-4">
+                <div className="flex items-center gap-2 sm:gap-3 md:gap-4 shrink-0 ml-auto">
                   <div className="flex items-center">
                     {isTyping ? (
                       <button

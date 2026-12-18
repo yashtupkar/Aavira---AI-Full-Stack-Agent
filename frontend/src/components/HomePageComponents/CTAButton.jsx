@@ -7,9 +7,9 @@ export default function CTAButton() {
   const navigate = useNavigate();
 
   return (
-    <section className="w-full bg-zinc-950 pb-20 pt-4 px-4 sm:px-6 lg:px-8">
+    <section className="w-full bg-zinc-950 pb-14 sm:pb-20 pt-4 px-3 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <div className="relative overflow-hidden rounded-[26px] bg-[#18181a] border border-white/10 shadow-2xl p-8 sm:p-12">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-[26px] bg-[#18181a] border border-white/10 shadow-2xl p-5 sm:p-10 md:p-12">
           {/* Subtle Hero-matched ambient glow */}
           <div
             aria-hidden="true"
@@ -20,14 +20,14 @@ export default function CTAButton() {
             <div className="max-w-xl">
               <div
                 style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                className="w-fit px-3 py-1 mb-4 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 flex items-center gap-2 text-xs text-zinc-300"
+                className="w-fit max-w-full px-3 py-1 mb-4 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 flex items-center gap-2 text-[11px] sm:text-xs text-zinc-300"
               >
                 <img
                   src={BRAND.logoPath}
                   alt={`${BRAND.name} Logo`}
-                  className="w-4 h-3 object-contain"
+                  className="w-4 h-3 object-contain shrink-0"
                 />
-                <span>{BRAND.name} • {BRAND.tagline}</span>
+                <span className="truncate">{BRAND.name} • {BRAND.tagline}</span>
               </div>
 
               <h2

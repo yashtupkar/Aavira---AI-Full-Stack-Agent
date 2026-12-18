@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { Helmet } from "react-helmet";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "../layout/layout";
@@ -236,7 +236,7 @@ export default function Students() {
 
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-black">
         <div className="max-w-6xl mx-auto">
-          <div className="rounded-3xl border border-zinc-800 p-10 bg-gradient-to-r from-indigo-900/40 to-purple-900/40">
+          <div className="rounded-2xl sm:rounded-3xl border border-zinc-800 p-5 sm:p-10 bg-gradient-to-r from-indigo-900/40 to-purple-900/40">
             <div className="text-center">
               <div className="text-3xl font-bold text-white mb-3">
                 Ready to build your portfolio and MVPs?

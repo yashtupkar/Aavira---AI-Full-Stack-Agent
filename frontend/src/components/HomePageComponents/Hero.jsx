@@ -27,6 +27,7 @@ import {
   Loader2,
   MessagesSquare,
   Paperclip,
+  Plus,
   SlidersHorizontal,
   TextSearch,
   WandSparkles,
@@ -273,6 +274,18 @@ const Hero = () => {
   const [showLimitExceedAlert, setShowLimitExceedAlert] = useState(false);
   const [isAdvancedSettingPannelOpen, setIsAdvancedSettingPannelOpen] =
     useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   // File upload state
   const [uploadedFileUrl, setUploadedFileUrl] = useState(null);
@@ -716,12 +729,12 @@ const Hero = () => {
         {/* Title */}
         <motion.h1
           style={{ fontFamily: "'Syne', sans-serif" }}
-          className="max-w-3xl mx-auto sm:whitespace-nowrap text-2xl sm:text-3xl md:text-[34px] font-semibold tracking-[-0.03em] leading-tight mb-5 text-white z-10"
+          className="max-w-3xl mx-auto px-2 text-center sm:whitespace-nowrap text-xl sm:text-3xl md:text-[34px] font-semibold tracking-[-0.03em] leading-tight mb-4 sm:mb-5 text-white z-10"
         >
-          Let&apos;s build something,     {user?.name?.trim()?.split(/\s+/)[0]
-              ? `${user.name.trim().split(/\s+/)[0]}`
-              : "great..."}
-          
+          Let&apos;s build something,{" "}
+          {user?.name?.trim()?.split(/\s+/)[0]
+            ? `${user.name.trim().split(/\s+/)[0]}`
+            : "great..."}
         </motion.h1>
 
     
@@ -729,13 +742,13 @@ const Hero = () => {
         {/* Main Input Box */}
         {activeTab === "cloner" ? (
           <motion.div
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-2xl bg-[#272726] border border-white/10 rounded-[26px] shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-2xl bg-[#272726] border border-white/10 rounded-2xl sm:rounded-[26px] shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* URL Input Field with HTTPS Badge */}
-            <div className="relative w-full h-26 flex items-start md:px-5 p-2 md:py-4">
+            <div className="w-full min-h-[76px] sm:min-h-[96px] flex items-center gap-2 px-3 sm:px-5 py-3">
               <div
-                className={`absolute left-5 flex text-sm items-center text-white bg-zinc-900 backdrop-blur-sm border border-zinc-700 md:px-3 py-1 px-2 md:py-2 rounded-lg  transition-all duration-300 ${
-                  prompt.startsWith("https://") ? "opacity-100" : "opacity-50"
+                className={`shrink-0 flex text-xs sm:text-sm items-center text-white bg-zinc-900 backdrop-blur-sm border border-zinc-700 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg transition-all duration-300 ${
+                  prompt.startsWith("https://") ? "opacity-100" : "opacity-60"
                 }`}
               >
                 https://
@@ -758,14 +771,77 @@ const Hero = () => {
                     if (!loading) handleGenerate();
                   }
                 }}
-                className={`w-full text-sm pl-24 pr-5 py-3 bg-transparent border-none focus:outline-none placeholder-gray-200 text-gray-900 text-md text-white transition-all rounded-2xl 
-               `}
+                className="flex-1 min-w-0 text-sm py-2 bg-transparent border-none focus:outline-none placeholder-zinc-400 text-white transition-all"
               />
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
-              <div className="flex gap-2">
+            {/* Mobile Clean Action Bar (< sm) */}
+            <div className="flex sm:hidden items-center justify-between px-3 pb-3 pt-1 w-full">
+              <div className="relative flex items-center gap-2" ref={mobileMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                  aria-label="More options"
+                  className="h-9 w-9 rounded-full flex items-center justify-center bg-[#1f1f1e] border border-zinc-700/70 text-zinc-200 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Plus size={16} className={`transition-transform duration-200 ${isMobileMenuOpen ? "rotate-45" : ""}`} />
+                </button>
+
+                {isMobileMenuOpen && (
+                  <div className="absolute bottom-full left-0 mb-2 w-[min(260px,calc(100vw-2.5rem))] rounded-2xl bg-[#1f1f1e] border border-zinc-700/70 shadow-2xl p-2.5 z-50 text-left space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-zinc-400">Model</span>
+                      <ModelSelectorDropdown
+                        agent={activeTab === "chat" ? "chat" : "code"}
+                        onModelSelect={handleModelSelect}
+                        theme="dark"
+                        onUpgradeRequest={() => setUpgradeModalOpen(true)}
+                        selectedModel={selectedModel}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setIsAdvancedSettingPannelOpen(!isAdvancedSettingPannelOpen);
+                      }}
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-200 cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <SlidersHorizontal size={14} />
+                        Advanced Settings
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <motion.button
+                onClick={handleGenerate}
+                disabled={loading}
+                whileTap={!loading ? { scale: 0.97 } : {}}
+                className={`h-9 ${
+                  loading ? "px-3.5" : "w-9"
+                } text-xs cursor-pointer font-medium ${
+                  prompt
+                    ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                    : "bg-[#1f1f1e] border border-zinc-700/70 text-zinc-400"
+                } rounded-full shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5`}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    <span>Stop</span>
+                  </>
+                ) : (
+                  <ArrowUp size={16} />
+                )}
+              </motion.button>
+            </div>
+
+            {/* Desktop Action Buttons (>= sm) */}
+            <div className="hidden sm:flex flex-wrap justify-between gap-2 px-3.5 pb-3 pt-1 items-center w-full rounded-b-2xl">
+              <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                 {activeTab === "builder" && (
                   <TemplateSelector
                     selectedTemplate={selectedTemplate}
@@ -782,7 +858,7 @@ const Hero = () => {
                 />
               </div>
 
-              <div className="flex gap-2 items-center">
+              <div className="flex gap-1.5 sm:gap-2 items-center shrink-0 ml-auto">
                 {/* Settings Button with Tooltip */}
                 <div className="relative group">
                   <motion.label
@@ -837,7 +913,7 @@ const Hero = () => {
           </motion.div>
         ) : (
           <motion.div
-            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-2xl bg-[#272726] border border-white/10 rounded-[26px] shadow-2xl md:mx-2 relative z-20 transition-all"
+            className="flex flex-col items-center w-full max-w-full sm:max-w-xl md:max-w-2xl bg-[#272726] border border-white/10 rounded-2xl sm:rounded-[26px] shadow-2xl md:mx-2 relative z-20 transition-all"
           >
             {/* Image Preview */}
             {(isLoading || previewUrl) && (
@@ -886,15 +962,129 @@ const Hero = () => {
                   if (!loading) handleGenerate();
                 }
               }}
-              className={`w-full h-26 text-sm   ${
+              className={`w-full h-24 sm:h-28 text-sm ${
                 isPromptEnhancing ? "animate-pulse" : ""
-              } p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-300 text-gray-900 dark:text-white resize-none transition-all scrollbar-custom`}
+              } p-3 sm:p-4 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-zinc-400 text-white resize-none transition-all scrollbar-custom`}
               autoFocus
             />
 
-            {/* Action Buttons */}
-            <div className="flex justify-between px-3.5 pb-3 pt-1 items-center w-full">
-              <div className="flex items-center gap-1.5">
+            {/* Mobile Clean Action Bar (< sm) */}
+            <div className="flex sm:hidden items-center justify-between px-3 pb-3 pt-1 w-full">
+              <div className="relative flex items-center gap-2" ref={mobileMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                  aria-label="More options"
+                  className="h-9 w-9 rounded-full flex items-center justify-center bg-[#1f1f1e] border border-zinc-700/70 text-zinc-200 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Plus size={16} className={`transition-transform duration-200 ${isMobileMenuOpen ? "rotate-45" : ""}`} />
+                </button>
+
+                {activeTab !== "chat" && activeTab !== "search" && (
+                  <button
+                    type="button"
+                    onClick={prompt ? enhancePrompt : undefined}
+                    disabled={!prompt || isPromptEnhancing}
+                    aria-label="Optimize prompt"
+                    className={`h-9 w-9 rounded-full flex items-center justify-center transition-colors ${
+                      !prompt
+                        ? "text-zinc-500"
+                        : isPromptEnhancing
+                          ? "bg-emerald-500 text-white cursor-pointer"
+                          : "text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer"
+                    }`}
+                  >
+                    {isPromptEnhancing ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <WandSparkles size={15} />
+                    )}
+                  </button>
+                )}
+
+                {isMobileMenuOpen && (
+                  <div className="absolute bottom-full left-0 mb-2 w-[min(265px,calc(100vw-2.5rem))] rounded-2xl bg-[#1f1f1e] border border-zinc-700/70 shadow-2xl p-2.5 z-50 text-left space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        fileInputRef.current?.click();
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-200 cursor-pointer"
+                    >
+                      <Paperclip size={14} />
+                      <span>Attach files</span>
+                    </button>
+
+                    {activeTab === "builder" && (
+                      <div className="flex items-center justify-between gap-2 px-1">
+                        <span className="text-xs text-zinc-400">Template</span>
+                        <TemplateSelector
+                          selectedTemplate={selectedTemplate}
+                          onTemplateSelect={handleTemplateSelect}
+                          theme="dark"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 px-1">
+                      <span className="text-xs text-zinc-400">Model</span>
+                      <ModelSelectorDropdown
+                        agent={
+                          activeTab === "chat"
+                            ? "chat"
+                            : activeTab === "search"
+                              ? "search"
+                              : "code"
+                        }
+                        theme="dark"
+                        onModelSelect={handleModelSelect}
+                        onUpgradeRequest={() => setUpgradeModalOpen(true)}
+                        selectedModel={selectedModel}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setIsAdvancedSettingPannelOpen(!isAdvancedSettingPannelOpen);
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-200 cursor-pointer"
+                    >
+                      <SlidersHorizontal size={14} />
+                      <span>Advanced Settings</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <motion.button
+                onClick={handleGenerate}
+                disabled={loading}
+                whileTap={!loading ? { scale: 0.97 } : {}}
+                className={`h-9 ${
+                  loading ? "px-3.5" : "w-9"
+                } text-xs cursor-pointer font-medium ${
+                  prompt
+                    ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                    : "bg-[#1f1f1e] border border-zinc-700/70 text-zinc-400"
+                } rounded-full shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5`}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    <span>Stop</span>
+                  </>
+                ) : (
+                  <ArrowUp size={16} />
+                )}
+              </motion.button>
+            </div>
+
+            {/* Desktop Action Buttons (>= sm) */}
+            <div className="hidden sm:flex flex-wrap justify-between gap-2 px-3.5 pb-3 pt-1 items-center w-full">
+              <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-wrap">
                 {/* Attach File Button with Tooltip */}
                 <div className="relative group">
                   <motion.label
@@ -938,7 +1128,7 @@ const Hero = () => {
                 />
               </div>
 
-              <div className="flex gap-2 items-center">
+              <div className="flex gap-1.5 sm:gap-2 items-center shrink-0 ml-auto">
                 {/* Enhance Button with Tooltip */}
                 {activeTab === "chat" || activeTab === "search" ? (
                   ""
@@ -1069,7 +1259,7 @@ const Hero = () => {
         )}
 
         {/* Bottom Mode Pills (below input box) */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 z-20">
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full max-w-xl px-1 z-20">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -1080,7 +1270,7 @@ const Hero = () => {
                     setPrompt("");
                     setActiveTab(tab.id);
                   }}
-                  className={`px-3.5 py-1.5 rounded-full cursor-pointer text-xs font-medium border transition-colors flex items-center gap-1.5 backdrop-blur-md ${
+                  className={`px-2.5 sm:px-3.5 py-1.5 rounded-full cursor-pointer text-[11px] sm:text-xs font-medium border transition-colors flex items-center gap-1.5 backdrop-blur-md ${
                     isActive
                       ? "bg-[#272726] border-white/20 text-white shadow-sm"
                       : "bg-[#191918]/85 border-white/10 text-zinc-300 hover:text-white hover:border-white/20"

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
 import Layout from "../layout/layout";
@@ -532,7 +532,7 @@ export default function ProfileForm() {
       </section>
 
       <section className="pb-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto rounded-3xl border border-zinc-200 dark:border-zinc-800 p-10 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
+        <div className="max-w-6xl mx-auto rounded-2xl sm:rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-10 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
           <div className="text-center">
             <div className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-3">
               Don’t see the perfect role?

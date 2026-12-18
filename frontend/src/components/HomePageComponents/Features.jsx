@@ -59,7 +59,7 @@ function Feature() {
   return (
     <section
       id="features"
-      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-zinc-950 overflow-hidden"
+      className="relative py-14 sm:py-24 px-3 sm:px-6 lg:px-8 bg-zinc-950 overflow-hidden"
     >
       <div
         aria-hidden="true"
@@ -103,7 +103,7 @@ function Feature() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="group p-6 sm:p-7 rounded-[24px] bg-[#18181a] border border-white/10 hover:border-white/20 hover:bg-[#272726]/65 transition-all duration-200 flex flex-col justify-between gap-6"
+                className="group p-5 sm:p-7 rounded-2xl sm:rounded-[24px] bg-[#18181a] border border-white/10 hover:border-white/20 hover:bg-[#272726]/65 transition-all duration-200 flex flex-col justify-between gap-5 sm:gap-6"
               >
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-full bg-[#262625] border border-zinc-700/60 flex items-center justify-center text-zinc-200 group-hover:bg-white group-hover:text-zinc-950 transition-colors duration-200">
