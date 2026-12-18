@@ -1,7 +1,7 @@
 const axios = require("axios");
 const { PassThrough } = require("stream");
 const { logUsageFromStream } = require("./TokenManagementService");
-const { DEFAULT_MODELS } = require("../config/models");
+const { DEFAULT_MODELS, resolveModelId } = require("../config/models");
 
 const ChatResponse = async (
   userPrompt,
@@ -84,8 +84,10 @@ PRIVACY:
     })),
   ];
 
+  const resolvedModel = resolveModelId(model) || DEFAULT_MODELS.chatAssistant;
+
   const baseRequestConfig = {
-    model: model || DEFAULT_MODELS.chatAssistant,
+    model: resolvedModel,
     messages: messages,
     temperature: 0.7,
     max_tokens: 4000,
@@ -144,6 +146,8 @@ PRIVACY:
       errorMessage = "Authentication failed. Please contact support.";
     } else if (error.response?.status === 400) {
       errorMessage = "Invalid request. Please check your input and try again.";
+    } else if (error.response?.status === 404) {
+      errorMessage = "Selected AI model is unavailable. Please switch models and try again.";
     }
 
     return {
@@ -302,7 +306,6 @@ async function handleStreamingResponse(
 
     return responseStream;
   } catch (error) {
-    responseStream.destroy(error);
     throw error;
   }
 }

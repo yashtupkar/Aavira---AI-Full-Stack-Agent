@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check, Lock, Crown, AtomIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -88,13 +88,13 @@ export default function ModelSelectorDropdown({
           "openai/gpt-5.1-codex",
           "anthropic/claude-opus-4.5",
           "openai/gpt-5.2-pro",
-          "deepseek/deepseek-r1",
+          "deepseek/deepseek-v4.1-flash-1017",
         ];
       } else if (agent === "chat") {
         preferred = [
           "openai/gpt-5.2-chat",
           "anthropic/claude-opus-4.5",
-          "deepseek/deepseek-r1",
+          "deepseek/deepseek-v4.1-flash-1017",
         ];
       } else if (agent === "search") {
         preferred = ["perplexity/sonar"];

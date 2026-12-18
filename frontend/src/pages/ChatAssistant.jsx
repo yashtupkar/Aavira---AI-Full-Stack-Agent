@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Copy,
   Check,
@@ -524,7 +524,7 @@ export default function ChatAssistant() {
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState(sessionId || null);
-  const [selectedModel, setSelectedModel] = useState("deepseek/deepseek-r1");
+  const [selectedModel, setSelectedModel] = useState("deepseek/deepseek-v4.1-flash-1017");
   const [searchMode, setSearchMode] = useState(false);
   const [htmlPreview, setHtmlPreview] = useState({
     isOpen: false,

@@ -207,8 +207,12 @@ const streamSearch = async (apiKey, query, options = {}) => {
     includeImages = true,
     includeVideos = true,
   } = options;
+  const normalizedModel = String(model || DEFAULT_MODELS.webSearch).replace(
+    /^perplexity\//i,
+    ""
+  );
   const requestBody = {
-    model,
+    model: normalizedModel,
     stream: true,
     messages: [
       {

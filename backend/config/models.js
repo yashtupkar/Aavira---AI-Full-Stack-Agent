@@ -176,6 +176,8 @@ const MODEL_ALIASES = {
   "gpt-5.1-codex": "openai/gpt-5.1-codex",
   "gpt-5": "openai/gpt-5",
   "gpt-6-luna": "openai/gpt-6-luna",
+  "deepseek-r1": "deepseek/deepseek-v4.1-flash-1017",
+  "deepseek/deepseek-r1": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-v4.1-flash": "deepseek/deepseek-v4.1-flash-1017",
   "deepseek-v4.1-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
   "deepseek-v4-flash": "deepseek/deepseek-v4-flash",

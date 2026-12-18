@@ -401,10 +401,41 @@ router.post("/stream", async (req, res) => {
       } catch {}
     });
   } catch (error) {
-    res.status(500).json({
+    let detailMessage = error.message || "Search failed";
+    if (error.response?.data && typeof error.response.data.on === "function") {
+      try {
+        const chunks = [];
+        for await (const chunk of error.response.data) {
+          chunks.push(chunk);
+        }
+        const raw = Buffer.concat(chunks).toString("utf8");
+        const parsed = JSON.parse(raw);
+        detailMessage = parsed?.error?.message || parsed?.message || raw || detailMessage;
+      } catch {}
+    } else if (error.response?.data?.error?.message) {
+      detailMessage = error.response.data.error.message;
+    }
+
+    console.error(
+      "WebSearch Stream Error:",
+      error.response?.status || 500,
+      detailMessage
+    );
+
+    if (res.headersSent) {
+      res.write(
+        `data: ${JSON.stringify({
+          event: "error",
+          message: detailMessage,
+        })}\n\n`
+      );
+      res.end();
+      return;
+    }
+    res.status(error.response?.status || 500).json({
       success: false,
       error: "Internal server error",
-      message: error.message,
+      message: detailMessage,
     });
   }
 });

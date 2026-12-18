@@ -2857,6 +2857,17 @@ router.post("/chatResponse", async (req, res) => {
       chatSession._id.toString()
     );
 
+    if (!streamResponse || streamResponse.error || typeof streamResponse.on !== "function") {
+      res.write(
+        `data: ${JSON.stringify({
+          type: "error",
+          error: streamResponse?.error || "Failed to start chat stream.",
+        })}\n\n`
+      );
+      res.end();
+      return;
+    }
+
     streamResponse.on("data", async (data) => {
       const parsed = JSON.parse(data.toString());
       if (parsed.type === "content") {
