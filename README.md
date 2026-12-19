@@ -41,6 +41,8 @@ An AI-powered full-stack web application generator and browser-based IDE that pl
 
 ## Platform Overview
 
+![Aavira Platform Overview](./docs/hero.svg)
+
 Aavira is an end-to-end AI software development environment that turns text prompts or reference URLs into runnable full-stack applications. It pairs a multi-stage agentic backend with an in-browser code editor, live sandbox preview, version history, and one-click export/deployment.
 
 > **Project Background:** Originally built for **Devplex AI** (now sunsetted due to lack of funding). I served as the lead/core developer and authored ~87% of the codebase, including the agentic generation pipeline, streaming backend services, and interactive frontend IDE.
