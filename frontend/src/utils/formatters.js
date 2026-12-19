@@ -70,16 +70,23 @@ export const formatDateRange = (startDate, endDate) => {
 
 /**
  * Format amount from paise to rupees
- * @param {number} amountInPaise - Amount in paise
+ * Handles both legacy data (stored in rupees) and new data (stored in paise)
+ * Heuristic: amounts >= 10000 are treated as paise, smaller amounts as rupees
+ * @param {number} amount - Amount (could be in paise or rupees depending on data age)
  * @param {boolean} includeCurrency - Whether to include currency symbol
  * @returns {string} Formatted amount
  */
-export const formatCurrency = (amountInPaise, includeCurrency = true) => {
-  if (amountInPaise === null || amountInPaise === undefined) return "₹0.00";
+export const formatCurrency = (amount, includeCurrency = true) => {
+  if (amount === null || amount === undefined) return "₹0.00";
   
-  const amountInRupees = typeof amountInPaise === "number" 
-    ? amountInPaise / 100 
-    : parseFloat(amountInPaise) / 100;
+  const numericAmount = typeof amount === "number" 
+    ? amount 
+    : parseFloat(amount);
+  
+  // Heuristic: if amount >= 10000, it's likely in paise (e.g., 291500 paise = ₹2915)
+  // If amount < 10000, it's likely in rupees (legacy data, e.g., 2915 rupees)
+  // This threshold works because even the cheapest plan would be > ₹100 (10000 paise)
+  const amountInRupees = numericAmount >= 10000 ? numericAmount / 100 : numericAmount;
   
   const formatted = amountInRupees.toFixed(2);
   
@@ -123,5 +130,18 @@ export const formatSubscriptionPrice = (amount, billingCycle) => {
   const cycle = formatBillingCycle(billingCycle);
   
   return `${formattedAmount}/${cycle.toLowerCase() === "yearly" ? "year" : "month"}`;
+};
+
+/**
+ * Format number to compact representation (e.g., 1.2k, 1M)
+ * @param {number} number - Number to format
+ * @returns {string} Formatted compact number
+ */
+export const formatCompactNumber = (number) => {
+  if (number === undefined || number === null) return "0";
+  return new Intl.NumberFormat('en-US', {
+    notation: "compact",
+    maximumFractionDigits: 1
+  }).format(number);
 };
 

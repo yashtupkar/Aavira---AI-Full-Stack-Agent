@@ -6,11 +6,15 @@
 const axios = require("axios");
 const {
   getGenerationPrompt,
+  getFullstackGenerationPrompt,
   getEnhancementPrompt,
   getIterativeUpdatePrompt,
+  getErrorFixPrompt,
   getWebClonePrompt,
   detectOperationMode,
 } = require("../utils/promptTemplates");
+const { logUsageFromStream } = require("./TokenManagementService");
+const { DEFAULT_MODELS } = require("../config/models");
 
 /**
  * Main unified agent function
@@ -22,15 +26,19 @@ const {
  * @param {Function} params.onStream - Streaming callback function
  * @param {Function} params.onFinal - Final callback function
  * @param {Object} params.webScrapeData - Web scraping data for web cloning mode (htmlContent, styles, screenshot, url)
+ * @param {string} params.templateType - Template type: 'frontend' or 'fullstack' (default: 'frontend')
  */
 const UnifiedAgent = async ({
   userPrompt,
   project = null,
   conversationHistory = [],
-  model = "anthropic/claude-sonnet-4.5",
+  model = DEFAULT_MODELS.unifiedAgent,
   onStream = null,
   onFinal = null,
   webScrapeData = null,
+  userId = null,
+  sessionId = null,
+  templateType = "frontend",
 }) => {
   const API_KEY = process.env.OPENROUTER_API_KEY;
 
@@ -43,10 +51,6 @@ const UnifiedAgent = async ({
 
   const API_URL = `https://openrouter.ai/api/v1/chat/completions`;
 
-  // Detect operation mode
-  const operationMode = detectOperationMode(project, conversationHistory, userPrompt);
-  console.log(`🤖 Operating in ${operationMode} mode`);
-
   // Prepare existing files for context
   let existingFiles = {};
   if (project && project.files && project.files.length > 0) {
@@ -58,42 +62,113 @@ const UnifiedAgent = async ({
 
   // Prepare conversation history for context
   const historyMessages = conversationHistory || [];
-  
+
+  // Check if this is an error fix request
+  const isErrorFixRequest =
+    userPrompt.toLowerCase().includes("fix this compilation error") ||
+    userPrompt.toLowerCase().includes("fix compilation error") ||
+    (userPrompt.includes("File:") && userPrompt.includes("Line:"));
+
+  // Detect operation mode (needed for later reference)
+  let operationMode = "enhancement"; // default
+  if (isErrorFixRequest) {
+    operationMode = "error_fix";
+  } else {
+    operationMode = detectOperationMode(
+      project,
+      conversationHistory,
+      userPrompt
+    );
+  }
+
   // Select appropriate prompt template
   let promptText = "";
 
-  switch (operationMode) {
-    case "generation":
-      promptText = getGenerationPrompt(userPrompt, historyMessages);
-      break;
-    case "enhancement":
-      promptText = getEnhancementPrompt(userPrompt, existingFiles, historyMessages);
-      break;
-    case "iterative_update":
-      promptText = getIterativeUpdatePrompt(userPrompt, existingFiles, historyMessages);
-      break;
-    case "web_clone":
-      if (webScrapeData) {
-        promptText = getWebClonePrompt(
+  if (isErrorFixRequest) {
+    // Extract error message from prompt
+    // If prompt starts with "Fix this compilation error:", extract the error part
+    let errorMessage = userPrompt;
+    if (userPrompt.toLowerCase().startsWith("fix this compilation error:")) {
+      errorMessage = userPrompt
+        .substring("Fix this compilation error:".length)
+        .trim();
+    } else if (userPrompt.toLowerCase().startsWith("fix compilation error:")) {
+      errorMessage = userPrompt
+        .substring("Fix compilation error:".length)
+        .trim();
+    }
+
+    promptText = getErrorFixPrompt(
+      errorMessage,
+      existingFiles,
+      historyMessages
+    );
+  } else {
+    switch (operationMode) {
+      case "generation":
+        // Use fullstack prompt if templateType is 'fullstack', otherwise use regular generation prompt
+        if (templateType === "fullstack") {
+          promptText = getFullstackGenerationPrompt(
+            userPrompt,
+            historyMessages
+          );
+        } else {
+          promptText = getGenerationPrompt(userPrompt, historyMessages);
+        }
+        break;
+      case "enhancement":
+        promptText = getEnhancementPrompt(
           userPrompt,
-          webScrapeData.htmlContent,
-          webScrapeData.styles,
-          webScrapeData.screenshot,
-          webScrapeData.url
+          existingFiles,
+          historyMessages
         );
-      } else {
-        // Fallback to generation if scraping data not provided
-        console.warn("⚠️ Web clone mode detected but no scraping data provided, falling back to generation");
-        promptText = getGenerationPrompt(userPrompt, historyMessages);
-      }
-      break;
-    default:
-      promptText = getGenerationPrompt(userPrompt, historyMessages);
+        break;
+      case "iterative_update":
+        promptText = getIterativeUpdatePrompt(
+          userPrompt,
+          existingFiles,
+          historyMessages
+        );
+        break;
+      case "web_clone":
+        if (webScrapeData) {
+          promptText = getWebClonePrompt(
+            userPrompt,
+            webScrapeData.htmlContent,
+            webScrapeData.styles,
+            webScrapeData.screenshot,
+            webScrapeData.url
+          );
+        } else {
+          // Fallback to generation if scraping data not provided
+          console.warn(
+            "⚠️ Web clone mode detected but no scraping data provided, falling back to generation"
+          );
+          if (templateType === "fullstack") {
+            promptText = getFullstackGenerationPrompt(
+              userPrompt,
+              historyMessages
+            );
+          } else {
+            promptText = getGenerationPrompt(userPrompt, historyMessages);
+          }
+        }
+        break;
+      default:
+        if (templateType === "fullstack") {
+          promptText = getFullstackGenerationPrompt(
+            userPrompt,
+            historyMessages
+          );
+        } else {
+          promptText = getGenerationPrompt(userPrompt, historyMessages);
+        }
+    }
   }
 
   // Build messages array with conversation history for context
   const messages = [];
-  
+
   // Add conversation history (last 10 messages to avoid token limits)
   if (historyMessages.length > 0) {
     const recentHistory = historyMessages.slice(-10);
@@ -107,19 +182,21 @@ const UnifiedAgent = async ({
     });
   }
 
-  // Add current user prompt
-  messages.push({
-    role: "user",
-    content: promptText,
-  });
+// Add current user prompt
+    messages.push({
+      role: "user",
+      content: promptText,
+    });
 
   try {
     const response = await axios.post(
       API_URL,
       {
-        model: model || "anthropic/claude-sonnet-4.5",
+        model: model || DEFAULT_MODELS.unifiedAgent,
         messages: messages,
         stream: true,
+        // Enable usage accounting to get real cost from OpenRouter
+        usage: { include: true },
       },
       {
         headers: {
@@ -243,8 +320,6 @@ const UnifiedAgent = async ({
           fullContent += buffer;
         }
 
-        console.log(`Stream ended for ${operationMode} mode. Finalizing data...`);
-
         // Handle any unclosed metadata field
         if (currentMetaField && currentMetaContent) {
           finalizeMetaField(
@@ -271,7 +346,30 @@ const UnifiedAgent = async ({
 
         // Add usage data to parsedData
         if (usageData) {
+          // Check if OpenRouter provided cost in response
+          if (usageData.cost || usageData.total_cost || usageData.costUSD) {
+            usageData.costUSD =
+              usageData.cost || usageData.total_cost || usageData.costUSD;
+          } else {
+            usageData.costUSD = 0;
+          }
+
           parsedData.usage = usageData;
+
+          // Log token usage asynchronously
+          const projectId = project ? project._id || project.id : null;
+          logUsageFromStream(usageData, {
+            userId: userId,
+            model: model || DEFAULT_MODELS.unifiedAgent,
+            projectId: projectId,
+            sessionId: sessionId,
+            requestType: operationMode || "generation",
+            endpoint: "UnifiedAgent",
+            metadata: {
+              operationMode: operationMode,
+              hasProject: !!project,
+            },
+          });
         }
 
         if (onStream) {
@@ -321,7 +419,13 @@ const UnifiedAgent = async ({
 };
 
 // Process metadata fields with START/END markers
-function processMetadataWithMarkers(content, parsedData, onStream, state, setState) {
+function processMetadataWithMarkers(
+  content,
+  parsedData,
+  onStream,
+  state,
+  setState
+) {
   const {
     currentMetaField,
     currentMetaContent,
@@ -357,8 +461,6 @@ function processMetadataWithMarkers(content, parsedData, onStream, state, setSta
           completedMeta,
           sentUpdates,
         });
-
-        console.log(`✓ ${currentMetaField.toUpperCase()} completed`);
       }
     } else {
       // Still accumulating - STREAM IT PROGRESSIVELY
@@ -415,7 +517,6 @@ function processMetadataWithMarkers(content, parsedData, onStream, state, setSta
             });
           }
 
-          console.log(`✓ ${field.toUpperCase()} started`);
           break; // Process one field at a time
         }
       }
@@ -455,7 +556,6 @@ function processMetadataWithMarkers(content, parsedData, onStream, state, setSta
               file: update.file,
             });
           }
-          console.log(`✓ Update extracted: ${operation} ${cleanFileName}`);
         }
       }
     }
@@ -535,8 +635,6 @@ function processFiles(content, parsedData, onStream, state, setState) {
           processedFiles,
           lastStreamedLength: 0,
         });
-
-        console.log(`✓ File completed: ${currentFile}`);
       }
     } else {
       const fileStartMarker = `FILE_START: ${currentFile}`;
@@ -595,8 +693,6 @@ function processFiles(content, parsedData, onStream, state, setState) {
           file: lastValidMatch,
         });
       }
-
-      console.log(`✓ File started: ${lastValidMatch}`);
     }
   }
 }
@@ -647,4 +743,3 @@ function isValidFileName(fileName) {
 }
 
 module.exports = UnifiedAgent;
-

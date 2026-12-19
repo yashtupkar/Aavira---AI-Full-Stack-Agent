@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
+﻿import React, { useEffect, useRef, useState, useMemo } from "react";
+import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
 import Avatar from "react-avatar";
@@ -30,286 +30,131 @@ import {
   Paperclip,
   ArrowUpFromDot,
   Loader,
+  FolderIcon,
+  FileCheckIcon,
+  AlertTriangle,
+  X,
+  Database,
+  MessageSquare,
+  Code,
+  GalleryThumbnails,
+  RefreshCw,
+  Share2,
+  ChevronDown,
+  CloudDownload,
+  Globe,
+  ArrowLeft,
 } from "lucide-react";
 import { Check } from "lucide-react";
+import { Users } from "lucide-react";
 import axios from "axios";
-import { FaFigma } from "react-icons/fa";
 import UpgradePopup from "../components/modals/UpgradePopup";
-import { FaCircleCheck, FaCrown, FaGithub } from "react-icons/fa6";
+import { FaCircleCheck, FaCrown, FaFileLines, FaGithub } from "react-icons/fa6";
 import UpgradePremiumbtn from "../components/buttons/UpgradePremiumbtn";
 import ExportProjectModal from "../components/modals/ExportProjectModal";
 import GitHubExportModal from "../components/modals/GitHubExportModal";
 import DeployProjectModal from "../components/modals/DeployProjectModal";
-import { ThemeToggle } from "../components/globalComponents/ThemeTogler";
 import TokenCounter from "../components/globalComponents/tokenCounterUpgrade";
+import TokenUsageBadge from "../components/ChatAsistantComponent/TokenUsageBadge";
+import { getModelInfo } from "../utils/modelConfig";
 import { userData } from "../context/UserDetailContext";
 import { Helmet } from "react-helmet";
 import CustomAvatar from "../components/globalComponents/CustomAvatar";
-import WebsitePreview from "../components/globalComponents/LiveWebsitePreview";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ModelSelectorDropdown from "../components/globalComponents/modelSelectorDropdown";
+import AgentModeSelector from "../components/globalComponents/AgentModeSelector";
 import ResizableSplitPane from "../components/globalComponents/ResizableSplitPane";
+import MessageArea from "../components/globalComponents/MessageArea";
+import SupabaseCredentialsModal from "../components/modals/SupabaseCredentialsModal";
+import Logo from "../components/globalComponents/Logo";
+import SupabasePanel from "../components/panels/SupabasePanel";
+import GitHubPanel from "../components/panels/GitHubPanel";
+import CollaboratorsPanel from "../components/panels/CollaboratorsPanel";
+import {
+  WorkspaceNavProvider,
+  useWorkspaceNav,
+} from "../context/WorkspaceNavContext";
+import { RiSupabaseLine } from "react-icons/ri";
+import { BsLayoutSidebar } from "react-icons/bs";
+import { BsLayoutSidebarInset } from "react-icons/bs";
+import StreamingCodeViewer from "../components/workspace/StreamingCodeViewer";
+import CollaboratorPopup from "../components/workspace/CollaboratorPopup";
+import { DropdownMenu } from "../components/globalComponents/Dropdown";
+import WorkspaceHeaderDropdown from "../components/globalComponents/WorkspaceHeaderDropdown";
+import RenameProjectModal from "../components/globalComponents/RenameProjectModal";
+import {
+  LeftPanelHeader,
+  RightPanelHeader,
+} from "../components/workspace/WorkspaceHeader";
+import PromptComposer from "../components/workspace/PromptComposer";
+import VersionHistoryPanel from "../components/workspace/VersionHistoryPanel";
 
-// Helper function to detect language from filename
-const getLanguageFromFilename = (filename) => {
-  const ext = filename.split(".").pop()?.toLowerCase();
-  const langMap = {
-    js: "javascript",
-    jsx: "jsx",
-    ts: "typescript",
-    tsx: "tsx",
-    py: "python",
-    java: "java",
-    cpp: "cpp",
-    c: "c",
-    css: "css",
-    html: "html",
-    json: "json",
-    xml: "xml",
-    md: "markdown",
-    sh: "bash",
-    sql: "sql",
-    php: "php",
-    rb: "ruby",
-    go: "go",
-    rs: "rust",
-    vue: "vue",
-    svelte: "svelte",
-  };
-  return langMap[ext] || "javascript";
-};
-
-// Streaming Code Viewer Component
-const StreamingCodeViewer = ({ streamingFiles, currentGeneratingFile }) => {
-  const codeEndRef = useRef(null);
-  const containerRefs = useRef({});
-  const scrollTimeoutRef = useRef(null);
-  const mainContainerRef = useRef(null);
-  const fileElementRefs = useRef({});
-  const previousFilesCountRef = useRef(0);
-
-  // Auto-scroll main container when new file starts generating
-  useEffect(() => {
-    const fileKeys = Object.keys(streamingFiles);
-    const currentFilesCount = fileKeys.length;
-    const previousFilesCount = previousFilesCountRef.current;
-
-    // If a new file was added, scroll to it
-    if (currentFilesCount > previousFilesCount && currentGeneratingFile) {
-      // Wait a bit for DOM to update
-      setTimeout(() => {
-        const normalizedCurrentFile = currentGeneratingFile.startsWith("/")
-          ? currentGeneratingFile
-          : `/${currentGeneratingFile}`;
-
-        // Try both normalized and original filename
-        const newFileElement =
-          fileElementRefs.current[normalizedCurrentFile] ||
-          fileElementRefs.current[currentGeneratingFile] ||
-          fileElementRefs.current[normalizedCurrentFile.slice(1)];
-
-        if (newFileElement && mainContainerRef.current) {
-          // Scroll the new file into view smoothly
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              newFileElement.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-                inline: "nearest",
-              });
-            });
-          });
-        }
-      }, 150);
-    }
-
-    previousFilesCountRef.current = currentFilesCount;
-  }, [streamingFiles, currentGeneratingFile]);
-
-  // Smooth auto-scroll - always scroll during streaming
-  useEffect(() => {
-    // Clear any pending scroll
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current);
-    }
-
-    // Debounce scroll updates to prevent excessive scrolling but ensure smooth updates
-    scrollTimeoutRef.current = setTimeout(() => {
-      Object.entries(streamingFiles).forEach(([filename, code]) => {
-        const container = containerRefs.current[filename];
-        if (!container) return;
-
-        // Check if this is the currently generating file
-        const isCurrentlyGenerating =
-          currentGeneratingFile &&
-          (filename === currentGeneratingFile ||
-            filename === currentGeneratingFile.replace(/^\//, "") ||
-            currentGeneratingFile === `/${filename}`);
-
-        // Always auto-scroll for currently generating file during streaming
-        if (isCurrentlyGenerating) {
-          // Use double requestAnimationFrame for smoother animation
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              if (container) {
-                const { scrollHeight, clientHeight } = container;
-                container.scrollTo({
-                  top: scrollHeight - clientHeight,
-                  behavior: "smooth",
-                });
-              }
-            });
-          });
-        }
-      });
-    }, 150); // Slightly longer debounce for smoother experience
-
-    return () => {
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-    };
-  }, [streamingFiles, currentGeneratingFile]);
-
-  return (
-    <div className="w-full h-full bg-zinc-950 text-zinc-100 rounded-lg flex flex-col overflow-hidden">
-      {/* Header */}
-      <div className="bg-zinc-900 px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
-          <h3 className="text-lg font-semibold text-white">
-            Streaming Code Generation
-          </h3>
-        </div>
-        <span className="text-xs text-blue-300 font-semibold px-3 py-1 bg-blue-700/50 rounded-full animate-pulse border border-blue-600/50">
-          LIVE STREAMING
-        </span>
-      </div>
-
-      {/* Streaming Files Container */}
-      <div
-        ref={mainContainerRef}
-        className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-zinc-950"
-      >
-        {Object.keys(streamingFiles).length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-zinc-400">
-            <Loader2 className="w-12 h-12 animate-spin text-blue-500 mb-4" />
-            <p className="text-sm">Waiting for code to stream...</p>
-          </div>
-        ) : (
-          Object.entries(streamingFiles).map(([filename, code]) => {
-            const isCurrentlyGenerating =
-              currentGeneratingFile &&
-              (filename === currentGeneratingFile ||
-                filename === currentGeneratingFile.replace(/^\//, "") ||
-                currentGeneratingFile === `/${filename}`);
-
-            const language = getLanguageFromFilename(filename);
-
-            return (
-              <div
-                key={filename}
-                ref={(el) => {
-                  if (el) fileElementRefs.current[filename] = el;
-                }}
-                className={`bg-zinc-900 rounded-lg overflow-hidden border-2 ${
-                  isCurrentlyGenerating
-                    ? "border-blue-500/70 shadow-lg shadow-blue-500/20"
-                    : "border-zinc-800"
-                } transition-all duration-300`}
-              >
-                {/* File Header */}
-                <div className="bg-zinc-800 px-4 py-2.5 font-mono text-sm text-zinc-200 flex items-center gap-2 border-b border-zinc-700">
-                  {isCurrentlyGenerating ? (
-                    <Loader2 className="w-4 h-4 text-blue-400 animate-spin flex-shrink-0" />
-                  ) : (
-                    <FileCode className="w-4 h-4 text-green-400 flex-shrink-0" />
-                  )}
-                  <span className="truncate flex-1">{filename}</span>
-                  {isCurrentlyGenerating && (
-                    <span className="text-xs text-blue-300 font-semibold px-2 py-0.5 bg-blue-700/50 rounded animate-pulse border border-blue-600/50">
-                      STREAMING
-                    </span>
-                  )}
-                  {!isCurrentlyGenerating && (
-                    <span className="text-xs text-green-300 font-semibold px-2 py-0.5 bg-green-700/50 rounded border border-green-600/50">
-                      COMPLETE
-                    </span>
-                  )}
-                </div>
-
-                {/* Code Content with Syntax Highlighting */}
-                <div
-                  ref={(el) => {
-                    if (el) containerRefs.current[filename] = el;
-                  }}
-                  className="relative max-h-[500px] overflow-y-auto custom-scrollbar bg-[#1e1e1e]"
-                >
-                  <SyntaxHighlighter
-                    language={language}
-                    style={vscDarkPlus}
-                    customStyle={{
-                      margin: 0,
-                      padding: "1rem",
-                      background: "#1e1e1e",
-                      fontSize: "0.875rem",
-                      lineHeight: "1.5",
-                    }}
-                    wrapLongLines={true}
-                    showLineNumbers={true}
-                    lineNumberStyle={{
-                      minWidth: "3em",
-                      paddingRight: "1em",
-                      color: "#858585",
-                      userSelect: "none",
-                    }}
-                  >
-                    {code}
-                  </SyntaxHighlighter>
-                  {isCurrentlyGenerating && (
-                    <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-zinc-800/90 px-3 py-1.5 rounded-lg border border-zinc-700 z-10">
-                      <span className="inline-block w-2 h-4 bg-blue-500 animate-pulse" />
-                      <span className="text-xs text-blue-400 font-medium">
-                        Typing...
-                      </span>
-                    </div>
-                  )}
-                  {/* Invisible div at the end for scroll reference */}
-                  <div
-                    ref={(el) => {
-                      if (isCurrentlyGenerating && el) {
-                        codeEndRef.current = el;
-                      }
-                    }}
-                    className="h-1"
-                  />
-                </div>
-
-                {/* File Stats */}
-                <div className="px-4 py-2 bg-zinc-800 border-t border-zinc-700 flex items-center justify-between text-xs text-zinc-400">
-                  <span>{code.split("\n").length} lines</span>
-                  <span>{code.length} characters</span>
-                  <span className="text-zinc-500">{language}</span>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
-  );
-};
-
-const WorkspacePage = () => {
+const WorkspacePageContent = () => {
   const { sessionId } = useParams();
   const location = useLocation();
-  const { user } = useSelector((state) => state.auth);
+  const { user, token } = useSelector((state) => state.auth);
+  const workspaceNav = useWorkspaceNav();
+
   const [newPrompt, setNewPrompt] = useState("");
+  const [agentMode, setAgentMode] = useState("agent");
   const [refetch, setRefetch] = useState(false);
+  const [isVersionPanelOpen, setIsVersionPanelOpen] = useState(false);
+  const [switchingToVersion, setSwitchingToVersion] = useState(null);
+
+  const handleSwitchVersionFromChat = async (versionNumber) => {
+    if (!sessionId || !token || switchingToVersion) return;
+    setSwitchingToVersion(versionNumber);
+    try {
+      const res = await axios.post(
+        `${apiURL}/api/projects/${sessionId}/versions/${versionNumber}/rollback`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.data?.success) {
+        await fetchProject();
+        setRefetch((prev) => !prev);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to switch version.");
+    } finally {
+      setSwitchingToVersion(null);
+    }
+  };
+  const [isCollaboratorPopupOpen, setIsCollaboratorPopupOpen] = useState(false);
+  const collaboratorPopupRef = useRef(null);
   const [projectData, setProjectData] = useState(null);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("viewer");
+  const [inviteStatus, setInviteStatus] = useState(null);
+  const [inviteShareUrl, setInviteShareUrl] = useState(null);
+  const [isChatSectionHide, setIsChatSectionHide] = useState(false);
+  const [projectAccess, setProjectAccess] = useState("Public");
+  const [updatingVisibility, setUpdatingVisibility] = useState(false);
+  const shareMenuRef = useRef(null);
+  const inviteLink = useMemo(() => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    return `${origin}/workspace/${sessionId}?invite=1`;
+  }, [sessionId]);
+  const [isGithubConnectPromptOpen, setIsGithubConnectPromptOpen] =
+    useState(false);
+  const [isGithubConnected, setIsGithubConnected] = useState(null);
+  const githubPromptRef = useRef(null);
+
+  // Set up refresh handler in context
+  // Set up refresh handler in context
+  const handleRefresh = React.useCallback(() => {
+    setRefetch((prev) => !prev);
+  }, []);
+
+  useEffect(() => {
+    if (workspaceNav) {
+      workspaceNav.setOnRefresh(() => handleRefresh);
+    }
+  }, [workspaceNav, handleRefresh]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chatHistory, setChatHistory] = useState([]);
@@ -317,19 +162,233 @@ const WorkspacePage = () => {
   const [loading, setLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(user?.avatar);
   const apiURL = import.meta.env.VITE_BASE_URL;
-  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState("false");
+
+  // Sync project access from loaded project visibility
+  useEffect(() => {
+    if (projectData?.visibility) {
+      setProjectAccess(
+        projectData.visibility === "public" ? "Public" : "Private"
+      );
+    }
+  }, [projectData?.visibility]);
+
+  const handleInviteCollaborator = async () => {
+    if (!inviteEmail) return;
+    setInviteStatus({ type: "loading", message: "Sending invite..." });
+    try {
+      const res = await axios.post(
+        `${apiURL}/api/projects/${sessionId}/collaborators/invite`,
+        { email: inviteEmail, role: inviteRole },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const shareUrl = res.data?.shareUrl;
+      setInviteShareUrl(shareUrl || null);
+      setInviteStatus({ type: "success", message: "Invitation sent" });
+      setInviteEmail("");
+    } catch (error) {
+      const msg = error.response?.data?.message || "Failed to send invite";
+      setInviteStatus({ type: "error", message: msg });
+    }
+  };
+
+  const updateProjectVisibility = async (nextAccess) => {
+    const visibility = nextAccess === "Public" ? "public" : "private";
+    setUpdatingVisibility(true);
+    try {
+      await axios.patch(
+        `${apiURL}/api/projects/${sessionId}/visibility`,
+        { visibility },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setProjectAccess(nextAccess);
+      setUpdatingVisibility(false);
+    } catch (error) {
+      console.error("Failed to update visibility", error);
+      setUpdatingVisibility(false);
+    }
+  };
+  const [isCodeEditorOpen, setIsCodeEditorOpen] = useState(false);
+  const [isPreviewMaximized, setIsPreviewMaximized] = useState(false);
   const [isUpgradePopupOpen, setIsUpgradePopupOpen] = useState(false);
   const [isExportPopupOpen, setIsExportPopupOpen] = useState(false);
   const [isGitHubExportPopupOpen, setIsGitHubExportPopupOpen] = useState(false);
   const [isDeployPopupOpen, setIsDeployPopupOpen] = useState(false);
   const [sandpackError, setSandpackError] = useState(null);
+  const [agentPhase, setAgentPhase] = useState(null);
   const [selectedModel, setSelectedModel] = useState(
     "anthropic/claude-sonnet-4.5"
   );
 
+  const enableFreeModel = import.meta.env?.VITE_ENABLE_FREE_MODEL === "true";
+  const allowFreeModel = enableFreeModel;
+  useEffect(() => {
+    const stored =
+      typeof window !== "undefined" && window.localStorage
+        ? window.localStorage.getItem("selectedModel")
+        : null;
+    if (stored) {
+      const sanitized =
+        !allowFreeModel && stored === "tngtech/deepseek-r1t2-chimera:free"
+          ? "anthropic/claude-opus-4.5"
+          : stored;
+      setSelectedModel(sanitized);
+    }
+  }, []);
+  const userSelectedModelRef = useRef(false);
+  const streamAbortControllerRef = useRef(null);
+
+  const handleStopStreaming = () => {
+    if (streamAbortControllerRef.current) {
+      streamAbortControllerRef.current.abort();
+      streamAbortControllerRef.current = null;
+    }
+    streamingRef.current = false;
+    setIsStreaming(false);
+    setLoading(false);
+    setAgentPhase(null);
+    setCurrentGeneratingFile(null);
+    setChatHistory((prev) =>
+      prev.map((msg) =>
+        msg.streaming ? { ...msg, streaming: false } : msg
+      )
+    );
+  };
+
+  const handleChatSectionToogle = () => {
+    setIsChatSectionHide(!isChatSectionHide);
+  };
+
+  // Close Share popup on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target)) {
+        setIsShareOpen(false);
+      }
+      if (
+        githubPromptRef.current &&
+        !githubPromptRef.current.contains(e.target)
+      ) {
+        setIsGithubConnectPromptOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
+          currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={keyPrefix}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
+  return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Check GitHub connection once when token is available
+  useEffect(() => {
+    const checkGithubStatus = async () => {
+      if (!token) return;
+      try {
+        const res = await axios.get(`${apiURL}/auth/github/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setIsGithubConnected(Boolean(res.data?.isConnected));
+      } catch (err) {
+        setIsGithubConnected(false);
+      }
+    };
+    checkGithubStatus();
+  }, [token]);
+
   // Streaming state
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingFiles, setStreamingFiles] = useState({});
+  const [streamingPatches, setStreamingPatches] = useState({});
   const [streamingMetadata, setStreamingMetadata] = useState({
     intro: "",
     title: "",
@@ -340,6 +399,61 @@ const WorkspacePage = () => {
   const [currentGeneratingFile, setCurrentGeneratingFile] = useState(null);
   const streamingRef = useRef(false);
   const refetchTimeoutRef = useRef(null);
+  const autoGenerationAttemptedRef = useRef(false);
+  const streamingMetadataRef = useRef({
+    intro: "",
+    title: "",
+    explanation: "",
+    setup: "",
+  });
+  const [expandedMessages, setExpandedMessages] = useState(new Set());
+  const [expandedTitleExplanations, setExpandedTitleExplanations] =
+    useState(() => new Set());
+  const [templateType, setTemplateType] = useState("frontend");
+  const [supabaseConfig, setSupabaseConfig] = useState({
+    url: "",
+    anonKey: "",
+    configured: false,
+  });
+  const [showSupabaseModal, setShowSupabaseModal] = useState(false);
+  const [showLowCreditsBar, setShowLowCreditsBar] = useState(true);
+
+  // Helper function to parse content into intro, title, and explanation
+  const parseContent = (content) => {
+    if (!content) return { intro: "", title: "", explanation: "" };
+
+    // Check if content has title section (## Title)
+    const titleRegex = /^##\s+(.+?)$/m;
+    const titleMatch = content.match(titleRegex);
+
+    if (titleMatch) {
+      const titleIndex = titleMatch.index;
+      const titleText = titleMatch[1].trim();
+
+      // Extract intro (everything before title)
+      const introText = content.substring(0, titleIndex).trim();
+
+      // Extract explanation (everything after title section)
+      const afterTitle = content
+        .substring(titleIndex + titleMatch[0].length)
+        .trim();
+      const explanationText = afterTitle;
+
+      return {
+        intro: introText,
+        title: titleText,
+        explanation: explanationText,
+      };
+    }
+
+    // If no title found, check if we have title from message object
+    // Otherwise, treat all content as intro
+    return {
+      intro: content.trim(),
+      title: "",
+      explanation: "",
+    };
+  };
 
   const handleCodeEditorError = (errorText) => {
     setSandpackError(errorText);
@@ -347,6 +461,258 @@ const WorkspacePage = () => {
   };
 
   const { userDetails } = userData();
+  const navigate = useNavigate();
+
+  // Calculate if tokens are low (less than 10% or less than 50,000 tokens)
+  // Use the same logic as Dropdown.jsx - check both userDetails and user
+  const subscriptionDetails = useMemo(() => {
+    return userDetails?.subscription || user?.subscription || null;
+  }, [userDetails?.subscription, user?.subscription]);
+
+  // Calculate token usage - use the same logic as Dropdown.jsx
+  const tokensUsed = subscriptionDetails?.tokensUsed || 0;
+  const tokensAllocated = subscriptionDetails?.tokensAllocated || 500000;
+  // Prefer remainingTokens field if available, otherwise calculate
+  const remainingTokens =
+    subscriptionDetails?.remainingTokens ?? tokensAllocated - tokensUsed;
+  const usagePercentage =
+    tokensAllocated > 0 ? (tokensUsed / tokensAllocated) * 100 : 0;
+  const isTokensLow = remainingTokens < 50000 || usagePercentage > 90;
+
+  // Format tokens for display - use the same logic as Dropdown.jsx
+  const formatTokens = (num) => {
+    if (num >= 1000000) {
+      const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
+          currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={keyPrefix}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
+  return (num / 1000000).toFixed(1) + "M";
+    }
+    if (num >= 1000) {
+      const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
+          currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={keyPrefix}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
+  return (num / 1000).toFixed(1) + "K";
+    }
+    return num?.toString() || "0";
+  };
+
+  // Reset status bar visibility when tokens are no longer low
+  useEffect(() => {
+    if (!isTokensLow) {
+      setShowLowCreditsBar(true);
+    }
+  }, [isTokensLow]);
+
+  // Projects dropdown state and helpers for navbar title
+  const [activeDropdownAnchor, setActiveDropdownAnchor] = useState(null);
+  const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+
+  const projects = useMemo(() => {
+    if (!userDetails?.projects) return [];
+    return [...userDetails.projects].sort((a, b) => {
+      const dateA = new Date(a.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || 0).getTime();
+      return dateB - dateA;
+    });
+  }, [userDetails?.projects]);
+
+  const handleRenameProject = async (newTitle) => {
+    try {
+      await axios.patch(
+        `${apiURL}/api/projects/${sessionId}`,
+        { projectTitle: newTitle },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setProjectData((prev) => ({ ...prev, projectTitle: newTitle }));
+      // Optionally trigger a refresh of the user details/projects list
+      // workspaceNav?.onRefresh();
+    } catch (err) {
+      console.error("Failed to rename project", err);
+      throw err;
+    }
+  };
 
   const fetchProject = async () => {
     try {
@@ -355,6 +721,26 @@ const WorkspacePage = () => {
         `${apiURL}/api/projectDetails/${sessionId}`
       );
       setProjectData(response.data.project);
+
+      // Also fetch project config (templateType and supabaseConfig)
+      try {
+        const projectResponse = await axios.get(
+          `${apiURL}/api/projects/${sessionId}`
+        );
+        if (projectResponse.data) {
+          const fetchedTemplateType =
+            projectResponse.data.templateType || "frontend";
+          const fetchedSupabaseConfig = projectResponse.data.supabaseConfig || {
+            url: "",
+            anonKey: "",
+            configured: false,
+          };
+          setTemplateType(fetchedTemplateType);
+          setSupabaseConfig(fetchedSupabaseConfig);
+        }
+      } catch (projectErr) {
+        console.error("Error fetching project config:", projectErr);
+      }
 
       setError(null);
     } catch (err) {
@@ -418,6 +804,34 @@ const WorkspacePage = () => {
   const startUnifiedStreaming = async (prompt, model) => {
     if (streamingRef.current || !prompt || !sessionId) return;
 
+    // Additional guard: Check if generation has already completed to prevent duplicate calls
+    // This is especially important after refetch operations
+    try {
+      const chatResponse = await axios.get(`${apiURL}/api/chats/${sessionId}`);
+      const chatMetadata = chatResponse.data?.metadata;
+      const isCompleted = chatMetadata?.aiSuccess === true;
+      const isCurrentlyStreaming = chatMetadata?.streaming === true;
+
+      // If generation is already completed and we're not in enhance mode (same prompt check),
+      // prevent duplicate generation
+      // Only check this if we're not actively enhancing (different prompt would be enhancement)
+      if (isCompleted && !isCurrentlyStreaming) {
+        // Check if this is the same prompt as the first user message (auto-generation scenario)
+        const firstUserMessage = chatResponse.data?.messages?.find(
+          (msg) => msg.role === "user"
+        );
+        if (firstUserMessage && firstUserMessage.content === prompt) {
+          console.log(
+            "Generation already completed for this prompt, skipping duplicate request"
+          );
+          return;
+        }
+      }
+    } catch (error) {
+      // If we can't check, continue anyway (don't block on error)
+      console.warn("Could not verify completion status:", error);
+    }
+
     streamingRef.current = true;
     setIsStreaming(true);
     setLoading(true);
@@ -453,10 +867,23 @@ const WorkspacePage = () => {
     });
     setStreamingUpdates([]);
     setStreamingFiles({});
+    setStreamingPatches({});
 
     try {
+      const modelToSendRaw =
+        model || selectedModel || "anthropic/claude-sonnet-4.5";
+      const modelToSend =
+        !allowFreeModel &&
+          modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
+          ? "anthropic/claude-sonnet-4.5"
+          : modelToSendRaw;
+
+      const controller = new AbortController();
+      streamAbortControllerRef.current = controller;
+
       const response = await fetch(`${apiURL}/api/unified-agent`, {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -465,11 +892,69 @@ const WorkspacePage = () => {
           sessionId,
           prompt,
           userId: user._id,
-          model: model || "anthropic/claude-sonnet-4.5",
+          model: modelToSend,
+          templateType: templateType || "frontend",
+          supabaseConfig: templateType === "fullstack" ? supabaseConfig : null,
         }),
       });
 
       if (!response.ok) {
+        if (response.status === 429) {
+          let limitMessage =
+            "Too many requests. Please wait before trying again.";
+
+          try {
+            const data = await response.json();
+            if (data?.message) {
+              limitMessage = data.message;
+            }
+          } catch (parseError) {
+            console.warn("Failed to parse 429 response:", parseError);
+          }
+
+          setError(limitMessage);
+          setChatHistory((prev) => {
+            if (!prev.length) {
+              return [
+                {
+                  role: "assistant",
+                  content: limitMessage,
+                  streaming: false,
+                  updates: [],
+                  isError: true,
+                },
+              ];
+            }
+
+            const lastIndex = prev.length - 1;
+            const lastMessage = prev[lastIndex];
+
+            if (lastMessage?.role === "assistant" && lastMessage?.streaming) {
+              const updated = [...prev];
+              updated[lastIndex] = {
+                ...lastMessage,
+                content: limitMessage,
+                streaming: false,
+                isError: true,
+              };
+              return updated;
+            }
+
+            return [
+              ...prev,
+              {
+                role: "assistant",
+                content: limitMessage,
+                streaming: false,
+                updates: [],
+                isError: true,
+              },
+            ];
+          });
+
+          return;
+        }
+
         throw new Error(`Server error: ${response.status}`);
       }
 
@@ -498,11 +983,17 @@ const WorkspacePage = () => {
         }
       }
     } catch (err) {
-      console.error("Streaming error:", err);
-      setError(err.message || "Failed to start streaming");
+      if (err?.name === "AbortError") {
+        console.log("Generation cancelled by user");
+      } else {
+        console.error("Streaming error:", err);
+        setError(err.message || "Failed to start streaming");
+      }
     } finally {
+      streamAbortControllerRef.current = null;
       setIsStreaming(false);
       setLoading(false);
+      setAgentPhase(null);
       streamingRef.current = false;
       // Clear any pending refetch timeout
       if (refetchTimeoutRef.current) {
@@ -516,8 +1007,212 @@ const WorkspacePage = () => {
     }
   };
 
+  const startClonerStreaming = async (url, model) => {
+    if (streamingRef.current || !url || !sessionId) return;
+
+    try {
+      const chatResponse = await axios.get(`${apiURL}/api/chats/${sessionId}`);
+      const chatMetadata = chatResponse.data?.metadata;
+      const isCompleted = chatMetadata?.aiSuccess === true;
+      const isCurrentlyStreaming = chatMetadata?.streaming === true;
+
+      if (isCompleted && !isCurrentlyStreaming) {
+        console.log(
+          "Cloning already completed for this session, skipping duplicate request"
+        );
+        return;
+      }
+    } catch (error) {
+      console.warn("Could not verify cloner completion status:", error);
+    }
+
+    streamingRef.current = true;
+    setIsStreaming(true);
+    setLoading(true);
+
+    setChatHistory((prev) => {
+      const lastMessage = prev[prev.length - 1];
+      if (
+        !lastMessage ||
+        lastMessage.role !== "assistant" ||
+        !lastMessage.streaming
+      ) {
+        return [
+          ...prev,
+          {
+            role: "assistant",
+            content: "",
+            streaming: true,
+            updates: [],
+          },
+        ];
+      }
+      return prev;
+    });
+
+    setStreamingMetadata({
+      intro: "",
+      title: "",
+      explanation: "",
+      setup: "",
+    });
+    streamingMetadataRef.current = {
+      intro: "",
+      title: "",
+      explanation: "",
+      setup: "",
+    };
+    setStreamingUpdates([]);
+    setStreamingFiles({});
+    setStreamingPatches({});
+
+    try {
+      const modelToSendRaw =
+        model || selectedModel || "anthropic/claude-sonnet-4.5";
+      const modelToSend =
+        !allowFreeModel &&
+          modelToSendRaw === "tngtech/deepseek-r1t2-chimera:free"
+          ? "anthropic/claude-sonnet-4.5"
+          : modelToSendRaw;
+
+      const controller = new AbortController();
+      streamAbortControllerRef.current = controller;
+
+      const response = await fetch(
+        `${apiURL}/api/web/scrape-and-clone/stream`,
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            sessionId,
+            url,
+            userId: user._id,
+            model: modelToSend,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          let limitMessage =
+            "Too many requests. Please wait before trying again.";
+
+          try {
+            const data = await response.json();
+            if (data?.message) {
+              limitMessage = data.message;
+            }
+          } catch (parseError) {
+            console.warn("Failed to parse 429 response:", parseError);
+          }
+
+          setError(limitMessage);
+          setChatHistory((prev) => {
+            if (!prev.length) {
+              return [
+                {
+                  role: "assistant",
+                  content: limitMessage,
+                  streaming: false,
+                  updates: [],
+                  isError: true,
+                },
+              ];
+            }
+
+            const lastIndex = prev.length - 1;
+            const lastMessage = prev[lastIndex];
+
+            if (lastMessage?.role === "assistant" && lastMessage?.streaming) {
+              const updated = [...prev];
+              updated[lastIndex] = {
+                ...lastMessage,
+                content: limitMessage,
+                streaming: false,
+                isError: true,
+              };
+              return updated;
+            }
+
+            return [
+              ...prev,
+              {
+                role: "assistant",
+                content: limitMessage,
+                streaming: false,
+                updates: [],
+                isError: true,
+              },
+            ];
+          });
+
+          return;
+        }
+
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              handleStreamEvent(data);
+            } catch (e) {
+              console.error("Parse error:", e, "Line:", line);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (err?.name === "AbortError") {
+        console.log("Cloner streaming cancelled by user");
+      } else {
+        console.error("Cloner streaming error:", err);
+        setError(err.message || "Failed to start web cloning");
+      }
+    } finally {
+      streamAbortControllerRef.current = null;
+      setIsStreaming(false);
+      setLoading(false);
+      setAgentPhase(null);
+      streamingRef.current = false;
+      if (refetchTimeoutRef.current) {
+        clearTimeout(refetchTimeoutRef.current);
+      }
+      setTimeout(() => {
+        fetchProject();
+        fetchChatHistory();
+      }, 1000);
+    }
+  };
+
   // Start streaming generation if autoGenerate flag is set (keep for backward compatibility)
-  const startStreamingGeneration = async (prompt, model) => {
+  const startStreamingGeneration = async ({
+    prompt,
+    model,
+    mode = "builder",
+    url,
+  }) => {
+    if (mode === "web-cloner") {
+      return startClonerStreaming(url || prompt, model);
+    }
     return startUnifiedStreaming(prompt, model);
   };
 
@@ -525,6 +1220,14 @@ const WorkspacePage = () => {
     switch (data.type) {
       case "connected":
         console.log("Stream connected");
+        break;
+
+      case "agent_phase":
+        setAgentPhase(data.message || data.phase || null);
+        break;
+
+      case "agent_verify_failed":
+        setAgentPhase(data.message || "Auto-fixing detected issues...");
         break;
 
       case "status":
@@ -568,97 +1271,75 @@ const WorkspacePage = () => {
 
       // Metadata chunk events - accumulate content
       case "intro_chunk":
-        if (data.chunk) {
-          // Update metadata streaming buffer and chat history atomically
-          setStreamingMetadata((prev) => {
-            const newIntro = prev.intro + data.chunk;
-
-            // Update chat history with streaming intro - ensure single streaming message
-            setChatHistory((chatPrev) => {
-              // Find the last assistant message (should be streaming)
-              const lastAssistantIndex = chatPrev.length - 1;
-              const lastMessage = chatPrev[lastAssistantIndex];
-
-              if (
-                lastMessage &&
-                lastMessage.role === "assistant" &&
-                lastMessage.streaming
-              ) {
-                // Update existing streaming message
-                return chatPrev.map((msg, idx) =>
-                  idx === lastAssistantIndex
-                    ? { ...msg, content: newIntro }
-                    : msg
-                );
-              } else {
-                // Create new streaming assistant message if one doesn't exist
-                return [
-                  ...chatPrev,
-                  {
-                    role: "assistant",
-                    content: newIntro,
-                    streaming: true,
-                    updates: [],
-                  },
-                ];
-              }
-            });
-
-            return {
-              ...prev,
-              intro: newIntro,
-            };
-          });
-        }
-        break;
-
       case "title_chunk":
-        if (data.chunk) {
-          setStreamingMetadata((prev) => ({
-            ...prev,
-            title: prev.title + (data.chunk || ""),
-          }));
-        }
-        break;
-
       case "explanation_chunk":
         if (data.chunk) {
-          // Update metadata and chat history atomically
-          setStreamingMetadata((prev) => {
-            const newExplanation = prev.explanation + data.chunk;
+          const field = data.type.replace("_chunk", ""); // intro, title, or explanation
+          streamingMetadataRef.current[field] += data.chunk;
 
-            // Update existing streaming message with explanation if it exists
-            setChatHistory((chatPrev) => {
-              const lastAssistantIndex = chatPrev.length - 1;
-              const lastMessage = chatPrev[lastAssistantIndex];
-              if (
-                lastMessage &&
-                lastMessage.role === "assistant" &&
-                lastMessage.streaming
-              ) {
-                const introText = prev.intro || "";
-                const currentContent = lastMessage.content || "";
-                // Append explanation to existing content if intro already exists in content
-                const fullContent =
-                  introText && currentContent.includes(introText)
-                    ? `${currentContent}\n\n${newExplanation}`
-                    : currentContent
-                    ? `${currentContent}\n\n${newExplanation}`
-                    : newExplanation;
-                return chatPrev.map((msg, idx) =>
-                  idx === lastAssistantIndex
-                    ? { ...msg, content: fullContent }
-                    : msg
-                );
-              }
-              return chatPrev;
-            });
+          // Sync with state
+          setStreamingMetadata((prev) => ({
+            ...prev,
+            [field]: streamingMetadataRef.current[field],
+          }));
 
-            return {
-              ...prev,
-              explanation: newExplanation,
-            };
+          // Sync with Chat History
+          // Reconstruct full content
+          const { intro, title, explanation } = streamingMetadataRef.current;
+
+          let fullContent = intro || "";
+          if (title)
+            fullContent += fullContent ? `\n\n## ${title}` : `## ${title}`;
+
+          let cleanExplanation = explanation || "";
+          // Preserve the title removal logic
+          if (title && cleanExplanation) {
+            const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const titleAtStart = new RegExp(
+              `^\\s*${escapedTitle}\\s*[\\n\\r]*`,
+              "i"
+            );
+            cleanExplanation = cleanExplanation
+              .replace(titleAtStart, "")
+              .trim();
+          }
+          if (cleanExplanation)
+            fullContent += fullContent
+              ? `\n\n${cleanExplanation}`
+              : cleanExplanation;
+
+          setChatHistory((prev) => {
+            // Update last streaming message
+            const lastIdx = prev.length - 1;
+            const lastMessage = prev[lastIdx];
+            if (
+              lastMessage &&
+              lastMessage.role === "assistant" &&
+              lastMessage.streaming
+            ) {
+              return prev.map((msg, idx) =>
+                idx === lastIdx ? { ...msg, content: fullContent } : msg
+              );
+            } else {
+              return [
+                ...prev,
+                {
+                  role: "assistant",
+                  content: fullContent,
+                  streaming: true,
+                  updates: [],
+                },
+              ];
+            }
           });
+
+          // Project title update
+          if (field === "title" && projectData) {
+            setProjectData((prev) => ({
+              ...prev,
+              projectTitle: streamingMetadataRef.current.title,
+            }));
+          }
         }
         break;
 
@@ -674,58 +1355,114 @@ const WorkspacePage = () => {
       // Complete metadata fields - only update if streaming message exists
       case "intro":
         if (data.content) {
-          setStreamingMetadata((prev) => ({
-            ...prev,
-            intro: data.content,
-          }));
-          // Update existing streaming message or create new one
-          setChatHistory((prev) => {
-            const lastMessage = prev[prev.length - 1];
-            if (
-              lastMessage &&
-              lastMessage.role === "assistant" &&
-              lastMessage.streaming
-            ) {
-              return prev.map((msg, idx) =>
-                idx === prev.length - 1
-                  ? { ...msg, content: data.content }
-                  : msg
-              );
+          setStreamingMetadata((prev) => {
+            const introText = data.content;
+            const titleText = prev.title || "";
+            const explanationText = prev.explanation || "";
+
+            // Build full content: intro + title + explanation
+            let fullContent = introText;
+            if (titleText) {
+              fullContent += `\n\n## ${titleText}`;
             }
-            // Only create new if no streaming message exists
-            if (
-              !lastMessage ||
-              lastMessage.role !== "assistant" ||
-              !lastMessage.streaming
-            ) {
-              return [
-                ...prev,
-                {
-                  role: "assistant",
-                  content: data.content,
-                  streaming: true,
-                  updates: [],
-                },
-              ];
+            if (explanationText) {
+              fullContent += `\n\n${explanationText}`;
             }
-            return prev;
+
+            // Update existing streaming message or create new one
+            setChatHistory((chatPrev) => {
+              const lastMessage = chatPrev[chatPrev.length - 1];
+              if (
+                lastMessage &&
+                lastMessage.role === "assistant" &&
+                lastMessage.streaming
+              ) {
+                return chatPrev.map((msg, idx) =>
+                  idx === chatPrev.length - 1
+                    ? { ...msg, content: fullContent }
+                    : msg
+                );
+              }
+              // Only create new if no streaming message exists
+              if (
+                !lastMessage ||
+                lastMessage.role !== "assistant" ||
+                !lastMessage.streaming
+              ) {
+                return [
+                  ...chatPrev,
+                  {
+                    role: "assistant",
+                    content: fullContent,
+                    streaming: true,
+                    updates: [],
+                  },
+                ];
+              }
+              return chatPrev;
+            });
+
+            return {
+              ...prev,
+              intro: data.content,
+            };
           });
         }
         break;
 
       case "title":
         if (data.content) {
-          setStreamingMetadata((prev) => ({
-            ...prev,
-            title: data.content,
-          }));
-          // Update project title immediately if available
-          if (projectData) {
-            setProjectData((prev) => ({
+          setStreamingMetadata((prev) => {
+            const introText = prev.intro || "";
+            const titleText = data.content;
+            const explanationText = prev.explanation || "";
+
+            // Build full content: intro + title + explanation
+            let fullContent = "";
+            if (introText) {
+              fullContent = introText;
+            }
+            if (titleText) {
+              fullContent += fullContent
+                ? `\n\n## ${titleText}`
+                : `## ${titleText}`;
+            }
+            if (explanationText) {
+              fullContent += fullContent
+                ? `\n\n${explanationText}`
+                : explanationText;
+            }
+
+            // Update existing streaming message with title
+            setChatHistory((chatPrev) => {
+              const lastMessage = chatPrev[chatPrev.length - 1];
+              if (
+                lastMessage &&
+                lastMessage.role === "assistant" &&
+                lastMessage.streaming
+              ) {
+                return chatPrev.map((msg, idx) =>
+                  idx === chatPrev.length - 1
+                    ? { ...msg, content: fullContent }
+                    : msg
+                );
+              }
+              return chatPrev;
+            });
+
+            // Update project title immediately if available
+            if (projectData) {
+              setProjectData((projPrev) => ({
+                ...projPrev,
+                projectTitle: data.content,
+              }));
+            }
+
+            return {
               ...prev,
-              projectTitle: data.content,
-            }));
-          }
+              title: data.content,
+            };
+          });
         }
         break;
 
@@ -734,10 +1471,24 @@ const WorkspacePage = () => {
           // Update metadata and chat history atomically
           setStreamingMetadata((prev) => {
             const introText = prev.intro || "";
+            const titleText = prev.title || "";
             const explanationText = data.content;
-            const fullContent = introText
-              ? `${introText}\n\n${explanationText}`
-              : explanationText;
+
+            // Build full content: intro + title + explanation
+            let fullContent = "";
+            if (introText) {
+              fullContent = introText;
+            }
+            if (titleText) {
+              fullContent += fullContent
+                ? `\n\n## ${titleText}`
+                : `## ${titleText}`;
+            }
+            if (explanationText) {
+              fullContent += fullContent
+                ? `\n\n${explanationText}`
+                : explanationText;
+            }
 
             // Update existing streaming message with final explanation
             setChatHistory((chatPrev) => {
@@ -780,6 +1531,20 @@ const WorkspacePage = () => {
             ? data.file
             : `/${data.file}`;
           setCurrentGeneratingFile(normalizedFile);
+          if (data.isPatch) {
+            setStreamingPatches((prev) => ({
+              ...prev,
+              [normalizedFile]: { isPatch: true, applied: false, failed: false, diffText: "" },
+            }));
+          } else {
+            // Clear any previous failed patch state if fixerNode rewrites the full file
+            setStreamingPatches((prev) => {
+              if (!prev[normalizedFile]) return prev;
+              const next = { ...prev };
+              delete next[normalizedFile];
+              return next;
+            });
+          }
           setStreamingFiles((prev) => ({
             ...prev,
             [normalizedFile]: prev[normalizedFile] || "",
@@ -816,10 +1581,21 @@ const WorkspacePage = () => {
               )
             );
           }
-          setStreamingFiles((prev) => ({
-            ...prev,
-            [normalizedFile]: (prev[normalizedFile] || "") + data.chunk,
-          }));
+          if (data.isPatch) {
+            setStreamingPatches((prev) => ({
+              ...prev,
+              [normalizedFile]: {
+                isPatch: true,
+                applied: false,
+                diffText: (prev[normalizedFile]?.diffText || "") + data.chunk,
+              },
+            }));
+          } else {
+            setStreamingFiles((prev) => ({
+              ...prev,
+              [normalizedFile]: (prev[normalizedFile] || "") + data.chunk,
+            }));
+          }
           // Debounce refetch to prevent flickering - only refetch every 500ms
           if (refetchTimeoutRef.current) {
             clearTimeout(refetchTimeoutRef.current);
@@ -831,11 +1607,24 @@ const WorkspacePage = () => {
         break;
 
       case "file_complete":
-        if (data.file && data.code) {
+        if (data.file && data.code !== undefined) {
           // Normalize file path to have leading slash
           const normalizedFile = data.file.startsWith("/")
             ? data.file
             : `/${data.file}`;
+          if (data.isPatch) {
+            setStreamingPatches((prev) => ({
+              ...prev,
+              [normalizedFile]: {
+                ...(prev[normalizedFile] || {}),
+                isPatch: true,
+                applied: !data.patchFailed,
+                failed: Boolean(data.patchFailed),
+                error: data.error || "",
+                diffText: data.patchDiff || prev[normalizedFile]?.diffText || "",
+              },
+            }));
+          }
           setStreamingFiles((prev) => ({
             ...prev,
             [normalizedFile]: data.code,
@@ -844,14 +1633,60 @@ const WorkspacePage = () => {
           if (currentGeneratingFile === normalizedFile) {
             setCurrentGeneratingFile(null);
           }
-          // Update status of update to complete
-          setStreamingUpdates((prev) =>
-            prev.map((u) =>
-              u.file === normalizedFile || u.file === data.file
-                ? { ...u, status: "complete" }
-                : u
-            )
-          );
+          // Update status of update to complete (or add if LLM omitted UPDATE: line)
+          setStreamingUpdates((prev) => {
+            const exists = prev.some(
+              (u) => u.file === normalizedFile || u.file === data.file
+            );
+            if (exists) {
+              return prev.map((u) =>
+                u.file === normalizedFile || u.file === data.file
+                  ? { ...u, status: "complete" }
+                  : u
+              );
+            }
+            if (data.patchFailed) return prev;
+            return [
+              ...prev,
+              {
+                operation: data.isPatch ? "updating" : "creating",
+                file: data.file.replace(/^\//, ""),
+                status: "complete",
+              },
+            ];
+          });
+          if (!data.patchFailed) {
+            setChatHistory((prev) => {
+              const last = prev[prev.length - 1];
+              if (!last || last.role !== "assistant" || !last.streaming) {
+                return prev;
+              }
+              const cleanName = data.file.replace(/^\//, "");
+              const existing = last.updates || [];
+              if (
+                existing.some(
+                  (u) => u.file === cleanName || u.file === normalizedFile
+                )
+              ) {
+                return prev;
+              }
+              return prev.map((msg, idx) =>
+                idx === prev.length - 1
+                  ? {
+                      ...msg,
+                      updates: [
+                        ...existing,
+                        {
+                          operation: data.isPatch ? "updating" : "creating",
+                          file: cleanName,
+                          status: "complete",
+                        },
+                      ],
+                    }
+                  : msg
+              );
+            });
+          }
           // Clear any pending refetch timeout
           if (refetchTimeoutRef.current) {
             clearTimeout(refetchTimeoutRef.current);
@@ -899,16 +1734,16 @@ const WorkspacePage = () => {
                 return prev.map((msg, idx) =>
                   idx === prev.length - 1
                     ? {
-                        ...msg,
-                        updates: [
-                          ...existingUpdates,
-                          {
-                            operation: data.operation,
-                            file: cleanFile,
-                            status: "pending",
-                          },
-                        ],
-                      }
+                      ...msg,
+                      updates: [
+                        ...existingUpdates,
+                        {
+                          operation: data.operation,
+                          file: cleanFile,
+                          status: "pending",
+                        },
+                      ],
+                    }
                     : msg
                 );
               }
@@ -918,9 +1753,9 @@ const WorkspacePage = () => {
               // If there's content from streaming metadata, include it
               const content = streamingMetadata.intro
                 ? streamingMetadata.intro +
-                  (streamingMetadata.explanation
-                    ? "\n\n" + streamingMetadata.explanation
-                    : "")
+                (streamingMetadata.explanation
+                  ? "\n\n" + streamingMetadata.explanation
+                  : "")
                 : "";
               return [
                 ...prev,
@@ -999,13 +1834,13 @@ const WorkspacePage = () => {
             return prev.map((msg, idx) =>
               idx === prev.length - 1
                 ? {
-                    ...msg,
-                    streaming: false,
-                    content: finalContent,
-                    title: streamingMetadata.title || null,
-                    explanation: streamingMetadata.explanation || null,
-                    updates: updatedUpdates,
-                  }
+                  ...msg,
+                  streaming: false,
+                  content: finalContent,
+                  title: streamingMetadata.title || null,
+                  explanation: streamingMetadata.explanation || null,
+                  updates: updatedUpdates,
+                }
                 : msg
             );
           }
@@ -1035,6 +1870,11 @@ const WorkspacePage = () => {
     }
   };
 
+  // Reset auto-generation attempt tracking when sessionId changes
+  useEffect(() => {
+    autoGenerationAttemptedRef.current = false;
+  }, [sessionId]);
+
   // Load initial data
   useEffect(() => {
     fetchProject();
@@ -1048,37 +1888,79 @@ const WorkspacePage = () => {
       return; // Still loading, wait
     }
 
+    // Prevent re-triggering if we've already attempted auto-generation for this session
+    if (autoGenerationAttemptedRef.current) {
+      return;
+    }
+
+    // Prevent re-triggering if currently streaming
+    if (streamingRef.current || isStreaming) {
+      return;
+    }
+
     const checkAndStartGeneration = async () => {
-      // Check if we should auto-start streaming
-      // Priority: location.state (new navigation) > database check
       let shouldAutoGenerate = false;
       let promptToUse = null;
       let modelToUse = null;
+      let chatMetadata = null;
+      let generationMode = location.state?.generationMode || "builder";
+      let urlToUse = null;
 
-      // First, check location.state (for new navigations from home page)
-      if (location.state?.autoGenerate && location.state?.prompt) {
-        // Check if project is already complete - if yes, don't regenerate
+      if (location.state?.autoGenerate) {
+        if (location.state.model) {
+          const incomingModel = location.state.model;
+          if (!userSelectedModelRef.current) {
+            setSelectedModel(
+              !allowFreeModel &&
+                incomingModel === "tngtech/deepseek-r1t2-chimera:free"
+                ? "anthropic/claude-opus-4.5"
+                : incomingModel
+            );
+          }
+        }
+
+        modelToUse =
+          location.state.model || selectedModel || "anthropic/claude-opus-4.5";
+        promptToUse = location.state.prompt || null;
+        if (generationMode === "web-cloner") {
+          urlToUse = location.state.url || null;
+        }
+
+        try {
+          const response = await axios.get(`${apiURL}/api/chats/${sessionId}`);
+          chatMetadata = response.data?.metadata;
+        } catch (error) {
+          console.error("Error checking chat status:", error);
+        }
+
         const hasFiles = projectData?.files && projectData.files.length > 0;
         const hasProjectTitle =
           projectData?.projectTitle &&
           projectData.projectTitle.trim().length > 0;
+        const isCompleted = chatMetadata?.aiSuccess === true;
+        const isCurrentlyStreaming = chatMetadata?.streaming === true;
 
-        if (!hasFiles || !hasProjectTitle) {
+        if (
+          (!hasFiles || !hasProjectTitle) &&
+          !isCompleted &&
+          !isCurrentlyStreaming
+        ) {
           shouldAutoGenerate = true;
-          promptToUse = location.state.prompt;
-          modelToUse = location.state.model;
-          // Update selected model if provided
-          if (location.state.model) {
-            setSelectedModel(location.state.model);
-          }
         }
-      }
-      // Otherwise, check database (for page reloads - only if project is incomplete)
-      else {
-        // Fetch chat data to check completion status
+
+        window.history.replaceState(null, "", window.location.pathname);
+      } else {
         try {
           const response = await axios.get(`${apiURL}/api/chats/${sessionId}`);
           const chatData = response.data;
+          chatMetadata = chatData?.metadata;
+
+          if (chatMetadata?.mode === "web-cloner") {
+            generationMode = "web-cloner";
+            urlToUse = chatMetadata?.url || null;
+          } else {
+            generationMode = "builder";
+          }
 
           if (chatData?.messages && chatData.messages.length > 0) {
             const firstUserMessage = chatData.messages.find(
@@ -1088,30 +1970,50 @@ const WorkspacePage = () => {
             const hasProjectTitle =
               projectData?.projectTitle &&
               projectData.projectTitle.trim().length > 0;
-            const isCompleted = chatData.metadata?.aiSuccess === true;
-            const isStreaming = chatData.metadata?.streaming === true;
+            const isCompleted = chatMetadata?.aiSuccess === true;
+            const isCurrentlyStreaming = chatMetadata?.streaming === true;
 
-            // Only auto-generate if:
-            // - Project is empty/incomplete (no files or no title)
-            // - Generation hasn't completed successfully
-            // - Not currently streaming
             if (
               firstUserMessage &&
               (!hasFiles || !hasProjectTitle) &&
               !isCompleted &&
-              !isStreaming
+              !isCurrentlyStreaming
             ) {
               shouldAutoGenerate = true;
               promptToUse = firstUserMessage.content;
-              modelToUse =
-                chatData.metadata?.model || "anthropic/claude-sonnet-4.5";
-              // Update selected model from database
-              if (chatData.metadata?.model) {
-                setSelectedModel(chatData.metadata.model);
+              if (generationMode === "web-cloner" && !urlToUse) {
+                urlToUse = chatMetadata?.url || firstUserMessage.content;
               }
-            } else if (chatData.metadata?.model) {
-              // Update selected model even if not auto-generating
-              setSelectedModel(chatData.metadata.model);
+              modelToUse =
+                chatMetadata?.model ||
+                selectedModel ||
+                "anthropic/claude-opus-4.5";
+            } else if (chatMetadata?.model) {
+              const metaModel = chatMetadata.model;
+              const sanitizedMetaModel =
+                !allowFreeModel &&
+                  metaModel === "tngtech/deepseek-r1t2-chimera:free"
+                  ? "anthropic/claude-opus-4.5"
+                  : metaModel;
+              if (!userSelectedModelRef.current) {
+                setSelectedModel(sanitizedMetaModel);
+                modelToUse = sanitizedMetaModel;
+              } else {
+                modelToUse = selectedModel || sanitizedMetaModel;
+              }
+            }
+          } else if (chatMetadata?.model) {
+            const metaModel = chatMetadata.model;
+            const sanitizedMetaModel =
+              !allowFreeModel &&
+                metaModel === "tngtech/deepseek-r1t2-chimera:free"
+                ? "anthropic/claude-opus-4.5"
+                : metaModel;
+            if (!userSelectedModelRef.current) {
+              setSelectedModel(sanitizedMetaModel);
+              modelToUse = sanitizedMetaModel;
+            } else {
+              modelToUse = selectedModel || sanitizedMetaModel;
             }
           }
         } catch (error) {
@@ -1119,17 +2021,37 @@ const WorkspacePage = () => {
         }
       }
 
-      // Start streaming if needed
+      if (!modelToUse) {
+        modelToUse = selectedModel || "anthropic/claude-opus-4.5";
+      }
+
+      if (
+        !allowFreeModel &&
+        modelToUse === "tngtech/deepseek-r1t2-chimera:free"
+      ) {
+        modelToUse = "anthropic/claude-opus-4.5";
+      }
+
+      const hasRequiredInput =
+        (generationMode === "web-cloner" && urlToUse) ||
+        (generationMode !== "web-cloner" && promptToUse);
+
       if (
         shouldAutoGenerate &&
-        promptToUse &&
+        hasRequiredInput &&
         !streamingRef.current &&
+        !autoGenerationAttemptedRef.current &&
         sessionId &&
         user?._id
       ) {
-        // Small delay to ensure page is fully loaded
+        autoGenerationAttemptedRef.current = true;
         setTimeout(() => {
-          startStreamingGeneration(promptToUse, modelToUse);
+          startStreamingGeneration({
+            prompt: promptToUse,
+            model: modelToUse,
+            mode: generationMode,
+            url: urlToUse,
+          });
         }, 500);
       }
     };
@@ -1164,1669 +2086,491 @@ const WorkspacePage = () => {
     await startUnifiedStreaming(newPrompt, selectedModel);
   };
 
+  const handleRetryPatch = (failedFilename) => {
+    if (!sessionId) return;
+    const lastUserMsg = [...chatHistory]
+      .reverse()
+      .find((m) => m.role === "user" && m.content?.trim());
+    const cleanName = (failedFilename || "").replace(/^\//, "");
+    const retryPrompt = lastUserMsg
+      ? `Rewrite ${cleanName} completely using FILE_START / FILE_END (do not use PATCH_START) to apply: ${lastUserMsg.content}`
+      : `Rewrite ${cleanName} completely using FILE_START / FILE_END to fix the failed patch.`;
+    setIsStreaming(false);
+    streamingRef.current = false;
+    enhanceProject(retryPrompt, sessionId);
+  };
+
   const bottomRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory]);
 
+  const handleModelSelect = (modelId, modelData) => {
+    setSelectedModel(modelId);
+    userSelectedModelRef.current = true;
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+    console.log("Model selected:", modelId, modelData);
+  };
+
+  const handleSaveSupabaseConfig = async (config) => {
+    const updatedConfig = {
+      url: config.url || "",
+      anonKey: config.anonKey || "",
+      configured:
+        typeof config.configured === "boolean"
+          ? config.configured
+          : Boolean(config.url && config.anonKey),
+    };
+    setSupabaseConfig(updatedConfig);
+    try {
+      await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+        files: [],
+        supabaseConfig: updatedConfig,
+      });
+      setRefetch(true);
+    } catch (error) {
+      console.error("Error saving Supabase config:", error);
+    }
+  };
+
+  const renderWorkspaceOverlay = () =>
+    loading &&
+    !isStreaming && (
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-zinc-950/70 backdrop-blur-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-5 py-3.5 rounded-2xl shadow-lg">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-900 dark:text-zinc-100" />
+          <div className="text-left">
+            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              Working on your workspace...
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preparing files and preview
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+
+  const renderWorkspacePanel = (keyPrefix) => {
+    if (isStreaming) {
+      return (
+        <StreamingCodeViewer
+          streamingFiles={streamingFiles}
+          streamingPatches={streamingPatches}
+          currentGeneratingFile={currentGeneratingFile}
+          onRetryPatch={handleRetryPatch}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "supabase") {
+      return (
+        <SupabasePanel
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+          isConfigured={supabaseConfig.configured}
+          onSave={handleSaveSupabaseConfig}
+        />
+      );
+    }
+    if (workspaceNav?.activeTab === "github") {
+      return <GitHubPanel sessionId={sessionId} />;
+    }
+    if (workspaceNav?.activeTab === "collaborators") {
+      return <CollaboratorsPanel sessionId={sessionId} />;
+    }
+    return (
+      <CodeEditor
+        key={keyPrefix}
+        sessionId={sessionId}
+        refetch={refetch}
+        onError={handleCodeEditorError}
+        currentGeneratingFile={currentGeneratingFile}
+        isStreaming={isStreaming}
+        activeTab={workspaceNav?.activeTab}
+        onActiveTabChange={workspaceNav?.setActiveTab}
+        isMaximized={isPreviewMaximized}
+        onToggleMaximize={() => setIsPreviewMaximized((prev) => !prev)}
+        onRefresh={() => {
+          setRefetch((prev) => !prev);
+        }}
+      />
+    );
+  };
+
   return (
     <>
       <Helmet>
-        <title>Workspace - Devplex</title>
+        <title>Workspace - aavira</title>
       </Helmet>
-      <ExportProjectModal
-        isOpen={isExportPopupOpen}
-        onClose={handleExportClosePopup}
-        sessionId={sessionId}
-      />
+
       <GitHubExportModal
         isOpen={isGitHubExportPopupOpen}
         onClose={() => setIsGitHubExportPopupOpen(false)}
         sessionId={sessionId}
       />
-      <DeployProjectModal
-        isOpen={isDeployPopupOpen}
-        onClose={handleDeployClosePopup}
-        sessionId={sessionId}
-      />
+
       <UpgradePopup isOpen={isUpgradePopupOpen} onClose={handleClosePopup} />
-      <div className="w-full overflow-y-hidden bg-white dark:bg-black h-screen flex flex-col gap-2 overflow-hidden">
-        {/* Workspace navigation bar */}
-        <div className="w-full flex items-center justify-between pl-10 pr-4 h-14 border-b border-gray-200 dark:border-white/20">
-          <div className="ml-0 md:ml-10 px-2 flex gap-4 py-2 rounded bg-gray-100 dark:bg-zinc-800">
-            <h1 className="text-gray-800 dark:text-white flex items-center gap-2 text-sm">
-              <FolderGit2
-                size={20}
-                className="text-gray-600 dark:text-gray-300"
-              />
-              <span className="truncate max-w-[150px] md:max-w-[200px]">
-                {projectData?.projectTitle}
-              </span>
-            </h1>
-          </div>
-          <TokenCounter userDetails={userDetails} />
-          <div className="flex w-fit items-center gap-2 flex-wrap shrink-0">
-            <h2
-              onClick={() => {
-                setIsUpgradePopupOpen(true);
-              }}
-              className="relative text-sm flex gap-1 items-center cursor-pointer bg-gray-200 dark:bg-zinc-800 text-gray-800 dark:text-white py-1.5 px-4 rounded-full"
-            >
-              <span className="absolute -top-2 -left-2 text-yellow-500 -rotate-20">
-                <FaCrown size={16} />
-              </span>
-              <span className="hidden md:block">Testing</span>{" "}
-              <LaptopMinimalCheck size={16} />
-            </h2>
-            <h2
-              onClick={() => {
-                setIsExportPopupOpen(true);
-              }}
-              className="text-sm flex gap-1 items-center text-gray-800 dark:text-white cursor-pointer bg-gray-200 hover:bg-gray-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 py-1.5 px-4 rounded-full transition-colors"
-            >
-              <span className="hidden md:block">Export</span>{" "}
-              <FolderInput size={18} />
-            </h2>
-            <h2
-              onClick={() => {
-                setIsGitHubExportPopupOpen(true);
-              }}
-              className="text-sm flex gap-1 items-center text-white dark:text-black cursor-pointer bg-black dark:bg-white hover:bg-zinc-900 dark:hover:bg-zinc-100 py-1.5 px-4 rounded-full transition-colors"
-            >
-              <span className="hidden md:block">GitHub</span>{" "}
-              <FaGithub size={18} />
-            </h2>
-            <h2
-              onClick={() => {
-                setIsDeployPopupOpen(true);
-              }}
-              className="text-sm flex gap-1 items-center text-white cursor-pointer bg-blue-600 hover:bg-blue-700 py-1.5 px-4 rounded-full transition-colors"
-            >
-              <span className="hidden md:block">Deploy</span>{" "}
-              <Rocket size={18} />
-            </h2>
-          </div>
+      <RenameProjectModal
+        isOpen={isRenameModalOpen}
+        onClose={() => setIsRenameModalOpen(false)}
+        currentTitle={projectData?.projectTitle}
+        onRename={handleRenameProject}
+      />
+      <WorkspaceHeaderDropdown
+        isOpen={!!activeDropdownAnchor}
+        onClose={() => setActiveDropdownAnchor(null)}
+        anchorRef={{ current: activeDropdownAnchor }}
+        projects={projects}
+        currentProject={projectData ? { ...projectData, sessionId } : null}
+        onRename={() => setIsRenameModalOpen(true)}
+        onVisibilityChange={updateProjectVisibility}
+      />
+      {showSupabaseModal && (
+        <SupabaseCredentialsModal
+          isOpen={showSupabaseModal}
+          onClose={() => setShowSupabaseModal(false)}
+          onSave={async (config) => {
+            const updatedConfig = {
+              url: config.url || "",
+              anonKey: config.anonKey || "",
+              configured: config.configured || false,
+            };
+            setSupabaseConfig(updatedConfig);
+            // Update project with Supabase config
+            try {
+              await axios.put(`${apiURL}/api/projects/${sessionId}`, {
+                files: [], // Empty array to not update files
+                supabaseConfig: updatedConfig,
+              });
+              setShowSupabaseModal(false);
+              // Refresh CodeEditor to pick up new environment variables
+              setRefetch(true);
+            } catch (error) {
+              console.error("Error saving Supabase config:", error);
+            }
+          }}
+          initialUrl={supabaseConfig.url}
+          initialKey={supabaseConfig.anonKey}
+        />
+      )}
+      <div className="w-full h-screen flex flex-col overflow-hidden bg-zinc-50 dark:bg-[#1d1d1c]">
+        {/* Mobile Header */}
+        <div className="md:hidden shrink-0">
+          <RightPanelHeader
+            navigate={navigate}
+            isChatSectionHide={isChatSectionHide}
+            onToggleChatSection={handleChatSectionToogle}
+            projectTitle={projectData?.projectTitle}
+            onOpenProjectDropdown={(anchor) =>
+              setActiveDropdownAnchor((prev) =>
+                prev === anchor ? null : anchor
+              )
+            }
+            workspaceNav={workspaceNav}
+            onRefresh={() => {
+              if (workspaceNav?.onRefresh) {
+                workspaceNav.onRefresh();
+              } else {
+                setRefetch((prev) => !prev);
+              }
+            }}
+            githubPromptRef={githubPromptRef}
+            isGithubConnectPromptOpen={isGithubConnectPromptOpen}
+            isGithubConnected={isGithubConnected}
+            onCloseGithubPrompt={() => setIsGithubConnectPromptOpen(false)}
+            onOpenGithubExport={() => setIsGitHubExportPopupOpen(true)}
+            collaboratorPopupRef={collaboratorPopupRef}
+            isCollaboratorPopupOpen={isCollaboratorPopupOpen}
+            onToggleCollaboratorPopup={() =>
+              setIsCollaboratorPopupOpen((prev) => !prev)
+            }
+            onCloseCollaboratorPopup={() => setIsCollaboratorPopupOpen(false)}
+            projectData={projectData}
+            user={user}
+            token={token}
+            apiURL={apiURL}
+            sessionId={sessionId}
+            fetchProject={fetchProject}
+            isExportPopupOpen={isExportPopupOpen}
+            onToggleExportPopup={() => setIsExportPopupOpen((prev) => !prev)}
+            onCloseExportPopup={() => setIsExportPopupOpen(false)}
+            isDeployPopupOpen={isDeployPopupOpen}
+            onToggleDeployPopup={() => setIsDeployPopupOpen((prev) => !prev)}
+            onCloseDeployPopup={() => setIsDeployPopupOpen(false)}
+            currentVersion={projectData?.currentVersion || 1}
+            onToggleVersionPanel={() => setIsVersionPanelOpen((prev) => !prev)}
+          />
         </div>
 
-        {/* Workspace content */}
-        <div className="px-0 md:px-3 overflow-visible">
-          {/* Desktop Layout with Resizable Split Pane */}
-          <div className="hidden md:block h-[90vh] ml-0 md:ml-16 overflow-visible">
+        {/* Mobile View Switcher */}
+        <div className="md:hidden flex items-center gap-1 px-2 py-1.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#1d1d1c] overflow-x-auto whitespace-nowrap shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsCodeEditorOpen(false)}
+            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+              !isCodeEditorOpen
+                ? "bg-blue-600 text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+            }`}
+          >
+            Chat
+          </button>
+          {[
+            { id: "preview", label: "Preview" },
+            { id: "code", label: "Code" },
+            { id: "supabase", label: "Database" },
+            { id: "payments", label: "Payments" },
+          ].map((tab) => {
+            const active =
+              isCodeEditorOpen && workspaceNav?.activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  workspaceNav?.setActiveTab(tab.id);
+                  setIsCodeEditorOpen(true);
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? "bg-blue-600 text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Workspace Main Content */}
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          {/* Desktop Layout with Two-Section Split Header & Rounded Right Canvas */}
+          <div className="hidden md:flex flex-1 min-h-0 p-2 overflow-hidden">
             <ResizableSplitPane
               defaultLeftWidth={35}
-              minLeftWidth={30}
-              minRightWidth={25}
+              minLeftWidth={isChatSectionHide ? 0 : 28}
+              minRightWidth={isChatSectionHide ? 100 : 25}
               storageKey="workspace-split-pane-width"
             >
-              {/* Left Panel - Message Area */}
-              <div className="h-full mr-2 flex flex-col justify-between overflow-visible">
-                {/* Chat Section */}
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.6, duration: 0.8 }}
-                  className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[80vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent p-4 md:pr-2"
-                >
-                  {chatHistory.map((chat, index) => {
-                    const isStreaming = chat.streaming === true;
-                    const hasContent =
-                      chat.content && chat.content.trim().length > 0;
-
-                    return (
-                      <div
-                        key={index}
-                        className={` ${
-                          chat.role === "user"
-                            ? "bg-blue-50 dark:bg-zinc-800 border w-[80%] self-end border-blue-200 dark:border-zinc-500/40 flex items-start gap-3 shadow-sm md:py-3 p-3 md:px-4 md:rounded-t-xl md:rounded-bl-xl"
-                            : "w-full" // No styling for assistant messages
-                        } transition-all duration-200`}
-                      >
-                        <div
-                          className={
-                            chat.role === "user"
-                              ? "flex-1 min-w-0 max-w-full"
-                              : "w-full max-w-full min-w-0"
-                          }
-                        >
-                          {/* Processing loader - show until content appears */}
-                          {chat.role === "assistant" &&
-                            isStreaming &&
-                            !hasContent && (
-                              <div className="flex items-center gap-2 py-2">
-                                <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
-                                <span className="text-sm text-gray-500 dark:text-gray-400">
-                                  Processing...
-                                </span>
-                              </div>
-                            )}
-
-                          {/* Title - Show prominently if available */}
-                          {chat.title && (
-                            <div className="mb-3">
-                              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                                {chat.title}
-                              </h3>
-                            </div>
-                          )}
-
-                          {/* Content - Show even if empty during streaming */}
-                          {(chat.content ||
-                            (chat.role === "assistant" && isStreaming)) && (
-                            <div className="mb-3 w-full overflow-hidden">
-                              {chat.content &&
-                              chat.content.trim().length > 0 ? (
-                                <>
-                                  {chat.role === "assistant" ? (
-                                    <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 w-full max-w-full min-w-0 overflow-x-auto">
-                                      <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                        <ReactMarkdown
-                                          remarkPlugins={[remarkGfm]}
-                                          components={{
-                                            code: ({
-                                              node,
-                                              inline,
-                                              className,
-                                              children,
-                                              ...props
-                                            }) => {
-                                              const match =
-                                                /language-(\w+)/.exec(
-                                                  className || ""
-                                                );
-                                              const language = match
-                                                ? match[1]
-                                                : "";
-                                              const code = String(
-                                                children
-                                              ).replace(/\n$/, "");
-
-                                              if (inline) {
-                                                return (
-                                                  <code
-                                                    className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                    {...props}
-                                                  >
-                                                    {children}
-                                                  </code>
-                                                );
-                                              }
-
-                                              return (
-                                                <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700 max-w-full">
-                                                  <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                                    <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                                      {language || "code"}
-                                                    </span>
-                                                  </div>
-                                                  <div className="overflow-x-auto">
-                                                    <SyntaxHighlighter
-                                                      language={language}
-                                                      style={vscDarkPlus}
-                                                      customStyle={{
-                                                        margin: 0,
-                                                        padding: "1rem",
-                                                        borderRadius: 0,
-                                                        background: "#1e1e1e",
-                                                        fontSize: "0.85rem",
-                                                        maxWidth: "100%",
-                                                      }}
-                                                      wrapLongLines={true}
-                                                      wrapLines={true}
-                                                    >
-                                                      {code}
-                                                    </SyntaxHighlighter>
-                                                  </div>
-                                                </div>
-                                              );
-                                            },
-                                            h1: ({ node, ...props }) => (
-                                              <h1
-                                                className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                                {...props}
-                                              />
-                                            ),
-                                            h2: ({ node, ...props }) => (
-                                              <h2
-                                                className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                                {...props}
-                                              />
-                                            ),
-                                            h3: ({ node, ...props }) => (
-                                              <h3
-                                                className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white break-words max-w-full"
-                                                {...props}
-                                              />
-                                            ),
-                                            p: ({ node, ...props }) => (
-                                              <p
-                                                className="mb-2 text-gray-800 dark:text-gray-200 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                                {...props}
-                                              />
-                                            ),
-                                            ul: ({ node, ...props }) => (
-                                              <ul
-                                                className="list-disc pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                                {...props}
-                                              />
-                                            ),
-                                            ol: ({ node, ...props }) => (
-                                              <ol
-                                                className="list-decimal pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                                {...props}
-                                              />
-                                            ),
-                                            li: ({ node, ...props }) => (
-                                              <li
-                                                className="text-gray-800 dark:text-gray-200"
-                                                {...props}
-                                              />
-                                            ),
-                                            strong: ({ node, ...props }) => (
-                                              <strong
-                                                className="font-semibold text-gray-900 dark:text-white"
-                                                {...props}
-                                              />
-                                            ),
-                                            em: ({ node, ...props }) => (
-                                              <em
-                                                className="italic text-gray-800 dark:text-gray-200"
-                                                {...props}
-                                              />
-                                            ),
-                                            blockquote: ({
-                                              node,
-                                              ...props
-                                            }) => (
-                                              <blockquote
-                                                className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-2 text-gray-700 dark:text-gray-300"
-                                                {...props}
-                                              />
-                                            ),
-                                            pre: ({ node, ...props }) => (
-                                              <pre
-                                                className="overflow-x-auto max-w-full my-4"
-                                                {...props}
-                                              />
-                                            ),
-                                            table: ({ node, ...props }) => (
-                                              <div className="overflow-x-auto my-4">
-                                                <table
-                                                  className="min-w-full border-collapse"
-                                                  {...props}
-                                                />
-                                              </div>
-                                            ),
-                                          }}
-                                        >
-                                          {chat.content}
-                                        </ReactMarkdown>
-                                      </div>
-                                      {isStreaming &&
-                                        chat.role === "assistant" && (
-                                          <span className="inline-block w-2 h-4 ml-1 bg-blue-500 animate-pulse" />
-                                        )}
-                                    </div>
-                                  ) : (
-                                    <p className="text-gray-800 dark:text-gray-100 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                                      {chat.content}
-                                    </p>
-                                  )}
-                                </>
-                              ) : isStreaming ? (
-                                // Show placeholder cursor during streaming when content is empty
-                                <div className="flex items-center gap-2">
-                                  <span className="text-gray-400 dark:text-gray-500 text-sm">
-                                    Waiting for content...
-                                  </span>
-                                  <span className="inline-block w-2 h-4 bg-blue-500 animate-pulse" />
-                                </div>
-                              ) : null}
-                            </div>
-                          )}
-
-                          {/* Explanation - Show separately if available and not in content */}
-                          {chat.explanation &&
-                            !chat.content?.includes(chat.explanation) && (
-                              <div className="mb-3 mt-3 pt-3 border-t border-gray-200 dark:border-zinc-700 w-full max-w-full min-w-0 overflow-hidden">
-                                <div className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 w-full max-w-full min-w-0 overflow-x-auto">
-                                  <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                    <ReactMarkdown
-                                      remarkPlugins={[remarkGfm]}
-                                      components={{
-                                        code: ({
-                                          node,
-                                          inline,
-                                          className,
-                                          children,
-                                          ...props
-                                        }) => {
-                                          const match = /language-(\w+)/.exec(
-                                            className || ""
-                                          );
-                                          const language = match
-                                            ? match[1]
-                                            : "";
-                                          const code = String(children).replace(
-                                            /\n$/,
-                                            ""
-                                          );
-
-                                          if (inline) {
-                                            return (
-                                              <code
-                                                className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                {...props}
-                                              >
-                                                {children}
-                                              </code>
-                                            );
-                                          }
-
-                                          return (
-                                            <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700">
-                                              <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                                <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                                  {language || "code"}
-                                                </span>
-                                              </div>
-                                              <SyntaxHighlighter
-                                                language={language}
-                                                style={vscDarkPlus}
-                                                customStyle={{
-                                                  margin: 0,
-                                                  padding: "1rem",
-                                                  borderRadius: 0,
-                                                  background: "#1e1e1e",
-                                                  fontSize: "0.85rem",
-                                                }}
-                                                wrapLongLines={true}
-                                              >
-                                                {code}
-                                              </SyntaxHighlighter>
-                                            </div>
-                                          );
-                                        },
-                                        h1: ({ node, ...props }) => (
-                                          <h1
-                                            className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white"
-                                            {...props}
-                                          />
-                                        ),
-                                        h2: ({ node, ...props }) => (
-                                          <h2
-                                            className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white"
-                                            {...props}
-                                          />
-                                        ),
-                                        h3: ({ node, ...props }) => (
-                                          <h3
-                                            className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white"
-                                            {...props}
-                                          />
-                                        ),
-                                        p: ({ node, ...props }) => (
-                                          <p
-                                            className="mb-2 text-gray-700 dark:text-gray-300 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        ul: ({ node, ...props }) => (
-                                          <ul
-                                            className="list-disc pl-6 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
-                                            {...props}
-                                          />
-                                        ),
-                                        ol: ({ node, ...props }) => (
-                                          <ol
-                                            className="list-decimal pl-6 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
-                                            {...props}
-                                          />
-                                        ),
-                                        li: ({ node, ...props }) => (
-                                          <li
-                                            className="text-gray-700 dark:text-gray-300"
-                                            {...props}
-                                          />
-                                        ),
-                                        strong: ({ node, ...props }) => (
-                                          <strong
-                                            className="font-semibold text-gray-900 dark:text-white"
-                                            {...props}
-                                          />
-                                        ),
-                                      }}
-                                    >
-                                      {chat.explanation}
-                                    </ReactMarkdown>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                          {/* File Updates with beautiful UI */}
-                          {chat.updates && chat.updates.length > 0 && (
-                            <div className="mt-4 bg-white dark:bg-zinc-800/50 rounded-lg p-4 border border-gray-200 dark:border-zinc-700 shadow-sm">
-                              <div className="flex items-center gap-2 mb-3">
-                                <Terminal className="w-4 h-4 text-green-500 dark:text-green-400" />
-                                <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                  Building Project
-                                </h4>
-                                {isStreaming && (
-                                  <Loader2 className="w-3 h-3 text-blue-500 animate-spin ml-auto" />
-                                )}
-                              </div>
-                              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
-                                {chat.updates.map((update, i) => {
-                                  // Get status from streamingUpdates (source of truth) or fallback to update.status
-                                  const streamingUpdate = streamingUpdates.find(
-                                    (u) => u.file === update.file
-                                  );
-                                  const status =
-                                    streamingUpdate?.status ||
-                                    update.status ||
-                                    "pending";
-                                  const isInProgress = status === "in-progress";
-                                  const isCompleted = status === "complete";
-                                  // Also check if this is the currently generating file
-                                  const isCurrentlyGenerating =
-                                    currentGeneratingFile &&
-                                    (update.file === currentGeneratingFile ||
-                                      update.file ===
-                                        currentGeneratingFile.replace(
-                                          /^\//,
-                                          ""
-                                        ) ||
-                                      currentGeneratingFile ===
-                                        `/${update.file}`);
-
-                                  // If streaming is complete, all files should show as completed
-                                  const showAsCompleted =
-                                    !isStreaming || isCompleted;
-                                  const showAsPending =
-                                    isStreaming &&
-                                    !isInProgress &&
-                                    !isCurrentlyGenerating &&
-                                    !isCompleted;
-
-                                  return (
-                                    <div
-                                      key={i}
-                                      className={`flex items-center gap-3 p-2.5 rounded-lg transition-all ${
-                                        isInProgress || isCurrentlyGenerating
-                                          ? "bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700/50"
-                                          : showAsCompleted
-                                          ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/30"
-                                          : "bg-gray-100 dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-700/50"
-                                      }`}
-                                    >
-                                      {isInProgress || isCurrentlyGenerating ? (
-                                        <Loader className="w-4 h-4 text-blue-500 dark:text-blue-400 animate-spin flex-shrink-0" />
-                                      ) : showAsCompleted ? (
-                                        <FaCircleCheck className="w-4 h-4 text-green-500 dark:text-green-400 flex-shrink-0" />
-                                      ) : (
-                                        <Clock className="w-4 h-4 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                                      )}
-                                      <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                          <span className="text-xs font-medium text-gray-600 dark:text-gray-400 capitalize">
-                                            {update.operation}
-                                          </span>
-                                          <FileCode className="w-3 h-3 text-gray-400" />
-                                          <span className="text-gray-800 dark:text-gray-200 font-mono text-xs truncate flex-1">
-                                            {update.file}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Streaming indicator - only show if content exists */}
-                          {/* {isStreaming &&
-                        chat.role === "assistant" &&
-                        hasContent && (
-                          <div className="mt-2 flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
-                            <Zap className="w-3 h-3 animate-pulse fill-blue-500 text-blue-500" />
-                          </div>
-                        )} */}
-
-                          {/* Model Badge and Usage Info - Show below message when not streaming */}
-                          {chat.role === "assistant" &&
-                            chat.model &&
-                            !isStreaming && (
-                              <div className="flex items-center gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
-                                {/* Model Badge */}
-                                <div className="flex items-center gap-1.5 text-xs appearance-none px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                                  {(() => {
-                                    const modelData = {
-                                      "anthropic/claude-3.7-sonnet": {
-                                        name: "Claude Sonnet 3.7",
-                                        logo: "/assets/AiProvidersIcons/claude.png",
-                                        provider: "Anthropic",
-                                      },
-                                      "anthropic/claude-sonnet-4.5": {
-                                        name: "Claude Sonnet 4.5",
-                                        logo: "/assets/AiProvidersIcons/claude.png",
-                                        provider: "Anthropic",
-                                      },
-                                      "anthropic/claude-sonnet-4": {
-                                        name: "Claude Sonnet 4",
-                                        logo: "/assets/AiProvidersIcons/claude.png",
-                                        provider: "Anthropic",
-                                      },
-                                      "openai/gpt-5": {
-                                        name: "GPT-5",
-                                        logo: "/assets/AiProvidersIcons/openaidark.png",
-                                        provider: "OpenAI",
-                                      },
-                                      "google/gemini-2.5-pro": {
-                                        name: "Gemini 2.5 Pro",
-                                        logo: "/assets/AiProvidersIcons/gemini.png",
-                                        provider: "Google",
-                                      },
-                                      "perplexity/sonar": {
-                                        name: "Perplexity Sonar",
-                                        logo: "/assets/AiProvidersIcons/perplexity.png",
-                                        provider: "Perplexity",
-                                      },
-                                      "deepseek/deepseek-r1": {
-                                        name: "DeepSeek R1",
-                                        logo: "/assets/AiProvidersIcons/deepseek.png",
-                                        provider: "DeepSeek",
-                                      },
-                                    };
-
-                                    const data = modelData[chat.model] || {
-                                      name:
-                                        chat.model.split("/").pop() ||
-                                        chat.model,
-                                      logo: null,
-                                      provider: "Unknown",
-                                    };
-
-                                    return (
-                                      <>
-                                        {data.logo && (
-                                          <img
-                                            src={data.logo}
-                                            alt={data.provider}
-                                            className="w-5 h-5 object-contain"
-                                          />
-                                        )}
-                                        <span>{data.name}</span>
-                                      </>
-                                    );
-                                  })()}
-                                </div>
-
-                                {/* Tokens Badge */}
-                                {chat.usage &&
-                                  (chat.usage.total_tokens ||
-                                    chat.usage.totalTokens) && (
-                                    <span className="appearance-none text-xs px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                                      Tokens:{" "}
-                                      {chat.usage.total_tokens ||
-                                        chat.usage.totalTokens}
-                                    </span>
-                                  )}
-                              </div>
-                            )}
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {/* Loading indicator with bolt */}
-                  {loading && !isStreaming && (
-                    <div className="w-full bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white py-3 px-4 flex items-center gap-3 rounded-md">
-                      <Zap className="w-4 h-4 animate-pulse fill-blue-500 text-blue-500" />
-                    </div>
-                  )}
-
-                  {/* Sandpack Error */}
-                  {sandpackError && (
-                    <div className="w-full bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-700 rounded-lg p-4 mb-2 shadow-sm">
-                      <div className="flex items-start gap-3 mb-3">
-                        <div className="bg-amber-100 dark:bg-yellow-900/30 p-1.5 rounded-full flex-shrink-0 mt-0.5">
-                          <svg
-                            className="w-4 h-4 text-amber-600 dark:text-yellow-500"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-base font-semibold text-amber-800 dark:text-yellow-200 mb-1">
-                            Compilation Error
-                          </h4>
-                          <p className="text-amber-600 dark:text-yellow-400 text-xs mb-3">
-                            Your code has syntax errors that need to be resolved
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => setSandpackError(null)}
-                          className="flex-shrink-0 text-amber-500 hover:text-amber-700 dark:text-yellow-400 dark:hover:text-yellow-200 transition-colors p-1"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-
-                      <div className="bg-white max-w-sm dark:bg-gray-800 rounded-md p-3 mb-3 max-h-32 overflow-y-auto border border-amber-200 dark:border-gray-600">
-                        <pre className="text-xs font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
-                          {sandpackError}
-                        </pre>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => {
-                            const fixPrompt = `Fix this compilation error: ${sandpackError}`;
-                            setNewPrompt(fixPrompt);
-                            // Automatically send the prompt
-                            enhanceProject(fixPrompt, sessionId);
-                            setSandpackError(null);
-                          }}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
-                        >
-                          <svg
-                            className="w-3 h-3"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13 10V3L4 14h7v7l9-11h-7z"
-                            />
-                          </svg>
-                          Fix with AI
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            navigator.clipboard.writeText(sandpackError)
-                          }
-                          className="bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-gray-300 dark:border-gray-600 flex items-center gap-1.5"
-                        >
-                          <svg
-                            className="w-3 h-3"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                            />
-                          </svg>
-                          Copy
-                        </button>
-
-                        <button
-                          onClick={() => setSandpackError(null)}
-                          className="text-amber-600 dark:text-yellow-400 hover:text-amber-800 dark:hover:text-yellow-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                        >
-                          Dismiss
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div ref={bottomRef} className="h-0" />
-                </motion.div>
-
-                {/* Input Section */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{
-                    delay: 0.7,
-                    duration: 0.6,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="flex flex-col mb-4 md:mb-0 items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white/70 dark:bg-zinc-900/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-800 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all overflow-visible"
-                >
-                  <textarea
-                    type="text"
-                    placeholder="How can Devplex help you today?"
-                    value={newPrompt}
-                    onChange={(e) => setNewPrompt(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        if (!loading) {
-                          enhanceProject(newPrompt, sessionId);
-                        }
-                      }
-                    }}
-                    className={`w-full h-26 text-sm md:h-22 p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
-                    autoFocus
+              {/* Left Panel - Header, Chat & Prompt Composer */}
+              {isChatSectionHide ? null : (
+                <div className="h-full min-h-0 flex flex-col justify-between pr-1 bg-zinc-50 dark:bg-[#1d1d1c]">
+                  <LeftPanelHeader
+                    navigate={navigate}
+                    projectTitle={projectData?.projectTitle}
+                    onOpenProjectDropdown={(anchor) =>
+                      setActiveDropdownAnchor((prev) =>
+                        prev === anchor ? null : anchor
+                      )
+                    }
+                    onToggleChatSection={handleChatSectionToogle}
                   />
 
-                  {/* Action Buttons */}
-                  <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
-                    <div className="flex gap-2">
-                      {/* Attach File Button with Tooltip */}
-                      <div className="relative group">
-                        <motion.label
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          htmlFor="file-upload-workspace"
-                          className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-45 transition-all"
-                        >
-                          <Paperclip
-                            size={18}
-                            className="text-gray-600 -rotate-45 dark:text-zinc-300"
-                          />
-                          <input
-                            id="file-upload-workspace"
-                            type="file"
-                            className="hidden"
-                            onChange={(e) => {
-                              // Handle file upload if needed
-                              console.log("File selected:", e.target.files);
-                            }}
-                          />
-                        </motion.label>
-                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                          Attach files
-                          <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                        </div>
-                      </div>
-
-                      <ModelSelectorDropdown
-                        agent="code"
-                        onModelSelect={(modelId, modelData) => {
-                          setSelectedModel(modelId);
-                          console.log("Model selected:", modelId, modelData);
-                        }}
-                        onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
-                      />
-                    </div>
-
-                    <div className="flex gap-2 items-center">
-                      {/* Generate Button with Tooltip */}
-                      <div className="relative group">
-                        <motion.button
-                          onClick={() => {
-                            enhanceProject(newPrompt, sessionId);
-                          }}
-                          disabled={loading || !newPrompt.trim()}
-                          whileHover={
-                            !loading && newPrompt.trim() ? { scale: 1.03 } : {}
-                          }
-                          whileTap={
-                            !loading && newPrompt.trim() ? { scale: 0.97 } : {}
-                          }
-                          className={`px-5 py-3 text-sm cursor-pointer font-medium ${
-                            newPrompt.trim()
-                              ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                              : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                          } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
-                        >
-                          {loading ? (
-                            <>
-                              <Loader2 size={18} className="animate-spin" />
-                              <span>Stop</span>
-                            </>
-                          ) : (
-                            <ArrowUpFromDot className="rotate-90" size={18} />
-                          )}
-                        </motion.button>
-                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                          {loading ? "Stop generation" : "Generate code"}
-                          <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* Right Panel - Code Editor */}
-              <motion.div
-                className="w-full relative h-[89vh]"
-                initial={{ x: 100, opacity: 0, scale: 0.95 }}
-                animate={{ x: 0, opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
-              >
-                {loading && !isStreaming && (
-                  <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white">
-                    <div className="relative flex flex-col items-center bg-white dark:bg-black border border-gray-200 dark:border-white/20 px-2 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
-                      <Zap className="w-12 h-12 animate-pulse fill-blue-500 text-blue-500 mb-2" />
-                      <span className="text-sm tracking-wide">
-                        Working On...
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Show streaming code viewer during streaming, CodeEditor after completion */}
-                {isStreaming ? (
-                  <StreamingCodeViewer
-                    streamingFiles={streamingFiles}
-                    currentGeneratingFile={currentGeneratingFile}
-                  />
-                ) : (
-                  <CodeEditor
-                    sessionId={sessionId}
-                    refetch={refetch}
-                    onError={handleCodeEditorError}
+                  <MessageArea
+                    chatHistory={chatHistory}
+                    error={error}
+                    setError={setError}
+                    streamingUpdates={streamingUpdates}
                     currentGeneratingFile={currentGeneratingFile}
                     isStreaming={isStreaming}
+                    loading={loading}
+                    sandpackError={sandpackError}
+                    setSandpackError={setSandpackError}
+                    setNewPrompt={setNewPrompt}
+                    enhanceProject={enhanceProject}
+                    sessionId={sessionId}
+                    bottomRef={bottomRef}
+                    expandedMessages={expandedMessages}
+                    setExpandedMessages={setExpandedMessages}
+                    expandedTitleExplanations={expandedTitleExplanations}
+                    setExpandedTitleExplanations={setExpandedTitleExplanations}
+                    parseContent={parseContent}
+                    currentVersion={projectData?.currentVersion || 1}
+                    onSwitchVersion={handleSwitchVersionFromChat}
+                    switchingToVersion={switchingToVersion}
                   />
-                )}
-              </motion.div>
+
+                  <PromptComposer
+                    newPrompt={newPrompt}
+                    setNewPrompt={setNewPrompt}
+                    loading={loading}
+                    isStreaming={isStreaming}
+                    agentPhase={agentPhase}
+                    onSubmit={enhanceProject}
+                    onStop={handleStopStreaming}
+                    sessionId={sessionId}
+                    agentMode={agentMode}
+                    setAgentMode={setAgentMode}
+                    selectedModel={selectedModel}
+                    onModelSelect={handleModelSelect}
+                    onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
+                    isTokensLow={isTokensLow}
+                    userDetails={userDetails}
+                    showLowCreditsBar={showLowCreditsBar}
+                    onDismissLowCredits={() => setShowLowCreditsBar(false)}
+                    remainingTokens={remainingTokens}
+                    formatTokens={formatTokens}
+                    onNavigatePricing={() => navigate("/pricing")}
+                  />
+                </div>
+              )}
+
+              {/* Right Panel - Rounded Workspace Card with Integrated Header */}
+              <div className="w-full h-full min-h-0 flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#1d1d1c] shadow-sm">
+                <RightPanelHeader
+                  navigate={navigate}
+                  isChatSectionHide={isChatSectionHide}
+                  onToggleChatSection={handleChatSectionToogle}
+                  projectTitle={projectData?.projectTitle}
+                  onOpenProjectDropdown={(anchor) =>
+                    setActiveDropdownAnchor((prev) =>
+                      prev === anchor ? null : anchor
+                    )
+                  }
+                  workspaceNav={workspaceNav}
+                  onRefresh={() => {
+                    if (workspaceNav?.onRefresh) {
+                      workspaceNav.onRefresh();
+                    } else {
+                      setRefetch((prev) => !prev);
+                    }
+                  }}
+                  githubPromptRef={githubPromptRef}
+                  isGithubConnectPromptOpen={isGithubConnectPromptOpen}
+                  isGithubConnected={isGithubConnected}
+                  onCloseGithubPrompt={() => setIsGithubConnectPromptOpen(false)}
+                  onOpenGithubExport={() => setIsGitHubExportPopupOpen(true)}
+                  collaboratorPopupRef={collaboratorPopupRef}
+                  isCollaboratorPopupOpen={isCollaboratorPopupOpen}
+                  onToggleCollaboratorPopup={() =>
+                    setIsCollaboratorPopupOpen((prev) => !prev)
+                  }
+                  onCloseCollaboratorPopup={() =>
+                    setIsCollaboratorPopupOpen(false)
+                  }
+                  projectData={projectData}
+                  user={user}
+                  token={token}
+                  apiURL={apiURL}
+                  sessionId={sessionId}
+                  fetchProject={fetchProject}
+                  isExportPopupOpen={isExportPopupOpen}
+                  onToggleExportPopup={() =>
+                    setIsExportPopupOpen((prev) => !prev)
+                  }
+                  onCloseExportPopup={() => setIsExportPopupOpen(false)}
+                  isDeployPopupOpen={isDeployPopupOpen}
+                  onToggleDeployPopup={() =>
+                    setIsDeployPopupOpen((prev) => !prev)
+                  }
+                  onCloseDeployPopup={() => setIsDeployPopupOpen(false)}
+                  onDeploySuccess={(url) =>
+                    setProjectData((prev) =>
+                      prev ? { ...prev, netlifyUrl: url, publishedUrl: url } : prev
+                    )
+                  }
+                  isPreviewMaximized={isPreviewMaximized}
+                  currentVersion={projectData?.currentVersion || 1}
+                  onToggleVersionPanel={() =>
+                    setIsVersionPanelOpen((prev) => !prev)
+                  }
+                  onTogglePreviewMaximize={() =>
+                    setIsPreviewMaximized((prev) => !prev)
+                  }
+                />
+                <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden rounded-b-xl">
+                  {renderWorkspaceOverlay()}
+                  {renderWorkspacePanel("code-editor")}
+                </div>
+              </div>
             </ResizableSplitPane>
           </div>
 
-          {/* Mobile Layout - Unchanged */}
-          <div className="w-full md:hidden h-[90vh] flex flex-col justify-between ml-0">
-            {/* Chat Section */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.6, duration: 0.8 }}
-              className="flex flex-col gap-2 md:gap-4 h-[80vh] md:h-[80vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent p-4 md:pr-2"
-            >
-              {chatHistory.map((chat, index) => {
-                const isStreaming = chat.streaming === true;
-                const hasContent =
-                  chat.content && chat.content.trim().length > 0;
-
-                return (
-                  <div
-                    key={index}
-                    className={` ${
-                      chat.role === "user"
-                        ? "bg-blue-50 dark:bg-zinc-800 border w-[80%] self-end border-blue-200 dark:border-zinc-500/40 flex items-start gap-3 shadow-sm md:py-3 p-3 md:px-4 md:rounded-t-xl md:rounded-bl-xl"
-                        : "w-full" // No styling for assistant messages
-                    } transition-all duration-200`}
-                  >
-                    <div
-                      className={
-                        chat.role === "user"
-                          ? "flex-1 min-w-0 max-w-full"
-                          : "w-full max-w-full min-w-0"
-                      }
-                    >
-                      {/* Processing loader - show until content appears */}
-                      {chat.role === "assistant" &&
-                        isStreaming &&
-                        !hasContent && (
-                          <div className="flex items-center gap-2 py-2">
-                            <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
-                            <span className="text-sm text-gray-500 dark:text-gray-400">
-                              Processing...
-                            </span>
-                          </div>
-                        )}
-
-                      {/* Title - Show prominently if available */}
-                      {chat.title && (
-                        <div className="mb-3">
-                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                            {chat.title}
-                          </h3>
-                        </div>
-                      )}
-
-                      {/* Content - Show even if empty during streaming */}
-                      {(chat.content ||
-                        (chat.role === "assistant" && isStreaming)) && (
-                        <div className="mb-3 w-full overflow-hidden">
-                          {chat.content && chat.content.trim().length > 0 ? (
-                            <>
-                              {chat.role === "assistant" ? (
-                                <div className="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 w-full max-w-full min-w-0 overflow-x-auto">
-                                  <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                    <ReactMarkdown
-                                      remarkPlugins={[remarkGfm]}
-                                      components={{
-                                        code: ({
-                                          node,
-                                          inline,
-                                          className,
-                                          children,
-                                          ...props
-                                        }) => {
-                                          const match = /language-(\w+)/.exec(
-                                            className || ""
-                                          );
-                                          const language = match
-                                            ? match[1]
-                                            : "";
-                                          const code = String(children).replace(
-                                            /\n$/,
-                                            ""
-                                          );
-
-                                          if (inline) {
-                                            return (
-                                              <code
-                                                className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                                {...props}
-                                              >
-                                                {children}
-                                              </code>
-                                            );
-                                          }
-
-                                          return (
-                                            <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700 max-w-full">
-                                              <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                                <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                                  {language || "code"}
-                                                </span>
-                                              </div>
-                                              <div className="overflow-x-auto">
-                                                <SyntaxHighlighter
-                                                  language={language}
-                                                  style={vscDarkPlus}
-                                                  customStyle={{
-                                                    margin: 0,
-                                                    padding: "1rem",
-                                                    borderRadius: 0,
-                                                    background: "#1e1e1e",
-                                                    fontSize: "0.85rem",
-                                                    maxWidth: "100%",
-                                                  }}
-                                                  wrapLongLines={true}
-                                                  wrapLines={true}
-                                                >
-                                                  {code}
-                                                </SyntaxHighlighter>
-                                              </div>
-                                            </div>
-                                          );
-                                        },
-                                        h1: ({ node, ...props }) => (
-                                          <h1
-                                            className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        h2: ({ node, ...props }) => (
-                                          <h2
-                                            className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white break-words max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        h3: ({ node, ...props }) => (
-                                          <h3
-                                            className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white break-words max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        p: ({ node, ...props }) => (
-                                          <p
-                                            className="mb-2 text-gray-800 dark:text-gray-200 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                            {...props}
-                                          />
-                                        ),
-                                        ul: ({ node, ...props }) => (
-                                          <ul
-                                            className="list-disc pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        ol: ({ node, ...props }) => (
-                                          <ol
-                                            className="list-decimal pl-6 mb-2 space-y-1 text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        li: ({ node, ...props }) => (
-                                          <li
-                                            className="text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        strong: ({ node, ...props }) => (
-                                          <strong
-                                            className="font-semibold text-gray-900 dark:text-white"
-                                            {...props}
-                                          />
-                                        ),
-                                        em: ({ node, ...props }) => (
-                                          <em
-                                            className="italic text-gray-800 dark:text-gray-200"
-                                            {...props}
-                                          />
-                                        ),
-                                        blockquote: ({ node, ...props }) => (
-                                          <blockquote
-                                            className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-2 text-gray-700 dark:text-gray-300"
-                                            {...props}
-                                          />
-                                        ),
-                                        pre: ({ node, ...props }) => (
-                                          <pre
-                                            className="overflow-x-auto max-w-full my-4"
-                                            {...props}
-                                          />
-                                        ),
-                                        table: ({ node, ...props }) => (
-                                          <div className="overflow-x-auto my-4">
-                                            <table
-                                              className="min-w-full border-collapse"
-                                              {...props}
-                                            />
-                                          </div>
-                                        ),
-                                      }}
-                                    >
-                                      {chat.content}
-                                    </ReactMarkdown>
-                                  </div>
-                                  {isStreaming && chat.role === "assistant" && (
-                                    <span className="inline-block w-2 h-4 ml-1 bg-blue-500 animate-pulse" />
-                                  )}
-                                </div>
-                              ) : (
-                                <p className="text-gray-800 dark:text-gray-100 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                                  {chat.content}
-                                </p>
-                              )}
-                            </>
-                          ) : isStreaming ? (
-                            // Show placeholder cursor during streaming when content is empty
-                            <div className="flex items-center gap-2">
-                              <span className="text-gray-400 dark:text-gray-500 text-sm">
-                                Waiting for content...
-                              </span>
-                              <span className="inline-block w-2 h-4 bg-blue-500 animate-pulse" />
-                            </div>
-                          ) : null}
-                        </div>
-                      )}
-
-                      {/* Explanation - Show separately if available and not in content */}
-                      {chat.explanation &&
-                        !chat.content?.includes(chat.explanation) && (
-                          <div className="mb-3 mt-3 pt-3 border-t border-gray-200 dark:border-zinc-700 w-full max-w-full min-w-0 overflow-hidden">
-                            <div className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 w-full max-w-full min-w-0 overflow-x-auto">
-                              <div className="w-full max-w-full min-w-0 break-words overflow-wrap-anywhere word-break-break-word">
-                                <ReactMarkdown
-                                  remarkPlugins={[remarkGfm]}
-                                  components={{
-                                    code: ({
-                                      node,
-                                      inline,
-                                      className,
-                                      children,
-                                      ...props
-                                    }) => {
-                                      const match = /language-(\w+)/.exec(
-                                        className || ""
-                                      );
-                                      const language = match ? match[1] : "";
-                                      const code = String(children).replace(
-                                        /\n$/,
-                                        ""
-                                      );
-
-                                      if (inline) {
-                                        return (
-                                          <code
-                                            className="bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-sm font-mono"
-                                            {...props}
-                                          >
-                                            {children}
-                                          </code>
-                                        );
-                                      }
-
-                                      return (
-                                        <div className="my-4 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700">
-                                          <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
-                                            <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                                              {language || "code"}
-                                            </span>
-                                          </div>
-                                          <SyntaxHighlighter
-                                            language={language}
-                                            style={vscDarkPlus}
-                                            customStyle={{
-                                              margin: 0,
-                                              padding: "1rem",
-                                              borderRadius: 0,
-                                              background: "#1e1e1e",
-                                              fontSize: "0.85rem",
-                                            }}
-                                            wrapLongLines={true}
-                                          >
-                                            {code}
-                                          </SyntaxHighlighter>
-                                        </div>
-                                      );
-                                    },
-                                    h1: ({ node, ...props }) => (
-                                      <h1
-                                        className="text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                    h2: ({ node, ...props }) => (
-                                      <h2
-                                        className="text-xl font-bold mt-3 mb-2 text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                    h3: ({ node, ...props }) => (
-                                      <h3
-                                        className="text-lg font-semibold mt-2 mb-1 text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                    p: ({ node, ...props }) => (
-                                      <p
-                                        className="mb-2 text-gray-700 dark:text-gray-300 leading-relaxed break-words overflow-wrap-anywhere max-w-full"
-                                        {...props}
-                                      />
-                                    ),
-                                    ul: ({ node, ...props }) => (
-                                      <ul
-                                        className="list-disc pl-6 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
-                                        {...props}
-                                      />
-                                    ),
-                                    ol: ({ node, ...props }) => (
-                                      <ol
-                                        className="list-decimal pl-6 mb-2 space-y-1 text-gray-700 dark:text-gray-300"
-                                        {...props}
-                                      />
-                                    ),
-                                    li: ({ node, ...props }) => (
-                                      <li
-                                        className="text-gray-700 dark:text-gray-300"
-                                        {...props}
-                                      />
-                                    ),
-                                    strong: ({ node, ...props }) => (
-                                      <strong
-                                        className="font-semibold text-gray-900 dark:text-white"
-                                        {...props}
-                                      />
-                                    ),
-                                  }}
-                                >
-                                  {chat.explanation}
-                                </ReactMarkdown>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                      {/* File Updates with beautiful UI */}
-                      {chat.updates && chat.updates.length > 0 && (
-                        <div className="mt-4 bg-white dark:bg-zinc-800/50 rounded-lg p-4 border border-gray-200 dark:border-zinc-700 shadow-sm">
-                          <div className="flex items-center gap-2 mb-3">
-                            <Terminal className="w-4 h-4 text-green-500 dark:text-green-400" />
-                            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                              Building Project
-                            </h4>
-                            {isStreaming && (
-                              <Loader2 className="w-3 h-3 text-blue-500 animate-spin ml-auto" />
-                            )}
-                          </div>
-                          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
-                            {chat.updates.map((update, i) => {
-                              // Get status from streamingUpdates (source of truth) or fallback to update.status
-                              const streamingUpdate = streamingUpdates.find(
-                                (u) => u.file === update.file
-                              );
-                              const status =
-                                streamingUpdate?.status ||
-                                update.status ||
-                                "pending";
-                              const isInProgress = status === "in-progress";
-                              const isCompleted = status === "complete";
-                              // Also check if this is the currently generating file
-                              const isCurrentlyGenerating =
-                                currentGeneratingFile &&
-                                (update.file === currentGeneratingFile ||
-                                  update.file ===
-                                    currentGeneratingFile.replace(/^\//, "") ||
-                                  currentGeneratingFile === `/${update.file}`);
-
-                              // If streaming is complete, all files should show as completed
-                              const showAsCompleted =
-                                !isStreaming || isCompleted;
-                              const showAsPending =
-                                isStreaming &&
-                                !isInProgress &&
-                                !isCurrentlyGenerating &&
-                                !isCompleted;
-
-                              return (
-                                <div
-                                  key={i}
-                                  className={`flex items-center gap-3 p-2.5 rounded-lg transition-all ${
-                                    isInProgress || isCurrentlyGenerating
-                                      ? "bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700/50"
-                                      : showAsCompleted
-                                      ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/30"
-                                      : "bg-gray-100 dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-700/50"
-                                  }`}
-                                >
-                                  {isInProgress || isCurrentlyGenerating ? (
-                                    <Loader2 className="w-4 h-4 text-blue-500 dark:text-blue-400 animate-spin flex-shrink-0" />
-                                  ) : showAsCompleted ? (
-                                    <CheckCircle className="w-4 h-4 text-green-500 dark:text-green-400 flex-shrink-0" />
-                                  ) : (
-                                    <Clock className="w-4 h-4 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                                  )}
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="text-xs font-medium text-gray-600 dark:text-gray-400 capitalize">
-                                        {update.operation}
-                                      </span>
-                                      <FileCode className="w-3 h-3 text-gray-400" />
-                                      <span className="text-gray-800 dark:text-gray-200 font-mono text-xs truncate flex-1">
-                                        {update.file}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Model Badge and Usage Info - Show below message when not streaming */}
-                      {chat.role === "assistant" &&
-                        chat.model &&
-                        !isStreaming && (
-                          <div className="flex items-center gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
-                            {/* Model Badge */}
-                            <div className="flex items-center gap-1.5 text-xs appearance-none px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                              {(() => {
-                                const modelData = {
-                                  "anthropic/claude-3.7-sonnet": {
-                                    name: "Claude Sonnet 3.7",
-                                    logo: "/assets/AiProvidersIcons/claude.png",
-                                    provider: "Anthropic",
-                                  },
-                                  "anthropic/claude-sonnet-4.5": {
-                                    name: "Claude Sonnet 4.5",
-                                    logo: "/assets/AiProvidersIcons/claude.png",
-                                    provider: "Anthropic",
-                                  },
-                                  "anthropic/claude-sonnet-4": {
-                                    name: "Claude Sonnet 4",
-                                    logo: "/assets/AiProvidersIcons/claude.png",
-                                    provider: "Anthropic",
-                                  },
-                                  "openai/gpt-5": {
-                                    name: "GPT-5",
-                                    logo: "/assets/AiProvidersIcons/openaidark.png",
-                                    provider: "OpenAI",
-                                  },
-                                  "google/gemini-2.5-pro": {
-                                    name: "Gemini 2.5 Pro",
-                                    logo: "/assets/AiProvidersIcons/gemini.png",
-                                    provider: "Google",
-                                  },
-                                  "perplexity/sonar": {
-                                    name: "Perplexity Sonar",
-                                    logo: "/assets/AiProvidersIcons/perplexity.png",
-                                    provider: "Perplexity",
-                                  },
-                                  "deepseek/deepseek-r1": {
-                                    name: "DeepSeek R1",
-                                    logo: "/assets/AiProvidersIcons/deepseek.png",
-                                    provider: "DeepSeek",
-                                  },
-                                };
-
-                                const data = modelData[chat.model] || {
-                                  name:
-                                    chat.model.split("/").pop() || chat.model,
-                                  logo: null,
-                                  provider: "Unknown",
-                                };
-
-                                return (
-                                  <>
-                                    {data.logo && (
-                                      <img
-                                        src={data.logo}
-                                        alt={data.provider}
-                                        className="w-5 h-5 object-contain"
-                                      />
-                                    )}
-                                    <span>{data.name}</span>
-                                  </>
-                                );
-                              })()}
-                            </div>
-
-                            {/* Tokens Badge */}
-                            {chat.usage &&
-                              (chat.usage.total_tokens ||
-                                chat.usage.totalTokens) && (
-                                <span className="appearance-none text-xs px-4 py-3 shadow-lg rounded-full text-gray-900 dark:text-zinc-300 font-medium bg-gray-50 dark:bg-zinc-800">
-                                  Tokens:{" "}
-                                  {chat.usage.total_tokens ||
-                                    chat.usage.totalTokens}
-                                </span>
-                              )}
-                          </div>
-                        )}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Loading indicator with bolt */}
-              {loading && !isStreaming && (
-                <div className="w-full bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white py-3 px-4 flex items-center gap-3 rounded-md">
-                  <Zap className="w-4 h-4 animate-pulse fill-blue-500 text-blue-500" />
-                </div>
-              )}
-
-              {/* Sandpack Error */}
-              {sandpackError && (
-                <div className="w-full bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-700 rounded-lg p-4 mb-2 shadow-sm">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="bg-amber-100 dark:bg-yellow-900/30 p-1.5 rounded-full flex-shrink-0 mt-0.5">
-                      <svg
-                        className="w-4 h-4 text-amber-600 dark:text-yellow-500"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-base font-semibold text-amber-800 dark:text-yellow-200 mb-1">
-                        Compilation Error
-                      </h4>
-                      <p className="text-amber-600 dark:text-yellow-400 text-xs mb-3">
-                        Your code has syntax errors that need to be resolved
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setSandpackError(null)}
-                      className="flex-shrink-0 text-amber-500 hover:text-amber-700 dark:text-yellow-400 dark:hover:text-yellow-200 transition-colors p-1"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div className="bg-white max-w-sm dark:bg-gray-800 rounded-md p-3 mb-3 max-h-32 overflow-y-auto border border-amber-200 dark:border-gray-600">
-                    <pre className="text-xs font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
-                      {sandpackError}
-                    </pre>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => {
-                        const fixPrompt = `Fix this compilation error: ${sandpackError}`;
-                        setNewPrompt(fixPrompt);
-                        // Automatically send the prompt
-                        enhanceProject(fixPrompt, sessionId);
-                        setSandpackError(null);
-                      }}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
-                    >
-                      <svg
-                        className="w-3 h-3"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
-                      Fix with AI
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        navigator.clipboard.writeText(sandpackError)
-                      }
-                      className="bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-gray-300 dark:border-gray-600 flex items-center gap-1.5"
-                    >
-                      <svg
-                        className="w-3 h-3"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                        />
-                      </svg>
-                      Copy
-                    </button>
-
-                    <button
-                      onClick={() => setSandpackError(null)}
-                      className="text-amber-600 dark:text-yellow-400 hover:text-amber-800 dark:hover:text-yellow-200 px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                    >
-                      Dismiss
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div ref={bottomRef} className="h-0" />
-            </motion.div>
-
-            {/* Input Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                delay: 0.7,
-                duration: 0.6,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="flex flex-col mb-4 md:mb-0 items-center w-full max-w-full sm:max-w-xl md:max-w-3xl bg-white/70 dark:bg-zinc-900/80 backdrop-blur-sm border border-gray-300 dark:border-zinc-800 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-2 relative z-20 transition-all overflow-visible"
-            >
-              <textarea
-                type="text"
-                placeholder="How can Devplex help you today?"
-                value={newPrompt}
-                onChange={(e) => setNewPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    if (!loading) {
-                      enhanceProject(newPrompt, sessionId);
-                    }
-                  }
-                }}
-                className={`w-full h-26 text-sm md:h-22 p-3 md:px-5 md:py-4 bg-transparent focus:outline-none placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white resize-none focus:border-gray-300 dark:focus:border-gray-700 transition-all scrollbar-custom`}
-                autoFocus
-              />
-
-              {/* Action Buttons */}
-              <div className="flex justify-between p-1.5 md:p-3 items-center w-full rounded-b-2xl">
-                <div className="flex gap-2">
-                  {/* Attach File Button with Tooltip */}
-                  <div className="relative group">
-                    <motion.label
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      htmlFor="file-upload-workspace-mobile"
-                      className="p-3 text-sm cursor-pointer shadow-lg rounded-full flex items-center gap-2 bg-gray-50 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700/50 hover:rotate-45 transition-all"
-                    >
-                      <Paperclip
-                        size={18}
-                        className="text-gray-600 -rotate-45 dark:text-zinc-300"
-                      />
-                      <input
-                        id="file-upload-workspace-mobile"
-                        type="file"
-                        className="hidden"
-                        onChange={(e) => {
-                          // Handle file upload if needed
-                          console.log("File selected:", e.target.files);
-                        }}
-                      />
-                    </motion.label>
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                      Attach files
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                    </div>
-                  </div>
-
-                  <ModelSelectorDropdown
-                    agent="code"
-                    onModelSelect={(modelId, modelData) => {
-                      setSelectedModel(modelId);
-                      console.log("Model selected:", modelId, modelData);
-                    }}
-                    onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
-                  />
-                </div>
-
-                <div className="flex gap-2 items-center">
-                  {/* Generate Button with Tooltip */}
-                  <div className="relative group">
-                    <motion.button
-                      onClick={() => {
-                        enhanceProject(newPrompt, sessionId);
-                      }}
-                      disabled={loading || !newPrompt.trim()}
-                      whileHover={
-                        !loading && newPrompt.trim() ? { scale: 1.03 } : {}
-                      }
-                      whileTap={
-                        !loading && newPrompt.trim() ? { scale: 0.97 } : {}
-                      }
-                      className={`px-5 py-3 text-sm cursor-pointer font-medium ${
-                        newPrompt.trim()
-                          ? "bg-gradient-to-b from-[#FC40B4] to-[#FFC371C2] text-white"
-                          : "bg-gray-50 text-gray-600 dark:bg-zinc-700 dark:text-zinc-400"
-                      } rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
-                    >
-                      {loading ? (
-                        <>
-                          <Loader2 size={18} className="animate-spin" />
-                          <span>Stop</span>
-                        </>
-                      ) : (
-                        <ArrowUpFromDot className="rotate-90" size={18} />
-                      )}
-                    </motion.button>
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-                      {loading ? "Stop generation" : "Generate code"}
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/*For mobile screens */}
-          <div
-            className={`fixed w-full bottom-0 left-0 block md:hidden transform transition-transform duration-500 ease-in-out ${
-              isCodeEditorOpen === "true" ? "translate-y-0" : "translate-y-full"
-            }`}
-          >
-            <div
-              onClick={() =>
-                setIsCodeEditorOpen((prev) =>
-                  prev === "true" ? "false" : "true"
-                )
-              }
-              className="fixed bottom-[97vh] z-20 left-0 w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-blue-500"
-            >
-              <h2 className="text-sm text-white flex items-center gap-1 py-1 px-2 rounded cursor-pointer transition">
-                {isCodeEditorOpen === "true" ? (
-                  <>
-                    Close
-                    <ChevronsDown size={20} />
-                  </>
-                ) : (
-                  <>
-                    Open
-                    <ChevronsUp size={20} />
-                  </>
-                )}
-              </h2>
-            </div>
-
-            {/* Code Editor */}
-            <div className="relative w-full h-[97vh] z-40">
-              {loading && !isStreaming && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-300/70 dark:bg-gray-800/70 text-gray-800 dark:text-white">
-                  <div className="flex flex-col items-center bg-white dark:bg-black border border-gray-200 dark:border-white/20 px-4 py-10 rounded-lg shadow-lg w-full max-w-xs text-center">
-                    <Zap className="w-12 h-12 animate-pulse fill-blue-500 text-blue-500 mb-2" />
-                    <span className="text-sm tracking-wide">Working On...</span>
-                  </div>
-                </div>
-              )}
-              {/* Show streaming code viewer during streaming, CodeEditor after completion */}
-              {isStreaming ? (
-                <StreamingCodeViewer
-                  streamingFiles={streamingFiles}
-                  currentGeneratingFile={currentGeneratingFile}
-                />
-              ) : (
-                <CodeEditor
-                  sessionId={sessionId}
-                  refetch={refetch}
+          {/* Mobile Layout */}
+          <div className="flex-1 min-h-0 flex flex-col md:hidden overflow-hidden">
+            {!isCodeEditorOpen ? (
+              <div className="flex-1 min-h-0 flex flex-col justify-between bg-white dark:bg-[#1d1d1c]">
+                <MessageArea
+                  chatHistory={chatHistory}
+                  error={error}
+                  setError={setError}
+                  streamingUpdates={streamingUpdates}
                   currentGeneratingFile={currentGeneratingFile}
                   isStreaming={isStreaming}
+                  loading={loading}
+                  sandpackError={sandpackError}
+                  setSandpackError={setSandpackError}
+                  setNewPrompt={setNewPrompt}
+                  enhanceProject={enhanceProject}
+                  sessionId={sessionId}
+                  bottomRef={bottomRef}
+                  expandedMessages={expandedMessages}
+                  setExpandedMessages={setExpandedMessages}
+                  expandedTitleExplanations={expandedTitleExplanations}
+                  setExpandedTitleExplanations={setExpandedTitleExplanations}
+                  parseContent={parseContent}
+                  currentVersion={projectData?.currentVersion || 1}
+                  onSwitchVersion={handleSwitchVersionFromChat}
+                  switchingToVersion={switchingToVersion}
                 />
-              )}
-            </div>
+
+                <PromptComposer
+                  newPrompt={newPrompt}
+                  setNewPrompt={setNewPrompt}
+                  loading={loading}
+                  isStreaming={isStreaming}
+                  agentPhase={agentPhase}
+                  onSubmit={enhanceProject}
+                  onStop={handleStopStreaming}
+                  sessionId={sessionId}
+                  agentMode={agentMode}
+                  setAgentMode={setAgentMode}
+                  selectedModel={selectedModel}
+                  onModelSelect={handleModelSelect}
+                  onUpgradeRequest={() => setIsUpgradePopupOpen(true)}
+                  isTokensLow={isTokensLow}
+                  userDetails={userDetails}
+                  showLowCreditsBar={showLowCreditsBar}
+                  onDismissLowCredits={() => setShowLowCreditsBar(false)}
+                  remainingTokens={remainingTokens}
+                  formatTokens={formatTokens}
+                  onNavigatePricing={() => navigate("/pricing")}
+                />
+              </div>
+            ) : (
+              <div className="relative flex-1 min-h-0 w-full flex flex-col bg-zinc-50 dark:bg-[#1d1d1c]">
+                {renderWorkspaceOverlay()}
+                {renderWorkspacePanel("code-editor-mobile")}
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      <VersionHistoryPanel
+        isOpen={isVersionPanelOpen}
+        onClose={() => setIsVersionPanelOpen(false)}
+        sessionId={sessionId}
+        apiURL={apiURL}
+        token={token}
+        onRollbackSuccess={async () => {
+          await fetchProject();
+          setRefetch((prev) => !prev);
+        }}
+      />
     </>
+  );
+};
+
+const WorkspacePage = () => {
+  return (
+    <WorkspaceNavProvider>
+      <WorkspacePageContent />
+    </WorkspaceNavProvider>
   );
 };
 

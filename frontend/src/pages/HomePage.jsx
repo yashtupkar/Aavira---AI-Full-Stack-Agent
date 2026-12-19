@@ -1,149 +1,39 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 
-import Pricing from "../components/globalComponents/Pricing";
-import axios from "axios";
-import AppSideBar from "../components/globalComponents/AppSideBar";
-import {
-  AlertCircle,
-  AlertCircleIcon,
-  CheckCircle,
-  ChevronRight,
-  CircleStop,
-  Cross,
-  Figma,
-  GraduationCap,
-  HelpCircle,
-  Image,
-  Link,
-  Loader,
-  Loader2,
-  MessageCircle,
-  Paperclip,
-  Send,
-  SendHorizontal,
-  Sparkle,
-  Sparkles,
-  WandSparkles,
-  X,
-  Zap,
-} from "lucide-react";
-import Process from "../components/HomePageComponents/Process";
 import Footer from "../components/globalComponents/Footer";
 import Testimonials from "../components/HomePageComponents/Testimonials";
-import HeroBottom from "../components/HomePageComponents/heroBottom";
 import Feature from "../components/HomePageComponents/Features";
-import DragDropFileUpload from "../components/Drag&DropFIle";
-import WaitingScreen from "../components/WaitingScreen";
 import UpgradePopup from "../components/modals/UpgradePopup";
-import toast from "react-hot-toast";
-import UsageLimitAlert from "../components/modals/UsageLimitAlert";
 import EmailVerifyAlert from "../components/modals/EmailVerifyAlert";
 import Layout from "../layout/layout";
-import WhatsNewPopup from "../components/modals/WhatsNew";
 import Hero from "../components/HomePageComponents/Hero";
+import Pricing from "../components/globalComponents/Pricing";
+import HowItWorks from "../components/HomePageComponents/HowItWorks";
 import JoinWaitlist from "../components/HomePageComponents/joinWaitlist";
 import { Helmet } from "react-helmet";
 import CTAButton from "../components/HomePageComponents/CTAButton";
-import NewFooter from "../components/HomePageComponents/Footer";
-import BottomNav from "../components/globalComponents/BottomNavigation";
-import ProjectSlider from "../components/HomePageComponents/ProjectSlider";
+import FAQSection from "../components/HomePageComponents/FAQSection";
+import BRAND from "../config/brand";
 const Home = () => {
-  const apiURL = import.meta.env.VITE_BASE_URL;
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("idel");
   const [showChatModal, setShowChatModal] = useState(false);
-  const [isDeveloperMode, setIsDeveloperMode] = useState(true);
- 
-
-  const [placeholder, setPlaceholder] = useState("");
-
-  const toggleMode = () => {
-    setIsDeveloperMode(!isDeveloperMode);
-
-    if (isDeveloperMode) {
-      toast.success("Chat Mode On");
-    } else {
-      toast.success("Devloper Mode On");
-    }
-  };
-
-  const navigate = useNavigate();
-
-  const { user } = useSelector((state) => state.auth);
-
-
-
-
-
-
-
-
-
-  const closeLimitAlert = () => {
-    setShowLimitExceedAlert(false);
-  };
-
-  useEffect(() => {
-    const placeholderTexts = [
-      "a management app...",
-      "an Admin Dashboard for...",
-      "a customer portal to...",
-      "a task tracking system...",
-      "a user analytics page...",
-    ];
-
-    let currentIndex = 0;
-    let currentText = "";
-    let i = 0;
-    let isWaiting = false;
-
-    const typeWriter = () => {
-      if (isWaiting) return;
-
-      if (i < placeholderTexts[currentIndex].length) {
-        currentText += placeholderTexts[currentIndex][i];
-        setPlaceholder(currentText);
-        i++;
-      } else {
-        // Start waiting period
-        isWaiting = true;
-
-        setTimeout(() => {
-          // Move to next text after delay
-          currentIndex = (currentIndex + 1) % placeholderTexts.length;
-          currentText = "";
-          i = 0;
-          isWaiting = false;
-        }, 2000); // Wait 2 seconds before starting next text
-      }
-    };
-
-    const interval = setInterval(typeWriter, 130); // Typing speed
-
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <Layout>
       <Helmet>
-        <title>Devplex - AI Website Builder</title>
+        <title>{BRAND.name} — {BRAND.tagline}</title>
       </Helmet>
       <EmailVerifyAlert />
 
-      <div className={`bg-black h-full min-h-screen  `}>
+      <div className="bg-zinc-950 h-full min-h-screen text-zinc-100">
         <UpgradePopup />
 
         <Hero />
-        <Process />
-        <Feature />
-        <ProjectSlider />
      
-        <Testimonials />
+        <Feature />
+        <Pricing />
         <JoinWaitlist />
+        <FAQSection />
         <CTAButton />
         <Footer />
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+﻿import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
@@ -164,7 +164,7 @@ const AdminLogin = () => {
   return (
     <div className="flex min-h-screen overflow-hidden bg-white dark:bg-black">
       <Helmet>
-        <title>Admin Sign In - Devplex</title>
+        <title>Admin Sign In - aavira</title>
       </Helmet>
 
       {/* Admin login form */}

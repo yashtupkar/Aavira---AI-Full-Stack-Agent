@@ -1,419 +1,165 @@
-
-import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useAnimation } from "framer-motion";
+﻿import React from "react";
+import { motion } from "framer-motion";
+import { FaDiscord, FaLinkedin, FaTwitter, FaGithub, FaHeart } from "react-icons/fa";
 
 const testimonials = [
   {
     content:
-      "Creative geniuses who listen, understand, and craft captivating visuals - an agency that truly understands our needs.",
-    author: "Ram Roy",
+      "I've been using aavira since day one. By the looks of it, this could be the next big thing. I'm very impressed by the presentation, onboarding, and mostly the phenomenal output.",
+    author: "Stri-len",
     role: "Product Manager",
     avatar: "/assets/avatar4.png",
+    icon: <FaDiscord />,
   },
   {
     content:
-      "A refreshing and imaginative agency that consistently delivers exceptional results - highly recommended for any project.",
-    author: "Shivani Choudhary",
-    role: "Tech Lead",
+      "We had a web design ready for months but deployment was dragging. We tried aavira recently, and it honestly blew our minds. It has opened up so many new doors.",
+    author: "Kshitij Mishra",
+    role: "GTM Engineer | AI Sales Systems",
     avatar: "/assets/avatar3.png",
+    icon: <FaLinkedin />,
   },
   {
     content:
-      "Their team's artistic flair and strategic approach resulted in remarkable campaigns - a reliable creative partner.",
-    author: "Shivam Gupta",
-    role: "CEO",
+      "aavira saved me more time in 10 minutes than my last 3 frameworks combined. Big respect for what you built!",
+    author: "CaptainDev",
+    role: "Senior Developer",
     avatar: "/assets/avatar2.png",
+    icon: <FaDiscord />,
   },
   {
     content:
-      "From concept to execution, their creativity knows no bounds - a game-changer for our brand's success.",
-    author: "Kunal Sharma",
-    role: "Startup Founder",
+      "I just one shotted a full stack app and I can't put into words how much better it is than any other tool. No question why I ended up here.",
+    author: "Mia W.",
+    role: "@miatrx",
     avatar: "/assets/avatar1.png",
+    icon: <FaTwitter />,
+  },
+  {
+    content:
+      "I can't imagine in just 1 simple sentence it will generate me an awesome website or an app. The most amazing part here is the psychology of a landing page that sells.",
+    author: "Sean Louis Chioco",
+    role: "Frontend Dev",
+    avatar: "/assets/avatar4.png",
+    icon: <FaDiscord />,
+  },
+  {
+    content:
+      "For me this is the best Nocode AI Builder I have ever used. I built 2 finished apps with it. A user has everything he needs to launch the project.",
+    author: "NoCode AI Builders",
+    role: "@NoCodeAIBuilders",
+    avatar: "/assets/avatar3.png",
+    icon: <FaGithub />,
   },
 ];
 
+const TestimonialCard = ({ data }) => (
+  <div className="w-[300px] md:w-[450px] flex-shrink-0 bg-white/4 backdrop-blur-lg border border-sky-500/20 p-4 md:p-6 rounded-xl mx-3 md:mx-6 flex flex-col justify-between h-[220px] md:h-[250px] hover:bg-[#1e3a8a]/60 hover:border-sky-400/50 hover:shadow-sky-500/20 transition-all duration-500 shadow-xl group relative overflow-hidden">
+    {/* Creative gradient blob on hover */}
+    <div className="absolute -top-20 -right-20 w-40 h-40 bg-sky-500/20 rounded-full blur-3xl group-hover:bg-sky-400/30 transition-all duration-500"></div>
+    <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl group-hover:bg-purple-400/30 transition-all duration-500"></div>
+
+    <div className="relative z-10">
+      <div className="flex justify-between items-start mb-4 md:mb-6">
+        <div className="flex items-center gap-3 md:gap-4">
+          <div className="w-10 h-10 md:w-14 md:h-14 rounded-full overflow-hidden border-2 border-sky-400/50 group-hover:border-sky-400 transition-colors duration-300">
+            <img
+              src={data.avatar}
+              alt={data.author}
+              className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+            />
+          </div>
+          <div>
+            <h3 className="text-white font-bold text-base md:text-lg tracking-wide group-hover:text-sky-200 transition-colors">{data.author}</h3>
+            <p className="text-sky-300/80 text-xs md:text-sm font-medium">{data.role}</p>
+          </div>
+        </div>
+        <div className="text-white/60 text-lg md:text-2xl bg-white/5 p-2 md:p-3 rounded-xl group-hover:bg-white/10 group-hover:text-white transition-all duration-300">
+          {data.icon}
+        </div>
+      </div>
+      <p className="text-sky-100/90 text-sm md:text-base leading-relaxed font-light line-clamp-4 italic">
+        "{data.content}"
+      </p>
+    </div>
+  </div>
+);
+
 function Testimonials() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [autoplay, setAutoplay] = useState(true);
-  const [dragStartX, setDragStartX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const sliderRef = useRef(null);
-  const controls = useAnimation();
-
-  // Auto-rotate testimonials
-  useEffect(() => {
-    if (!autoplay) return;
-    
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % testimonials.length);
-    }, 5000);
-    
-    return () => clearInterval(interval);
-  }, [autoplay]);
-
-  // Handle drag start
-  const handleDragStart = (e) => {
-    setIsDragging(true);
-    setDragStartX(e.clientX || (e.touches && e.touches[0].clientX) || 0);
-    setAutoplay(false);
-  };
-
-  // Handle drag end
-  const handleDragEnd = (e) => {
-    if (!isDragging) return;
-    
-    const dragEndX = e.clientX || (e.changedTouches && e.changedTouches[0].clientX) || 0;
-    const diff = dragEndX - dragStartX;
-    
-    if (Math.abs(diff) > 100) { // Threshold for swipe
-      if (diff > 0) {
-        // Swipe right, go to previous
-        setActiveIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-      } else {
-        // Swipe left, go to next
-        setActiveIndex((prev) => (prev + 1) % testimonials.length);
-      }
-    }
-    
-    setIsDragging(false);
-  };
-
-  // Handle next/previous
-  const goToNext = () => {
-    setActiveIndex((prev) => (prev + 1) % testimonials.length);
-    setAutoplay(false);
-  };
-  
-  const goToPrevious = () => {
-    setActiveIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-    setAutoplay(false);
-  };
-
-  // Card variants for animations
-  const cardVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 }
-  };
+  const firstRow = testimonials;
+  const secondRow = [...testimonials].reverse();
 
   return (
-    <div className="h-fit min-h-screen bg-white dark:bg-black bg-cover bg-center bg-no-repeat text-gray-900 dark:text-white py-16 md:py-24 px-4 md:px-8 overflow-hidden relative">
-      <div className="max-w-7xl mx-auto flex flex-col items-center relative z-10">
-        {/* Header section with modern styling */}
-        <div className="text-center mb-12 md:mb-20">
-          {/* <motion.div
-            initial={{ scale: 0.9 }}
-            whileInView={{ scale: 1 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 mb-6 backdrop-blur-sm"
-          >
-            <span className="text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
-              Testimonials
-            </span>
-          </motion.div> */}
-          <motion.div className="flex justify-center mb-8">
-            <motion.div
-              animate={{
-                scale: [1, 1.1, 1],
-                rotate: [0, 5, -5, 0],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              🌟
-            </motion.div>
-            <motion.span className="ml-1 text-sm md:text-lg  text-gray-600 dark:text-white">
-              Testimonials
-            </motion.span>
-          </motion.div>
-          <motion.h1
-            className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            Developer Love's Devplex
-          </motion.h1>
+    <div
+      className="relative py-12 md:py-24 overflow-hidden bg-cover bg-center min-h-screen flex flex-col justify-center"
+      style={{ backgroundImage: "url('/assets/hero-bg3.png')" }}
+    >
+      <div className="absolute inset-0 bg-[#0f172a]/80"></div>
+      
+      {/* Creative Background Elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-[10%] left-[20%] w-72 h-72 bg-purple-600/20 rounded-full blur-[100px] animate-pulse"></div>
+        <div className="absolute bottom-[10%] right-[20%] w-96 h-96 bg-blue-600/20 rounded-full blur-[100px] animate-pulse" style={{animationDelay: '2s'}}></div>
+      </div>
 
-          <motion.p
-            className="text-gray-600 dark:text-gray-400 text-lg md:text-xl max-w-xl mx-auto"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-          >
-            See what developers say about our ecosystem
-          </motion.p>
-        </div>
-
-        {/* Main featured testimonial with slider functionality */}
-        <div className="w-full max-w-4xl mx-auto mb-16 relative">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeIndex}
-              className="bg-gradient-to-br from-pink-100/70 to-gray-100/90 dark:from-pink-200/40 dark:to-gray-900/70 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-xl"
-              variants={cardVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              transition={{ duration: 0.5 }}
-              ref={sliderRef}
-              onMouseDown={handleDragStart}
-              onMouseUp={handleDragEnd}
-              onMouseLeave={(e) => isDragging && handleDragEnd(e)}
-              onMouseMove={(e) => isDragging && e.preventDefault()}
-              onTouchStart={handleDragStart}
-              onTouchEnd={handleDragEnd}
-              style={{ touchAction: "pan-y" }}
-            >
-              <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-                <div className="flex-shrink-0 mx-auto md:mx-0">
-                  <div className="relative">
-                    <div className="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden border-4 border-indigo-500/30 shadow-lg shadow-indigo-500/20">
-                      <img
-                        src={testimonials[activeIndex].avatar}
-                        alt={testimonials[activeIndex].author}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="absolute -bottom-2 -right-2 w-8 h-8 md:w-10 md:h-10 bg-indigo-500 rounded-full flex items-center justify-center">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-4 w-4 md:h-5 md:w-5 text-white"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M7 11l2-2m0 0l4-4m-4 4l-4-4m8 4l4 4m-4-4l4-4"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex-grow text-center md:text-left">
-                  <blockquote>
-                    <p className="text-gray-800 dark:text-white text-lg md:text-2xl mb-4 md:mb-6 leading-relaxed font-light italic">
-                      "{testimonials[activeIndex].content}"
-                    </p>
-                    <div className="mt-6">
-                      <p className="text-gray-900 dark:text-white font-semibold text-lg md:text-xl">
-                        {testimonials[activeIndex].author}
-                      </p>
-                      <p className="text-gray-600 dark:text-gray-200 text-sm md:text-base">
-                        {testimonials[activeIndex].role}
-                      </p>
-                    </div>
-                  </blockquote>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Slider navigation arrows */}
-          <button
-            onClick={goToPrevious}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:-translate-x-6 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-gray-300 dark:border-gray-700/50 shadow-lg flex items-center justify-center text-gray-800 dark:text-white hover:bg-indigo-500/80 dark:hover:bg-indigo-600/80 transition-all duration-300 z-10"
-            aria-label="Previous testimonial"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </button>
-
-          <button
-            onClick={goToNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 md:translate-x-6 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-gray-300 dark:border-gray-700/50 shadow-lg flex items-center justify-center text-gray-800 dark:text-white hover:bg-indigo-500/80 dark:hover:bg-indigo-600/80 transition-all duration-300 z-10"
-            aria-label="Next testimonial"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-
-          {/* Swipe instruction indicator */}
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-8 flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm md:text-base opacity-70">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-              />
-            </svg>
-            <span className="hidden md:inline">Swipe or use arrows</span>
-            <span className="inline md:hidden">Swipe</span>
-          </div>
-        </div>
-
-        {/* Testimonial navigation with slider */}
-        <div className="w-full max-w-34 mx-auto mb-12 px-4">
-          <div className="flex justify-between mt-4">
-            {testimonials.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => {
-                  setActiveIndex(index);
-                  setAutoplay(false);
-                }}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  activeIndex === index
-                    ? "bg-indigo-500 scale-125"
-                    : "bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500"
-                }`}
-                aria-label={`View testimonial ${index + 1}`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Grid view of other testimonials */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 w-full max-w-7xl"
-          initial="hidden"
-          animate="visible"
-          variants={{
-            visible: {
-              transition: {
-                staggerChildren: 0.1,
-              },
-            },
-          }}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 mb-8 md:mb-14 text-center">
+     
+        
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="text-3xl md:text-5xl font-bold text-white mb-4 md:mb-8 tracking-tight"
         >
-          {testimonials.map(
-            (testimonial, index) =>
-              index !== activeIndex && (
-                <motion.div
-                  key={index}
-                  className="bg-gradient-to-br from-purple-100/50 to-gray-100/80 dark:from-purple-500/30 dark:to-gray-900/60 backdrop-blur-md rounded-2xl p-6 border border-gray-300 dark:border-gray-700/20 shadow-lg cursor-pointer hover:border-indigo-500/30 transition-all duration-300"
-                  whileHover={{ y: -5, scale: 1.02 }}
-                  onClick={() => {
-                    setActiveIndex(index);
-                    setAutoplay(false);
-                  }}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.1 * index }}
-                >
-                  <div className="flex gap-3 items-center mb-4">
-                    <img
-                      src={testimonial.avatar}
-                      alt={testimonial.author}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-indigo-500/30"
-                    />
-                    <div>
-                      <p className="text-gray-800 dark:text-white font-medium text-sm">
-                        {testimonial.author}
-                      </p>
-                      <p className="text-indigo-500/80 dark:text-indigo-300/80 text-xs">
-                        {testimonial.role}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-3">
-                    "{testimonial.content}"
-                  </p>
-                </motion.div>
-              )
-          )}
-        </motion.div>
+          Developer Love's aavira
+        </motion.h2>
+        
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="text-base md:text-xl text-sky-100/80 max-w-3xl mx-auto leading-relaxed"
+        >
+          Join <span className="text-white font-semibold">100+ developers</span> building the future. 
+          From side projects to enterprise apps, see why developers choose us.
+        </motion.p>
+      </div>
 
-        {/* Auto-rotate control */}
-        <div className="mt-10 flex items-center gap-4">
-          <button
-            onClick={() => setAutoplay(!autoplay)}
-            className={`px-4 py-2 rounded-full flex items-center gap-2 transition-all duration-300 ${
-              autoplay
-                ? "bg-indigo-600 text-white"
-                : "bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-            }`}
+      {/* Marquee Container 1 - Left to Right */}
+      <div className="relative z-10 w-full overflow-hidden py-4 md:py-6 mb-4 md:mb-8">
+        <div className="flex w-max">
+          <motion.div
+            className="flex"
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{
+              repeat: Infinity,
+              ease: "linear",
+              duration: 80,
+            }}
           >
-            {autoplay ? (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <span>Pause</span>
-              </>
-            ) : (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <span>Auto-play</span>
-              </>
-            )}
-          </button>
+            {[...firstRow, ...firstRow, ...firstRow, ...firstRow].map((t, i) => (
+              <TestimonialCard key={`row1-${i}`} data={t} />
+            ))}
+          </motion.div>
+        </div>
+      </div>
 
-          <div className="text-gray-500 dark:text-gray-400 text-sm flex items-center">
-            <span className="font-medium">{activeIndex + 1}</span>
-            <span className="mx-1">/</span>
-            <span>{testimonials.length}</span>
-          </div>
+      {/* Marquee Container 2 - Right to Left */}
+      <div className="relative z-10 w-full overflow-hidden py-4 md:py-6">
+        <div className="flex w-max">
+          <motion.div
+            className="flex"
+            animate={{ x: ["-50%", "0%"] }}
+            transition={{
+              repeat: Infinity,
+              ease: "linear",
+              duration: 80,
+            }}
+          >
+            {[...secondRow, ...secondRow, ...secondRow, ...secondRow].map((t, i) => (
+              <TestimonialCard key={`row2-${i}`} data={t} />
+            ))}
+          </motion.div>
         </div>
       </div>
     </div>

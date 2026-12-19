@@ -1,341 +1,4 @@
-// import React, { useState, useEffect } from "react";
-// import { useDispatch, useSelector } from "react-redux";
-// import { useNavigate } from "react-router-dom";
-// import { toast } from "react-hot-toast";
-// import { logout } from "../../../redux/authSlice";
-// import { BiMessageSquareAdd, BiMessageSquareDetail } from "react-icons/bi";
-// import axios from "axios";
-// import {
-//   PanelLeftOpen,
-//   Settings,
-//   HelpCircle,
-//   CreditCard,
-//   LogOut,
-//   Trash2,
-//   LaptopMinimalCheck,
-//   Bug,
-// } from "lucide-react";
-// import SettingPanel from "./SettingPanel";
-// import { FaCrown } from "react-icons/fa6";
-// import DeleteProjectModal from "../modals/DeleteModal";
-// import { userData } from "../../context/UserDetailContext";
-// import { MessageSquareWarning } from "lucide-react";
-// import Logo from "../globalComponents/Logo"
-// import ReportIssueModal from "../modals/ReportIssueModal";
-// import CustomAvatar from "./CustomAvatar";
-
-// const AppSideBar = () => {
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-//   const { user } = useSelector((state) => state.auth);
-//   const [chatHistory, setChatHistory] = useState([]);
-//   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-//   const [isSettingOpen, setIsSettingOpen] = useState(false);
-//   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-//   const [selectedProjectId, setSelectedProjectId] = useState(null);
-//    const [showReportModal, setShowReportModal] = useState(false);
-
-//   const { userDetails } = userData();
-
-//   useEffect(() => {
-//     if (userDetails?.projects) {
-//       setChatHistory(userDetails.projects);
-//     }
-//   }, [userDetails]);
-
-//   const handleOpenPopup = () => {
-//     setIsSettingOpen(true);
-//   };
-
-//   const handleClosePopup = () => {
-//     setIsSettingOpen(false);
-//   };
-
-//   const handleOpenReportPopup = () => {
-//     setShowReportModal(true);
-//   };
-
-//   const isToday = (date) => {
-//     const today = new Date();
-//     const chatDate = new Date(date);
-//     return (
-//       today.getDate() === chatDate.getDate() &&
-//       today.getMonth() === chatDate.getMonth() &&
-//       today.getFullYear() === chatDate.getFullYear()
-//     );
-//   };
-
-//   const todayProjects = chatHistory.filter(
-//     (project) => project.createdAt && isToday(project.createdAt)
-//   );
-
-//   const olderProjects = chatHistory.filter(
-//     (project) => project.createdAt && !isToday(project.createdAt)
-//   );
-
-//   const handleLogout = () => {
-//     localStorage.removeItem("token");
-//     localStorage.removeItem("userId");
-//     localStorage.removeItem("user");
-//     dispatch(logout());
-//     toast.success("Sign Out Successfully");
-//     setTimeout(() => {
-//       window.location.href = "/";
-//     }, 1000);
-//   };
-
-//   const bottomActions = [
-//     { icon: Settings, label: "Settings", action: handleOpenPopup },
-//     { icon: Bug, label: "Report Issue", action: handleOpenReportPopup },
-//     { icon: CreditCard, label: "My Subscription", link: "/pricing" },
-//     { icon: LogOut, label: "Sign Out", action: handleLogout },
-//   ];
-
-//   useEffect(() => {
-//     const handleClickOutside = (e) => {
-//       if (
-//         !e.target.closest(".sidebar-content") &&
-//         !e.target.closest(".mobile-toggle-button")
-//       ) {
-//         setIsSidebarOpen(false);
-//       }
-//     };
-
-//     if (isSidebarOpen) {
-//       document.addEventListener("click", handleClickOutside);
-//     }
-
-//     return () => document.removeEventListener("click", handleClickOutside);
-//   }, [isSidebarOpen]);
-
-//   return (
-//     <>
-//       <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
-//       <DeleteProjectModal
-//         isOpen={isDeleteModalOpen}
-//         onClose={() => setIsDeleteModalOpen(false)}
-//         projectId={selectedProjectId}
-//       />
-//       {showReportModal && (
-//         <ReportIssueModal onClose={() => setShowReportModal(false)} />
-//       )}
-
-//       {user && (
-//         <div className="fixed top-0 left-0 h-screen w-16 hidden md:block group z-[100] md:z-50">
-//           <div className="w-16 h-full flex flex-col items-center justify-between bg-transparent dark:md:bg-black dark:md:border-gray-800 md:bg-white md:border-gray-200 md:backdrop-blur-xs md:border overflow-hidden">
-//             <div className="hidden md:block">
-//               <div className="mt-3 hidden md:block">
-//                 <Logo />
-//               </div>
-
-//               <div className="w-full h-fit gap-2 mt-10 flex flex-col items-center">
-//                 <div className="bg-gradient-to-r from-green-500 to-blue-500 px-3 py-2 text-white rounded-md">
-//                   <BiMessageSquareAdd size={20} />
-//                 </div>
-//                 <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-//                   <BiMessageSquareDetail size={20} />
-//                 </div>
-//                 <div className="relative text-sm flex gap-1 items-center cursor-pointer bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-//                   <span className="absolute -top-1 -left-1 text-yellow-500 -rotate-25">
-//                     <FaCrown size={16} />
-//                   </span>
-//                   <LaptopMinimalCheck size={20} />
-//                 </div>
-//               </div>
-//             </div>
-
-//             <div>
-//               <div className="w-full hidden md:flex h-fit gap-2 mb-6 md:flex-col items-center">
-//                 <div className="bg-gray-200 dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-white rounded-md">
-//                   <Settings size={20} />
-//                 </div>
-//                 <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-//                   <HelpCircle size={20} />
-//                 </div>
-//                 <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-//                   <CreditCard size={20} />
-//                 </div>
-//                 <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-//                   <LogOut size={20} />
-//                 </div>
-//                 <div className="bg-gray-200 dark:bg-gray-800 text-yellow-400 px-3 py-2 rounded-md">
-//                   <FaCrown size={20} />
-//                 </div>
-//               </div>
-//               <div
-//                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-//                 className="flex fixed top-1.5 left-0 md:static md:top-auto md:left-auto mobile-toggle-button flex-col mt-0 gap-2 md:gap-4 items-center bg-white dark:bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-500 dark:text-gray-400 mb-6"
-//               >
-//                 <span className="hidden md:block">
-               
-
-//                   <CustomAvatar user={user?.name} />
-//                 </span>
-//                 <PanelLeftOpen />
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* Slide out panel */}
-//           <div
-//             className={`fixed sidebar-content ${
-//               isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-//             } top-0 left-0 h-screen w-72 bg-gray-100 dark:bg-gray-800 rounded-tr-3xl rounded-br-3xl transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out z-40`}
-//           >
-//             <div className="w-full h-screen bg-white dark:bg-black border-r-2 border-gray-300 dark:border-gray-700 rounded-tr-3xl rounded-br-3xl flex flex-col">
-//               <div
-//                 onClick={() => navigate("/")}
-//                 className="flex p-4 cursor-pointer items-center gap-2"
-//               >
-//                 <Logo />
-//                 <span className="text-4xl text-gray-900 font-bold dark:text-white">
-//                   Devplex
-//                 </span>
-//               </div>
-
-//               <div className="p-4">
-//                 <button
-//                   onClick={() => navigate("/")}
-//                   className="w-fit flex items-center gap-2 bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 cursor-pointer transition-colors"
-//                 >
-//                   <BiMessageSquareAdd size={20} />
-//                   <span>New chat</span>
-//                 </button>
-//               </div>
-
-//               <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent pr-2 px-4">
-//                 {todayProjects.length === 0 && olderProjects.length === 0 ? (
-//                   <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400">
-//                     <MessageSquareWarning size={32} className="mb-2" />
-//                     <p className="text-sm">No projects yet</p>
-//                   </div>
-//                 ) : (
-//                   <div className="space-y-4">
-//                     {todayProjects.length > 0 && (
-//                       <div className="space-y-2">
-//                         <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
-//                           Today
-//                         </h3>
-//                         {todayProjects.reverse().map((project) => (
-//                           <button
-//                             key={project._id}
-//                             onClick={() => {
-//                               navigate(`/workspace/${project.sessionId}`);
-//                               setIsSidebarOpen(false);
-//                             }}
-//                             className="w-full flex items-center gap-2 rounded-lg bg-gray-100 dark:bg-gray-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800"
-//                           >
-//                             <BiMessageSquareDetail size={18} />
-//                             <span className="truncate text-sm max-w-[180px]">
-//                               {project.projectTitle || "Untitled Project"}
-//                             </span>
-//                           </button>
-//                         ))}
-//                       </div>
-//                     )}
-
-//                     {olderProjects.length > 0 && (
-//                       <div className="space-y-2">
-//                         <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
-//                           Last 30 days
-//                         </h3>
-//                         {olderProjects.reverse().map((project) => (
-//                           <button
-//                             key={project._id}
-//                             className="w-full flex items-center justify-between rounded-lg bg-gray-100 dark:bg-gray-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800"
-//                           >
-//                             <div
-//                               onClick={() => {
-//                                 navigate(`/workspace/${project.sessionId}`);
-//                                 setIsSidebarOpen(false);
-//                               }}
-//                               className="flex gap-2 items-center"
-//                             >
-//                               <BiMessageSquareDetail size={18} />
-//                               <span className="truncate text-sm max-w-[180px]">
-//                                 {project.projectTitle || "Untitled Project"}
-//                               </span>
-//                             </div>
-//                             <span
-//                               onClick={() => {
-//                                 setIsDeleteModalOpen(true);
-//                                 setSelectedProjectId(project._id);
-//                               }}
-//                               className="text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-600 hover:text-gray-800 dark:hover:text-white p-1 rounded-full"
-//                             >
-//                               <Trash2 size={18} />
-//                             </span>
-//                           </button>
-//                         ))}
-//                       </div>
-//                     )}
-//                   </div>
-//                 )}
-//               </div>
-
-//               <div className="border-t border-gray-300 dark:border-gray-800 pt-4">
-//                 {bottomActions.map((item, index) => (
-//                   <button
-//                     key={index}
-//                     onClick={() => {
-//                       item.action ? item.action() : navigate(item.link || "#");
-//                       setIsSidebarOpen(false);
-//                     }}
-//                     className={`w-full text-sm flex items-center cursor-pointer gap-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors ${
-//                       item.className || ""
-//                     }`}
-//                   >
-//                     <item.icon size={20} />
-//                     <span>{item.label}</span>
-//                   </button>
-//                 ))}
-//               </div>
-//               <div className="w-full p-3">
-//                 <button
-//                   onClick={() => {
-//                     navigate("/pricing");
-//                     setIsSidebarOpen(false);
-//                   }}
-//                   className="flex items-center text-sm transition-all ease-in-out duration-300 hover:scale-103 gap-2 justify-center w-full p-3 cursor-pointer rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white"
-//                 >
-//                   <FaCrown size={18} /> Upgrade Plan
-//                 </button>
-//               </div>
-
-//               {/* User Profile Section */}
-//               <div className="border-t border-gray-300 dark:border-gray-800 p-4">
-//                 <div
-//                   onClick={() => {
-//                     navigate("/profile");
-//                     setIsSidebarOpen(false);
-//                   }}
-//                   className="flex items-center gap-3 bg-gray-100 dark:bg-gray-900 px-3 py-2 rounded-lg cursor-pointer"
-//                 >
-              
-
-//                   <CustomAvatar user={user?.name} />
-//                   <div>
-//                     <div className="text-gray-800 dark:text-gray-200 truncate text-sm max-w-[180px]">
-//                       {user?.email}
-//                     </div>
-//                     <div className="text-gray-500 dark:text-gray-400 text-xs">
-//                       Free Plan
-//                     </div>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       )}
-//     </>
-//   );
-// };
-
-// export default AppSideBar;
-
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -349,12 +12,13 @@ import {
   CreditCard,
   LogOut,
   Trash2,
-  LaptopMinimalCheck,
   Bug,
   FolderKanban,
   CircleFadingPlus,
+  LaptopMinimalCheck,
+  LucideClock4,
+  ChevronDown,
 } from "lucide-react";
-import SettingPanel from "./SettingPanel";
 import { FaCrown } from "react-icons/fa6";
 import DeleteProjectModal from "../modals/DeleteModal";
 import { userData } from "../../context/UserDetailContext";
@@ -363,87 +27,228 @@ import Logo from "../globalComponents/Logo";
 import ReportIssueModal from "../modals/ReportIssueModal";
 import CustomAvatar from "./CustomAvatar";
 import { TbMessage } from "react-icons/tb";
+import { RiHome3Line } from "react-icons/ri";
+import { MdSearch } from "react-icons/md";
+import { HiOutlineUsers, HiOutlineViewGrid } from "react-icons/hi";
+import { BsLayoutSidebarInset } from "react-icons/bs";
+import { motion } from "framer-motion";
+
+// Tooltip wrapper component for collapsed sidebar
+const TooltipWrapper = ({ text, children, isCollapsed }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
+  const wrapperRef = React.useRef(null);
+
+  const handleMouseEnter = () => {
+    if (wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      setTooltipPosition({
+        top: rect.top + window.scrollY + rect.height / 2,
+        left: rect.left + rect.width + 10,
+      });
+    }
+    setShowTooltip(true);
+  };
+
+  if (!isCollapsed || !text) return children;
+
+  return (
+    <>
+      <div
+        ref={wrapperRef}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={() => setShowTooltip(false)}
+      >
+        {children}
+      </div>
+      {showTooltip && (
+        <div
+          className="fixed z-50 px-2 py-1 bg-white text-black text-xs rounded whitespace-nowrap pointer-events-none"
+          style={{
+            top: `${tooltipPosition.top}px`,
+            left: `${tooltipPosition.left}px`,
+            transform: "translateY(-50%)",
+          }}
+        >
+          {text}
+        </div>
+      )}
+    </>
+  );
+};
+
+// Helper function to check if date is today (pure function, no component dependencies)
+const isToday = (date) => {
+  if (!date) return false;
+  const today = new Date();
+  const chatDate = new Date(date);
+  return (
+    today.getDate() === chatDate.getDate() &&
+    today.getMonth() === chatDate.getMonth() &&
+    today.getFullYear() === chatDate.getFullYear()
+  );
+};
+
+// Helper component for sidebar buttons with text hiding on collapse
+const SidebarButton = ({
+  icon: Icon,
+  label,
+  onClick,
+  className = "",
+  isCollapsed,
+}) => (
+  <TooltipWrapper text={label} isCollapsed={isCollapsed}>
+    <button
+      onClick={onClick}
+      className={`w-full rounded-md flex items-center text-sm gap-2 hover:bg-zinc-800 text-white px-4 py-2 cursor-pointer transition-all duration-300 overflow-hidden ${className}`}
+    >
+      <Icon size={16} className="shrink-0" />
+      <span
+        className={`whitespace-nowrap transition-all duration-500 overflow-hidden ${isCollapsed ? "opacity-0 max-w-0" : "opacity-100 max-w-[200px]"}`}
+      >
+        {label}
+      </span>
+    </button>
+  </TooltipWrapper>
+);
 
 const AppSideBar = ({ defaultTab = "projects" }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
-  const [chatHistory, setChatHistory] = useState([]);
+  const { user, token } = useSelector((state) => state.auth);
+  const plan = localStorage.getItem("user")
+    ? JSON.parse(localStorage.getItem("user")).plan
+    : "free";
+ 
+
   const [chatSessions, setChatSessions] = useState([]);
+  const [fetchedProjects, setFetchedProjects] = useState([]);
+  const [isProjectsLoading, setIsProjectsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSettingOpen, setIsSettingOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [activeTab, setActiveTab] = useState(defaultTab);
-
-  const { userDetails } = userData();
-   const apiURL = import.meta.env.VITE_BASE_URL;
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    const saved = localStorage.getItem("sidebarCollapsed");
+    return saved ? JSON.parse(saved) : false;
+  });
+  const [expandedSections, setExpandedSections] = useState({
+    recentProjects: false,
+    allProjects: false,
+    sharedProjects: false,
+    recentChats: false,
+    allChats: false,
+  });
+  const [showUpgradeCard, setShowUpgradeCard] = useState(true);
+  const [isDelayedOpen, setIsDelayedOpen] = useState(false);
 
   useEffect(() => {
-    if (userDetails?.projects) {
-      setChatHistory(userDetails.projects);
-    }
-  }, [userDetails]);
+    localStorage.setItem("sidebarCollapsed", JSON.stringify(isCollapsed));
+  }, [isCollapsed]);
 
-  // Fetch chat sessions
+  useEffect(() => {
+    let timer;
+    if (!isCollapsed) {
+      timer = setTimeout(() => {
+        setIsDelayedOpen(true);
+      }, 500);
+    } else {
+      setIsDelayedOpen(false);
+    }
+    return () => clearTimeout(timer);
+  }, [isCollapsed]);
+
+  const { userDetails } = userData();
+
+  const apiURL = import.meta.env.VITE_BASE_URL;
+
+  // Fetch projects from API
+  useEffect(() => {
+    if (!user?._id) {
+      setFetchedProjects([]);
+      return;
+    }
+
+    const fetchProjects = async () => {
+      try {
+        setIsProjectsLoading(true);
+        const response = await axios.get(`${apiURL}/auth/user/${user._id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setFetchedProjects(response.data.projects || []);
+      } catch (error) {
+        console.error("Failed to fetch projects:", error);
+        setFetchedProjects([]);
+      } finally {
+        setIsProjectsLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, [user?._id, token, apiURL]);
+
+  // Get projects directly from fetchedProjects
+  const projects = useMemo(() => {
+    if (!fetchedProjects) return [];
+
+    return [...fetchedProjects].sort((a, b) => {
+      const dateA = new Date(a.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || 0).getTime();
+      return dateB - dateA;
+    });
+  }, [fetchedProjects]);
+
+  // Fetch chat sessions - only when user changes, not on every render
   useEffect(() => {
     const fetchChatSessions = async () => {
       if (user?._id) {
         try {
           const response = await axios.get(
-            `${apiURL}/api/chat-sessions/user/${user._id}`
+            `${apiURL}/api/chat-sessions/user/${user._id}`,
           );
           setChatSessions(response.data.sessions || []);
-
         } catch (error) {
           console.error("Failed to fetch chat sessions:", error);
         }
       }
     };
 
-   
-      fetchChatSessions();
-    
-  }, [user]);
-
-  const handleOpenPopup = () => {
-    setIsSettingOpen(true);
-  };
-
-  const handleClosePopup = () => {
-    setIsSettingOpen(false);
-  };
+    fetchChatSessions();
+  }, [user?._id, apiURL]);
 
   const handleOpenReportPopup = () => {
     setShowReportModal(true);
   };
 
-  const isToday = (date) => {
-    const today = new Date();
-    const chatDate = new Date(date);
-    return (
-      today.getDate() === chatDate.getDate() &&
-      today.getMonth() === chatDate.getMonth() &&
-      today.getFullYear() === chatDate.getFullYear()
-    );
+  const toggleSection = (sectionName) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionName]: !prev[sectionName],
+    }));
   };
 
-  const todayProjects = chatHistory.filter(
-    (project) => project.createdAt && isToday(project.createdAt)
-  );
+  // Memoize filtered projects to avoid recalculating on every render
+  const { todayProjects, olderProjects } = useMemo(() => {
+    const today = projects.filter(
+      (project) => project.createdAt && isToday(project.createdAt),
+    );
+    const older = projects.filter(
+      (project) => project.createdAt && !isToday(project.createdAt),
+    );
+    return { todayProjects: today, olderProjects: older };
+  }, [projects]);
 
-  const olderProjects = chatHistory.filter(
-    (project) => project.createdAt && !isToday(project.createdAt)
-  );
-
-  const todayChats = chatSessions.filter(
-    (session) => session.updatedAt && isToday(session.updatedAt)
-  );
-
-  const olderChats = chatSessions.filter(
-    (session) => session.updatedAt && !isToday(session.updatedAt)
-  );
+  // Memoize filtered chat sessions
+  const { todayChats, olderChats } = useMemo(() => {
+    const today = chatSessions.filter(
+      (session) => session.updatedAt && isToday(session.updatedAt),
+    );
+    const older = chatSessions.filter(
+      (session) => session.updatedAt && !isToday(session.updatedAt),
+    );
+    return { todayChats: today, olderChats: older };
+  }, [chatSessions]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -457,7 +262,7 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
   };
 
   const bottomActions = [
-    { icon: Settings, label: "Settings", action: handleOpenPopup },
+    { icon: Settings, label: "Settings", link: "/settings" },
     { icon: Bug, label: "Report Issue", action: handleOpenReportPopup },
     { icon: CreditCard, label: "My Subscription", link: "/pricing" },
     { icon: LogOut, label: "Sign Out", action: handleLogout },
@@ -482,7 +287,6 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
 
   return (
     <>
-      <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       <DeleteProjectModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
@@ -492,318 +296,325 @@ const AppSideBar = ({ defaultTab = "projects" }) => {
         <ReportIssueModal onClose={() => setShowReportModal(false)} />
       )}
 
-      {user && (
-        <div className="fixed top-0 left-0 h-screen w-16 hidden md:block group z-[100] md:z-50">
-          <div className="w-16 h-full flex flex-col items-center justify-between bg-transparent dark:md:bg-black dark:md:border-gray-800 md:bg-white md:border-gray-200 md:backdrop-blur-xs md:border overflow-hidden">
-            <div className="hidden md:block">
-              <div className="mt-3 hidden md:block">
-                <Logo />
-              </div>
-
-              <div className="w-full h-fit gap-2 mt-10 flex flex-col items-center">
-                <div className="bg-gradient-to-r from-green-500 to-blue-500 px-3 py-2 text-white rounded-md">
-                  <BiMessageSquareAdd size={20} />
-                </div>
-                <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-                  <BiMessageSquareDetail size={20} />
-                </div>
-                <div className="relative text-sm flex gap-1 items-center cursor-pointer bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-                  <span className="absolute -top-1 -left-1 text-yellow-500 -rotate-25">
-                    <FaCrown size={16} />
-                  </span>
-                  <LaptopMinimalCheck size={20} />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="w-full hidden md:flex h-fit gap-2 mb-6 md:flex-col items-center">
-                <div className="bg-gray-200 dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-white rounded-md">
-                  <Settings size={20} />
-                </div>
-                <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-                  <HelpCircle size={20} />
-                </div>
-                <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-                  <CreditCard size={20} />
-                </div>
-                <div className="bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white px-3 py-2 rounded-md">
-                  <LogOut size={20} />
-                </div>
-                <div className="bg-gray-200 dark:bg-gray-800 text-yellow-400 px-3 py-2 rounded-md">
-                  <FaCrown size={20} />
+      <motion.div
+        initial={{ width: isCollapsed ? "4rem" : "18rem" }}
+        animate={{ width: isCollapsed ? "4rem" : "18rem" }}
+        transition={{
+          duration: 0.3,
+          type: "spring",
+          stiffness: 100,
+          damping: 20,
+        }}
+        className="h-screen bg-zinc-900 flex-shrink-0 z-40 overflow-hidden border-r border-zinc-800"
+      >
+        <div className="w-full h-screen bg-zinc-900    flex flex-col">
+          <div className="flex p-4 cursor-pointer items-center justify-between gap-2">
+            {isCollapsed ? (
+              <div className="w-full flex justify-start relative group">
+                <Logo
+                  onClick={() => navigate("/")}
+                  width={8}
+                  height={8}
+                  className="opacity-100 group-hover:opacity-0 transition-opacity duration-300"
+                />
+                <div className="flex opacity-0 h-full cursor-e-resize group-hover:opacity-100 transition-opacity duration-300 justify-center w-full items-center bg-zinc-800 rounded-md p-1 absolute">
+                  <BsLayoutSidebarInset
+                    onClick={() => {
+                      setIsCollapsed(!isCollapsed);
+                    }}
+                    size={16}
+                    className="  "
+                  />
                 </div>
               </div>
-              <div
-                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="flex fixed top-1.5 left-0 md:static md:top-auto md:left-auto mobile-toggle-button flex-col mt-0 gap-2 md:gap-4 items-center bg-white dark:bg-black md:bg-transparent rounded p-2 md:p-0 text-gray-500 dark:text-gray-400 mb-6"
-              >
-                <span className="hidden md:block">
-                  <CustomAvatar user={user?.name} />
-                </span>
-                <PanelLeftOpen />
-              </div>
-            </div>
+            ) : (
+              <>
+                <Logo onClick={() => navigate("/")} width={8} height={8} />
+                <div className="flex  h-full cursor-e-resize   justify-center items-center bg-zinc-800 rounded-md p-2 ">
+                  <BsLayoutSidebarInset
+                    onClick={() => {
+                      setIsCollapsed(!isCollapsed);
+                    }}
+                    size={16}
+                    className="cursor-e-resize  hover:bg-zinc-800 rounded  transition-colors"
+                  />
+                </div>
+              </>
+            )}
           </div>
 
-          {/* Slide out panel */}
           <div
-            className={`fixed sidebar-content ${
-              isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-            } top-0 left-0 h-screen w-72 bg-gray-100 dark:bg-gray-800 rounded-tr-3xl rounded-br-3xl transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out z-40`}
+            className={`flex flex-col h-[65vh] ${isCollapsed ? "overflow-y-hidden" : "overflow-y-scroll"} overflow-x-hidden scrollbar-custom`}
           >
-            <div className="w-full h-screen bg-white dark:bg-black border-r-2 border-gray-300 dark:border-gray-700 rounded-tr-3xl rounded-br-3xl flex flex-col">
-              <div
+            <div className="px-2 mb-4 flex flex-col gap-2">
+              <SidebarButton
+                icon={RiHome3Line}
+                label="Home"
                 onClick={() => navigate("/")}
-                className="flex p-4 cursor-pointer items-center gap-2"
+                isCollapsed={isCollapsed}
+              />
+              <SidebarButton
+                icon={MdSearch}
+                label="Search"
+                onClick={() => navigate("/")}
+                isCollapsed={isCollapsed}
+              />
+            </div>
+
+            <div className="px-2 mb-4 flex flex-col gap-2">
+              <h1
+                className={`text-sm text-zinc-400 ml-4 transition-opacity duration-300 ${isCollapsed ? "opacity-0 " : "opacity-100"}`}
               >
-                <Logo />
-                <span className="text-2xl text-gray-900  dark:text-white">
-                  Devplex
-                </span>
-              </div>
+                Projects
+              </h1>
 
-              <div className="px-4 mb-4">
-                <button
-                  onClick={() => navigate("/")}
-                  className="w-full rounded-full flex items-center justify-center text-sm gap-2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-white px-4 py-3  hover:bg-gray-200 dark:hover:bg-gray-900 cursor-pointer transition-colors"
+              {/* Recent Projects Dropdown */}
+              <div className="flex flex-col">
+                <TooltipWrapper
+                  text="Recent Projects"
+                  isCollapsed={isCollapsed}
                 >
-                  <CircleFadingPlus size={18} />
-                  <span>New chat</span>
-                </button>
-              </div>
+                  <button
+                    onClick={() => toggleSection("recentProjects")}
+                    className="w-full rounded-md flex items-center justify-between text-sm gap-2 hover:bg-zinc-800 text-white px-4 py-2 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <LucideClock4 size={14} className="shrink-0" />
+                      <span
+                        className={`transition-all duration-500 whitespace-nowrap overflow-hidden ${isCollapsed ? "max-w-0 opacity-0" : "max-w-[100px] opacity-100"}`}
+                      >
+                        Recent
+                      </span>
+                    </div>
+                    <ChevronDown
+                      size={14}
+                      className={`transition-all duration-300 ${expandedSections.recentProjects ? "rotate-180" : ""} ${isCollapsed ? "opacity-0" : "opacity-100"}`}
+                    />
+                  </button>
+                </TooltipWrapper>
 
-              {/* Tab System */}
-              <div className="px-4 mb-2">
-                <div className="flex gap-2 bg-gray-100 dark:bg-zinc-900 p-1 rounded-lg">
-                  <button
-                    onClick={() => setActiveTab("projects")}
-                    className={`flex-1 text-xs flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
-                      activeTab === "projects"
-                        ? "bg-white dark:bg-zinc-800 text-gray-900 dark:text-white shadow-sm"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                    }`}
-                  >
-                    <FolderKanban size={16} />
-                    <span>Projects</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("chats")}
-                    className={`flex-1 flex text-xs items-center justify-center gap-2 px-3 py-2 rounded-md  transition-colors ${
-                      activeTab === "chats"
-                        ? "bg-white dark:bg-zinc-800 text-gray-900 dark:text-white shadow-sm"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                    }`}
-                  >
-                    <TbMessage size={16} />
-                    <span>Chats</span>
-                  </button>
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    expandedSections.recentProjects && !isCollapsed
+                      ? "max-h-96 opacity-100"
+                      : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="flex flex-col gap-1 border-l border-zinc-700  ml-4 mt-2 pb-2">
+                    {projects.slice(0, 5).length === 0 ? (
+                      <span className="text-xs text-zinc-500 px-2 py-1">
+                        No recent projects
+                      </span>
+                    ) : (
+                      projects.slice(0, 5).map((project) => (
+                        <TooltipWrapper
+                          key={`tooltip-${project._id}`}
+                          text={project.projectTitle || "Untitled Project"}
+                          isCollapsed={isCollapsed}
+                        >
+                          <button
+                            key={project._id}
+                            onClick={() => {
+                              navigate(`/workspace/${project.sessionId}`);
+                              setIsSidebarOpen(false);
+                            }}
+                            className={`w-full text-left rounded-md flex items-center text-xs gap-2 hover:bg-zinc-800 text-white px-3 py-1.5 cursor-pointer transition-all duration-300 truncate`}
+                          >
+                            <span className="truncate">
+                              {project.projectTitle || "Untitled Project"}
+                            </span>
+                          </button>
+                        </TooltipWrapper>
+                      ))
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Content Area */}
-              <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent pr-2 px-4">
-                {activeTab === "projects" ? (
-                  todayProjects.length === 0 && olderProjects.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400">
-                      <MessageSquareWarning size={32} className="mb-2" />
-                      <p className="text-sm">No projects yet</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {todayProjects.length > 0 && (
-                        <div className="space-y-2">
-                          <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
-                            Today
-                          </h3>
-                          {todayProjects.reverse().map((project) => (
-                            <button
-                              key={project._id}
-                              onClick={() => {
-                                navigate(`/workspace/${project.sessionId}`);
-                                setIsSidebarOpen(false);
-                              }}
-                              className="w-full flex items-center gap-2 rounded-lg bg-gray-100 dark:bg-zinc-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
-                            >
-                              <BiMessageSquareDetail size={18} />
-                              <span className="truncate text-sm max-w-[180px]">
-                                {project.projectTitle || "Untitled Project"}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
+              <SidebarButton
+                icon={HiOutlineViewGrid}
+                label="All Projects"
+                onClick={() => navigate("/")}
+                isCollapsed={isCollapsed}
+              />
+              <SidebarButton
+                icon={HiOutlineUsers}
+                label="Shared with Me"
+                onClick={() => navigate("/")}
+                isCollapsed={isCollapsed}
+              />
+            </div>
+            <div className="px-2 mb-4 flex flex-col gap-2">
+              <h1
+                className={`text-sm text-zinc-400 ml-4 transition-opacity duration-300 ${isCollapsed ? "opacity-0 " : "opacity-100"}`}
+              >
+                Chats
+              </h1>
 
-                      {olderProjects.length > 0 && (
-                        <div className="space-y-2">
-                          <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
-                            Last 30 days
-                          </h3>
-                          {olderProjects.reverse().map((project) => (
-                            <button
-                              key={project._id}
-                              className="w-full flex items-center justify-between rounded-lg bg-gray-100 dark:bg-zinc-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
-                            >
-                              <div
-                                onClick={() => {
-                                  navigate(`/workspace/${project.sessionId}`);
-                                  setIsSidebarOpen(false);
-                                }}
-                                className="flex gap-2 items-center"
-                              >
-                                <BiMessageSquareDetail size={18} />
-                                <span className="truncate text-sm max-w-[180px]">
-                                  {project.projectTitle || "Untitled Project"}
-                                </span>
-                              </div>
-                              <span
-                                onClick={() => {
-                                  setIsDeleteModalOpen(true);
-                                  setSelectedProjectId(project._id);
-                                }}
-                                className="text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-600 hover:text-gray-800 dark:hover:text-white p-1 rounded-full"
-                              >
-                                <Trash2 size={18} />
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
+              {/* Recent Chats Dropdown */}
+              <div className="flex flex-col">
+                <TooltipWrapper text="Recent Chats" isCollapsed={isCollapsed}>
+                  <button
+                    onClick={() => toggleSection("recentChats")}
+                    className="w-full rounded-md flex items-center justify-between text-sm gap-2 hover:bg-zinc-800 text-white px-4 py-2 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <LucideClock4 size={14} className="shrink-0" />
+                      <span
+                        className={`transition-all duration-500 whitespace-nowrap overflow-hidden ${isCollapsed ? "max-w-0 opacity-0" : "max-w-[150px] opacity-100"}`}
+                      >
+                        Recent Chats
+                      </span>
                     </div>
-                  )
-                ) : todayChats.length === 0 && olderChats.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400">
-                    <MessageSquareWarning size={32} className="mb-2" />
-                    <p className="text-sm">No chat sessions yet</p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {todayChats.length > 0 && (
-                      <div className="space-y-2">
-                        <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
-                          Today
-                        </h3>
-                        {todayChats.map((session) => (
+                    <ChevronDown
+                      size={14}
+                      className={`transition-all duration-300 ${expandedSections.recentChats ? "rotate-180" : ""} ${isCollapsed ? "opacity-0" : "opacity-100"}`}
+                    />
+                  </button>
+                </TooltipWrapper>
+
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    expandedSections.recentChats && !isCollapsed
+                      ? "max-h-96 opacity-100"
+                      : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="flex flex-col gap-1 border-l border-zinc-700 ml-4 mt-2 pb-2">
+                    {chatSessions.slice(0, 5).length === 0 ? (
+                      <span className="text-xs text-zinc-500 px-2 py-1">
+                        No recent chats
+                      </span>
+                    ) : (
+                      chatSessions.slice(0, 5).map((session) => (
+                        <TooltipWrapper
+                          key={`tooltip-chat-${session._id}`}
+                          text={session.title || "Untitled Chat"}
+                          isCollapsed={isCollapsed}
+                        >
                           <button
                             key={session._id}
                             onClick={() => {
                               navigate(`/chatbot/${session._id}`);
                               setIsSidebarOpen(false);
                             }}
-                            className="w-full flex cursor-pointer items-center justify-between gap-2 rounded-lg bg-gray-100 dark:bg-zinc-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
+                            className={`w-full text-left rounded-md flex items-center text-xs gap-2 hover:bg-zinc-800 text-zinc-300 px-3 py-1.5 cursor-pointer transition-all duration-300 truncate`}
                           >
-                            <div className="flex items-center gap-2">
-                              <TbMessage size={18} />
-                              <span className="truncate text-sm max-w-[180px]">
-                                {session.title || "Untitled Chat"}
-                              </span>
-                            </div>
-                            <span
-                              onClick={() => {
-                                setIsDeleteModalOpen(true);
-                                setSelectedProjectId(project._id);
-                              }}
-                              className="text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-600 hover:text-gray-800 dark:hover:text-white p-1 rounded-full"
-                            >
-                              <Trash2 size={18} />
+                            <TbMessage size={12} />
+                            <span className="truncate">
+                              {session.title || "Untitled Chat"}
                             </span>
                           </button>
-                        ))}
-                      </div>
+                        </TooltipWrapper>
+                      ))
                     )}
-
-                    {olderChats.length > 0 && (
-                      <div className="space-y-2">
-                        <h3 className="text-gray-500 dark:text-gray-400 px-2 text-sm">
-                          Last 30 days
-                        </h3>
-                        {olderChats.map((session) => (
-                          <button
-                            key={session._id}
-                            className="w-full flex items-center justify-between rounded-lg bg-gray-100 dark:bg-zinc-900 px-2 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-800"
-                          >
-                            <div
-                              onClick={() => {
-                                navigate(`/chatbot/${session._id}`);
-                                setIsSidebarOpen(false);
-                              }}
-                              className="flex gap-2 items-center"
-                            >
-                              <TbMessage size={18} />
-                              <span className="truncate text-sm max-w-[180px]">
-                                {session.title || "Untitled Chat"}
-                              </span>
-                            </div>
-                            <span
-                              onClick={() => {
-                                setIsDeleteModalOpen(true);
-                                setSelectedProjectId(session._id);
-                              }}
-                              className="text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-600 hover:text-gray-800 dark:hover:text-white p-1 rounded-full"
-                            >
-                              <Trash2 size={18} />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="border-t border-gray-300 dark:border-gray-800 pt-4">
-                {bottomActions.map((item, index) => (
-                  <button
-                    key={index}
-                    onClick={() => {
-                      item.action ? item.action() : navigate(item.link || "#");
-                      setIsSidebarOpen(false);
-                    }}
-                    className={`w-full text-sm flex items-center cursor-pointer gap-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors ${
-                      item.className || ""
-                    }`}
-                  >
-                    <item.icon size={20} />
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="w-full p-3">
-                <button
-                  onClick={() => {
-                    navigate("/pricing");
-                    setIsSidebarOpen(false);
-                  }}
-                  className="flex items-center text-sm transition-all ease-in-out duration-300 hover:scale-103 gap-2 justify-center w-full p-3 cursor-pointer rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white"
-                >
-                  <FaCrown size={18} /> Upgrade Plan
-                </button>
-              </div>
-
-              {/* User Profile Section */}
-              <div className="border-t border-gray-300 dark:border-gray-800 p-4">
-                <div
-                  onClick={() => {
-                    navigate("/profile");
-                    setIsSidebarOpen(false);
-                  }}
-                  className="flex items-center gap-3 bg-gray-100 dark:bg-gray-900 px-3 py-2 rounded-lg cursor-pointer"
-                >
-                  <CustomAvatar user={user?.name} />
-                  <div>
-                    <div className="text-gray-800 dark:text-gray-200 truncate text-sm max-w-[180px]">
-                      {user?.email}
-                    </div>
-                    <div className="text-gray-500 dark:text-gray-400 text-xs">
-                      Free Plan
-                    </div>
                   </div>
                 </div>
               </div>
+
+              <SidebarButton
+                icon={HiOutlineViewGrid}
+                label="All Chats"
+                onClick={() => navigate("/")}
+                isCollapsed={isCollapsed}
+              />
+            </div>
+
+            <div className="px-2 mb-4 flex flex-col gap-2 border-t border-zinc-800 pt-4">
+              <SidebarButton
+                icon={Settings}
+                label="Settings"
+                onClick={() => navigate("/")}
+                isCollapsed={isCollapsed}
+              />
+              <SidebarButton
+                icon={HelpCircle}
+                label="Help Center"
+                onClick={() => navigate("/")}
+                isCollapsed={isCollapsed}
+              />
             </div>
           </div>
+
+          {/* Upgrade Card */}
+          {!isCollapsed && showUpgradeCard && isDelayedOpen && (
+            <div className="px-4 py-4 animate-in fade-in duration-700">
+              <div className="bg-black rounded-lg p-3 delay-100 transition-all duration-300 text-white text-center relative">
+                <div className="flex justify-center mb-2">
+                  <FaCrown size={20} />
+                </div>
+                <h3 className="text-sm  mb-1">
+                  Upgrade to{" "}
+                  {plan === "free"
+                    ? "Starter Plan"
+                    : plan === "starter"
+                      ? "Buisness Plan"
+                      : 
+                    "Enterprise Plan"
+                       }{" "}
+           
+                </h3>
+                <p className="text-xs mb-3 leading-tight opacity-90">
+                  Get more tokens and exclusive features
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setShowUpgradeCard(false)}
+                    className="flex-1 text-xs py-1 rounded bg-zinc-800 bg-opacity-30 hover:bg-opacity-40 transition-colors"
+                  >
+                    Dismiss
+                  </button>
+                  <button
+                    onClick={() => navigate("/pricing")}
+                    className="flex-1 text-xs py-1 rounded bg-emerald-500 text-white font-semibold hover:bg-emerald-300 transition-colors"
+                  >
+                    Upgrade
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* User Profile Section */}
+          <div className="border-t  border-gray-300 mt-auto dark:border-zinc-800 py-2 px-4 transition-all duration-300">
+            <TooltipWrapper
+              text={user?.email || "Profile"}
+              isCollapsed={isCollapsed}
+            >
+              <div
+                onClick={() => {
+                  navigate("/profile");
+                  setIsSidebarOpen(false);
+                }}
+                className={`flex items-center   ${isCollapsed ? "justify-center" : "bg-zinc-800 px-3 py-2 gap-3"}  rounded-lg cursor-pointer transition-all duration-300 `}
+              >
+                <CustomAvatar
+                  user={user}
+                  size="xs"
+                  isOnline={true}
+                  showStatus={true}
+                />
+                <div
+                  className={`transition-all duration-500 overflow-hidden ${isCollapsed ? "opacity-0 w-0" : "opacity-100 max-w-[200px]"}`}
+                >
+                  <div className="text-gray-800 dark:text-gray-200 truncate text-sm max-w-[180px]">
+                    {user?.email}
+                  </div>
+                  <div className="text-gray-500 dark:text-gray-400 text-xs">
+                    {plan === "business"
+                      ? "Business Plan"
+                      : plan === "starter"
+                        ? "Starter Plan"
+                        : plan === "enterprise"
+                          ? "Enterprise Plan"
+                          : "Free Plan"}
+                  </div>
+                </div>
+              </div>
+            </TooltipWrapper>
+          </div>
         </div>
-      )}
+      </motion.div>
     </>
   );
 };

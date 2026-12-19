@@ -15,32 +15,35 @@ const AuthSuccess = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const isGithubCallback = window.location.pathname.includes("/auth/github/callback");
-    
+    const isGithubCallback = window.location.pathname.includes(
+      "/auth/github/callback",
+    );
+
     // Handle GitHub OAuth callback
     if (isGithubCallback) {
       const success = params.get("success");
       const userId = params.get("userId");
-      
+
       if (success === "true" && userId) {
         // Call backend to get user data and token
         const apiURL = import.meta.env.VITE_BASE_URL;
-        axios.post(`${apiURL}/auth/github-login`, { userId })
+        axios
+          .post(`${apiURL}/auth/github-login`, { userId })
           .then((response) => {
             if (response.data.token && response.data.user) {
               const { user, token } = response.data;
               setUserData(user);
-              
-              // Store in localStorage
-              localStorage.setItem("token", token);
               localStorage.setItem("user", JSON.stringify(user));
+
+              localStorage.setItem("token", token);
               localStorage.setItem("userId", user._id);
-              
+              localStorage.removeItem("user"); // Ensure sensitive data is not stored
+
               // Dispatch to Redux
               dispatch(setUser({ user, token }));
-              
+
               console.log("GitHub authentication successful");
-              
+
               // Redirect to home
               setTimeout(() => {
                 setLoading(false);
@@ -63,7 +66,7 @@ const AuthSuccess = () => {
       }
       return;
     }
-    
+
     // Handle regular OAuth callback (Google, etc.)
     const token = params.get("token");
     const userId = params.get("userId");
@@ -81,12 +84,9 @@ const AuthSuccess = () => {
       try {
         const user = { _id: userId, name, email, avatar };
         setUserData(user); // ✅ Set user state
-
-        // Store in localStorage
-        localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
-        localStorage.setItem("userId", userId);
 
+        localStorage.setItem("token", token);
         // Dispatch to Redux
         dispatch(setUser({ user, token }));
 

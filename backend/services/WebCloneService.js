@@ -163,7 +163,7 @@
 //           "X-Title": "Devplex",
 //           "Content-Type": "application/json",
 //         },
-     
+
 //       }
 //     );
 
@@ -285,6 +285,7 @@
 // module.exports = WebCloner;
 
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../config/models");
 
 /**
  * WebCloner Service
@@ -331,60 +332,60 @@ const WebCloner = async (htmlContent, styles, screenshot, url, model) => {
   /**
    * Prompt — clear, strict JSON format instructions
    */
-//   const CODE_GEN_PROMPT = `
-// You are an expert HTML-to-React converter. Convert the provided HTML/CSS into a working React project.
+  //   const CODE_GEN_PROMPT = `
+  // You are an expert HTML-to-React converter. Convert the provided HTML/CSS into a working React project.
 
-// **INPUT:**
-// URL: ${url}
-// HTML Content: ${htmlContent}
-// Styles: ${styles}
-// Screenshot: ${screenshotInfo}
+  // **INPUT:**
+  // URL: ${url}
+  // HTML Content: ${htmlContent}
+  // Styles: ${styles}
+  // Screenshot: ${screenshotInfo}
 
-// **REQUIREMENTS:**
-// 1. **File Structure**
-//    - Root: index.js, App.js, index.css
-//    - components/ folder: for all .jsx components
-//    - assets/ folder: optional (for images, etc.)
+  // **REQUIREMENTS:**
+  // 1. **File Structure**
+  //    - Root: index.js, App.js, index.css
+  //    - components/ folder: for all .jsx components
+  //    - assets/ folder: optional (for images, etc.)
 
-// 2. **Conversion Guidelines**
-//    - Convert HTML → semantic JSX (class → className, for → htmlFor)
-//    - Split into logical components (Header, Footer, etc.)
-//    - Use React hooks (useState, useEffect) if needed
-//    - Preserve or modernize styling
-//    - Make reusable components (props)
-//    - Include accessibility (ARIA, semantic tags)
-//    - Use controlled components for forms
-//    - if images not provided, the add images url from the pexel or unsplash
+  // 2. **Conversion Guidelines**
+  //    - Convert HTML → semantic JSX (class → className, for → htmlFor)
+  //    - Split into logical components (Header, Footer, etc.)
+  //    - Use React hooks (useState, useEffect) if needed
+  //    - Preserve or modernize styling
+  //    - Make reusable components (props)
+  //    - Include accessibility (ARIA, semantic tags)
+  //    - Use controlled components for forms
+  //    - if images not provided, the add images url from the pexel or unsplash
 
-// 3. **Output Format**
-//    Return ONLY valid JSON (no markdown) structured as:
+  // 3. **Output Format**
+  //    Return ONLY valid JSON (no markdown) structured as:
 
-// {
-//   "response": "Short intro about the conversion",
-//   "updates": [
-//     {"operation": "creating", "file": "index.js"},
-//     {"operation": "creating", "file": "App.js"},
-//     {"operation": "creating", "file": "components/Header.jsx"}
-//   ],
-//   "projectTitle": "Descriptive name",
-//   "explanation": "Explain conversion approach",
-//   "conversionNotes": "Any limitations or issues",
-//   "files": {
-//     "index.js": { "code": "..." },
-//     "App.js": { "code": "..." },
-//     "components/Header.jsx": { "code": "..." }
-//   },
-//   "setupInstructions": "npx create-react-app my-app && cd my-app && npm start",
-//   "testingNotes": "How to test output"
-// }
+  // {
+  //   "response": "Short intro about the conversion",
+  //   "updates": [
+  //     {"operation": "creating", "file": "index.js"},
+  //     {"operation": "creating", "file": "App.js"},
+  //     {"operation": "creating", "file": "components/Header.jsx"}
+  //   ],
+  //   "projectTitle": "Descriptive name",
+  //   "explanation": "Explain conversion approach",
+  //   "conversionNotes": "Any limitations or issues",
+  //   "files": {
+  //     "index.js": { "code": "..." },
+  //     "App.js": { "code": "..." },
+  //     "components/Header.jsx": { "code": "..." }
+  //   },
+  //   "setupInstructions": "npx create-react-app my-app && cd my-app && npm start",
+  //   "testingNotes": "How to test output"
+  // }
 
-// **STRICT RULES:**
-// - Return only pure JSON (no markdown/code fences)
-// - All strings must be escaped properly
-// - updates[] must be an array of objects
-// - Root file is App.js (not App.jsx)
-// - All other components are .jsx
-// `;
+  // **STRICT RULES:**
+  // - Return only pure JSON (no markdown/code fences)
+  // - All strings must be escaped properly
+  // - updates[] must be an array of objects
+  // - Root file is App.js (not App.jsx)
+  // - All other components are .jsx
+  // `;
 
   const CODE_GEN_PROMPT = `
 You are an expert HTML-to-React converter with advanced styling capabilities. Convert the provided HTML into a working React project with modern styling.
@@ -468,14 +469,14 @@ Screenshot: ${screenshotInfo}
 - Make responsive (mobile-first approach)
 - Add loading states and error boundaries where appropriate
 `;
-  
+
   try {
     console.log("🚀 Sending request to OpenRouter API...");
 
     const response = await axios.post(
       API_URL,
       {
-        model: model || "anthropic/claude-3.7-sonnet",
+        model: model || DEFAULT_MODELS.webCloner,
         messages: [{ role: "user", content: CODE_GEN_PROMPT }],
         temperature: 0.7,
       },
@@ -486,7 +487,6 @@ Screenshot: ${screenshotInfo}
           "X-Title": "Devplex Cloner",
           "Content-Type": "application/json",
         },
-       
       }
     );
 

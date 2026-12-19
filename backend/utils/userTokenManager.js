@@ -1,5 +1,6 @@
 const Subscription = require("../models/Subscription");
-
+const TokenUsageLog = require("../models/TokenUsageLog");
+const User = require("../models/User");
 
 const checkUserTokens = async (userId, requiredTokens = 0) => {
   try {
@@ -88,7 +89,6 @@ const checkUserTokens = async (userId, requiredTokens = 0) => {
   }
 };
 
-
 const deductUserTokens = async (
   userId,
   subscription,
@@ -112,15 +112,44 @@ const deductUserTokens = async (
       { new: true } // Return the updated document
     );
 
-    console.log("✅ Tokens deducted:", {
-      userId,
-      tokensDeducted: tokensUsed,
-      previousTotal: subscription.tokensUsed,
-      newTotal: result.tokensUsed,
-      remainingTokens: result.remainingTokens,
-      model: usageData.model || "unknown",
-      timestamp: new Date().toISOString(),
-    });
+    // Create Token Usage Log
+    try {
+      const modelName = usageData.model || "unknown";
+      const actualUsage = usageData.usage || {};
+      const requestType = usageData.requestType || "chat"; // Default to chat if not provided
+
+      // Fetch user details for the log
+      const user = await User.findById(userId).select("username email");
+
+      await TokenUsageLog.create({
+        userId,
+        username: user ? user.username : "",
+        email: user ? user.email : "",
+        model: modelName,
+        promptTokens:
+          actualUsage.prompt_tokens || actualUsage.promptTokens || 0,
+        completionTokens:
+          actualUsage.completion_tokens || actualUsage.completionTokens || 0,
+        totalTokens: tokensUsed,
+        costUSD: (() => {
+          const c = actualUsage.cost;
+          if (typeof c === "number") return c;
+          if (c && typeof c.total_cost === "number") return c.total_cost;
+          if (typeof actualUsage.total_cost === "number")
+            return actualUsage.total_cost;
+          if (typeof actualUsage.costUSD === "number")
+            return actualUsage.costUSD;
+          return 0;
+        })(),
+        subscriptionPlan: subscription.plan,
+        requestType: requestType,
+        sessionId: usageData.sessionId || null,
+        metadata: usageData,
+      });
+    } catch (logError) {
+      console.error("❌ Error creating token usage log:", logError);
+      // Don't fail the main operation if logging fails
+    }
 
     return { success: true };
   } catch (error) {

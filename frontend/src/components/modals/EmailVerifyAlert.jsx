@@ -3,38 +3,47 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
+import { useSelector } from "react-redux";
 
 const EmailVerifyAlert = () => {
   const [visible, setVisible] = useState(true);
-  const [user, setUser] = useState(null);
+
   const navigate = useNavigate();
   const apiURL = import.meta.env.VITE_BASE_URL;
 
-  const fetchUser = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      const userId = user?._id;
-      const { data } = await axios.post(`${apiURL}/auth/user`, { userId });
+  // const fetchUser = async () => {
+  //   try {
+  //     const userId = localStorage.getItem("userId");
 
-      if (data) {
-        setUser(data.user);
-      
-      } else {
-        console.log("Error");
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  //     if (!userId) return;
 
-  useEffect(() => {
-    fetchUser();
-  }, []);
+  //     const { data } = await axios.post(`${apiURL}/auth/user`, { userId });
 
+  //     if (data) {
+  //       setUser(data.user);
+  //     } else {
+  //       console.log("Error");
+  //     }
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   fetchUser();
+  // }, []);
+
+  const { user } = useSelector((state) => state.auth);
   const handleVerification = async (req, res) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const userId = user?._id;
+
+      if (!userId) {
+        toast.error("User not found. Please login again.");
+        return;
+      }
+
       const { data } = await axios.post(
         `${apiURL}/auth/send-verification-otp`,
         { userId }
@@ -51,19 +60,26 @@ const EmailVerifyAlert = () => {
     }
   };
 
+  const handleDismiss = () => {
+    setVisible(false);
+    localStorage.setItem("email-verify-popup-dismissed", "true");
+  };
+
+  const isPopupDismissed = localStorage.getItem("email-verify-popup-dismissed");
+
  return (
   <>
-    {user && !user.isAccountVerified && (
+    {user && !user.isAccountVerified && !isPopupDismissed && (
       <AnimatePresence>
         {visible && (
           <motion.div
-            initial={{ y: -20, opacity: 0 }}
+            initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -20, opacity: 0 }}
+            exit={{ y: 20, opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed top-6 inset-x-0 flex justify-center px-4 z-50 pointer-events-none"
+            className="fixed bottom-4 right-4  flex justify-center px-4 z-50 pointer-events-none"
           >
-            <div className="relative max-w-lg w-full pointer-events-auto bg-white/90 dark:bg-zinc-800/70 backdrop-blur-2xl rounded-2xl border border-gray-200 dark:border-white/10 shadow-lg dark:shadow-2xl p-5 flex items-start">
+            <div className="relative max-w-lg w-full pointer-events-auto bg-white/90 dark:bg-zinc-800 backdrop-blur-2xl rounded-2xl border border-gray-200 dark:border-zinc-900 shadow-lg dark:shadow-2xl p-5 flex items-start">
               {/* Icon */}
               <div className="flex-shrink-0 p-2 rounded-lg bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-500/20 dark:to-indigo-500/20">
                 <svg
@@ -95,7 +111,7 @@ const EmailVerifyAlert = () => {
               {/* Actions */}
               <div className="flex space-x-2 ml-4">
                 <button
-                  onClick={() => setVisible(false)}
+                  onClick={() => handleDismiss()}
                   className="text-xs px-3 py-1.5 rounded-lg text-gray-500 hover:text-gray-700 dark:text-white/70 dark:hover:text-white transition-colors"
                 >
                   Dismiss

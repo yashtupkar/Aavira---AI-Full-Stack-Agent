@@ -99,12 +99,12 @@ const ResizableSplitPane = ({
   return (
     <div
       ref={containerRef}
-      className="flex w-full h-full relative"
+      className="flex w-full h-full min-h-0 relative"
       style={{ userSelect: isDragging ? "none" : "auto" }}
     >
       {/* Left Panel */}
       <div
-        className="flex-shrink-0 overflow-visible"
+        className="shrink-0 overflow-visible"
         style={{
           width: `${leftWidth}%`,
           minWidth: `${minLeftWidth}%`,
@@ -114,13 +114,11 @@ const ResizableSplitPane = ({
         {children[0]}
       </div>
 
-      {/* Divider */}
+      {/* Invisible Divider merged into right panel edge */}
       <div
         ref={dividerRef}
         onMouseDown={handleMouseDown}
-        className={`flex-shrink-0 w-1 mx-2 cursor-col-resize bg-gray-200 dark:bg-zinc-800 hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors relative group ${
-          isDragging ? "bg-blue-500 dark:bg-blue-500" : ""
-        }`}
+        className="relative w-2 -mx-1 z-20 shrink-0 cursor-col-resize bg-transparent flex items-center justify-center group"
         style={{
           userSelect: "none",
         }}
@@ -128,10 +126,14 @@ const ResizableSplitPane = ({
         aria-label="Resize panels"
         aria-orientation="vertical"
       >
-        {/* Hover indicator */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-50 group-hover:opacity-100 transition-opacity">
-          <div className="w-1 h-8 bg-gray-400 dark:bg-zinc-500 rounded-full" />
-        </div>
+        {/* Subtle indicator only on hover / drag */}
+        <div
+          className={`rounded-full w-0.5 transition-all duration-150 pointer-events-none ${
+            isDragging
+              ? "h-14 opacity-100 bg-blue-500"
+              : "h-10 opacity-0 group-hover:opacity-100 bg-blue-500/70"
+          }`}
+        />
       </div>
 
       {/* Right Panel */}

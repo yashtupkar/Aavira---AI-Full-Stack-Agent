@@ -150,7 +150,7 @@
 /* Dark mode */
 .dark {
   --scrollbar-track-bg: #1f1f1f;
-  --scrollbar-thumb-bg: #5a5a5a;
+  --scrollbar-thumb-bg: #4e4e4e;
   --background: oklch(0.13 0.028 261.692);
   --foreground: oklch(0.985 0.002 247.839);
   --card: oklch(0.21 0.034 264.665);

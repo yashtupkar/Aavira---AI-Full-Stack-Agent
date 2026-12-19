@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Layout from "../layout/layout";
 import Footer from "../components/globalComponents/Footer";
 import { Helmet } from "react-helmet";
@@ -7,14 +7,14 @@ const Security = () => {
   return (
     <Layout>
       <Helmet>
-        <title>Security - Devplex</title>
+        <title>Security - aavira</title>
       </Helmet>
       <div className="min-h-screen pt-10 bg-white dark:bg-gradient-to-b dark:from-gray-900 dark:to-black text-gray-800 dark:text-white">
         <div className="container mx-auto px-4 py-8 md:py-16 max-w-4xl">
           {/* Header */}
           <header className="text-left mb-8">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
-              Security - Devplex 
+              Security - aavira 
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mb-8">
               Effective Date: 29 Aug 2025
@@ -132,10 +132,10 @@ const Security = () => {
             {/* Code Compliance & Security */}
             <section className="text-left">
               <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-100">
-                Code Compliance & Security at Devplex AI
+                Code Compliance & Security at aavira
               </h2>
               <p className="text-gray-600 dark:text-gray-300 pl-4 mb-4">
-                At Devplex AI, we understand that trust, compliance, and
+                At aavira, we understand that trust, compliance, and
                 security are non-negotiable in software development. Our
                 platform is built with enterprise-grade safeguards to ensure
                 applications generated are production-ready, secure, and
@@ -196,7 +196,7 @@ const Security = () => {
               </h3>
               <p className="text-gray-600 dark:text-gray-300 pl-4">
                 By embedding compliance and security into the code generation
-                pipeline itself, Devplex AI ensures startups and enterprises can
+                pipeline itself, aavira ensures startups and enterprises can
                 ship faster without sacrificing safety—something generic
                 low-code/no-code tools often overlook.
               </p>
@@ -208,7 +208,7 @@ const Security = () => {
                 Your Security, Our Priority
               </h2>
               <p className="text-gray-600 dark:text-gray-300 pl-4">
-                At Devplex AI, we are committed to providing you with a secure,
+                At aavira, we are committed to providing you with a secure,
                 reliable, and efficient platform. Your innovation deserves the
                 highest level of protection, and we ensure that at every step.
               </p>

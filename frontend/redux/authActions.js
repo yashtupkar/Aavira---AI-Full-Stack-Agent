@@ -11,7 +11,7 @@ export const fetchUserData = async (token, userId, dispatch) => {
       },
     });
 
-    console.log(response.data);
+
 
     dispatch(setUser({ user: response.data, token }));
   } catch (error) {
@@ -19,7 +19,6 @@ export const fetchUserData = async (token, userId, dispatch) => {
       "Error fetching user data:",
       error.response?.data || error.message
     );
-    // You might want to handle the error in your Redux store as well
-    // For example: dispatch(authError(error.response?.data || error.message));
+
   }
 };

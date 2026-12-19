@@ -1,4 +1,4 @@
-// import React, { useState } from "react";
+﻿// import React, { useState } from "react";
 // import {
 //   User,
 //   Mail,
@@ -50,7 +50,7 @@
 //               <Logo width={16} height={16} />
 //               <div className="mb-12 mt-6">
 //                 <h1 className="text-3xl font-bold mb-4 bg-black dark:bg-white bg-clip-text text-transparent">
-//                   Devplex for Enterprise
+//                   aavira for Enterprise
 //                 </h1>
 //               </div>
 
@@ -439,13 +439,13 @@ const EnterpriseContact = () => {
             <Logo width={16} height={16} />
             <div className="mb-12 mt-6">
               <h1 className="text-3xl font-bold mb-4 bg-black dark:bg-white bg-clip-text text-transparent">
-                Devplex for Enterprise
+                aavira for Enterprise
               </h1>
             </div>
 
             <p className="text-lg opacity-90 mb-8 leading-relaxed text-gray-600 dark:text-gray-300">
               Enterprise teams trust{" "}
-              <span className="font-semibold">Devplex</span> to supercharge
+              <span className="font-semibold">aavira</span> to supercharge
               their digital presence with our AI-powered website and application
               builder. Create production-ready apps and sites in minutes —
               without the complexity of managing infrastructure or repetitive
@@ -594,7 +594,7 @@ const EnterpriseContact = () => {
                     value={formData.company}
                     onChange={handleInputChange}
                     className="w-full rounded-xl border border-white/20 dark:border-gray-600 bg-white/10 dark:bg-gray-800/50 backdrop-blur-sm px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-gray-400"
-                    placeholder="devplex"
+                    placeholder="aavira"
                     required
                   />
                 </div>
@@ -666,7 +666,7 @@ const EnterpriseContact = () => {
                       value={formData.website}
                       onChange={handleInputChange}
                       className="w-full rounded-xl border border-white/20 dark:border-gray-600 bg-white/10 dark:bg-gray-800/50 backdrop-blur-sm px-4 py-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-gray-400"
-                      placeholder="devplex.in or https://devplex.in"
+                      placeholder="aavira.ai or https://aavira.ai"
                     />
                   </div>
                 </div>

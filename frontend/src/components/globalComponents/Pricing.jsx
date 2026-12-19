@@ -1,298 +1,264 @@
 import React, { useState } from "react";
-import { Check, Zap, Star, Gem, Crown } from "lucide-react";
+import { Check, Zap, Star, Crown, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import BRAND from "../../config/brand";
+
+export const plans = [
+  {
+    name: "Free",
+    icon: Star,
+    description: "For individual builders exploring AI-assisted development.",
+    tokens: "500k",
+    price: 0,
+    badge: "Basic",
+    features: [
+      "Basic Code Generation",
+      "1 Project Limit",
+      "Shared Cloud Hosting",
+      "Community Support",
+    ],
+    buttonText: "Current Plan",
+    primary: false,
+  },
+  {
+    name: "Starter",
+    icon: Zap,
+    description: "For indie developers and early-stage startups shipping fast.",
+    price: 2470,
+    tokens: "5M",
+    badge: "Most Popular",
+    features: [
+      "Full AI Code Generation",
+      "Multi-Language Support",
+      "Performance Optimization",
+      "Priority Cloud Hosting",
+    ],
+    buttonText: "Get Started",
+    primary: true,
+  },
+  {
+    name: "Pro",
+    icon: Crown,
+    description: "For power builders and growing teams scaling production apps.",
+    price: 8462,
+    tokens: "20M",
+    badge: "Best Value",
+    features: [
+      "Full-Stack Development",
+      "Optimization & Bug Fixes",
+      "Dedicated Cloud Hosting",
+      "Team Collaboration",
+      "24/7 Priority Support",
+    ],
+    buttonText: "Upgrade to Pro",
+    primary: false,
+  },
+];
 
 function Pricing() {
   const [isAnnual, setIsAnnual] = useState(false);
   const navigate = useNavigate();
 
-  const plans = [
-    {
-      name: "Free",
-      icon: <Star className="w-5 h-5 text-yellow-400 dark:text-yellow-400" />,
-      description: "For individual developers and non-tech founders.",
-      tokens: "500k",
-      price: 0,
-      perPerson: "Basic",
-      features: [
-        "Basic Code Snippets",
-        "1 Project Limit",
-        "Shared Cloud Hosting",
-        "Community Support",
-      ],
-      buttonText: "Active",
-      primary: false,
-    },
-    {
-      name: "Starter",
-      icon: <Zap className="w-5 h-5 text-blue-400 dark:text-blue-400" />,
-      description: "For Initial stage startups & indie developers.",
-      price: 2470,
-      tokens: "5M",
-      perPerson: "Recommended",
-      features: [
-        "AI Code Generation",
-        "Multi-Language Support",
-        "Performance Optimization",
-        "Better Cloud Hosting",
-      ],
-      buttonText: "Get Started",
-      primary: true,
-      offer: "Most Popular",
-    },
-    {
-      name: "Business",
-      icon: <Gem className="w-5 h-5 text-purple-400 dark:text-purple-400" />,
-      description: "For growing startups & small businesses.",
-      price: 8462,
-      tokens: "20M",
-      perPerson: "Best Value",
-      features: [
-        "Full-Stack Development",
-        "Optimization & Bug Fixes",
-        "Dedicated Cloud Hosting",
-        "Team Collaboration",
-        "AI Security & Compliance",
-        "24/7 Support",
-      ],
-      buttonText: "Upgrade Now",
-      primary: false,
-    },
-    {
-      name: "Enterprise",
-      icon: <Crown className="w-5 h-5 text-amber-400 dark:text-amber-400" />,
-      description: "For large businesses needing AI & security.",
-      price: "Custom",
-      perPerson: "Tailored Solution",
-      features: [
-        "Custom AI Models",
-        "Unlimited Projects",
-        "Enterprise-Grade Security",
-        "Flexible Cloud Options",
-        "Advanced Team Management",
-        "Dedicated Support",
-      ],
-      buttonText: "Contact Sales",
-      primary: false,
-    },
-  ];
-
-const handleButtonClick = (plan) => {
-  if (plan.name === "Enterprise") {
-    navigate("/enterprise");
-  } else {
-    navigate("/join-waitlist");
-    // if (plan.buttonText !== "Active") {
-    //   navigate("/checkout", { state: { plan: plan.name } });
-    // }
-  }
-};
+  const handleButtonClick = (plan) => {
+    if (plan.price === 0) return;
+    navigate("/checkout", { state: { plan: plan.name } });
+  };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <section
+      id="pricing"
+      className="relative py-14 sm:py-24 px-3 sm:px-6 lg:px-8 bg-zinc-950 text-zinc-100 overflow-hidden"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(640px,100vw)] h-[240px] bg-white/[0.025] blur-3xl rounded-full"
+      />
+
+      <div className="max-w-5xl mx-auto relative z-10">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45 }}
+          className="text-center mb-10 sm:mb-12"
         >
-          <motion.div className="flex justify-center mb-8">
-            <motion.div
-              animate={{
-                scale: [1, 1.1, 1],
-                rotate: [0, 5, -5, 0],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="text-2xl"
-            >
-              💸
-            </motion.div>
-            <motion.span className="ml-1 text-sm md:text-lg  text-gray-600 dark:text-white">
-              Simple & Transparent Pricing
-            </motion.span>
-          </motion.div>
-          <h1
-            className="text-4xl md:text-6xl font-bold mb-3 md:mb-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300 bg-clip-text text-transparent">
-            Pricing built for <br className="sm:hidden" />
-            every stage
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+          <div
+            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            className="w-fit max-w-full mx-auto px-3.5 py-1.5 mb-5 rounded-full border border-zinc-800 bg-[#0c0c0e]/90 backdrop-blur-md flex items-center gap-2 text-[11px] sm:text-xs text-zinc-300 shadow-sm"
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+            <span className="truncate">Pricing • {BRAND.name}</span>
+          </div>
+
+          <h2
+            style={{ fontFamily: "'Syne', sans-serif" }}
+            className="text-2xl sm:text-3xl md:text-[38px] font-semibold tracking-[-0.03em] leading-tight text-white"
+          >
+            Simple, transparent pricing.
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
             Start free, then upgrade as you grow. No hidden fees, cancel
             anytime.
           </p>
 
-          {/* Toggle */}
-          <div className="flex items-center justify-center mt-8 mb-12">
-            <span
-              className={`mr-4 font-medium ${
-                !isAnnual ? "text-gray-900 dark:text-white" : "text-gray-500"
+          {/* Billing Toggle */}
+          <div className="inline-flex items-center gap-1.5 mt-6 p-1 rounded-full bg-[#18181a] border border-white/10">
+            <button
+              type="button"
+              onClick={() => setIsAnnual(false)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                !isAnnual
+                  ? "bg-white text-zinc-950"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               Monthly
-            </span>
-            <button
-              onClick={() => setIsAnnual(!isAnnual)}
-              className="relative w-14 h-8 rounded-full bg-gray-200 dark:bg-gray-800 focus:outline-none"
-            >
-              <div
-                className={`absolute top-1 w-6 h-6 rounded-full transition-all duration-300 ${
-                  isAnnual
-                    ? "bg-blue-500 left-7"
-                    : "bg-gray-500 dark:bg-gray-600 left-1"
-                }`}
-              />
             </button>
-            <span
-              className={`ml-4 font-medium ${
-                isAnnual ? "text-gray-900 dark:text-white" : "text-gray-500"
+            <button
+              type="button"
+              onClick={() => setIsAnnual(true)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                isAnnual
+                  ? "bg-white text-zinc-950"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              Annual{" "}
-              <span className="text-sm text-blue-500 dark:text-blue-400">
-                (Save 20%)
+              <span>Annual</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                  isAnnual
+                    ? "bg-zinc-950 text-emerald-400"
+                    : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                }`}
+              >
+                -20%
               </span>
-            </span>
+            </button>
           </div>
         </motion.div>
 
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {plans.map((plan, index) => (
-            <motion.div
-              key={plan.name}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              whileHover={{ y: -5 }}
-              className={`relative rounded-2xl p-6 transition-all duration-300 border ${
-                plan.primary
-                  ? "border-blue-500/30 dark:border-blue-500/30 bg-gradient-to-b from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-900 shadow-lg shadow-blue-500/10 dark:shadow-blue-500/10 transform scale-[1.02]"
-                  : "border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-gray-300 dark:hover:border-gray-700"
-              }`}
-            >
-              {plan.offer && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold px-4 py-1 rounded-full whitespace-nowrap">
-                  {plan.offer}
-                </div>
-              )}
+        {/* 3 Clean Pricing Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+          {plans.map((plan, index) => {
+            const Icon = plan.icon;
+            const displayPrice =
+              plan.price === 0
+                ? 0
+                : isAnnual
+                ? Math.floor(plan.price * 12 * 0.8)
+                : plan.price;
 
-              <div className="flex items-center mb-4">
-                {plan.icon}
-                <h3 className="text-xl font-bold ml-2">{plan.name}</h3>
-              </div>
-
-              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">
-                {plan.description}
-              </p>
-
-              <div className="mb-6">
-                <div className="flex items-end">
-                  {plan.price === "Custom" ? (
-                    <span className="text-3xl font-bold">Custom</span>
-                  ) : (
-                    <>
-                      {plan.price === 0 ? (
-                        <span className="text-gray-600 text-3xl font-bold dark:text-white">
-                          Free
-                        </span>
-                      ) : (
-                        <>
-                          <span className="text-3xl font-bold">
-                            ₹
-                            {isAnnual
-                              ? Math.floor(plan.price * 12 * 0.8)
-                              : plan.price}
-                          </span>
-                          <span className="text-gray-500 dark:text-gray-400 ml-1">
-                            {isAnnual ? "/year" : "/month"}
-                          </span>
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-                {plan.tokens ? (
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
-                    <span className="font-extrabold text-xl text-green-600 dark:text-green-500">
-                      {plan.tokens}
-                    </span>{" "}
-                    tokens /month
-                  </div>
-                ) : (
-                  <div className="font-bold text-green-600 dark:text-green-500 text-lg">
-                    Based on Requirements
-                  </div>
-                )}
-                <div
-                  className={`text-xs mt-1 ${
-                    plan.primary
-                      ? "text-blue-500 dark:text-blue-300"
-                      : "text-gray-500"
-                  }`}
-                >
-                  {plan.perPerson}
-                </div>
-              </div>
-
-              <button
-                onClick={() => handleButtonClick(plan)}
-                className={`w-full py-3 rounded-lg font-medium transition-all duration-300 mb-6 ${
+            return (
+              <motion.div
+                key={plan.name}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.06 }}
+                className={`relative rounded-2xl sm:rounded-[24px] p-5 sm:p-7 border flex flex-col justify-between transition-colors ${
                   plan.primary
-                    ? "bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 shadow-lg shadow-blue-500/30 text-white"
-                    : "border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-900 dark:text-white"
-                } ${
-                  plan.buttonText === "Active"
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
+                    ? "border-white/25 bg-[#272726]/80 shadow-2xl"
+                    : "border-white/10 bg-[#18181a] hover:border-white/20"
                 }`}
               >
-                {plan.buttonText}
-              </button>
+                <div>
+                  {/* Top Row: Icon + Name + Badge */}
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center border ${
+                          plan.primary
+                            ? "bg-white text-zinc-950 border-white"
+                            : "bg-[#262625] text-zinc-200 border-zinc-700/60"
+                        }`}
+                      >
+                        <Icon size={15} />
+                      </div>
+                      <h3
+                        style={{ fontFamily: "'Syne', sans-serif" }}
+                        className="text-lg font-semibold text-white tracking-[-0.02em]"
+                      >
+                        {plan.name}
+                      </h3>
+                    </div>
 
-              <ul className="space-y-3">
-                {plan.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start text-sm text-gray-700 dark:text-gray-300"
-                  >
-                    <Check className="flex-shrink-0 w-4 h-4 mt-0.5 text-blue-500" />
-                    <span className="ml-2">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
+                    <span
+                      style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                      className={`text-[11px] px-2.5 py-0.5 rounded-full border ${
+                        plan.primary
+                          ? "bg-amber-400/15 text-amber-300 border-amber-400/30"
+                          : "bg-[#0c0c0e]/80 text-zinc-400 border-zinc-800"
+                      }`}
+                    >
+                      {plan.badge}
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-5">
+                    {plan.description}
+                  </p>
+
+                  {/* Price */}
+                  <div className="mb-5 pb-5 border-b border-white/10">
+                    <div className="flex items-baseline gap-1">
+                      <span
+                        style={{ fontFamily: "'Syne', sans-serif" }}
+                        className="text-3xl font-semibold text-white tracking-[-0.03em]"
+                      >
+                        {plan.price === 0 ? "Free" : `₹${displayPrice.toLocaleString("en-IN")}`}
+                      </span>
+                      {plan.price > 0 && (
+                        <span className="text-xs text-zinc-400">
+                          {isAnnual ? "/year" : "/month"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 text-xs text-zinc-400">
+                      <span className="font-semibold text-emerald-400">
+                        {plan.tokens}
+                      </span>{" "}
+                      tokens / month
+                    </div>
+                  </div>
+
+                  {/* Features */}
+                  <ul className="space-y-2.5 mb-6">
+                    {plan.features.map((feature) => (
+                      <li
+                        key={feature}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-300"
+                      >
+                        <Check className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* CTA Button */}
+                <button
+                  type="button"
+                  onClick={() => handleButtonClick(plan)}
+                  disabled={plan.price === 0}
+                  className={`w-full py-2.5 px-5 rounded-full text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5 ${
+                    plan.price === 0
+                      ? "bg-[#262625] border border-zinc-700/60 text-zinc-400 cursor-default"
+                      : plan.primary
+                      ? "bg-white hover:bg-zinc-200 text-zinc-950 cursor-pointer"
+                      : "bg-[#262625] hover:bg-[#2f2f2e] border border-zinc-700/60 text-white cursor-pointer"
+                  }`}
+                >
+                  <span>{plan.buttonText}</span>
+                  {plan.price > 0 && <ArrowUpRight size={14} />}
+                </button>
+              </motion.div>
+            );
+          })}
         </div>
-
-        {/* Additional Info */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-16 text-center text-gray-500 dark:text-gray-400 text-sm"
-        >
-          <p>
-            All plans come with a 14-day free trial. Need something custom?{" "}
-            <br className="hidden sm:block" />
-            Contact our{" "}
-            <a
-              href="#"
-              className="text-blue-500 dark:text-blue-400 hover:underline"
-            >
-              sales team
-            </a>{" "}
-            for enterprise solutions.
-          </p>
-        </motion.div>
       </div>
-    </div>
+    </section>
   );
 }
 

@@ -1,16 +1,16 @@
 export default {
   DEFAULT_FILE: {
-    "index.js": {
+    "/index.js": {
       code: `import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import App from './App.jsx';
 import './App.css';
 
 const container = document.getElementById('root');
 const root = createRoot(container);
 root.render(<App />);`,
     },
-    "App.jsx": {
+    "/App.jsx": {
       code: `import React from 'react';
 
 function App() {

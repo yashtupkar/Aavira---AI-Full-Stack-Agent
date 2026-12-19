@@ -1,25 +1,35 @@
 import axios from "axios";
 import React, { useState, useEffect } from "react";
 import {
-  FiEye,
-  FiEyeOff,
-  FiEdit,
-  FiTrash2,
-  FiToggleLeft,
-  FiToggleRight,
-  FiPlus,
-  FiSearch,
-  FiRefreshCw,
-  FiCopy,
-  FiFilter,
-  FiDownload,
-  FiUpload,
-  FiKey,
-  FiActivity,
-  FiSettings,
-  FiBarChart2,
-} from "react-icons/fi";
+  Eye,
+  EyeOff,
+  Edit,
+  Trash2,
+  ToggleLeft,
+  ToggleRight,
+  Plus,
+  Search,
+  RefreshCw,
+  Copy,
+  Filter,
+  Download,
+  Upload,
+  Key,
+  Activity,
+  Settings,
+  BarChart2,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  Server,
+  Globe,
+  Shield,
+  Grid,
+  List
+} from "lucide-react";
 import { toast } from "react-hot-toast";
+import AdminPageLayout from "../../components/AdminComponents/AdminPageLayout";
+import StatCard from "../../components/AdminComponents/StatCard";
 
 const ApiCard = ({
   api,
@@ -33,26 +43,26 @@ const ApiCard = ({
 
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border transition-all hover:shadow-md ${
+      className={`bg-white dark:bg-zinc-900 rounded-xl shadow-sm border transition-all hover:shadow-md ${
         api.enabled
-          ? "border-gray-200 dark:border-gray-700"
-          : "border-gray-100 dark:border-gray-800 opacity-80"
+          ? "border-gray-200 dark:border-zinc-800"
+          : "border-gray-100 dark:border-zinc-800 opacity-80"
       }`}
     >
       <div className="p-5">
         <div className="flex justify-between items-start mb-3">
           <div className="flex items-center gap-3">
             <div
-              className={`flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center ${
+              className={`flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center ${
                 api.enabled
-                  ? "bg-blue-100 dark:bg-blue-900/30"
-                  : "bg-gray-100 dark:bg-gray-700"
+                  ? "bg-indigo-50 dark:bg-indigo-500/10"
+                  : "bg-gray-100 dark:bg-zinc-800"
               }`}
             >
               <span
                 className={`font-medium ${
                   api.enabled
-                    ? "text-blue-600 dark:text-blue-400"
+                    ? "text-indigo-600 dark:text-indigo-400"
                     : "text-gray-500 dark:text-gray-400"
                 }`}
               >
@@ -60,12 +70,12 @@ const ApiCard = ({
               </span>
             </div>
             <div>
-              <h3 className="font-semibold">{api.name}</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white">{api.name}</h3>
               <span
-                className={`text-xs px-2 py-1 rounded-full ${
+                className={`text-xs px-2 py-0.5 rounded-full ${
                   api.environment === "production"
-                    ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                    : "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
+                    ? "bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400"
+                    : "bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-400"
                 }`}
               >
                 {api.environment}
@@ -84,70 +94,72 @@ const ApiCard = ({
                   setSelectedApis(selectedApis.filter((id) => id !== api._id));
                 }
               }}
-              className="rounded text-blue-600 focus:ring-blue-500"
+              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
             />
           </div>
         </div>
-        <div className="flex mb-4 items-center">
+        <div className="flex mb-4 items-center bg-gray-50 dark:bg-zinc-800/50 p-2 rounded-lg border border-gray-100 dark:border-zinc-800">
           {showCurrentKey ? (
-            <span className="font-mono text-sm overflow-x-scroll max-w-[300px]">
+            <span className="font-mono text-xs overflow-x-auto max-w-[200px] text-gray-600 dark:text-gray-300">
               {api.apiKey}
             </span>
           ) : (
-            <span className="font-mono text-sm text-gray-500 dark:text-gray-400">
+            <span className="font-mono text-xs text-gray-500 dark:text-gray-400">
               {`${api.apiKey.substring(0, 10)}...${api.apiKey.substring(
                 api.apiKey.length - 3
               )}`}
             </span>
           )}
-          <button
-            onClick={() => setShowCurrentKey(!showCurrentKey)}
-            className="ml-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-            title={showCurrentKey ? "Hide API Key" : "Show Full API Key"}
-          >
-            {showCurrentKey ? <FiEyeOff size={16} /> : <FiEye size={16} />}
-          </button>
-          <button
-            onClick={() => copyToClipboard(api.apiKey)}
-            className="ml-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-            title="Copy to clipboard"
-          >
-            <FiCopy size={16} />
-          </button>
+          <div className="ml-auto flex gap-1">
+             <button
+               onClick={() => setShowCurrentKey(!showCurrentKey)}
+               className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+               title={showCurrentKey ? "Hide API Key" : "Show Full API Key"}
+             >
+               {showCurrentKey ? <EyeOff size={14} /> : <Eye size={14} />}
+             </button>
+             <button
+               onClick={() => copyToClipboard(api.apiKey)}
+               className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+               title="Copy to clipboard"
+             >
+               <Copy size={14} />
+             </button>
+          </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
-          <div className="flex items-center gap-1">
+        <div className="flex items-center justify-between border-t border-gray-100 dark:border-zinc-800 pt-3">
+          <div className="flex items-center gap-1.5">
             <span
               className={`inline-block w-2 h-2 rounded-full ${
                 api.enabled ? "bg-green-500" : "bg-red-500"
               }`}
             ></span>
-            <span className="text-xs">
+            <span className="text-xs text-gray-600 dark:text-gray-400">
               {api.enabled ? "Active" : "Inactive"}
             </span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1">
             <button
               onClick={() => startEditing(api)}
-              className="text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 p-1"
+              className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-lg transition-colors"
               title="Edit"
             >
-              <FiEdit size={16} />
+              <Edit size={16} />
             </button>
             <button
               onClick={() => toggleApiStatus(api._id)}
-              className={`p-1 ${
+              className={`p-1.5 rounded-lg transition-colors ${
                 api.enabled
-                  ? "text-green-500 hover:text-green-700 dark:hover:text-green-400"
-                  : "text-yellow-500 hover:text-yellow-700 dark:hover:text-yellow-400"
+                  ? "text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10"
+                  : "text-gray-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-green-50 dark:hover:bg-green-500/10"
               }`}
               title={api.enabled ? "Disable" : "Enable"}
             >
               {api.enabled ? (
-                <FiToggleRight size={20} />
+                <ToggleRight size={16} />
               ) : (
-                <FiToggleLeft size={20} />
+                <ToggleLeft size={16} />
               )}
             </button>
           </div>
@@ -412,202 +424,120 @@ const ApiKeyManagementPanel = () => {
   ).length;
 
   return (
-    <div className="min-h-screen dark:bg-black rounded-xl text-gray-900 dark:text-gray-100 p-4 md:p-6 transition-colors duration-200">
-      {/* Notification */}
+    <AdminPageLayout
+      title="API Keys"
+      subtitle="Manage and monitor all your APIs in one place"
+      actions={
+        <button
+          onClick={() => {
+            setIsAdding(true);
+          }}
+          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-sm text-sm font-medium"
+        >
+          <Plus size={18} />
+          <span>New API</span>
+        </button>
+      }
+    >
+      {/* Stats Cards */}
+      <div className="flex items-center flex-wrap gap-4">
+        <StatCard
+          title="Total APIs"
+          value={totalApis}
+          icon={<Key size={24} />}
+          iconClassName="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-400"
+        />
+        <StatCard
+          title="Active APIs"
+          value={activeApis}
+          icon={<Activity size={24} />}
+          iconClassName="text-green-600 bg-green-50 dark:bg-green-500/10 dark:text-green-400"
+        />
+        <StatCard
+          title="Total Usage"
+          value={totalUsage.toLocaleString()}
+          icon={<BarChart2 size={24} />}
+          iconClassName="text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400"
+        />
+        <StatCard
+          title="Production APIs"
+          value={productionApis}
+          icon={<Server size={24} />}
+          iconClassName="text-yellow-600 bg-yellow-50 dark:bg-yellow-500/10 dark:text-yellow-400"
+        />
+      </div>
 
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2">
-              APIs
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400">
-              Manage and monitor all your APIs in one place
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <button
-              onClick={() => {
-                setIsAdding(true);
-              }}
-              className="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-lg shadow-md transition-all duration-200"
-            >
-              <FiPlus />
-              <span>New API</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800">
-            <div className="flex justify-between items-center">
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Total APIs
-                </p>
-                <h3 className="text-2xl font-bold">{totalApis}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Across all environments
-                </p>
-              </div>
-              <div className="bg-blue-100 dark:bg-blue-900/50 p-3 rounded-full">
-                <FiKey className="text-blue-600 dark:text-blue-400" size={20} />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all hover:shadow-md hover:border-green-200 dark:hover:border-green-800">
-            <div className="flex justify-between items-center">
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Active APIs
-                </p>
-                <h3 className="text-2xl font-bold">{activeApis}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  {Math.round((activeApis / totalApis) * 100)}% of total
-                </p>
-              </div>
-              <div className="bg-green-100 dark:bg-green-900/50 p-3 rounded-full">
-                <FiActivity
-                  className="text-green-600 dark:text-green-400"
-                  size={20}
-                />
-              </div>
-            </div>
+      {/* Controls */}
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 shadow-sm mt-6 overflow-hidden">
+        <div className="p-6 border-b border-gray-200 dark:border-zinc-800 flex flex-col lg:flex-row gap-4 justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              size={20}
+            />
+            <input
+              type="text"
+              placeholder="Search APIs..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+            />
           </div>
 
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all hover:shadow-md hover:border-purple-200 dark:hover:border-purple-800">
-            <div className="flex justify-between items-center">
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Total Usage
-                </p>
-                <h3 className="text-2xl font-bold">
-                  {totalUsage.toLocaleString()}
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Requests this month
-                </p>
-              </div>
-              <div className="bg-purple-100 dark:bg-purple-900/50 p-3 rounded-full">
-                <FiBarChart2
-                  className="text-purple-600 dark:text-purple-400"
-                  size={20}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all hover:shadow-md hover:border-yellow-200 dark:hover:border-yellow-800">
-            <div className="flex justify-between items-center">
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Production APIs
-                </p>
-                <h3 className="text-2xl font-bold">{productionApis}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Live services
-                </p>
-              </div>
-              <div className="bg-yellow-100 dark:bg-yellow-900/50 p-3 rounded-full">
-                <svg
-                  className="w-5 h-5 text-yellow-600 dark:text-yellow-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
           <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setActiveTab("all")}
-              className={`px-4 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${
-                activeTab === "all"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
-              }`}
-            >
-              <span>All</span>
-              <span className="text-xs bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 px-2 py-1 rounded-full">
-                {apis.length}
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab("active")}
-              className={`px-4 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${
-                activeTab === "active"
-                  ? "bg-green-600 text-white"
-                  : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
-              }`}
-            >
-              <span>Active</span>
-              <span className="text-xs bg-white dark:bg-gray-800 text-green-600 dark:text-green-400 px-2 py-1 rounded-full">
-                {activeApis}
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab("inactive")}
-              className={`px-4 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${
-                activeTab === "inactive"
-                  ? "bg-red-600 text-white"
-                  : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
-              }`}
-            >
-              <span>Inactive</span>
-              <span className="text-xs bg-white  dark:bg-gray-800 text-red-600 dark:text-red-400 px-2 py-1 rounded-full">
-                {apis.length - activeApis}
-              </span>
-            </button>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <div className="relative flex-1 md:w-64">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FiSearch className="text-gray-400" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search APIs..."
-                className="pl-10 w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-
-            <div className="flex bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+            <div className="flex bg-gray-100 dark:bg-zinc-800 rounded-lg p-1">
               <button
-                onClick={() => setViewMode("grid")}
-                className={`px-3 py-2 ${
-                  viewMode === "grid"
-                    ? "bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400"
-                    : ""
+                onClick={() => setActiveTab("all")}
+                className={`px-3 py-1 rounded-md text-sm transition-all ${
+                  activeTab === "all"
+                    ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
-                Grid
+                All
+              </button>
+              <button
+                onClick={() => setActiveTab("active")}
+                className={`px-3 py-1 rounded-md text-sm transition-all ${
+                  activeTab === "active"
+                    ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                Active
+              </button>
+              <button
+                onClick={() => setActiveTab("inactive")}
+                className={`px-3 py-1 rounded-md text-sm transition-all ${
+                  activeTab === "inactive"
+                    ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                Inactive
+              </button>
+            </div>
+
+            <div className="flex bg-gray-100 dark:bg-zinc-800 rounded-lg p-1">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={`p-1.5 rounded-md transition-all ${
+                  viewMode === "grid"
+                    ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <Grid size={16} />
               </button>
               <button
                 onClick={() => setViewMode("list")}
-                className={`px-3 py-2 ${
+                className={`p-1.5 rounded-md transition-all ${
                   viewMode === "list"
-                    ? "bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400"
-                    : ""
+                    ? "bg-white dark:bg-zinc-700 shadow-sm text-gray-900 dark:text-white"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
-                List
+                <List size={16} />
               </button>
             </div>
           </div>
@@ -615,65 +545,59 @@ const ApiKeyManagementPanel = () => {
 
         {/* Bulk Actions */}
         {selectedApis.length > 0 && (
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-blue-800 dark:text-blue-200 font-medium">
-                {selectedApis.length} API{selectedApis.length !== 1 ? "s" : ""}{" "}
-                selected
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
+          <div className="px-6 py-3 bg-indigo-50 dark:bg-indigo-500/10 border-b border-indigo-100 dark:border-indigo-500/20 flex items-center justify-between">
+            <span className="text-sm text-indigo-700 dark:text-indigo-300 font-medium">
+              {selectedApis.length} selected
+            </span>
+            <div className="flex gap-2">
               <button
                 onClick={bulkEnable}
-                className="flex items-center gap-1 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm"
+                className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-medium hover:bg-indigo-50 dark:hover:bg-indigo-500/20 transition-colors"
               >
-                <FiToggleRight size={14} />
                 Enable
               </button>
               <button
                 onClick={bulkDisable}
-                className="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm"
+                className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-medium hover:bg-indigo-50 dark:hover:bg-indigo-500/20 transition-colors"
               >
-                <FiToggleLeft size={14} />
                 Disable
               </button>
               <button
                 onClick={bulkDelete}
-                className="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm"
+                className="px-3 py-1.5 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 rounded-lg text-xs font-medium hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors"
               >
-                <FiTrash2 size={14} />
                 Delete
               </button>
             </div>
           </div>
         )}
 
-        {/* APIs Display */}
-        {isLoading ? (
-          <div className="p-8 flex justify-center items-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-          </div>
-        ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredApis.map((api) => (
-              <ApiCard
-                key={api._id}
-                api={api}
-                selectedApis={selectedApis}
-                setSelectedApis={setSelectedApis}
-                startEditing={startEditing}
-                toggleApiStatus={toggleApiStatus}
-                copyToClipboard={copyToClipboard}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        {/* Content */}
+        <div className="p-6">
+          {isLoading ? (
+            <div className="flex justify-center items-center py-12">
+              <RefreshCw className="animate-spin text-indigo-500" size={24} />
+            </div>
+          ) : viewMode === "grid" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredApis.map((api) => (
+                <ApiCard
+                  key={api._id}
+                  api={api}
+                  selectedApis={selectedApis}
+                  setSelectedApis={setSelectedApis}
+                  startEditing={startEditing}
+                  toggleApiStatus={toggleApiStatus}
+                  copyToClipboard={copyToClipboard}
+                />
+              ))}
+            </div>
+          ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                <thead className="bg-gray-50 dark:bg-gray-700">
+              <table className="w-full">
+                <thead className="bg-gray-50 dark:bg-zinc-800/50 rounded-lg">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left">
                       <input
                         type="checkbox"
                         checked={
@@ -681,462 +605,270 @@ const ApiKeyManagementPanel = () => {
                           filteredApis.length > 0
                         }
                         onChange={(e) => toggleAllSelected(e.target.checked)}
-                        className="rounded text-blue-600 focus:ring-blue-500"
+                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                       />
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Name
                     </th>
-
-                    <th className="px-6 col-span-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-1/3">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Key
                     </th>
-                    <th className="px-6  py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-1/3">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Environment
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Last Updated
                     </th>
-
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                  {filteredApis.length > 0 ? (
-                    filteredApis.map((api) => (
-                      <tr
-                        key={api._id}
-                        className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                      >
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <input
-                            type="checkbox"
-                            checked={selectedApis.includes(api._id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSelectedApis([...selectedApis, api._id]);
-                              } else {
-                                setSelectedApis(
-                                  selectedApis.filter((id) => id !== api._id)
-                                );
-                              }
-                            }}
-                            className="rounded text-blue-600 focus:ring-blue-500"
-                          />
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
-                              <span className="text-blue-600 dark:text-blue-400 font-medium">
-                                {api.name.charAt(0)}
-                              </span>
-                            </div>
-                            <div className="ml-4">
-                              <div className="font-medium">{api.name}</div>
-                              <div className="text-sm truncate max-w-[300px] text-gray-500 dark:text-gray-400">
-                                {api.description}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
+                <tbody className="divide-y divide-gray-100 dark:divide-zinc-800">
+                  {filteredApis.map((api) => (
+                    <tr
+                      key={api._id}
+                      className="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors"
+                    >
+                      <td className="px-4 py-4">
+                        <input
+                          type="checkbox"
+                          checked={selectedApis.includes(api._id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedApis([...selectedApis, api._id]);
+                            } else {
+                              setSelectedApis(
+                                selectedApis.filter((id) => id !== api._id)
+                              );
+                            }
+                          }}
+                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="font-medium text-gray-900 dark:text-white">
+                          {api.name}
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                          {api.description}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-zinc-800 px-2 py-1 rounded">
+                            {api.showKey
+                              ? api.apiKey
+                              : `${api.apiKey.substring(0, 8)}...`}
+                          </span>
+                          <button
+                            onClick={() => toggleShowKey(api._id)}
+                            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                          >
                             {api.showKey ? (
-                              <span className="font-mono text-sm overflow-x-scroll max-w-[300px]">
-                                {api.apiKey}
-                              </span>
+                              <EyeOff size={14} />
                             ) : (
-                              <span className="font-mono text-sm text-gray-500 dark:text-gray-400">
-                                {`${api.apiKey.substring(
-                                  0,
-                                  10
-                                )}...${api.apiKey.substring(
-                                  api.apiKey.length - 3
-                                )}`}
-                              </span>
+                              <Eye size={14} />
                             )}
-                            <button
-                              onClick={() => toggleShowKey(api._id)}
-                              className="ml-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                              title={
-                                api.showKey
-                                  ? "Hide API Key"
-                                  : "Show Full API Key"
-                              }
-                            >
-                              {api.showKey ? (
-                                <FiEyeOff size={16} />
-                              ) : (
-                                <FiEye size={16} />
-                              )}
-                            </button>
-                            <button
-                              onClick={() => copyToClipboard(api.apiKey)}
-                              className="ml-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                              title="Copy to clipboard"
-                            >
-                              <FiCopy size={16} />
-                            </button>
-                          </div>
-                        </td>
-
-                        <td className="px-6 py-4 whitespace-nowrap">
+                          </button>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full ${
+                            api.environment === "production"
+                              ? "bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400"
+                              : "bg-purple-100 text-purple-800 dark:bg-purple-500/10 dark:text-purple-400"
+                          }`}
+                        >
+                          {api.environment}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
+                        {new Date(api.lastUpdated).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium ${
+                            api.enabled
+                              ? "bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                              : "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400"
+                          }`}
+                        >
                           <span
-                            className={`inline-flex text-gray-500 text-sm`}
-                          >
-{new Date(api.lastUpdated).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric'
-})}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span
-                            className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                              api.enabled
-                                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              api.enabled ? "bg-green-500" : "bg-red-500"
                             }`}
+                          ></span>
+                          {api.enabled ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => startEditing(api)}
+                            className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-lg transition-colors"
                           >
-                            {api.enabled ? "Active" : "Inactive"}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <div className="flex justify-end space-x-2">
-                            <button
-                              onClick={() => startEditing(api)}
-                              className="text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 p-2 rounded-md"
-                              title="Edit API"
-                            >
-                              <FiEdit size={18} />
-                            </button>
-                            <button
-                              onClick={() => deleteApi(api._id)}
-                              className="text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 p-2 rounded-md"
-                              title="Delete API"
-                            >
-                              <FiTrash2 size={18} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td
-                        colSpan="8"
-                        className="px-6 py-4 text-center text-gray-500 dark:text-gray-400"
-                      >
-                        No APIs found matching your criteria
+                            <Edit size={16} />
+                          </button>
+                          <button
+                            onClick={() => deleteApi(api._id)}
+                            className="p-1.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
-                  )}
+                  ))}
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+      </div>
 
-        {/* Add New API Modal */}
-        {isAdding && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl max-w-2xl w-full transform transition-all duration-300 animate-scale-in">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold">Create New API</h2>
-                <button
-                  onClick={() => setIsAdding(false)}
-                  className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    API Name*
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={newApi.name}
-                    onChange={(e) =>
-                      setNewApi({ ...newApi, name: e.target.value })
-                    }
-                    placeholder="e.g. Payment Gateway API"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Environment*
-                  </label>
-                  <select
-                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={newApi.environment}
-                    onChange={(e) => {
-                      const env = e.target.value;
-                      const prefix =
-                        env === "production" ? "sk_live_" : "sk_test_";
-                      setNewApi({ ...newApi, environment: env });
-                    }}
-                  >
-                    <option value="production">Production</option>
-                    <option value="staging">Staging</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">
-                  Description
-                </label>
-                <textarea
-                  className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={newApi.description}
-                  onChange={(e) =>
-                    setNewApi({ ...newApi, description: e.target.value })
-                  }
-                  rows="3"
-                  placeholder="Brief description of what this API does..."
-                />
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">
-                  API Key*
-                </label>
-                <div className="flex items-center">
-                  <input
-                    type="text"
-                    value={newApi.apiKey}
-                    onChange={(e) =>
-                      setNewApi({ ...newApi, apiKey: e.target.value })
-                    }
-                    className="flex-1 p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none font-mono"
-                  />
-                </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  {newApi.environment === "production"
-                    ? "Production keys have live access"
-                    : "Staging keys have test access"}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Status
-                  </label>
-                  <div className="flex items-center">
-                    <button
-                      onClick={() =>
-                        setNewApi({ ...newApi, enabled: !newApi.enabled })
-                      }
-                      className={`relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                        newApi.enabled
-                          ? "bg-green-600"
-                          : "bg-gray-200 dark:bg-gray-700"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block w-4 h-4 transform transition-transform rounded-full bg-white ${
-                          newApi.enabled ? "translate-x-6" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                    <span className="ml-2">
-                      {newApi.enabled ? "Enabled" : "Disabled"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700">
-                <button
-                  onClick={() => setIsAdding(false)}
-                  className="px-4 py-2 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAddApi}
-                  disabled={!newApi.name || !newApi.apiKey === 0}
-                  className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-colors ${
-                    !newApi.name || !newApi.apiKey === 0
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-blue-600 hover:bg-blue-700 text-white"
-                  }`}
-                >
-                  <FiPlus />
-                  Create API
-                </button>
-              </div>
+      {/* Add/Edit Modal */}
+      {(isAdding || editingApi) && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-xl max-w-md w-full overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-zinc-800 flex justify-between items-center">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                {isAdding ? "Add New API" : "Edit API"}
+              </h3>
+              <button
+                onClick={() => {
+                  setIsAdding(false);
+                  setEditingApi(null);
+                }}
+                className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+              >
+                <XCircle size={20} />
+              </button>
             </div>
-          </div>
-        )}
-
-        {/* Edit Modal */}
-        {editingApi && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl max-w-2xl w-full transform transition-all duration-300 animate-scale-in">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold">{editingApi.name}</h2>
-                <button
-                  onClick={() => setEditingApi(null)}
-                  className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    API Name*
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={editingApi.name}
-                    onChange={(e) =>
-                      setEditingApi({ ...editingApi, name: e.target.value })
-                    }
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Environment
-                  </label>
-                  <div className="p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full ${
-                        editingApi.environment === "production"
-                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          : "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                      }`}
-                    >
-                      {editingApi.environment}
-                    </span>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Environment cannot be changed after creation
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">
-                  Description
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Name
                 </label>
-                <textarea
-                  className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={editingApi.description}
+                <input
+                  type="text"
+                  value={isAdding ? newApi.name : editingApi.name}
                   onChange={(e) =>
-                    setEditingApi({
-                      ...editingApi,
-                      description: e.target.value,
-                    })
+                    isAdding
+                      ? setNewApi({ ...newApi, name: e.target.value })
+                      : setEditingApi({ ...editingApi, name: e.target.value })
                   }
-                  rows="3"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                  placeholder="e.g. Payment Service"
                 />
               </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   API Key
                 </label>
-                <div className="flex items-center">
+                <div className="flex gap-2">
                   <input
-                    type={editingApi.showKey ? "text" : "password"}
-                    className="flex-1 p-2 border rounded-l-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none font-mono"
-                    value={editingApi.apiKey}
+                    type="text"
+                    value={isAdding ? newApi.apiKey : editingApi.apiKey}
                     onChange={(e) =>
-                      setEditingApi({
-                        ...editingApi,
-                        apiKey: e.target.value,
-                      })
+                      isAdding
+                        ? setNewApi({ ...newApi, apiKey: e.target.value })
+                        : setEditingApi({
+                            ...editingApi,
+                            apiKey: e.target.value,
+                          })
                     }
+                    className="flex-1 px-3 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white font-mono text-sm"
+                    placeholder="Enter or generate key"
                   />
                   <button
-                    onClick={() =>
-                      setEditingApi({
-                        ...editingApi,
-                        showKey: !editingApi.showKey,
-                      })
-                    }
-                    className="bg-gray-200 dark:bg-gray-700 p-2 border-l-0 border-r-0 border-t border-b border-gray-300 dark:border-gray-600"
-                    title={editingApi.showKey ? "Hide key" : "Show key"}
+                    onClick={() => {
+                      const randomKey =
+                        "pk_" +
+                        Math.random().toString(36).substring(2, 15) +
+                        Math.random().toString(36).substring(2, 15);
+                      if (isAdding) {
+                        setNewApi({ ...newApi, apiKey: randomKey });
+                      } else {
+                        setEditingApi({ ...editingApi, apiKey: randomKey });
+                      }
+                    }}
+                    className="px-3 py-2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors"
+                    title="Generate Random Key"
                   >
-                    {editingApi.showKey ? <FiEyeOff /> : <FiEye />}
-                  </button>
-                  <button
-                    onClick={() => copyToClipboard(editingApi.apiKey)}
-                    className="bg-gray-200 dark:bg-gray-700 p-2 rounded-r-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-                    title="Copy to clipboard"
-                  >
-                    <FiCopy />
+                    <RefreshCw size={18} />
                   </button>
                 </div>
               </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-2">Status</label>
-                <div className="flex items-center">
-                  <button
-                    onClick={() =>
-                      setEditingApi({
-                        ...editingApi,
-                        enabled: !editingApi.enabled,
-                      })
-                    }
-                    className={`relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                      editingApi.enabled
-                        ? "bg-green-600"
-                        : "bg-gray-200 dark:bg-gray-700"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block w-4 h-4 transform transition-transform rounded-full bg-white ${
-                        editingApi.enabled ? "translate-x-6" : "translate-x-1"
-                      }`}
-                    />
-                  </button>
-                  <span className="ml-2">
-                    {editingApi.enabled ? "Enabled" : "Disabled"}
-                  </span>
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Environment
+                </label>
+                <select
+                  value={isAdding ? newApi.environment : editingApi.environment}
+                  onChange={(e) =>
+                    isAdding
+                      ? setNewApi({ ...newApi, environment: e.target.value })
+                      : setEditingApi({
+                          ...editingApi,
+                          environment: e.target.value,
+                        })
+                  }
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white"
+                >
+                  <option value="production">Production</option>
+                  <option value="development">Development</option>
+                  <option value="staging">Staging</option>
+                </select>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700">
-                <button
-                  onClick={() => setEditingApi(null)}
-                  className="px-4 py-2 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={saveEdit}
-                  disabled={!editingApi.name}
-                  className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-colors ${
-                    !editingApi.name
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-blue-600 hover:bg-blue-700 text-white"
-                  }`}
-                >
-                  Save Changes
-                </button>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Description
+                </label>
+                <textarea
+                  value={isAdding ? newApi.description : editingApi.description}
+                  onChange={(e) =>
+                    isAdding
+                      ? setNewApi({ ...newApi, description: e.target.value })
+                      : setEditingApi({
+                          ...editingApi,
+                          description: e.target.value,
+                        })
+                  }
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white h-24 resize-none"
+                  placeholder="Optional description..."
+                />
               </div>
             </div>
+            <div className="px-6 py-4 bg-gray-50 dark:bg-zinc-800/50 border-t border-gray-200 dark:border-zinc-800 flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setIsAdding(false);
+                  setEditingApi(null);
+                }}
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-700 rounded-lg transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={isAdding ? handleAddApi : saveEdit}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors text-sm font-medium"
+              >
+                {isAdding ? "Create API Key" : "Save Changes"}
+              </button>
+            </div>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </AdminPageLayout>
   );
 };
 

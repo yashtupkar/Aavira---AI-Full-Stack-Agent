@@ -1,11 +1,26 @@
 const axios = require("axios");
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const router = express.Router();
 
-// Route to fetch OpenRouter credits balance (with env fallback)
+const openRouterLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  keyGenerator: () => "global-openrouter",
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({
+      success: false,
+      message: "Too many requests. Please wait before trying again.",
+    });
+  },
+});
+
+router.use(openRouterLimiter);
+
 router.get("/credits", async (req, res) => {
   try {
-    
     const openRouterApiKey = process.env.OPENROUTER_API_KEY;
 
     if (!openRouterApiKey) {
@@ -85,12 +100,10 @@ router.get("/credits", async (req, res) => {
   }
 });
 
-
 // Route to get all OpenRouter activities and usage data
 router.get("/activities", async (req, res) => {
   try {
-  
-    const openRouterApiKey =  process.env.OPENROUTER_API_KEY;
+    const openRouterApiKey = process.env.OPENROUTER_API_KEY;
 
     if (!openRouterApiKey) {
       return res.status(400).json({
@@ -98,8 +111,6 @@ router.get("/activities", async (req, res) => {
         message: "OpenRouter API key is required",
       });
     }
-
-
 
     // Get basic key information
     const keyResponse = await axios.get(
@@ -115,7 +126,6 @@ router.get("/activities", async (req, res) => {
 
     const keyData = keyResponse.data.data;
 
-  
     // Get recent requests (if available through API)
     let requestsData = [];
     try {
@@ -133,7 +143,7 @@ router.get("/activities", async (req, res) => {
       );
       requestsData = requestsResponse.data.data || [];
     } catch (requestsError) {
-      console.log("ℹ️ Requests endpoint not available, using key data only");
+      // Requests endpoint not available, using key data only
     }
 
     // Calculate usage statistics
@@ -301,7 +311,6 @@ function getCreditHistory() {
 }
 
 // Helper function to analyze model usage (if models data is available)
-
 
 // Additional route for detailed usage analytics
 router.get("/usage-analytics", async (req, res) => {

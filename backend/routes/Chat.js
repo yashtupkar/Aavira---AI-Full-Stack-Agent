@@ -4,7 +4,6 @@ const Project = require("../models/ProjectSchema");
 const ChatSession = require("../models/ChatSessionSchema");
 const ChatMessage = require("../models/ChatMessageSchema");
 const { v4: uuidv4 } = require("uuid");
-const generateCodeFromAI = require("../services/ClaudeService");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const enhanceGeneratedCode = require("../services/CodeEnhancer");
@@ -14,10 +13,48 @@ const {
   checkUserTokens,
   deductUserTokens,
 } = require("../utils/userTokenManager");
-const fullStackGeneratorAgent = require("../services/FullStackService");
 const FullStackGenerator = require("../services/FullStackGeneratorWithStreaming");
 const UnifiedAgent = require("../services/UnifiedAgentService");
+const UnifiedAgentV2 = require("../services/agent/UnifiedAgentV2");
+const { runBuilderAgent } = require("../services/agentGraph/buildGraph");
 const { scrapeWebsite } = require("../webScrapper/scraper");
+const { DEFAULT_MODELS } = require("../config/models");
+const VersionControlService = require("../services/VersionControlService");
+
+async function captureSnapshotSafe(project, { userId, source, label }) {
+  if (!project || !Array.isArray(project.files) || project.files.length === 0) {
+    return null;
+  }
+  try {
+    const result = await VersionControlService.createVersionSnapshot({
+      project,
+      userId,
+      source,
+      label,
+    });
+    return result?.version?.versionNumber || null;
+  } catch (err) {
+    console.error("[VersionControl] Snapshot failed:", err.message);
+    return null;
+  }
+}
+
+async function attachVersionToLatestAssistantMsg(sessionId, versionNumber) {
+  if (!sessionId || !versionNumber) return;
+  try {
+    const chatDoc = await Chat.findOne({ sessionId });
+    if (!chatDoc || !Array.isArray(chatDoc.messages) || chatDoc.messages.length === 0) {
+      return;
+    }
+    const lastMsg = chatDoc.messages[chatDoc.messages.length - 1];
+    if (lastMsg && lastMsg.role === "assistant") {
+      lastMsg.versionNumber = versionNumber;
+      await chatDoc.save();
+    }
+  } catch (err) {
+    console.error("[VersionControl] Attach version to chat failed:", err.message);
+  }
+}
 
 const router = express.Router();
 
@@ -291,10 +328,6 @@ router.post("/start-chat", async (req, res) => {
             (aiResponse.details && aiResponse.details.includes("401")) ||
             aiResponse.apiErrorDetails?.error?.code === 401
           ) {
-            console.log(
-              "Claude API authentication failed, falling back to Gemini:",
-              aiResponse.details
-            );
             aiResponse = await generateCodeFromGemini(prompt);
           } else {
             const funcError = new Error(aiResponse.details || aiResponse.error);
@@ -310,10 +343,6 @@ router.post("/start-chat", async (req, res) => {
           claudeError.message?.includes("401") ||
           claudeError.code === "HTTP_401"
         ) {
-          console.log(
-            "Claude API authentication failed, falling back to Gemini:",
-            claudeError.response?.error?.message || claudeError.message
-          );
           aiResponse = await generateCodeFromGemini(prompt);
         } else {
           throw claudeError;
@@ -326,17 +355,20 @@ router.post("/start-chat", async (req, res) => {
         throw aiError;
       }
     } catch (error) {
-      console.error("AI Service Error:", {
-        message: error.message,
-        stack: error.stack,
-        code: error.code || "UNKNOWN_AI_ERROR",
-        response: error.response?.error || error.response || error.details,
-      });
       aiError = error;
     }
 
     const messages = [
-      { role: "user", content: prompt },
+      {
+        role: "user",
+        content: prompt,
+        senderInfo: {
+          userId: ExistingUser._id,
+          name: ExistingUser.name,
+          email: ExistingUser.email,
+          avatar: ExistingUser.avatar,
+        },
+      },
       {
         role: "assistant",
         content: aiError ? `Error: ${aiError.message}` : aiResponse.response,
@@ -424,12 +456,6 @@ router.post("/start-chat", async (req, res) => {
         : null,
     });
   } catch (error) {
-    console.error("Chat Endpoint Error:", {
-      name: error.name,
-      message: error.message,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-    });
-
     return res.status(error.name === "ValidationError" ? 400 : 500).json({
       success: false,
       error: "Internal server error",
@@ -504,10 +530,6 @@ router.post("/generate", async (req, res) => {
             (aiResponse.details && aiResponse.details.includes("401")) ||
             aiResponse.apiErrorDetails?.error?.code === 401
           ) {
-            console.log(
-              "Claude API authentication failed, falling back to Gemini:",
-              aiResponse.details
-            );
             aiResponse = await generateCodeFromGemini(prompt);
           } else {
             const funcError = new Error(aiResponse.details || aiResponse.error);
@@ -523,10 +545,6 @@ router.post("/generate", async (req, res) => {
           claudeError.message?.includes("401") ||
           claudeError.code === "HTTP_401"
         ) {
-          console.log(
-            "Claude API authentication failed, falling back to Gemini:",
-            claudeError.response?.error?.message || claudeError.message
-          );
           aiResponse = await generateCodeFromGemini(prompt);
         } else {
           throw claudeError;
@@ -539,17 +557,20 @@ router.post("/generate", async (req, res) => {
         throw aiError;
       }
     } catch (error) {
-      console.error("AI Service Error:", {
-        message: error.message,
-        stack: error.stack,
-        code: error.code || "UNKNOWN_AI_ERROR",
-        response: error.response?.error || error.response || error.details,
-      });
       aiError = error;
     }
 
     const messages = [
-      { role: "user", content: prompt },
+      {
+        role: "user",
+        content: prompt,
+        senderInfo: {
+          userId: ExistingUser._id,
+          name: ExistingUser.name,
+          email: ExistingUser.email,
+          avatar: ExistingUser.avatar,
+        },
+      },
       {
         role: "assistant",
         content: aiError ? `Error: ${aiError.message}` : aiResponse.response,
@@ -637,12 +658,6 @@ router.post("/generate", async (req, res) => {
         : null,
     });
   } catch (error) {
-    console.error("Chat Endpoint Error:", {
-      name: error.name,
-      message: error.message,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-    });
-
     return res.status(error.name === "ValidationError" ? 400 : 500).json({
       success: false,
       error: "Internal server error",
@@ -655,7 +670,13 @@ router.post("/generate", async (req, res) => {
 // Create session for full stack generation with streaming
 router.post("/create-fullstack-session", async (req, res) => {
   try {
-    const { userId, prompt, model = "anthropic/claude-sonnet-4.5" } = req.body;
+    const {
+      userId,
+      prompt,
+      model = DEFAULT_MODELS.chatRoutes,
+      templateType = "frontend",
+      supabaseConfig = null,
+    } = req.body;
 
     // Validate input
     if (!prompt || typeof prompt !== "string" || prompt.trim() === "") {
@@ -698,6 +719,12 @@ router.post("/create-fullstack-session", async (req, res) => {
         {
           role: "user",
           content: prompt,
+          senderInfo: {
+            userId: existingUser._id,
+            name: existingUser.name,
+            email: existingUser.email,
+            avatar: existingUser.avatar,
+          },
         },
       ],
       metadata: {
@@ -718,6 +745,14 @@ router.post("/create-fullstack-session", async (req, res) => {
       projectTitle: "",
       explanation: "",
       files: [],
+      templateType: templateType || "frontend",
+      supabaseConfig: supabaseConfig
+        ? {
+            url: supabaseConfig.url || "",
+            anonKey: supabaseConfig.anonKey || "",
+            configured: supabaseConfig.configured || false,
+          }
+        : { url: "", anonKey: "", configured: false },
     };
 
     const savedProject = await Project.create(projectData);
@@ -751,7 +786,7 @@ router.post("/create-fullstack-session", async (req, res) => {
       projectId: savedProject._id,
     });
   } catch (error) {
-    console.error("Error creating fullstack session:", error);
+    // Error creating fullstack session
     return res.status(500).json({
       success: false,
       error: "Internal server error",
@@ -849,7 +884,7 @@ async function updateProjectIncremental(sessionId, data) {
       new: true,
     });
   } catch (error) {
-    console.error("Error updating project incrementally:", error);
+    // Error updating project incrementally
     throw error;
   }
 }
@@ -860,7 +895,7 @@ router.post("/generate-code/stream", async (req, res) => {
     sessionId,
     prompt,
     userId,
-    model = "anthropic/claude-sonnet-4.5",
+    model = DEFAULT_MODELS.chatRoutes,
   } = req.body;
 
   if (!prompt) {
@@ -916,115 +951,138 @@ router.post("/generate-code/stream", async (req, res) => {
     try {
       // Call AI service with streaming callback and database update callback
       await FullStackGenerator(
-      prompt,
-      model,
-      (streamData) => {
-        // Send SSE event to client
-        sendEvent(streamData);
+        prompt,
+        model,
+        (streamData) => {
+          // Send SSE event to client
+          sendEvent(streamData);
 
-        // Update local tracking
-        if (streamData.type === "intro") {
-          streamedData.response += streamData.content + "\n";
-        } else if (streamData.type === "title") {
-          streamedData.projectTitle = streamData.content;
-        } else if (streamData.type === "explanation") {
-          streamedData.explanation = streamData.content;
-        } else if (streamData.type === "setup") {
-          streamedData.setupInstructions = streamData.content;
-        } else if (streamData.type === "update") {
-          streamedData.updates.push({
-            operation: streamData.operation || "creating",
-            file: streamData.file || "",
-          });
-        } else if (streamData.type === "file_complete") {
-          streamedData.files[streamData.file] = streamData.code;
-        }
-
-        // Update database incrementally (debounced or batched)
-        if (
-          streamData.type === "file_complete" ||
-          streamData.type === "title" ||
-          streamData.type === "explanation" ||
-          streamData.type === "setup"
-        ) {
-          // Update database asynchronously (don't block streaming)
-          updateProjectIncremental(sessionId, {
-            projectTitle: streamedData.projectTitle,
-            explanation: streamedData.explanation,
-            setupInstructions: streamedData.setupInstructions,
-            files: streamedData.files,
-            updates: streamedData.updates,
-            response: streamedData.response,
-          }).catch((err) => {
-            console.error("Error updating project in database:", err);
-          });
-        }
-      },
-      async (finalData) => {
-        // Final database update with complete data
-        try {
-          // Capture usage data for token deduction
-          if (finalData.usage) {
-            finalUsageData = finalData.usage;
+          // Update local tracking
+          if (streamData.type === "intro") {
+            streamedData.response += streamData.content + "\n";
+          } else if (streamData.type === "title") {
+            streamedData.projectTitle = streamData.content;
+          } else if (streamData.type === "explanation") {
+            streamedData.explanation = streamData.content;
+          } else if (streamData.type === "setup") {
+            streamedData.setupInstructions = streamData.content;
+          } else if (streamData.type === "update") {
+            streamedData.updates.push({
+              operation: streamData.operation || "creating",
+              file: streamData.file || "",
+            });
+          } else if (streamData.type === "file_complete") {
+            streamedData.files[streamData.file] = streamData.code;
           }
 
-          await updateProjectIncremental(sessionId, finalData);
+          // Update database incrementally (debounced or batched)
+          if (
+            streamData.type === "file_complete" ||
+            streamData.type === "title" ||
+            streamData.type === "explanation" ||
+            streamData.type === "setup"
+          ) {
+            // Update database asynchronously (don't block streaming)
+            updateProjectIncremental(sessionId, {
+              projectTitle: streamedData.projectTitle,
+              explanation: streamedData.explanation,
+              setupInstructions: streamedData.setupInstructions,
+              files: streamedData.files,
+              updates: streamedData.updates,
+              response: streamedData.response,
+            }).catch((err) => {});
+          }
+        },
+        async (finalData) => {
+          // Final database update with complete data
+          try {
+            // Capture usage data for token deduction
+            if (finalData.usage) {
+              finalUsageData = finalData.usage;
+            }
 
-          // Update Chat with assistant message including model and tokens
-          const chatMessage = {
-            role: "assistant",
-            content: finalData.response || "Code generation completed",
-            updates: finalData.updates || [],
-            model: model,
-            usage: finalData.usage || null,
-          };
+            await updateProjectIncremental(sessionId, finalData);
 
-          await Chat.findOneAndUpdate(
-            { sessionId },
-            {
-              $push: { messages: chatMessage },
-              $set: {
-                "metadata.aiSuccess": true,
-                "metadata.model": model,
-                ...(finalData.usage && {
-                  "metadata.tokensUsed": finalData.usage.total_tokens || 0,
-                  "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
-                  "metadata.completionTokens": finalData.usage.completion_tokens || 0,
-                }),
-              },
-            },
-            { new: true }
-          );
+            // Build content with title if available
+            const introText = finalData.response || "";
+            const titleText = finalData.projectTitle || "";
+            const explanationText = finalData.explanation || "";
 
-          // Deduct tokens after completion
-          if (finalData.usage && finalData.usage.total_tokens && userSubscription) {
-            await deductUserTokens(
-              userId,
-              userSubscription,
-              finalData.usage.total_tokens,
+            let fullContent = introText;
+            if (titleText) {
+              fullContent += fullContent
+                ? `\n\n## ${titleText}`
+                : `## ${titleText}`;
+            }
+            if (explanationText) {
+              fullContent += fullContent
+                ? `\n\n${explanationText}`
+                : explanationText;
+            }
+            if (!fullContent) {
+              fullContent = "Code generation completed";
+            }
+
+            // Update Chat with assistant message including model and tokens
+            const chatMessage = {
+              role: "assistant",
+              content: fullContent,
+              title: titleText || undefined,
+              explanation: explanationText || undefined,
+              updates: finalData.updates || [],
+              model: model,
+              usage: finalData.usage || null,
+            };
+
+            await Chat.findOneAndUpdate(
+              { sessionId },
               {
-                model: model,
-                usage: finalData.usage,
-                sessionId: sessionId,
-              }
+                $push: { messages: chatMessage },
+                $set: {
+                  "metadata.aiSuccess": true,
+                  "metadata.model": model,
+                  ...(finalData.usage && {
+                    "metadata.tokensUsed": finalData.usage.total_tokens || 0,
+                    "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
+                    "metadata.completionTokens":
+                      finalData.usage.completion_tokens || 0,
+                  }),
+                },
+              },
+              { new: true }
             );
-          }
-        } catch (error) {
-          console.error("Error in final database update:", error);
+
+            // Deduct tokens after completion
+            if (
+              finalData.usage &&
+              finalData.usage.total_tokens &&
+              userSubscription
+            ) {
+              await deductUserTokens(
+                userId,
+                userSubscription,
+                finalData.usage.total_tokens,
+                {
+                  model: model,
+                  usage: finalData.usage,
+                  sessionId: sessionId,
+                }
+              );
+            }
+          } catch (error) {}
         }
-      }
-    );
+      );
 
       // Send completion event with usage data if available
-      sendEvent({ 
-        type: "done", 
+      sendEvent({
+        type: "done",
         message: "Generation complete",
-        usage: finalUsageData || null
+        usage: finalUsageData || null,
       });
       res.end();
     } catch (innerError) {
-      console.error("Error in streaming:", innerError);
-      if (!res.headersSent) {
+      // Error in streaming
+      if (!res.writableEnded) {
         sendEvent({
           type: "error",
           message: innerError.message || "Stream error occurred",
@@ -1033,7 +1091,7 @@ router.post("/generate-code/stream", async (req, res) => {
       }
     }
   } catch (error) {
-    console.error("Error generating code:", error);
+    // Error generating code
     // Check if headers are already sent before trying to send error
     if (!res.headersSent) {
       return res.status(500).json({
@@ -1045,7 +1103,7 @@ router.post("/generate-code/stream", async (req, res) => {
       message: error.message || "Failed to generate code",
     });
     res.end();
-    
+
     // Update database with error state
     try {
       await Chat.findOneAndUpdate(
@@ -1064,9 +1122,7 @@ router.post("/generate-code/stream", async (req, res) => {
         },
         { new: true }
       );
-    } catch (dbError) {
-      console.error("Error updating database with error:", dbError);
-    }
+    } catch (dbError) {}
 
     res.end();
   }
@@ -1078,7 +1134,9 @@ router.post("/unified-agent", async (req, res) => {
     sessionId,
     prompt,
     userId,
-    model = "anthropic/claude-sonnet-4.5",
+    model = DEFAULT_MODELS.chatRoutes,
+    templateType = "frontend",
+    supabaseConfig = null,
   } = req.body;
 
   if (!prompt) {
@@ -1134,15 +1192,15 @@ router.post("/unified-agent", async (req, res) => {
       if (extractedUrl) {
         try {
           // Stream scraping status
-          sendEvent({ 
-            type: "status", 
+          sendEvent({
+            type: "status",
             message: "Scraping website...",
-            stage: "scraping"
+            stage: "scraping",
           });
 
           // Scrape the website
           const scrapedData = await scrapeWebsite(extractedUrl);
-          
+
           webScrapeData = {
             htmlContent: scrapedData.htmlContent || scrapedData.html || "",
             styles: scrapedData.styles || "",
@@ -1151,13 +1209,13 @@ router.post("/unified-agent", async (req, res) => {
           };
 
           // Stream scraping success
-          sendEvent({ 
-            type: "status", 
+          sendEvent({
+            type: "status",
             message: "Website scraped successfully. Starting AI conversion...",
-            stage: "converting"
+            stage: "converting",
           });
         } catch (scrapeError) {
-          console.error("Error scraping website:", scrapeError);
+          // Error scraping website
           sendEvent({
             type: "error",
             message: `Failed to scrape website: ${scrapeError.message}`,
@@ -1168,10 +1226,11 @@ router.post("/unified-agent", async (req, res) => {
       }
     }
 
-    // Fetch project and chat history for context
-    const [project, chat] = await Promise.all([
+    // Fetch project, chat history, and user details for context
+    const [project, chat, userDetails] = await Promise.all([
       Project.findOne({ sessionId }).lean(),
       Chat.findOne({ sessionId }).lean(),
+      User.findById(userId).select("name email avatar").lean(),
     ]);
 
     // Prepare conversation history
@@ -1204,41 +1263,60 @@ router.post("/unified-agent", async (req, res) => {
     };
 
     try {
-      // Call Unified Agent with streaming callback
-      await UnifiedAgent({
+      // Call LangGraph Builder Agent with streaming callback
+      await runBuilderAgent({
         userPrompt: prompt,
         project: project,
+        templateType: templateType,
         conversationHistory: conversationHistory.slice(0, -1), // Exclude current message
         model: model,
         webScrapeData: webScrapeData, // Pass scraped data for web cloning mode
+        userId: userId,
+        sessionId: sessionId,
         onStream: (streamData) => {
           // Send SSE event to client
           sendEvent(streamData);
 
           // Update local tracking
-          if (streamData.type === "intro" || streamData.type === "intro_chunk") {
+          if (
+            streamData.type === "intro" ||
+            streamData.type === "intro_chunk"
+          ) {
             if (streamData.content) {
               streamedData.response = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.response = (streamedData.response || "") + streamData.chunk;
+              streamedData.response =
+                (streamedData.response || "") + streamData.chunk;
             }
-          } else if (streamData.type === "title" || streamData.type === "title_chunk") {
+          } else if (
+            streamData.type === "title" ||
+            streamData.type === "title_chunk"
+          ) {
             if (streamData.content) {
               streamedData.projectTitle = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.projectTitle = (streamedData.projectTitle || "") + streamData.chunk;
+              streamedData.projectTitle =
+                (streamedData.projectTitle || "") + streamData.chunk;
             }
-          } else if (streamData.type === "explanation" || streamData.type === "explanation_chunk") {
+          } else if (
+            streamData.type === "explanation" ||
+            streamData.type === "explanation_chunk"
+          ) {
             if (streamData.content) {
               streamedData.explanation = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.explanation = (streamedData.explanation || "") + streamData.chunk;
+              streamedData.explanation =
+                (streamedData.explanation || "") + streamData.chunk;
             }
-          } else if (streamData.type === "setup" || streamData.type === "setup_chunk") {
+          } else if (
+            streamData.type === "setup" ||
+            streamData.type === "setup_chunk"
+          ) {
             if (streamData.content) {
               streamedData.setupInstructions = streamData.content;
             } else if (streamData.chunk) {
-              streamedData.setupInstructions = (streamedData.setupInstructions || "") + streamData.chunk;
+              streamedData.setupInstructions =
+                (streamedData.setupInstructions || "") + streamData.chunk;
             }
           } else if (streamData.type === "update") {
             streamedData.updates.push({
@@ -1266,9 +1344,7 @@ router.post("/unified-agent", async (req, res) => {
               files: streamedData.files,
               updates: streamedData.updates,
               response: streamedData.response,
-            }).catch((err) => {
-              console.error("Error updating project in database:", err);
-            });
+            }).catch((err) => {});
           }
         },
         onFinal: async (finalData) => {
@@ -1283,23 +1359,41 @@ router.post("/unified-agent", async (req, res) => {
             await updateProjectIncremental(sessionId, {
               projectTitle: finalData.projectTitle || streamedData.projectTitle,
               explanation: finalData.explanation || streamedData.explanation,
-              setupInstructions: finalData.setupInstructions || streamedData.setupInstructions,
+              setupInstructions:
+                finalData.setupInstructions || streamedData.setupInstructions,
               files: finalData.files || streamedData.files,
               updates: finalData.updates || streamedData.updates,
               response: finalData.response || streamedData.response,
             });
 
-            // Build full assistant content: intro + explanation
+            // Build full assistant content: intro + title + explanation
             const introText = finalData.response || streamedData.response || "";
-            const explanationText = finalData.explanation || streamedData.explanation || "";
-            const fullContent = explanationText
-              ? `${introText}\n\n${explanationText}`
-              : introText || "Processing completed";
+            const titleText =
+              finalData.projectTitle || streamedData.projectTitle || "";
+            const explanationText =
+              finalData.explanation || streamedData.explanation || "";
+
+            // Build content with title if available (title is already in content from streaming, but ensure it's there)
+            let fullContent = introText;
+            if (titleText) {
+              fullContent += fullContent
+                ? `\n\n## ${titleText}`
+                : `## ${titleText}`;
+            }
+            if (explanationText) {
+              fullContent += fullContent
+                ? `\n\n${explanationText}`
+                : explanationText;
+            }
+            if (!fullContent) {
+              fullContent = "Processing completed";
+            }
 
             // Update or create Chat with user and assistant messages
             const chatMessage = {
               role: "assistant",
               content: fullContent,
+              title: titleText || undefined,
               explanation: explanationText || undefined,
               updates: finalData.updates || streamedData.updates || [],
               model: model,
@@ -1309,19 +1403,33 @@ router.post("/unified-agent", async (req, res) => {
 
             // Check if chat exists
             const existingChat = await Chat.findOne({ sessionId });
-            
+
             // Check if user message is already the last message (to avoid duplicates)
-            const lastMessage = existingChat?.messages?.[existingChat.messages.length - 1];
-            const isUserMessageAlreadyAdded = lastMessage?.role === "user" && lastMessage?.content === prompt;
-            
+            const lastMessage =
+              existingChat?.messages?.[existingChat.messages.length - 1];
+            const isUserMessageAlreadyAdded =
+              lastMessage?.role === "user" && lastMessage?.content === prompt;
+
             if (existingChat) {
               // Update existing chat - add user message only if not already added, and assistant response
               const messagesToAdd = [];
               if (!isUserMessageAlreadyAdded) {
-                messagesToAdd.push({ role: "user", content: prompt, timestamp: new Date() });
+                messagesToAdd.push({
+                  role: "user",
+                  content: prompt,
+                  timestamp: new Date(),
+                  senderInfo: userDetails
+                    ? {
+                        userId: userDetails._id,
+                        name: userDetails.name,
+                        email: userDetails.email,
+                        avatar: userDetails.avatar,
+                      }
+                    : undefined,
+                });
               }
               messagesToAdd.push(chatMessage);
-              
+
               await Chat.findOneAndUpdate(
                 { sessionId },
                 {
@@ -1335,8 +1443,10 @@ router.post("/unified-agent", async (req, res) => {
                     "metadata.model": model,
                     ...(finalData.usage && {
                       "metadata.tokensUsed": finalData.usage.total_tokens || 0,
-                      "metadata.promptTokens": finalData.usage.prompt_tokens || 0,
-                      "metadata.completionTokens": finalData.usage.completion_tokens || 0,
+                      "metadata.promptTokens":
+                        finalData.usage.prompt_tokens || 0,
+                      "metadata.completionTokens":
+                        finalData.usage.completion_tokens || 0,
                     }),
                   },
                 },
@@ -1348,7 +1458,19 @@ router.post("/unified-agent", async (req, res) => {
                 userId: new mongoose.Types.ObjectId(userId),
                 sessionId: sessionId,
                 messages: [
-                  { role: "user", content: prompt, timestamp: new Date() },
+                  {
+                    role: "user",
+                    content: prompt,
+                    timestamp: new Date(),
+                    senderInfo: userDetails
+                      ? {
+                          userId: userDetails._id,
+                          name: userDetails.name,
+                          email: userDetails.email,
+                          avatar: userDetails.avatar,
+                        }
+                      : undefined,
+                  },
                   chatMessage,
                 ],
                 metadata: {
@@ -1371,15 +1493,28 @@ router.post("/unified-agent", async (req, res) => {
                 userId: new mongoose.Types.ObjectId(userId),
                 response: finalData.response || streamedData.response || "",
                 updates: finalData.updates || streamedData.updates || [],
-                projectTitle: finalData.projectTitle || streamedData.projectTitle || "",
-                explanation: finalData.explanation || streamedData.explanation || "",
-                setupInstructions: finalData.setupInstructions || streamedData.setupInstructions || "",
-                files: Object.entries(finalData.files || streamedData.files || {}).map(
-                  ([filename, code]) => ({
-                    filename,
-                    code: typeof code === "string" ? code : code.code || "",
-                  })
-                ),
+                projectTitle:
+                  finalData.projectTitle || streamedData.projectTitle || "",
+                explanation:
+                  finalData.explanation || streamedData.explanation || "",
+                setupInstructions:
+                  finalData.setupInstructions ||
+                  streamedData.setupInstructions ||
+                  "",
+                templateType: templateType || "frontend",
+                supabaseConfig: supabaseConfig
+                  ? {
+                      url: supabaseConfig.url || "",
+                      anonKey: supabaseConfig.anonKey || "",
+                      configured: supabaseConfig.configured || false,
+                    }
+                  : { url: "", anonKey: "", configured: false },
+                files: Object.entries(
+                  finalData.files || streamedData.files || {}
+                ).map(([filename, code]) => ({
+                  filename,
+                  code: typeof code === "string" ? code : code.code || "",
+                })),
               });
 
               // Update user with project reference
@@ -1393,8 +1528,22 @@ router.post("/unified-agent", async (req, res) => {
               );
             }
 
+            const createdVersion = await captureSnapshotSafe(projectDoc, {
+              userId,
+              source: "ai_generate",
+              label:
+                finalData.projectTitle ||
+                streamedData.projectTitle ||
+                "Initial generation",
+            });
+            await attachVersionToLatestAssistantMsg(sessionId, createdVersion);
+
             // Deduct tokens after completion
-            if (finalData.usage && finalData.usage.total_tokens && userSubscription) {
+            if (
+              finalData.usage &&
+              finalData.usage.total_tokens &&
+              userSubscription
+            ) {
               await deductUserTokens(
                 userId,
                 userSubscription,
@@ -1406,9 +1555,7 @@ router.post("/unified-agent", async (req, res) => {
                 }
               );
             }
-          } catch (error) {
-            console.error("Error in final database update:", error);
-          }
+          } catch (error) {}
         },
       });
 
@@ -1420,8 +1567,8 @@ router.post("/unified-agent", async (req, res) => {
       });
       res.end();
     } catch (innerError) {
-      console.error("Error in unified agent streaming:", innerError);
-      if (!res.headersSent) {
+      // Error in unified agent streaming
+      if (!res.writableEnded) {
         sendEvent({
           type: "error",
           message: innerError.message || "Stream error occurred",
@@ -1430,8 +1577,337 @@ router.post("/unified-agent", async (req, res) => {
       }
     }
   } catch (error) {
-    console.error("Error in unified agent:", error);
+    // Error in unified agent
     // Check if headers are already sent before trying to send error
+    if (!res.headersSent) {
+      return res.status(500).json({
+        error: error.message || "Failed to process request",
+      });
+    }
+    if (!res.writableEnded) {
+      res.write(
+        `data: ${JSON.stringify({
+          type: "error",
+          message: error.message || "Failed to process request",
+        })}\n\n`
+      );
+    }
+
+    // Update database with error state
+    try {
+      const existingChat = await Chat.findOne({ sessionId });
+      if (existingChat) {
+        await Chat.findOneAndUpdate(
+          { sessionId },
+          {
+            $push: {
+              messages: {
+                role: "assistant",
+                content: `Error: ${error.message}`,
+                timestamp: new Date(),
+              },
+            },
+            $set: {
+              "metadata.aiSuccess": false,
+              "metadata.error": error.message,
+            },
+          },
+          { new: true }
+        );
+      }
+    } catch (dbError) {
+      // Error updating database with error
+    }
+
+    if (!res.writableEnded) {
+      res.end();
+    }
+  }
+});
+
+// Enhanced Unified Agent V2 - Multi-Step Reasoning (Reasoning → Planning → Execution → Reflection)
+router.post("/unified-agent-v2", async (req, res) => {
+  const {
+    sessionId,
+    prompt,
+    userId,
+    model = DEFAULT_MODELS.chatRoutes,
+    templateType = "frontend",
+    supabaseConfig = null,
+  } = req.body;
+
+  if (!prompt) {
+    return res.status(400).json({ error: "Prompt is required" });
+  }
+
+  if (!sessionId) {
+    return res.status(400).json({ error: "SessionId is required" });
+  }
+
+  if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+    return res.status(400).json({ error: "Valid userId is required" });
+  }
+
+  // Check user tokens before processing
+  try {
+    const tokenCheck = await checkUserTokens(userId, 0);
+    if (!tokenCheck.success) {
+      return res.status(tokenCheck.error?.status || 403).json({
+        error: tokenCheck.error?.message || "Token check failed",
+        data: tokenCheck.error?.data,
+      });
+    }
+
+    // Set headers for SSE
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+
+    // Function to send SSE events
+    const sendEvent = (data) => {
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    };
+
+    // Send initial connection message
+    sendEvent({
+      type: "connected",
+      message: "Enhanced agent V2 stream started",
+    });
+
+    // Store subscription for token deduction later
+    const userSubscription = tokenCheck.subscription;
+    let finalResult = null;
+
+    try {
+      // Get existing project if any
+      const project = await Project.findOne({ sessionId });
+
+      // Get conversation history
+      const chat = await Chat.findOne({ sessionId });
+      const conversationHistory = chat?.messages || [];
+
+      // Get user details for chat
+      const userDetails = await User.findById(userId).select(
+        "name email avatar"
+      );
+
+      // Call enhanced agent V2 with streaming
+      finalResult = await UnifiedAgentV2({
+        userPrompt: prompt,
+        project: project,
+        conversationHistory: conversationHistory,
+        model: model,
+        onStream: (streamData) => {
+          // Forward all stream events to client
+          sendEvent(streamData);
+        },
+        userId: userId,
+        sessionId: sessionId,
+        templateType: templateType,
+      });
+
+      // Save to database
+      try {
+        // Build assistant message content
+        const introText = finalResult.response || "";
+        const titleText = finalResult.projectTitle || "";
+        const explanationText = finalResult.explanation || "";
+
+        let fullContent = introText;
+        if (titleText) {
+          fullContent += fullContent
+            ? `\n\n## ${titleText}`
+            : `## ${titleText}`;
+        }
+        if (explanationText) {
+          fullContent += fullContent
+            ? `\n\n${explanationText}`
+            : explanationText;
+        }
+
+        const chatMessage = {
+          role: "assistant",
+          content: fullContent || "Code generated successfully",
+          timestamp: new Date(),
+          updates: finalResult.updates || [],
+        };
+
+        // Update or create chat
+        const existingChat = await Chat.findOne({ sessionId });
+        if (existingChat) {
+          await Chat.findOneAndUpdate(
+            { sessionId },
+            {
+              $push: {
+                messages: {
+                  $each: [
+                    {
+                      role: "user",
+                      content: prompt,
+                      timestamp: new Date(),
+                      senderInfo: userDetails
+                        ? {
+                            userId: userDetails._id,
+                            name: userDetails.name,
+                            email: userDetails.email,
+                            avatar: userDetails.avatar,
+                          }
+                        : undefined,
+                    },
+                    chatMessage,
+                  ],
+                },
+              },
+              $set: {
+                "metadata.aiSuccess": true,
+                "metadata.model": model,
+                "metadata.agentVersion": "v2",
+                ...(finalResult.metadata && {
+                  "metadata.tokensUsed": finalResult.metadata.totalTokens || 0,
+                  "metadata.executionTime":
+                    finalResult.metadata.executionTime || 0,
+                  "metadata.qualityScore":
+                    finalResult.metadata.qualityScore || 0,
+                }),
+              },
+            },
+            { new: true }
+          );
+        } else {
+          await Chat.create({
+            userId: new mongoose.Types.ObjectId(userId),
+            sessionId: sessionId,
+            messages: [
+              {
+                role: "user",
+                content: prompt,
+                timestamp: new Date(),
+                senderInfo: userDetails
+                  ? {
+                      userId: userDetails._id,
+                      name: userDetails.name,
+                      email: userDetails.email,
+                      avatar: userDetails.avatar,
+                    }
+                  : undefined,
+              },
+              chatMessage,
+            ],
+            metadata: {
+              model: model,
+              aiSuccess: true,
+              agentVersion: "v2",
+              ...(finalResult.metadata && {
+                tokensUsed: finalResult.metadata.totalTokens || 0,
+                executionTime: finalResult.metadata.executionTime || 0,
+                qualityScore: finalResult.metadata.qualityScore || 0,
+              }),
+            },
+          });
+        }
+
+        // Update or create project
+        let projectDoc = await Project.findOne({ sessionId });
+        const isExistingProject = Boolean(projectDoc);
+        if (projectDoc) {
+          projectDoc.response = finalResult.response || "";
+          projectDoc.updates = finalResult.updates || [];
+          projectDoc.projectTitle = finalResult.projectTitle || "";
+          projectDoc.explanation = finalResult.explanation || "";
+          projectDoc.setupInstructions = finalResult.setupInstructions || "";
+          projectDoc.files = Object.entries(finalResult.files || {}).map(
+            ([filename, code]) => ({
+              filename,
+              code: typeof code === "string" ? code : code.code || "",
+            })
+          );
+          await projectDoc.save();
+        } else {
+          projectDoc = await Project.create({
+            sessionId: sessionId,
+            userId: new mongoose.Types.ObjectId(userId),
+            response: finalResult.response || "",
+            updates: finalResult.updates || [],
+            projectTitle: finalResult.projectTitle || "",
+            explanation: finalResult.explanation || "",
+            setupInstructions: finalResult.setupInstructions || "",
+            templateType: templateType || "frontend",
+            supabaseConfig: supabaseConfig
+              ? {
+                  url: supabaseConfig.url || "",
+                  anonKey: supabaseConfig.anonKey || "",
+                  configured: supabaseConfig.configured || false,
+                }
+              : { url: "", anonKey: "", configured: false },
+            files: Object.entries(finalResult.files || {}).map(
+              ([filename, code]) => ({
+                filename,
+                code: typeof code === "string" ? code : code.code || "",
+              })
+            ),
+          });
+
+          // Update user with project reference
+          await User.findByIdAndUpdate(
+            userId,
+            {
+              $push: { projects: projectDoc._id },
+              $set: { lastActivity: new Date() },
+            },
+            { new: true }
+          );
+        }
+
+        const createdVersion = await captureSnapshotSafe(projectDoc, {
+          userId,
+          source: isExistingProject ? "ai_edit" : "ai_generate",
+          label: isExistingProject
+            ? `AI update: ${String(prompt || "").slice(0, 80)}`
+            : finalResult.projectTitle || "Initial generation",
+        });
+        await attachVersionToLatestAssistantMsg(sessionId, createdVersion);
+
+        // Deduct tokens after completion
+        if (
+          finalResult.metadata &&
+          finalResult.metadata.totalTokens &&
+          userSubscription
+        ) {
+          await deductUserTokens(
+            userId,
+            userSubscription,
+            finalResult.metadata.totalTokens,
+            {
+              model: model,
+              usage: { total_tokens: finalResult.metadata.totalTokens },
+              sessionId: sessionId,
+            }
+          );
+        }
+      } catch (dbError) {
+        console.error("❌ Database error:", dbError.message);
+      }
+
+      // Send completion event
+      sendEvent({
+        type: "done",
+        message: "Enhanced agent V2 processing complete",
+        metadata: finalResult.metadata || null,
+      });
+      res.end();
+    } catch (innerError) {
+      console.error("❌ Enhanced agent V2 error:", innerError.message);
+      if (!res.writableEnded) {
+        sendEvent({
+          type: "error",
+          message: innerError.message || "Stream error occurred",
+        });
+        res.end();
+      }
+    }
+  } catch (error) {
+    console.error("❌ Enhanced agent V2 error:", error.message);
     if (!res.headersSent) {
       return res.status(500).json({
         error: error.message || "Failed to process request",
@@ -1466,7 +1942,7 @@ router.post("/unified-agent", async (req, res) => {
         );
       }
     } catch (dbError) {
-      console.error("Error updating database with error:", dbError);
+      console.error("❌ Database error:", dbError.message);
     }
 
     res.end();
@@ -1529,12 +2005,7 @@ router.post("/enhance-chat", async (req, res) => {
         throw new Error("AI response did not contain enhanced files");
       }
     } catch (error) {
-      console.error("AI Enhancement Error:", {
-        sessionId,
-        error: error.message,
-        code: error.code || "AI_ENHANCEMENT_FAILED",
-        stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-      });
+      // AI Enhancement Error
       aiError = error;
     }
 
@@ -1596,17 +2067,30 @@ router.post("/enhance-chat", async (req, res) => {
       Chat.findById(chat._id).lean(),
     ]);
 
+    if (!aiError && updatedProject) {
+      const createdVersion = await captureSnapshotSafe(updatedProject, {
+        userId: req.user?._id || req.user?.id || updatedProject.userId,
+        source: "ai_edit",
+        label: `AI: ${String(prompt || "Updated project").slice(0, 90)}`,
+      });
+      await attachVersionToLatestAssistantMsg(sessionId, createdVersion);
+    }
+
+    const refreshedChat = await Chat.findById(chat._id).lean();
+    const finalChatMessages = (refreshedChat?.messages || updatedChat.messages).map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+      ...(msg.updates && { updates: msg.updates }),
+      ...(msg.versionNumber && { versionNumber: msg.versionNumber }),
+      timestamp: msg.timestamp,
+    }));
+
     return res.status(200).json({
       success: !aiError,
       status: aiError ? "partial_success" : "complete_success",
       enhancedFiles: updatedProject.files,
       chat: {
-        messages: updatedChat.messages.map((msg) => ({
-          role: msg.role,
-          content: msg.content,
-          ...(msg.updates && { updates: msg.updates }),
-          timestamp: msg.timestamp,
-        })),
+        messages: finalChatMessages,
         sessionId: updatedChat.sessionId,
       },
       project: {
@@ -1624,11 +2108,7 @@ router.post("/enhance-chat", async (req, res) => {
       }),
     });
   } catch (error) {
-    console.error("Enhance Chat Endpoint Error:", {
-      error: error.message,
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-      timestamp: new Date().toISOString(),
-    });
+    // Enhance Chat Endpoint Error
 
     return res.status(500).json({
       success: false,
@@ -1654,24 +2134,83 @@ router.get("/chats/:sessionId", async (req, res) => {
 
     res.json({ messages: chat.messages });
   } catch (error) {
-    console.error("Error fetching chat history:", error);
+    // Error fetching chat history
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
 
 router.get("/chatHistory/:id", async (req, res) => {
   try {
-    const userId = req.params.id; // Fetch userId from request parameters
+    const userId = req.params.id;
+    const limit = parseInt(req.query.limit) || 100;
 
-    const chats = await Chat.find({ userId }); // Fetch all chats matching the userId
+    // Optimized: Fetch chats with minimal fields, then process messages efficiently
+    const chats = await Chat.find({ userId })
+      .select(
+        "_id sessionId createdAt updatedAt messages.role messages.content messages.timestamp"
+      )
+      .sort({ updatedAt: -1 })
+      .limit(limit)
+      .lean();
 
     if (!chats.length) {
       return res.status(404).json({ error: "No chats found for this user" });
     }
 
-    res.json(chats);
+    // Process chats to include only first user message and last message
+    const optimizedChats = chats.map((chat) => {
+      if (!chat.messages || chat.messages.length === 0) {
+        return {
+          _id: chat._id,
+          sessionId: chat.sessionId,
+          createdAt: chat.createdAt,
+          updatedAt: chat.updatedAt,
+          messages: [],
+        };
+      }
+
+      // Find first user message for title
+      const firstUserMessage = chat.messages.find((msg) => msg.role === "user");
+
+      // Get last message for timestamp
+      const lastMessage = chat.messages[chat.messages.length - 1];
+
+      // Build messages array with only what we need
+      const messages = [];
+      if (firstUserMessage) {
+        messages.push({
+          role: firstUserMessage.role,
+          content: firstUserMessage.content,
+          timestamp: firstUserMessage.timestamp,
+        });
+      }
+
+      // Add last message if it's different from first user message
+      if (
+        lastMessage &&
+        (!firstUserMessage ||
+          lastMessage.timestamp?.toString() !==
+            firstUserMessage.timestamp?.toString())
+      ) {
+        messages.push({
+          role: lastMessage.role,
+          content: lastMessage.content,
+          timestamp: lastMessage.timestamp,
+        });
+      }
+
+      return {
+        _id: chat._id,
+        sessionId: chat.sessionId,
+        createdAt: chat.createdAt,
+        updatedAt: chat.updatedAt,
+        messages,
+      };
+    });
+
+    res.json(optimizedChats);
   } catch (error) {
-    console.error("Error fetching chat history:", error);
+    // Error fetching chat history
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1686,9 +2225,18 @@ router.get("/projects/:sessionId", async (req, res) => {
       return res.status(404).json({ error: "Project not found" });
     }
 
-    res.json({ files: project.files });
+    res.json({
+      files: project.files,
+      currentVersion: project.currentVersion || 1,
+      templateType: project.templateType || "frontend",
+      supabaseConfig: project.supabaseConfig || {
+        url: "",
+        anonKey: "",
+        configured: false,
+      },
+    });
   } catch (error) {
-    console.error("Error fetching project files:", error);
+    // Error fetching project files
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1697,23 +2245,25 @@ router.get("/projects/:sessionId", async (req, res) => {
 router.put("/projects/:sessionId", async (req, res) => {
   try {
     const { sessionId } = req.params;
-    const { files } = req.body;
+    const { files, templateType, supabaseConfig } = req.body;
 
-    // Validation
-    if (!files || !Array.isArray(files)) {
+    // Validation - files is optional if only updating config
+    if (files !== undefined && !Array.isArray(files)) {
       return res.status(400).json({
         success: false,
-        message: "Files array is required",
+        message: "Files must be an array if provided",
       });
     }
 
-    // Validate each file
-    for (const file of files) {
-      if (!file.filename || typeof file.code !== "string") {
-        return res.status(400).json({
-          success: false,
-          message: "Each file must have filename and code",
-        });
+    // Validate each file (only if files array is provided)
+    if (files && Array.isArray(files)) {
+      for (const file of files) {
+        if (!file.filename || typeof file.code !== "string") {
+          return res.status(400).json({
+            success: false,
+            message: "Each file must have filename and code",
+          });
+        }
       }
     }
 
@@ -1738,65 +2288,88 @@ router.put("/projects/:sessionId", async (req, res) => {
     // Track changes for updates array
     const updates = [];
 
-    // Process each incoming file
-    for (const newFile of files) {
-      const existingFileIndex = project.files.findIndex(
-        (f) => f.filename === newFile.filename
-      );
+    // Process each incoming file (only if files array is provided)
+    if (files && Array.isArray(files) && files.length > 0) {
+      for (const newFile of files) {
+        const existingFileIndex = project.files.findIndex(
+          (f) => f.filename === newFile.filename
+        );
 
-      if (existingFileIndex !== -1) {
-        // File exists - check if code changed
-        const oldCode = project.files[existingFileIndex].code;
+        if (existingFileIndex !== -1) {
+          // File exists - check if code changed
+          const oldCode = project.files[existingFileIndex].code;
 
-        if (oldCode !== newFile.code) {
-          // Update existing file
-          project.files[existingFileIndex].code = newFile.code;
+          if (oldCode !== newFile.code) {
+            // Update existing file
+            project.files[existingFileIndex].code = newFile.code;
+
+            updates.push({
+              operation: "update",
+              file: newFile.filename,
+            });
+          }
+        } else {
+          // New file - add it
+          project.files.push({
+            filename: newFile.filename,
+            code: newFile.code,
+          });
 
           updates.push({
-            operation: "update",
+            operation: "create",
             file: newFile.filename,
           });
         }
-      } else {
-        // New file - add it
-        project.files.push({
-          filename: newFile.filename,
-          code: newFile.code,
-        });
-
-        updates.push({
-          operation: "create",
-          file: newFile.filename,
-        });
       }
     }
 
-    // Optional: Handle deleted files
-    // Check if any files in the project are not in the incoming files
-    const incomingFilenames = files.map((f) => f.filename);
-    const deletedFiles = project.files.filter(
-      (f) => !incomingFilenames.includes(f.filename)
-    );
-
-    for (const deletedFile of deletedFiles) {
-      updates.push({
-        operation: "delete",
-        file: deletedFile.filename,
-      });
+    // Update templateType and supabaseConfig if provided
+    if (templateType) {
+      project.templateType = templateType;
+    }
+    if (supabaseConfig) {
+      project.supabaseConfig = {
+        url: supabaseConfig.url || "",
+        anonKey: supabaseConfig.anonKey || "",
+        configured: supabaseConfig.configured || false,
+      };
     }
 
-    // Remove deleted files from project
-    project.files = project.files.filter((f) =>
-      incomingFilenames.includes(f.filename)
-    );
+    // Optional: Handle deleted files (only if files array was provided)
+    if (files && Array.isArray(files) && files.length > 0) {
+      const incomingFilenames = files.map((f) => f.filename);
+      const deletedFiles = project.files.filter(
+        (f) => !incomingFilenames.includes(f.filename)
+      );
 
-    // Add updates to project history
-    if (updates.length > 0) {
-      project.updates.push(...updates);
+      for (const deletedFile of deletedFiles) {
+        updates.push({
+          operation: "delete",
+          file: deletedFile.filename,
+        });
+      }
+
+      // Remove deleted files from project
+      project.files = project.files.filter((f) =>
+        incomingFilenames.includes(f.filename)
+      );
+
+      // Add updates to project history
+      if (updates.length > 0) {
+        project.updates.push(...updates);
+      }
     }
 
     // Save the project
     await project.save();
+
+    if (updates.length > 0) {
+      await captureSnapshotSafe(project, {
+        userId: req.user?._id || req.user?.id || project.userId,
+        source: "manual_save",
+        label: `Manual edit (${updates.length} file${updates.length > 1 ? "s" : ""})`,
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -1806,13 +2379,64 @@ router.put("/projects/:sessionId", async (req, res) => {
         filesUpdated: updates.length,
         updates: updates,
         totalFiles: project.files.length,
+        templateType: project.templateType,
+        supabaseConfig: project.supabaseConfig,
       },
     });
   } catch (error) {
-    console.error("Error updating project:", error);
+    // Error updating project
     return res.status(500).json({
       success: false,
       message: "Server error while updating project",
+      error: error.message,
+    });
+  }
+});
+
+// Rename project route
+router.put("/projects/:sessionId/rename", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { projectTitle } = req.body;
+
+    // Validation
+    if (
+      !projectTitle ||
+      typeof projectTitle !== "string" ||
+      projectTitle.trim() === ""
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Project title must be a non-empty string",
+      });
+    }
+
+    // Find the project
+    const project = await Project.findOne({ sessionId });
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    // Update the project title
+    project.projectTitle = projectTitle.trim();
+    await project.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Project renamed successfully",
+      data: {
+        sessionId: project.sessionId,
+        projectTitle: project.projectTitle,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Server error while renaming project",
       error: error.message,
     });
   }
@@ -1830,7 +2454,7 @@ router.get("/project/:id", async (req, res) => {
 
     res.json({ project });
   } catch (error) {
-    console.error("Error fetching project files:", error);
+    // Error fetching project files
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1880,7 +2504,7 @@ router.delete("/delete-project/:id", async (req, res) => {
 
     res.json({ message: "Project and associated chat deleted successfully!" });
   } catch (error) {
-    console.error("Error deleting project:", error);
+    // Error deleting project
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -1890,7 +2514,9 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
     const { sessionId } = req.params;
 
     // Select only necessary fields for security
-    const project = await Project.findOne({ sessionId });
+    const project = await Project.findOne({ sessionId })
+      .populate("collaborators.userId", "name email avatar")
+      .populate("userId", "name email avatar");
 
     if (!project) {
       return res.status(404).json({
@@ -1907,7 +2533,7 @@ router.get("/projectDetails/:sessionId", async (req, res) => {
 
     res.status(200).json(responseData);
   } catch (error) {
-    console.error("Error fetching project details:", error);
+    // Error fetching project details
     res.status(500).json({
       success: false,
       error: "Internal server error",
@@ -2144,7 +2770,9 @@ router.post("/chatResponse", async (req, res) => {
         model,
         false,
         true,
-        conversationHistory
+        conversationHistory,
+        userId,
+        chatSession._id.toString()
       );
 
       if (result.error) {
@@ -2169,6 +2797,21 @@ router.post("/chatResponse", async (req, res) => {
         },
       ]);
 
+      // Deduct tokens for non-streaming response
+      if (result.usage?.total_tokens) {
+        deductUserTokens(
+          userId,
+          tokenCheck.subscription,
+          result.usage.total_tokens,
+          {
+            model,
+            usage: result.usage,
+            requestType: "chat",
+            sessionId: chatSession._id,
+          }
+        );
+      }
+
       chatSession.updatedAt = new Date();
       await chatSession.save();
 
@@ -2179,7 +2822,7 @@ router.post("/chatResponse", async (req, res) => {
         usage: result.usage,
       });
     } catch (error) {
-      console.error("Chat error:", error);
+      // Chat error
       return res.status(500).json({ error: "Failed to generate response" });
     }
   }
@@ -2209,8 +2852,21 @@ router.post("/chatResponse", async (req, res) => {
       model,
       true,
       true,
-      conversationHistory
+      conversationHistory,
+      userId,
+      chatSession._id.toString()
     );
+
+    if (!streamResponse || streamResponse.error || typeof streamResponse.on !== "function") {
+      res.write(
+        `data: ${JSON.stringify({
+          type: "error",
+          error: streamResponse?.error || "Failed to start chat stream.",
+        })}\n\n`
+      );
+      res.end();
+      return;
+    }
 
     streamResponse.on("data", async (data) => {
       const parsed = JSON.parse(data.toString());
@@ -2224,23 +2880,18 @@ router.post("/chatResponse", async (req, res) => {
         );
       } else if (parsed.type === "complete") {
         usageData = parsed.usage;
-        console.log("📊 STREAMING USAGE STATS:", {
-          model: usageData?.model || model,
-          prompt_tokens: usageData?.prompt_tokens || 0,
-          completion_tokens: usageData?.completion_tokens || 0,
-          total_tokens: usageData?.total_tokens || 0,
-          credit_cost: usageData?.credit_cost || 0,
-          timestamp: new Date().toISOString(),
-          user_prompt_length: prompt.length,
-          response_length: parsed.content?.length || 0,
-        });
 
         if (usageData?.total_tokens) {
           deductUserTokens(
             userId,
             tokenCheck.subscription,
             usageData.total_tokens,
-            { model, usage: usageData }
+            {
+              model,
+              usage: usageData,
+              requestType: "chat",
+              sessionId: chatSession._id,
+            }
           );
         }
 
@@ -2277,14 +2928,14 @@ router.post("/chatResponse", async (req, res) => {
     });
 
     streamResponse.on("error", (err) => {
-      console.error("Stream error:", err);
+      // Stream error
       res.write(
         `data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`
       );
       res.end();
     });
   } catch (err) {
-    console.error("Stream setup failed:", err);
+    // Stream setup failed
     res.status(500).json({ error: "Stream initialization failed" });
   }
 });
@@ -2298,7 +2949,7 @@ router.get("/chat-sessions/:sessionId", async (req, res) => {
     });
     res.json({ messages });
   } catch (error) {
-    console.error("Failed to load session:", error);
+    // Failed to load session
     res.status(500).json({ error: "Failed to load session" });
   }
 });
@@ -2312,7 +2963,7 @@ router.get("/chat-sessions/user/:userId", async (req, res) => {
     });
     res.json({ sessions });
   } catch (error) {
-    console.error("Failed to load user sessions:", error);
+    // Failed to load user sessions
     res.status(500).json({ error: "Failed to load user sessions" });
   }
 });
@@ -2331,7 +2982,7 @@ router.get("/fetch-all-projects", async (req, res) => {
 
     res.json({ projects });
   } catch (error) {
-    console.error("Error fetching all projects:", error);
+    // Error fetching all projects
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -2386,7 +3037,7 @@ router.delete("/delete-project-by-session/:sessionId", async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error deleting project:", error);
+    // Error deleting project
     res.status(500).json({
       success: false,
       error: "Internal Server Error",
@@ -2533,13 +3184,112 @@ router.delete("/bulk-delete-projects", async (req, res) => {
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
-
-    console.error("Error bulk deleting projects:", error);
-
+    // Error bulk deleting projects
     res.status(500).json({
       success: false,
       error: "Internal Server Error",
       ...(process.env.NODE_ENV === "development" && { details: error.message }),
+    });
+  }
+});
+
+// Stop generation endpoint
+router.post("/stop-generation", async (req, res) => {
+  try {
+    const { sessionId } = req.body;
+
+    if (!sessionId) {
+      return res.status(400).json({ error: "Session ID is required" });
+    }
+
+    const chat = await Chat.findOne({ sessionId });
+    if (!chat) {
+      return res.status(404).json({ error: "Chat not found" });
+    }
+
+    // Mark as stopped in metadata
+    chat.metadata = chat.metadata || {};
+    chat.metadata.stopped = true;
+    chat.metadata.streaming = false;
+
+    // Update the last message to indicate it was stopped
+    if (chat.messages && chat.messages.length > 0) {
+      const lastMessage = chat.messages[chat.messages.length - 1];
+      if (lastMessage.role === "assistant") {
+        // Appending to existing assistant message
+        if (!lastMessage.content.includes(" Response stopped by user")) {
+          lastMessage.content += "\n\n> Response stopped by user.";
+        }
+      } else {
+        // If last message was user (e.g. stopped before any content generated), add assistant message
+        chat.messages.push({
+          role: "assistant",
+          content: "> Response stopped by user.",
+          timestamp: new Date(),
+        });
+      }
+    }
+
+    await chat.save();
+
+    res.json({ success: true, message: "Generation stopped recorded" });
+  } catch (error) {
+    console.error("Error stopping generation:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// Rename project
+router.put("/chats/projects/:sessionId/rename", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { projectTitle } = req.body;
+
+    // Validate input
+    if (
+      !projectTitle ||
+      typeof projectTitle !== "string" ||
+      projectTitle.trim() === ""
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Project title must be a non-empty string",
+      });
+    }
+
+    // Find and update the project
+    const project = await Project.findOne({ sessionId });
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    // Update the project title
+    project.projectTitle = projectTitle.trim();
+    await project.save();
+
+    // Log the activity
+    await createLog({
+      userId: project.userId,
+      activity: "PROJECT_RENAME",
+      description: `Project renamed to: ${projectTitle.trim()}`,
+      status: "success",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Project renamed successfully",
+      projectTitle: project.projectTitle,
+    });
+  } catch (error) {
+    console.error("Error renaming project:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      details: error.message,
     });
   }
 });

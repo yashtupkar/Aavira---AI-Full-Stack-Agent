@@ -1,35 +1,53 @@
-
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   Settings,
   LogOut,
   User,
-  ChevronDown,
   CreditCard,
-  HelpCircle,
-  Moon,
-  Sun,
+  ShieldCheck,
+  LayoutDashboard,
+  BarChart,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion as Motion } from "framer-motion";
 import { logout } from "../../../redux/authSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import SettingPanel from "./SettingPanel";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Loader from "./Loader";
-import { ThemeToggle } from "./ThemeTogler";
 import { useAppTheme } from "../../context/AppThemeContext";
 import CustomAvatar from "./CustomAvatar";
+import { userData } from "../../context/UserDetailContext";
 
-export function DropdownMenu({ username, userDetails }) {
+export function DropdownMenu({
+  username,
+  userDetails: propUserDetails,
+  size = "xs",
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLogout, setIsLogout] = useState(false);
-  const [isSettingOpen, setIsSettingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const { isDarkMode, toggleDarkMode } = useAppTheme();
+  const { isDarkMode } = useAppTheme();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
+
+  // Get userDetails from context if not provided as prop
+  const { userDetails: contextUserDetails } = userData();
+  const { user } = useSelector((state) => state.auth);
+
+  // Prioritize passed user prop, then propUserDetails, then context, then redux
+  const userDetails =
+    user || propUserDetails || contextUserDetails ;
+
+  const displayUsername =
+    username || userDetails?.name || userDetails?.username || "User";
+  const isAdminUser = userDetails?.role === "admin";
+
+  // Get subscription details dynamically
+  const subscriptionDetails = useMemo(() => {
+    return userDetails?.subscription || null;
+  }, [userDetails?.subscription]);
 
   // Detect if device is mobile
   useEffect(() => {
@@ -45,9 +63,6 @@ export function DropdownMenu({ username, userDetails }) {
     };
   }, []);
 
-  const handleOpenPopup = () => setIsSettingOpen(true);
-  const handleClosePopup = () => setIsSettingOpen(false);
-
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -62,9 +77,7 @@ export function DropdownMenu({ username, userDetails }) {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
-    localStorage.removeItem("user");
     dispatch(logout());
-    toast.success("Signed out successfully");
     setIsLogout(true);
     setTimeout(() => navigate("/"), 2000);
   };
@@ -93,6 +106,41 @@ export function DropdownMenu({ username, userDetails }) {
     return str?.charAt(0)?.toUpperCase() + str?.slice(1)?.toLowerCase();
   };
 
+  const menuItems = [
+    {
+      label: "View Profile",
+      icon: User,
+      action: () => {
+        navigate("/profile?tab=profile");
+        setIsOpen(false);
+      },
+    },
+    {
+      label: "Settings",
+      icon: Settings,
+      action: () => {
+        navigate("/settings");
+        setIsOpen(false);
+      },
+    },
+    {
+      label: "Subscription",
+      icon: CreditCard,
+      action: () => {
+        navigate("/profile?tab=billing");
+        setIsOpen(false);
+      },
+    },
+    {
+      label: "Usage",
+      icon: BarChart,
+      action: () => {
+        navigate("/profile?tab=usage");
+        setIsOpen(false);
+      },
+    },
+  ];
+
   if (isLogout) {
     return (
       <Loader text="Logging Out" subtext="Redirecting you to homepage..." />
@@ -101,7 +149,6 @@ export function DropdownMenu({ username, userDetails }) {
 
   return (
     <>
-      <SettingPanel isOpen={isSettingOpen} onClose={handleClosePopup} />
       <div
         className="relative"
         ref={dropdownRef}
@@ -110,143 +157,121 @@ export function DropdownMenu({ username, userDetails }) {
       >
         <button
           onClick={handleClick}
-          className="cursor-pointer"
+          className="cursor-pointer outline-none rounded-full  transition-all duration-200  "
           aria-expanded={isOpen}
           aria-haspopup="true"
         >
-          {/* <Avatar
-            src={avatar}
-            name={username}
-            alt="User Avatar"
-            size={40}
-            className="rounded-xl"
-          /> */}
-
-          <CustomAvatar user={username} />
+          <CustomAvatar
+            user={user}
+            isOnline={true}
+            showStatus={true}
+            size={size}
+          />
         </button>
 
         <AnimatePresence>
           {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            <Motion.div
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-900/80 backdrop-blur-sm 
-                         rounded-lg shadow-xl z-50 border border-gray-200 dark:border-zinc-700 
-                         overflow-hidden origin-top-right"
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 400, damping: 30 }}
+              className="absolute right-0 mt-2 w-60 rounded-2xl shadow-2xl z-50 origin-top-right 
+                         border border-white/10 bg-[#1d1d1c]/95 backdrop-blur-xl overflow-hidden"
               onMouseEnter={!isMobile ? handleMouseEnter : undefined}
               onMouseLeave={!isMobile ? handleMouseLeave : undefined}
             >
-              <div className="p-1 space-y-1">
-                {/* User Info Section */}
-                {userDetails && (
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center gap-3">
-                      {/* <Avatar
-                        src={avatar}
-                        name={username}
-                        alt="User Avatar"
-                        size={40}
-                        className="h-10 w-10 rounded-full"
-                      /> */}
-
-                      <CustomAvatar user={username} />
-                      <div>
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">
-                          {capitalizeFirst(username)}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {userDetails?.email}
-                        </p>
-                      </div>
+              {userDetails && (
+                <div className="px-3.5 py-3 border-b border-white/10">
+                  <div className="flex items-center gap-2.5">
+                    <CustomAvatar
+                      user={userDetails}
+                      isOnline={true}
+                      showStatus={true}
+                      size="xs"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-white truncate">
+                        {capitalizeFirst(displayUsername)}
+                      </p>
+                      <p className="text-[11px] text-zinc-400 truncate">
+                        {userDetails?.email}
+                      </p>
                     </div>
                   </div>
-                )}
+                </div>
+              )}
 
-                {/* Main Menu Items */}
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    navigate("/profile");
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md transition-colors"
-                >
-                  <User className="h-4 w-4 mr-3" />
-                  <span>Profile</span>
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    handleOpenPopup();
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md transition-colors"
-                >
-                  <Settings className="h-4 w-4 mr-3" />
-                  <span>Settings</span>
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    navigate("/billing");
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md transition-colors"
-                >
-                  <CreditCard className="h-4 w-4 mr-3" />
-                  <span>Billing</span>
-                </motion.button>
-
-                {/* Dark Mode Toggle */}
-                {/* <motion.div
-                  whileHover={{ backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex items-center justify-between w-full px-4 py-2.5 text-sm 
-                             text-gray-700 dark:text-gray-300 rounded-md cursor-pointer"
-                >
-                  <div
-                    className="flex items-center flex-1"
-                    onClick={toggleDarkMode}
+              <div className="p-1.5 space-y-0.5">
+                {menuItems.map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={item.action}
+                    className="group flex w-full items-center justify-between rounded-xl 
+                               px-3 py-2 text-xs text-zinc-300 
+                               hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
                   >
-                    {isDarkMode ? (
-                      <Sun className="h-4 w-4 mr-3" />
-                    ) : (
-                      <Moon className="h-4 w-4 mr-3" />
-                    )}
-                    <span>{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
-                  </div>
-                  <div className="hidden" onClick={(e) => e.stopPropagation()}>
-                    <ThemeToggle />
-                  </div>
-                </motion.div> */}
-
-                <div className="border-t border-gray-200 dark:border-gray-700 mx-3 my-1"></div>
-
-                {/* Sign Out */}
-               
-                <motion.button
-                  whileHover={{ backgroundColor: "rgba(239, 68, 68, 0.1)" }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleLogout}
-                  className="flex items-center w-full px-4 py-2.5 text-sm 
-                             text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 
-                             rounded-md transition-colors"
-                >
-                  <LogOut className="h-4 w-4 mr-3" />
-                  <span>Sign out</span>
-                </motion.button>
+                    <div className="flex items-center gap-2.5">
+                      <item.icon
+                        size={14}
+                        strokeWidth={2}
+                        className="text-zinc-400 group-hover:text-white transition-colors"
+                      />
+                      <span className="font-medium">{item.label}</span>
+                    </div>
+                  </button>
+                ))}
               </div>
-            </motion.div>
+
+              <div className="h-px bg-white/10 mx-2" />
+
+              <div className="p-1.5 space-y-0.5">
+                {isAdminUser &&
+                  (location.pathname.startsWith("/admin") ? (
+                    <button
+                      onClick={() => {
+                        navigate("/");
+                        setIsOpen(false);
+                      }}
+                      className="group flex w-full items-center justify-between rounded-xl 
+                                  px-3 py-2 text-xs text-blue-400 
+                                  hover:bg-blue-500/10 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <LayoutDashboard size={14} strokeWidth={2} />
+                        <span className="font-medium">Homepage</span>
+                      </div>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        navigate("/admin/dashboard");
+                        setIsOpen(false);
+                      }}
+                      className="group flex w-full items-center justify-between rounded-xl 
+                                  px-3 py-2 text-xs text-emerald-400 
+                                  hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <ShieldCheck size={14} strokeWidth={2} />
+                        <span className="font-medium">Admin dashboard</span>
+                      </div>
+                    </button>
+                  ))}
+
+                <button
+                  onClick={handleLogout}
+                  className="group flex w-full items-center justify-between rounded-xl 
+                              px-3 py-2 text-xs text-red-400 
+                              hover:bg-red-500/10 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <LogOut size={14} strokeWidth={2} />
+                    <span className="font-medium">Sign out</span>
+                  </div>
+                </button>
+              </div>
+            </Motion.div>
           )}
         </AnimatePresence>
       </div>

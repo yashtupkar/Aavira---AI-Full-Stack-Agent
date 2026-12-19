@@ -1,316 +1,221 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Wrench,
   X,
   ChevronDown,
   Database,
   Globe,
   Zap,
-  Code,
   Image,
   Shield,
   Layout,
-  Key,
   SlidersHorizontal,
+  CreditCard,
 } from "lucide-react";
-import { FaGear, FaGears } from "react-icons/fa6";
+import { useSettings } from "../../hooks/useSettings";
 
 export default function AdvancedSettingPanel({ isOpen, onClose }) {
-  const [selectedTemplate, setSelectedTemplate] = useState(
-    "Full Stack Template"
-  );
-  const [supabaseEnabled, setSupabaseEnabled] = useState(false);
-  const [includeAuth, setIncludeAuth] = useState(false);
-  const [includeAnalytics, setIncludeAnalytics] = useState(false);
-  const [includePayments, setIncludePayments] = useState(false);
-  const [includeSEO, setIncludeSEO] = useState(false);
-  const [includeAnimations, setIncludeAnimations] = useState(true);
-  const [imageOptimization, setImageOptimization] = useState(false);
+  const { advancedSettings, setAdvancedSettings } = useSettings();
 
-  // Supabase credentials
-  const [supabaseUrl, setSupabaseUrl] = useState("");
-  const [supabaseKey, setSupabaseKey] = useState("");
+  // Local state for inputs to avoid excessive re-renders/writes, or just use the hook directly.
+  // Using hook directly for simplicity as it's local storage synced.
+
+  const handleSettingChange = (key, value) => {
+    setAdvancedSettings({ [key]: value });
+  };
 
   const templates = [
-      "Full Stack Template",
-      "Frontend Template",
-      "Basic Coding"
+    "Full Stack Template",
+    "Frontend Template",
+    "Basic Coding",
   ];
-
-  const handleSaveSupabaseCredentials = () => {
-    console.log("Saving Supabase credentials:", { supabaseUrl, supabaseKey });
-    // Add your save logic here
-    alert("Supabase credentials saved!");
-  };
 
   if (!isOpen) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br z-50 from-gray-900 via-gray-800 to-gray-900 p-8 flex items-center justify-center">
-      <AnimatePresence>
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-20 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="w-full max-w-3xl h-[600px] bg-gray-50 dark:bg-zinc-900 backdrop-blur-sm border border-gray-300 dark:border-zinc-700 rounded-2xl md:rounded-3xl shadow-lg dark:shadow-2xl mx-auto relative flex flex-col"
-          >
-            {/* Header - Fixed */}
-            <div className="flex items-center justify-between p-6 pb-4 border-b border-gray-200 dark:border-zinc-700 flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <SlidersHorizontal className="w-6 h-6 text-gray-800 dark:text-white" />
-                <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
-                  Advanced Controls
-                </h2>
+    <AnimatePresence>
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 10 }}
+          transition={{ duration: 0.2 }}
+          className="w-full max-w-2xl max-h-[85vh] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl flex flex-col overflow-hidden"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 backdrop-blur-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-md">
+                <SlidersHorizontal className="w-4 h-4 text-zinc-700 dark:text-zinc-300" />
               </div>
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-gray-200 dark:hover:bg-zinc-700 rounded-lg transition-colors"
-              >
-                <X className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-              </button>
+              <h2 className="text-base font-semibold text-zinc-800 dark:text-zinc-100">
+                Advanced Controls
+              </h2>
             </div>
+            <button
+              onClick={onClose}
+              className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
 
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-zinc-600 scrollbar-track-transparent">
-              {/* Template & Project Type */}
-              <div className="mb-6">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                  <Layout className="w-4 h-4" />
-                  Project Configuration
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm text-start text-gray-600 dark:text-gray-400 mb-2 block">
-                      Template
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={selectedTemplate}
-                        onChange={(e) => setSelectedTemplate(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-800 shadow-lg rounded-full px-4 py-3 border-0 outline-0 text-gray-600 dark:text-gray-300 appearance-none cursor-pointer transition-all hover:shadow-xl"
-                      >
-                        {templates.map((template) => (
-                          <option key={template} value={template}>
-                            {template}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-5 h-5 text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-sm text-start text-gray-600 dark:text-gray-400 mb-2 block">
-                      Hosting Platform
-                    </label>
-                    <div className="relative">
-                      <div className="w-full bg-white  dark:bg-zinc-800 shadow-lg rounded-full px-4 py-3 border-0 outline-0 text-gray-600 dark:text-gray-300 cursor-not-allowed">
-                        Netlify
-                      </div>
-                      <Globe className="w-5 h-5 text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                    <p className="text-xs text-start text-gray-500 dark:text-gray-400 mt-2 ml-1">
-                      Currently only Netlify hosting is supported
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Backend & Hosting */}
-              <div className="mb-6">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                  <Database className="w-4 h-4" />
-                  Backend & Infrastructure
-                </h3>
-                <div className="space-y-4 ">
-                  {/* Supabase Toggle */}
-                  <label className="flex items-center shadow-lg justify-between px-5 py-4 bg-white dark:bg-zinc-800 rounded-full cursor-pointer hover:shadow-xl dark:hover:bg-zinc-700 transition-all">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Database className="w-4 h-4" />
-                      Supabase Database
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={supabaseEnabled}
-                      onChange={(e) => setSupabaseEnabled(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
+          {/* Scrollable Content */}
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent">
+            {/* Project Configuration */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
+                <Layout className="w-3.5 h-3.5" />
+                Project Configuration
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5 block">
+                    Default Template
                   </label>
-                </div>
-              </div>
-
-              {/* Supabase Configuration */}
-              {supabaseEnabled && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mb-6"
-                >
-                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                    <Key className="w-4 h-4" />
-                    Supabase Configuration
-                  </h3>
-                  <div className="bg-white shadow-lg dark:bg-zinc-800 rounded-2xl p-4 space-y-4">
-                    <div>
-                      <label className="text-sm text-start text-gray-600 dark:text-gray-400 mb-2 block">
-                        Supabase URL
-                      </label>
-                      <input
-                        type="text"
-                        value={supabaseUrl}
-                        onChange={(e) => setSupabaseUrl(e.target.value)}
-                        placeholder="https://xxxxx.supabase.co"
-                        className="w-full bg-white dark:bg-zinc-900 rounded-lg px-4 py-3 border border-gray-200 dark:border-zinc-700 outline-none text-gray-700 dark:text-gray-300 placeholder-gray-400 focus:border-cyan-500 transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-start text-gray-600 dark:text-gray-400 mb-2 block">
-                        Supabase Anon Key
-                      </label>
-                      <input
-                        type="password"
-                        value={supabaseKey}
-                        onChange={(e) => setSupabaseKey(e.target.value)}
-                        placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                        className="w-full bg-white dark:bg-zinc-900 rounded-lg px-4 py-3 border border-gray-200 dark:border-zinc-700 outline-none text-gray-700 dark:text-gray-300 placeholder-gray-400 focus:border-cyan-500 transition-colors"
-                      />
-                    </div>
-                    <button
-                      onClick={handleSaveSupabaseCredentials}
-                      className="w-full px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-lg font-medium hover:from-cyan-600 hover:to-blue-600 transition-all shadow-md hover:shadow-lg"
+                  <div className="relative">
+                    <select
+                      value={advancedSettings.defaultTemplate}
+                      onChange={(e) =>
+                        handleSettingChange("defaultTemplate", e.target.value)
+                      }
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/10 appearance-none transition-all"
                     >
-                      Save Credentials
-                    </button>
+                      {templates.map((template) => (
+                        <option key={template} value={template}>
+                          {template}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
                   </div>
-                </motion.div>
-              )}
-
-              {/* Features Toggle */}
-              <div className="mb-6">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                  <Zap className="w-4 h-4" />
-                  Features & Integrations
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label className="flex items-center justify-between px-5 py-3 bg-white shadow-lg dark:bg-zinc-800 rounded-full cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Shield className="w-4 h-4" />
-                      Authentication
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={includeAuth}
-                      onChange={(e) => setIncludeAuth(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
-                  </label>
-
-                  <label className="flex items-center justify-between px-5 py-3 bg-white shadow-lg dark:bg-zinc-800 rounded-full cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Zap className="w-4 h-4" />
-                      Analytics
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={includeAnalytics}
-                      onChange={(e) => setIncludeAnalytics(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
-                  </label>
-
-                  <label className="flex items-center justify-between px-5 py-3 bg-white shadow-lg dark:bg-zinc-800 rounded-full cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Database className="w-4 h-4" />
-                      Payment Integration
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={includePayments}
-                      onChange={(e) => setIncludePayments(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
-                  </label>
-
-                  <label className="flex items-center justify-between px-5 py-3 bg-white shadow-lg dark:bg-zinc-800 rounded-full cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Globe className="w-4 h-4" />
-                      SEO Optimization
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={includeSEO}
-                      onChange={(e) => setIncludeSEO(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
-                  </label>
-
-                  <label className="flex items-center justify-between px-5 py-3 bg-white shadow-lg dark:bg-zinc-800 rounded-full cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Zap className="w-4 h-4" />
-                      Animations
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={includeAnimations}
-                      onChange={(e) => setIncludeAnimations(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
-                  </label>
-
-                  <label className="flex items-center justify-between px-5 py-3 bg-white shadow-lg dark:bg-zinc-800 rounded-full cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                    <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Image className="w-4 h-4" />
-                      Image Optimization
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={imageOptimization}
-                      onChange={(e) => setImageOptimization(e.target.checked)}
-                      className="w-5 h-5 rounded accent-cyan-500"
-                    />
-                  </label>
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* Action Buttons - Fixed at bottom */}
-            <div className="flex gap-3 p-6 pt-4 border-t border-gray-200 dark:border-zinc-700 flex-shrink-0">
-              <button
-                onClick={onClose}
-                className="flex-1 px-6 py-3 bg-gray-200 dark:bg-zinc-700 text-gray-700 dark:text-gray-300 rounded-full font-medium hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  console.log("Settings applied:", {
-                    selectedTemplate,
-                    supabaseEnabled,
-                    includeAuth,
-                    includeAnalytics,
-                    includePayments,
-                    includeSEO,
-                    includeAnimations,
-                    imageOptimization,
-                    ...(supabaseEnabled && {
-                      supabaseUrl,
-                      supabaseKey,
-                    }),
-                  });
-                  onClose();
-                }}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-full font-medium hover:from-cyan-600 hover:to-blue-600 transition-all shadow-lg hover:shadow-xl"
-              >
-                Apply Settings
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      </AnimatePresence>
-    </div>
+            {/* Backend & Infrastructure */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
+                <Database className="w-3.5 h-3.5" />
+                Backend & Infrastructure
+              </h3>
+
+              <div className="space-y-3">
+                <label className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition-all group">
+                  <span className="flex items-center gap-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
+                    <Database className="w-4 h-4 text-zinc-500 group-hover:text-zinc-700 dark:text-zinc-400 dark:group-hover:text-zinc-200" />
+                    Enable Supabase
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={advancedSettings.supabaseEnabled}
+                    onChange={(e) =>
+                      handleSettingChange("supabaseEnabled", e.target.checked)
+                    }
+                    className="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:checked:bg-white dark:checked:text-black"
+                  />
+                </label>
+
+                <AnimatePresence>
+                  {advancedSettings.supabaseEnabled && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                      animate={{ opacity: 1, height: "auto", marginTop: 8 }}
+                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                      className="space-y-3 overflow-hidden"
+                    >
+                      <div className="grid gap-3 p-4 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800">
+                        <div>
+                          <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5 block">
+                            Supabase URL
+                          </label>
+                          <input
+                            type="text"
+                            value={advancedSettings.supabaseUrl}
+                            onChange={(e) =>
+                              handleSettingChange("supabaseUrl", e.target.value)
+                            }
+                            placeholder="https://your-project.supabase.co"
+                            className="w-full px-3 py-2 bg-white dark:bg-zinc-950 rounded-md border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/10 dark:text-zinc-200 placeholder-zinc-400"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5 block">
+                            Supabase Anon Key
+                          </label>
+                          <input
+                            type="password"
+                            value={advancedSettings.supabaseKey}
+                            onChange={(e) =>
+                              handleSettingChange("supabaseKey", e.target.value)
+                            }
+                            placeholder="your-anon-key"
+                            className="w-full px-3 py-2 bg-white dark:bg-zinc-950 rounded-md border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/10 dark:text-zinc-200 placeholder-zinc-400"
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </section>
+
+            {/* Features & Integrations */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 flex items-center gap-2">
+                <Zap className="w-3.5 h-3.5" />
+                Features & Integrations
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {[
+                  { key: "includeAuth", label: "Authentication", icon: Shield },
+                  { key: "includeAnalytics", label: "Analytics", icon: Globe },
+                  {
+                    key: "includePayments",
+                    label: "Payments",
+                    icon: CreditCard,
+                  },
+                  { key: "includeSEO", label: "SEO Optimization", icon: Globe },
+                  { key: "includeAnimations", label: "Animations", icon: Zap },
+                  {
+                    key: "imageOptimization",
+                    label: "Image Optimization",
+                    icon: Image,
+                  },
+                ].map((feature) => (
+                  <label
+                    key={feature.key}
+                    className="flex items-center justify-between px-3 py-2.5 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition-all group"
+                  >
+                    <span className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
+                      <feature.icon className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-700 dark:text-zinc-400 dark:group-hover:text-zinc-200" />
+                      {feature.label}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={advancedSettings[feature.key]}
+                      onChange={(e) =>
+                        handleSettingChange(feature.key, e.target.checked)
+                      }
+                      className="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:checked:bg-white dark:checked:text-black"
+                    />
+                  </label>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Footer */}
+          <div className="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 backdrop-blur-sm flex justify-end">
+            <button
+              onClick={onClose}
+              className="px-5 py-2 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium rounded-lg hover:opacity-90 transition-opacity shadow-sm"
+            >
+              Done
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
   );
 }

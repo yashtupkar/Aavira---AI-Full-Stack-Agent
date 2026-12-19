@@ -11,10 +11,11 @@ import {
   XCircle,
   Lock,
   Plus,
+  Loader2
 } from "lucide-react";
 import { useState } from "react";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { toast } from "react-hot-toast";
 
 const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
   const [formData, setFormData] = useState({
@@ -107,38 +108,38 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 h-screen bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden border border-gray-100 dark:border-zinc-800">
+    <div className="fixed inset-0 h-screen bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-200 dark:border-zinc-800 flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-zinc-800 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-zinc-900 dark:to-zinc-900">
+        <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-800/50">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-zinc-100 flex items-center gap-2">
-              <Plus className="text-green-600 dark:text-green-400" size={28} />
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <Plus className="text-indigo-600 dark:text-indigo-400" size={24} />
               Add New User
             </h2>
-            <p className="text-sm text-gray-600 dark:text-zinc-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               Create a new user account with permissions
             </p>
           </div>
           <button
             onClick={handleClose}
-            className="p-2 rounded-full hover:bg-white/50 dark:hover:bg-zinc-800 transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors text-gray-500 dark:text-gray-400"
           >
-            <X size={24} className="text-gray-500 dark:text-zinc-400" />
+            <X size={20} />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit}>
-          <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
+          <div className="p-6 space-y-6">
             {/* Account Information Section */}
             <div className="space-y-4">
-              <div className="flex items-center space-x-2 pb-2">
+              <div className="flex items-center space-x-2 pb-2 border-b border-gray-100 dark:border-zinc-800">
                 <Shield
                   size={18}
-                  className="text-green-600 dark:text-green-400"
+                  className="text-indigo-600 dark:text-indigo-400"
                 />
-                <h3 className="font-semibold text-gray-800 dark:text-zinc-200">
+                <h3 className="font-semibold text-gray-900 dark:text-white">
                   Account Information
                 </h3>
               </div>
@@ -146,14 +147,14 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                     Full Name*
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <User
                         size={16}
-                        className="text-gray-400 dark:text-zinc-500"
+                        className="text-gray-400"
                       />
                     </div>
                     <input
@@ -162,7 +163,7 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent transition-all text-gray-900 dark:text-zinc-100"
+                      className="w-full pl-10 pr-4 py-2 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-gray-900 dark:text-white text-sm"
                       placeholder="Enter full name"
                     />
                   </div>
@@ -170,14 +171,14 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
 
                 {/* Username */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                     Username
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <AtSign
                         size={16}
-                        className="text-gray-400 dark:text-zinc-500"
+                        className="text-gray-400"
                       />
                     </div>
                     <input
@@ -185,7 +186,7 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                       name="username"
                       value={formData.username}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent transition-all text-gray-900 dark:text-zinc-100"
+                      className="w-full pl-10 pr-4 py-2 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-gray-900 dark:text-white text-sm"
                       placeholder="Enter username"
                     />
                   </div>
@@ -193,14 +194,14 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
 
                 {/* Email */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                     Email Address*
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <Mail
                         size={16}
-                        className="text-gray-400 dark:text-zinc-500"
+                        className="text-gray-400"
                       />
                     </div>
                     <input
@@ -209,7 +210,7 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent transition-all text-gray-900 dark:text-zinc-100"
+                      className="w-full pl-10 pr-4 py-2 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-gray-900 dark:text-white text-sm"
                       placeholder="user@example.com"
                     />
                   </div>
@@ -217,14 +218,14 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
 
                 {/* Password */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                     Password*
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <Lock
                         size={16}
-                        className="text-gray-400 dark:text-zinc-500"
+                        className="text-gray-400"
                       />
                     </div>
                     <input
@@ -234,32 +235,32 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                       onChange={handleChange}
                       required
                       minLength={6}
-                      className="w-full pl-10 pr-10 py-2.5 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent transition-all text-gray-900 dark:text-zinc-100"
+                      className="w-full pl-10 pr-10 py-2 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-gray-900 dark:text-white text-sm"
                       placeholder="Enter password"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 dark:text-zinc-500 hover:text-gray-600 dark:hover:text-zinc-300"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                     >
                       {showPassword ? <Lock size={16} /> : <Key size={16} />}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-zinc-400 mt-1">
-                    Password must be at least 6 characters long
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Min. 6 characters
                   </p>
                 </div>
 
                 {/* Role */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                     User Role*
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <Shield
                         size={16}
-                        className="text-gray-400 dark:text-zinc-500"
+                        className="text-gray-400"
                       />
                     </div>
                     <select
@@ -267,7 +268,7 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                       value={formData.role}
                       onChange={handleChange}
                       required
-                      className="appearance-none w-full pl-10 pr-10 py-2.5 bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent transition-all text-gray-900 dark:text-zinc-100"
+                      className="appearance-none w-full pl-10 pr-10 py-2 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-gray-900 dark:text-white text-sm"
                     >
                       <option value="user">User</option>
                       <option value="admin">Administrator</option>
@@ -275,7 +276,7 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                       <ChevronDown
                         size={16}
-                        className="text-gray-400 dark:text-zinc-500"
+                        className="text-gray-400"
                       />
                     </div>
                   </div>
@@ -283,40 +284,34 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
               </div>
 
               {/* Account Verification Toggle */}
-              <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-gray-200 dark:border-zinc-700">
+              <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800/50 rounded-xl border border-gray-200 dark:border-zinc-800">
                 <label className="flex items-center justify-between cursor-pointer">
                   <div className="flex items-center space-x-3">
                     <div
                       className={`p-2 rounded-lg ${
                         formData.isAccountVerified
-                          ? "bg-green-100 dark:bg-green-900/30"
-                          : "bg-gray-200 dark:bg-zinc-700"
+                          ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
+                          : "bg-gray-100 dark:bg-zinc-700 text-gray-500 dark:text-gray-400"
                       }`}
                     >
                       {formData.isAccountVerified ? (
-                        <CheckCircle2
-                          size={20}
-                          className="text-green-600 dark:text-green-400"
-                        />
+                        <CheckCircle2 size={20} />
                       ) : (
-                        <XCircle
-                          size={20}
-                          className="text-gray-500 dark:text-zinc-400"
-                        />
+                        <XCircle size={20} />
                       )}
                     </div>
                     <div>
-                      <span className="font-medium text-gray-900 dark:text-zinc-100">
+                      <span className="font-medium text-gray-900 dark:text-white text-sm block">
                         Account Verification
                       </span>
-                      <p className="text-xs text-gray-500 dark:text-zinc-400">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         {formData.isAccountVerified
                           ? "Account will be created as verified"
                           : "User will need to verify their account"}
                       </p>
                     </div>
                   </div>
-                  <div className="relative inline-block w-12 h-6">
+                  <div className="relative inline-block w-10 h-6">
                     <input
                       type="checkbox"
                       name="isAccountVerified"
@@ -324,18 +319,18 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
                       onChange={handleChange}
                       className="sr-only peer"
                     />
-                    <div className="w-12 h-6 bg-gray-300 dark:bg-zinc-600 rounded-full peer peer-checked:bg-green-500 dark:peer-checked:bg-green-600 transition-colors"></div>
-                    <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
+                    <div className="w-10 h-6 bg-gray-200 dark:bg-zinc-700 rounded-full peer peer-checked:bg-indigo-600 dark:peer-checked:bg-indigo-500 transition-colors"></div>
+                    <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow-sm"></div>
                   </div>
                 </label>
               </div>
 
               {/* Default Settings Info */}
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                <label className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+              <div className="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-500/20">
+                <label className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-2 block">
                   Default Settings
                 </label>
-                <div className="mt-2 space-y-1 text-sm text-gray-700 dark:text-zinc-300">
+                <div className="space-y-1 text-xs text-gray-600 dark:text-gray-300">
                   <p>• User will start with 0 projects and chats</p>
                   <p>• Default avatar will be assigned</p>
                   <p>• Account creation date will be set to current time</p>
@@ -346,45 +341,26 @@ const UserAddModal = ({ isOpen, onClose, onUserAdded }) => {
           </div>
 
           {/* Footer */}
-          <div className="flex justify-between items-center p-6 border-t border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
-            <div className="text-sm text-gray-500 dark:text-zinc-400">
+          <div className="flex justify-between items-center p-6 border-t border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-800/50">
+            <div className="text-xs text-gray-500 dark:text-gray-400">
               * Required fields
             </div>
             <div className="flex space-x-3">
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-5 py-2.5 text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-700 transition-colors font-medium"
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 rounded-lg transition-colors text-sm font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="px-5 py-2.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-lg focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:ring-offset-2 transition-all flex items-center disabled:opacity-50 disabled:cursor-not-allowed font-medium shadow-lg shadow-green-500/30"
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-sm text-sm font-medium flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>
-                    <svg
-                      className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
+                    <Loader2 className="animate-spin mr-2 h-4 w-4" />
                     Creating...
                   </>
                 ) : (

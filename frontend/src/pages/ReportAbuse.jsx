@@ -1,4 +1,4 @@
-// import React from "react";
+﻿// import React from "react";
 // import Navbar from "../components/globalComponents/Navbar";
 // import Footer from "../components/globalComponents/Footer";
 // import Layout from "../layout/layout";
@@ -11,14 +11,14 @@
 //           Report Abuse
 //         </h1>
 //         <p className="text-sm md:text-lg text-gray-300 text-center max-w-2xl mb-4">
-//           Your safety is important to Devplex. If you encounter any abuse,
+//           Your safety is important to aavira. If you encounter any abuse,
 //           security concerns, or violations, please report them to us at{" "}
 //         </p>{" "}
 //         <a
-//           href="mailto:devplexai@yahoo.com"
+//           href="mailto:support@aavira.ai"
 //           className="underline  text-3xl sm:text-4xl md:text-6xl  font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mb-10 hover:text-white transition-colors"
 //         >
-//           devplexai@yahoo.com
+//           support@aavira.ai
 //         </a>
 //         <h2 className="text-2xl text-gray-500 font-bold mb-8">
 //           Our Commitment
@@ -67,7 +67,7 @@ function ReportAbuse() {
   return (
     <Layout>
       <Helmet>
-        <title>Report Abuse - Devplex</title>
+        <title>Report Abuse - aavira</title>
       </Helmet>
       <div className="min-h-screen bg-white dark:bg-gradient-to-b dark:from-gray-900 dark:to-black text-gray-800 dark:text-white flex flex-col items-center justify-center px-4 py-6 md:py-16">
         <div className="text-center">
@@ -75,14 +75,14 @@ function ReportAbuse() {
             Report Abuse
           </h1>
           <p className="text-sm md:text-lg text-gray-600 dark:text-gray-300 text-center max-w-2xl mb-6">
-            Your safety is important to Devplex. If you encounter any abuse,
+            Your safety is important to aavira. If you encounter any abuse,
             security concerns, or violations, please report them to us at
           </p>
           <a
-            href="mailto:devplexai@yahoo.com"
+            href="mailto:support@aavira.ai"
             className="underline text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent mb-10 hover:text-gray-900 dark:hover:text-white transition-colors"
           >
-            support.devplexai@yahoo.com
+            support@aavira.ai
           </a>
         </div>
 
@@ -107,7 +107,7 @@ function ReportAbuse() {
             </h3>
             <p className="text-gray-600 dark:text-gray-400">
               We follow responsible disclosure practices and appreciate your
-              help in keeping Devplex secure.
+              help in keeping aavira secure.
             </p>
           </div>
 

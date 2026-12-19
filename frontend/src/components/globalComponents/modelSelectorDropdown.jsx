@@ -1,19 +1,29 @@
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Check, Lock, Crown } from "lucide-react";
+import { ChevronDown, Check, Lock, Crown, AtomIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import UpgradePopup from "../modals/UpgradePopup";
-
+import {
+  BASE_MODELS,
+  DEV_ONLY_MODELS,
+  MODEL_RANK_MAP,
+  DEFAULT_MODEL_BY_AGENT,
+} from "../../utils/modelConfig";
 
 export default function ModelSelectorDropdown({
   onModelSelect,
   agent,
   isFreeTier = false,
   onUpgradeRequest,
+  theme = "dark",
+  selectedModel: controlledSelectedModel = null,
 }) {
-  const [selectedModel, setSelectedModel] = useState(null);
+  const [selectedModelInternal, setSelectedModelInternal] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+  const [autoMode, setAutoMode] = useState(false);
+  const [maxMode, setMaxMode] = useState(false);
 
   const { user } = useSelector((state) => state.auth);
 
@@ -21,60 +31,15 @@ export default function ModelSelectorDropdown({
     isFreeTier = true;
   }
 
-  const allModels = [
-    {
-      id: "anthropic/claude-3.7-sonnet",
-      name: "Claude Sonnet 3.7",
-      provider: "Anthropic",
-      description: "Powerful, large model for complex challenges",
-      logo: "/assets/AiProvidersIcons/claude.png",
-    },
-    {
-      id: "anthropic/claude-sonnet-4.5",
-      name: "Claude Sonnet 4.5",
-      provider: "Anthropic",
-      description: "Smartest model. Efficient for everyday use.",
-      isDefault: true,
-      logo: "/assets/AiProvidersIcons/claude.png",
-      badge: "Beta",
-    },
-    {
-      id: "anthropic/claude-sonnet-4",
-      name: "Claude Sonnet 4",
-      provider: "Anthropic",
-      description: "Balanced performance and speed",
-      logo: "/assets/AiProvidersIcons/claude.png",
-      badge: "Beta",
-    },
-    {
-      id: "openai/gpt-5",
-      name: "GPT-5",
-      provider: "OpenAI",
-      description: "Advanced reasoning and generation",
-      logo: "/assets/AiProvidersIcons/openaidark.png",
-    },
-    {
-      id: "google/gemini-2.5-pro",
-      name: "Gemini 2.5 Pro",
-      provider: "Google",
-      description: "Multimodal AI with strong capabilities",
-      logo: "/assets/AiProvidersIcons/gemini.png",
-    },
-    {
-      id: "perplexity/sonar",
-      name: "Perplexity Sonar",
-      provider: "Perplexity",
-      description: "Real-time search and answers",
-      logo: "/assets/AiProvidersIcons/perplexity.png",
-    },
-    {
-      id: "deepseek/deepseek-r1",
-      name: "DeepSeek R1",
-      provider: "DeepSeek",
-      description: "Efficient reasoning model",
-      logo: "/assets/AiProvidersIcons/deepseek.png",
-    },
-  ];
+  const enableFreeModel = import.meta.env?.VITE_ENABLE_FREE_MODEL === "true";
+
+  const baseModels = BASE_MODELS;
+  const devOnlyModels = DEV_ONLY_MODELS;
+
+  const showFreeModel = enableFreeModel;
+  const allModels = showFreeModel
+    ? [...baseModels, ...devOnlyModels]
+    : baseModels;
 
   // Lock models depending on tier + agent type
   const lockedModels =
@@ -83,62 +48,180 @@ export default function ModelSelectorDropdown({
           "google/gemini-2.5-pro",
           "anthropic/claude-sonnet-4.5",
           "anthropic/claude-sonnet-4",
-      ] // code locked
-      
+          "openai/gpt-5.1-codex",
+          "google/gemini-3-pro-preview",
+        ] // code locked
       : [
           "anthropic/claude-sonnet-4.5",
           "anthropic/claude-sonnet-4",
           "anthropic/claude-3.7-sonnet",
           "openai/gpt-5",
           "google/gemini-2.5-pro",
+          "openai/gpt-5.1-codex",
+          "google/gemini-3-pro-preview",
         ]; // chat locked
 
-  // Filter models based on agent type
   const models =
     agent === "code"
-      ? allModels.filter(
-          (model) =>
-            model.provider === "Anthropic" ||
-            model.provider === "OpenAI" ||
-            model.provider === "Google"
-        )
+      ? allModels.filter((model) => model.id !== "perplexity/sonar")
+      : agent === "search"
+      ? allModels.filter((model) => model.id === "perplexity/sonar")
       : allModels;
 
-  useEffect(() => {
-    let defaultModel = "anthropic/claude-3.7-sonnet";
-    if (agent === "chat") {
-      defaultModel = "deepseek/deepseek-r1";
-    } else if (agent === "code") {
-      defaultModel = "anthropic/claude-3.7-sonnet";
+  const resolveIconColor = (model) => {
+    if (!model) return undefined;
+    if (theme === "light") return model.iconColor || undefined;
+    return model.darkIconColor || model.iconColor || undefined;
+  };
+
+  const rankMap = MODEL_RANK_MAP;
+
+  const getAutoModel = () => {
+    let preferred = [];
+    if (maxMode) {
+      preferred = models
+        .map((m) => m.id)
+        .sort((a, b) => (rankMap[b] || 0) - (rankMap[a] || 0));
     } else {
-      defaultModel = "perplexity/sonar";
+      if (agent === "code") {
+        preferred = [
+          "openai/gpt-5.1-codex",
+          "anthropic/claude-opus-4.5",
+          "openai/gpt-5.2-pro",
+          "deepseek/deepseek-v4.1-flash-1017",
+        ];
+      } else if (agent === "chat") {
+        preferred = [
+          "openai/gpt-5.2-chat",
+          "anthropic/claude-opus-4.5",
+          "deepseek/deepseek-v4.1-flash-1017",
+        ];
+      } else if (agent === "search") {
+        preferred = ["perplexity/sonar"];
+      } else {
+        preferred = ["anthropic/claude-opus-4.5", "openai/gpt-5.2-pro"];
+      }
     }
+    const list = preferred.filter((id) => models.find((m) => m.id === id));
+    const filtered = list.filter(
+      (id) => !isFreeTier || !lockedModels.includes(id)
+    );
+    const fallback = models.find(
+      (m) => !isFreeTier || !lockedModels.includes(m.id)
+    )?.id;
+    return filtered[0] || fallback || selectedModelInternal;
+  };
 
-    if (defaultModel) {
-      setSelectedModel(defaultModel);
+  // Hydrate from controlled prop or localStorage; fallback to agent defaults
+  useEffect(() => {
+    const am =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("modelAutoMode")
+        : null;
+    const mm =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("modelMaxMode")
+        : null;
+    if (am !== null) setAutoMode(am === "true");
+    if (mm !== null) setMaxMode(mm === "true");
 
-      // Call parent once default model is set
+    if (agent === "search") {
+      const defaultModel = "perplexity/sonar";
+      setSelectedModelInternal(defaultModel);
       if (onModelSelect) {
         const modelData = allModels.find((m) => m.id === defaultModel);
         onModelSelect(defaultModel, modelData);
       }
+      return;
     }
-  }, [agent]);
 
-  const selectedModelData = allModels.find((m) => m.id === selectedModel);
+    if (controlledSelectedModel) {
+      setSelectedModelInternal(controlledSelectedModel);
+      return;
+    }
+
+    const stored =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("selectedModel")
+        : null;
+
+    if (stored) {
+      const exists = allModels.find((m) => m.id === stored);
+      if (exists) {
+        setSelectedModelInternal(stored);
+        if (onModelSelect) onModelSelect(stored, exists);
+        return;
+      }
+    }
+
+    const defaultModel =
+      DEFAULT_MODEL_BY_AGENT[agent] || DEFAULT_MODEL_BY_AGENT.default;
+
+    setSelectedModelInternal(defaultModel);
+    if (onModelSelect) {
+      const modelData = allModels.find((m) => m.id === defaultModel);
+      onModelSelect(defaultModel, modelData);
+    }
+  }, [agent, controlledSelectedModel]);
+
+  useEffect(() => {
+    if (autoMode) {
+      const next = getAutoModel();
+      if (next && next !== selectedModelInternal) {
+        setSelectedModelInternal(next);
+        const md = allModels.find((m) => m.id === next);
+        if (onModelSelect) onModelSelect(next, md);
+        if (
+          agent !== "search" &&
+          typeof window !== "undefined" &&
+          window.localStorage
+        ) {
+          window.localStorage.setItem("selectedModel", next);
+        }
+      }
+    }
+  }, [autoMode, maxMode, agent]);
+
+  const selectedModelData = allModels.find(
+    (m) => m.id === selectedModelInternal
+  );
 
   const handleModelSelect = (modelId) => {
     // If free tier and model is locked -> redirect to pricing
-     if (isFreeTier && lockedModels.includes(modelId)) {
-       if (onUpgradeRequest) onUpgradeRequest(); // ✅ trigger parent modal
-       return;
-     }
-    setSelectedModel(modelId);
+    if (isFreeTier && lockedModels.includes(modelId)) {
+      if (onUpgradeRequest) onUpgradeRequest(); // ✅ trigger parent modal
+      return;
+    }
+    if (autoMode) setAutoMode(false);
+    setSelectedModelInternal(modelId);
     setIsOpen(false);
 
     if (onModelSelect) {
       const modelData = allModels.find((m) => m.id === modelId);
       onModelSelect(modelId, modelData);
+    }
+    if (
+      agent !== "search" &&
+      typeof window !== "undefined" &&
+      window.localStorage
+    ) {
+      window.localStorage.setItem("selectedModel", modelId);
+    }
+  };
+
+  const toggleAutoMode = () => {
+    const val = !autoMode;
+    setAutoMode(val);
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("modelAutoMode", String(val));
+    }
+  };
+
+  const toggleMaxMode = () => {
+    const val = !maxMode;
+    setMaxMode(val);
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem("modelMaxMode", String(val));
     }
   };
 
@@ -155,124 +238,236 @@ export default function ModelSelectorDropdown({
 
   return (
     <>
-     
       <div
         className="relative flex justify-center md:justify-start"
         ref={dropdownRef}
       >
         {/* Trigger Button */}
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="appearance-none text-sm px-4 py-3 shadow-lg rounded-full
-                    text-gray-900 dark:text-zinc-300 font-medium
-                   bg-gray-50 dark:bg-zinc-800
-                   focus:outline-none
-                    transition-all cursor-pointer
-                   w-fit min-w-[60px] md:min-w-auto
-                   flex items-center justify-center gap-2"
-        >
-          {selectedModelData?.logo ? (
+          className={`relative group text-xs px-2.5 sm:px-3 h-8 rounded-full
+                    font-medium
+                    focus:outline-none
+                    transition-colors cursor-pointer
+                    w-fit
+                    flex items-center justify-center gap-1.5
+                    ${
+                      theme === "light"
+                        ? "bg-white/80 text-zinc-900 hover:bg-white border border-zinc-200"
+                        : "bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
+                    }`}
+        >{autoMode ? (
+          <div className="flex items-center gap-1">
+            <AtomIcon size={14} className=" text-white" />
+            <span className="text-xs text-white">Auto</span>
+          </div>
+        ): (<>      {selectedModelData?.icon ? (
+            (() => {
+              const IconComp = selectedModelData.icon;
+              return (
+                <IconComp
+                  className="w-4 "
+                  style={{ color: resolveIconColor(selectedModelData) }}
+                />
+              );
+            })()
+          ) : selectedModelData?.logo ? (
             <img
               src={selectedModelData.logo}
               alt={selectedModelData.provider}
-              className="w-5 h-5 object-contain"
+              className="w-4 object-contain"
             />
           ) : null}
-          <span className="hidden md:block">{selectedModelData?.name}</span>
+          <span className="hidden truncate max-w-[100px] md:block text-xs">
+            {selectedModelData?.name}
+          </span>
+           </>)}
+     
           <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ${
+            className={`w-3  transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
+          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 dark:bg-zinc-700 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
+           Switch model
+            <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-zinc-700"></div>
+          </div>
         </button>
 
         {/* Dropdown Menu */}
         {isOpen && (
           <div
-            className="absolute bottom-full md:bottom-10 left-1/2  md:left-0 mt-2 w-[90vw] max-w-90
+            className={`absolute bottom-full md:bottom-10 left-1/2 md:left-0 mt-2 w-[min(280px,calc(100vw-2rem))]
                       -translate-x-1/2 md:translate-x-0
-                     bg-white dark:bg-zinc-900
-                      border border-gray-200 dark:border-zinc-700
-                      rounded-xl shadow-xl
-                      overflow-hidden z-50
-                     animate-in fade-in slide-in-from-top-2 duration-200"
+                      ${
+                        theme === "light"
+                          ? "bg-white border-zinc-200"
+                          : "bg-[#1f1f1e] border-zinc-700/70"
+                      }
+                      border
+                      rounded-2xl shadow-2xl
+                      overflow-hidden z-50`}
           >
+            <div
+              className={`flex items-center justify-between px-3 py-2 border-b ${
+                theme === "light" ? "border-gray-200" : "border-zinc-800"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-xs flex items-center justify-center gap-1 ${
+                      theme === "light" ? "text-gray-700" : "text-zinc-300"
+                    }`}
+                  >
+                    <AtomIcon size={18}/>
+                    Auto Mode
+                  </span>
+                  <button
+                    onClick={toggleAutoMode}
+                    className={`relative inline-flex items-center h-5 w-9 rounded-full transition-colors ${
+                      autoMode
+                        ? "bg-emerald-500"
+                        : theme === "light"
+                        ? "bg-gray-300"
+                        : "bg-zinc-700"
+                    }`}
+                    aria-pressed={autoMode}
+                  >
+                    <span
+                      className={`absolute left-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        autoMode ? "translate-x-4" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+              <button
+                onClick={() => navigate("/settings")}
+                className={`text-xs px-2 py-1 rounded-md ${
+                  theme === "light"
+                    ? "bg-gray-100 text-gray-800"
+                    : "bg-zinc-700 text-zinc-200"
+                }`}
+              >
+                Add Model
+              </button>
+            </div>
             {/* Models List */}
-            <div className="max-h-[30vh] md:max-h-[400px] overflow-y-auto scrollbar-custom">
-              {models.map((model, index) => {
-                const isLocked = isFreeTier && lockedModels.includes(model.id);
-                return (
-                  <div key={model.id}>
-                    <button
-                      onClick={() => handleModelSelect(model.id)}
-                      className={`w-full md:px-4 cursor-pointer px-2 py-1 md:py-3 text-left
-                            hover:bg-gray-50 dark:hover:bg-zinc-800
+            {autoMode ? (
+              <div
+                className={`px-4 py-6 text-center text-sm ${
+                  theme === "light" ? "text-gray-700" : "text-zinc-300"
+                }`}
+              >
+                aavira helps to select best and premium models
+              </div>
+            ) : (
+              <div className="max-h-[22vh] md:max-h-[280px] overflow-y-auto scrollbar-custom">
+                {models.map((model, index) => {
+                  const isLocked =
+                    isFreeTier && lockedModels.includes(model.id);
+                  return (
+                    <div key={model.id}>
+                      <button
+                        onClick={() => handleModelSelect(model.id)}
+                        className={`w-full md:px-3 cursor-pointer px-2.5 py-2 text-left
                             transition-colors duration-150
                             flex items-start gap-3 group
                             ${
-                              selectedModel === model.id
-                                ? "bg-blue-50 dark:bg-blue-900/20"
+                              theme === "light"
+                                ? "hover:bg-zinc-100 text-zinc-900"
+                                : "hover:bg-white/5 text-white"
+                            }
+                            ${
+                              selectedModelInternal === model.id
+                                ? theme === "light"
+                                  ? "bg-zinc-100"
+                                  : "bg-white/10"
                                 : ""
                             }
                            `}
-                    >
-                      {/* Logo and Check Icon Container */}
-                      <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center relative">
-                        {/* Logo */}
-                        <img
-                          src={model.logo}
-                          alt={model.provider}
-                          className="w-10 h-10 object-contain"
-                        />
-
-                        {/* Check Icon Overlay */}
-                        {selectedModel === model.id && !isLocked && (
-                          <div className="absolute -top-1 -right-1 bg-blue-600 dark:bg-blue-400 rounded-full p-0.5">
-                            <Check className="w-3 h-3 text-white" />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Model Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-sm text-gray-900 dark:text-white">
-                            {model.name}
-                          </span>
-                          {model.badge && (
-                            <span
-                              className="text-xs text-orange-600 dark:text-orange-400
-                                      bg-orange-50 dark:bg-orange-900/30
-                                      px-2 py-0.5 rounded"
-                            >
-                              {model.badge}
-                            </span>
+                      >
+                        {/* Logo and Check Icon Container */}
+                        <div className="flex-shrink-0 w-5 h-5 flex items-center justify-center relative">
+                          {model.icon ? (
+                            (() => {
+                              const IconComp = model.icon;
+                              return (
+                                <IconComp
+                                  className="w-5 h-5"
+                                  style={{ color: resolveIconColor(model) }}
+                                />
+                              );
+                            })()
+                          ) : (
+                            <img
+                              src={model.logo}
+                              alt={model.provider}
+                              className="w-5 h-5 object-contain"
+                            />
                           )}
-                          {isLocked && (
-                            <span
-                              className="text-xs flex items-center gap-1 text-yellow-600 dark:text-yellow-400
-                                      bg-yellow-50 dark:bg-yellow-900/30
-                                      px-2 py-0.5 rounded"
+
+                          {/* Check Icon Overlay */}
+                          {selectedModelInternal === model.id && !isLocked && (
+                            <div
+                              className={`absolute -top-1 -right-1 rounded-full p-0.5 ${
+                                theme === "light"
+                                  ? "bg-emerald-600"
+                                  : "bg-emerald-500"
+                              }`}
                             >
-                              <Crown size={14} />
-                              Premium
-                            </span>
+                              <Check className="w-3 h-3 text-white" />
+                            </div>
                           )}
                         </div>
-                        <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-                          {model.description}
-                        </p>
-                      </div>
-                    </button>
 
-                    {/* Divider after Anthropic models */}
-                    {index === 2 && (
-                      <div className="border-t border-gray-200 dark:border-zinc-700 my-1" />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                        {/* Model Info */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span
+                              className={` text-xs ${
+                                theme === "light"
+                                  ? "text-gray-900"
+                                  : "text-white"
+                              }`}
+                            >
+                              {model.name}
+                            </span>
+                            {model.badge && (
+                              <span
+                                className={`text-[10px] px-2 py-0.5 rounded ${
+                                  theme === "light"
+                                    ? "text-orange-600 bg-orange-50"
+                                    : "text-orange-400 bg-orange-900/30"
+                                }`}
+                              >
+                                {model.badge}
+                              </span>
+                            )}
+                            {isLocked && (
+                              <span
+                                className={`text-xs flex items-center gap-1 px-2 py-0.5 rounded ${
+                                  theme === "light"
+                                    ? "text-yellow-600 bg-yellow-50"
+                                    : "text-yellow-400 bg-yellow-900/30"
+                                }`}
+                              >
+                                <Crown size={14} />
+                                Premium
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+
+                    
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>

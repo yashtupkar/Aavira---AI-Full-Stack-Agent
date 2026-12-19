@@ -10,9 +10,9 @@ const PricingPage = () => {
   return (
     <Layout>
       <Helmet>
-        <title>Pricing & Plans - Devplex</title>
+        <title>Pricing & Plans - aavira</title>
       </Helmet>
-      <div className="pt-10">
+      <div className="pt-14 bg-zinc-950 min-h-screen">
         <Pricing />
         <Footer />
       </div>

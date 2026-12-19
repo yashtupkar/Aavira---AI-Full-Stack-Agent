@@ -3092,10 +3092,11 @@
 // module.exports = FullStackGenerator;
 
 const axios = require("axios");
+const { DEFAULT_MODELS } = require("../config/models");
 
 const FullStackGenerator = async (
   userPrompt,
-  model = "anthropic/claude-sonnet-4.5",
+  model = DEFAULT_MODELS.codeGeneration,
   onStream,
   onFinal = null
 ) => {
@@ -3240,7 +3241,7 @@ Stream your response progressively. Output each section as soon as it's ready.
     const response = await axios.post(
       API_URL,
       {
-        model: model || "anthropic/claude-sonnet-4.5",
+        model: model || DEFAULT_MODELS.codeGeneration,
         messages: [
           {
             role: "user",

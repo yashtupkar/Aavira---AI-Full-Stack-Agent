@@ -22,6 +22,13 @@ const chatSchema = new mongoose.Schema({
         type: String,
         required: true,
       },
+      // Track sender info for collaborator attribution
+      senderInfo: {
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        name: { type: String },
+        email: { type: String },
+        avatar: { type: String },
+      },
       updates: [
         {
           operation: {
@@ -41,6 +48,7 @@ const chatSchema = new mongoose.Schema({
       ],
       title: { type: String },
       explanation: { type: String },
+      versionNumber: { type: Number },
       model: { type: String },
       usage: {
         prompt_tokens: { type: Number },
@@ -65,6 +73,7 @@ const chatSchema = new mongoose.Schema({
     tokensUsed: { type: Number },
     promptTokens: { type: Number },
     completionTokens: { type: Number },
+    stopped: { type: Boolean, default: false },
   },
 });
 

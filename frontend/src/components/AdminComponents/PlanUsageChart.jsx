@@ -8,7 +8,7 @@ import {
   Tooltip,
 } from "recharts";
 
-const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884D8"];
+const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
 
 const PlanUsageChart = ({ users }) => {
   const planData = users.reduce((acc, user) => {
@@ -22,31 +22,47 @@ const PlanUsageChart = ({ users }) => {
     value,
   }));
 
+  const CustomTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white dark:bg-zinc-800 p-3 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-lg">
+          <p className="font-medium text-gray-900 dark:text-white">{payload[0].name}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {payload[0].value} users
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
-    <div className="h-64">
+    <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
             data={data}
             cx="50%"
             cy="50%"
-            labelLine={false}
+            innerRadius={60}
             outerRadius={80}
-            fill="#8884d8"
+            paddingAngle={5}
             dataKey="value"
-            label={({ name, percent }) =>
-              `${name} ${(percent * 100).toFixed(0)}%`
-            }
           >
             {data.map((entry, index) => (
               <Cell
                 key={`cell-${index}`}
                 fill={COLORS[index % COLORS.length]}
+                strokeWidth={0}
               />
             ))}
           </Pie>
-          <Tooltip />
-          <Legend />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend 
+            verticalAlign="bottom" 
+            height={36}
+            formatter={(value) => <span className="text-gray-600 dark:text-gray-300 ml-1">{value}</span>}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>

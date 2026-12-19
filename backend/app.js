@@ -6,7 +6,8 @@ const session = require("express-session");
 const passport = require("./config/passport");
 const authRoute = require("./routes/auth");
 const chatRoute = require("./routes/Chat");
-const deployRoute = require("./routes/deploy");
+
+const deployZipRoute = require("./routes/deployZipRoute");
 const exportRoute = require("./routes/exportRoute");
 const userRoute = require("./routes/userRoute");
 const apiRoute = require("./routes/apiRoute");
@@ -19,6 +20,11 @@ const webScraperRoute = require("./routes/webScraper");
 const contactRoute = require("./routes/contactRoute");
 const openrouterRoute = require("./routes/openrouterRoute");
 const webSearchRoute = require("./routes/webSearchRoute");
+const adminTokenUsageRoute = require("./routes/adminTokenUsage");
+const collaboratorsRoute = require("./routes/collaboratorsRoute");
+const versionRoute = require("./routes/versionRoute");
+const notificationRoute = require("./routes/notificationRoute");
+const adminPaymentsRoute = require("./routes/adminPayments");
 
 const MongoStore = require("connect-mongo");
 const upload = require("./multer/upload"); // This now points to the Cloudinary upload config
@@ -26,22 +32,41 @@ const upload = require("./multer/upload"); // This now points to the Cloudinary 
 const app = express();
 connectDB();
 
+// Initialize OpenRouter pricing cache
+const { initializePricing } = require("./config/openrouterPricing");
+initializePricing();
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 const allowedOrigins = [
-  "https://devplex-staging.vercel.app",
-  "https://www.devplex.in",
-  "https://devplex.in",
+  "https://aavira-ai.vercel.app",
   "http://localhost:5173",
   "http://localhost:5174",
-];
+  "http://localhost:5175",
+  "http://localhost:5176",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+  "https://test.payu.in",
+  "https://secure.payu.in",
+  process.env.FRONTEND_URL,
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (like mobile apps or curl requests)
+      if (!origin || origin === "null") return callback(null, true);
+
+      if (
+        allowedOrigins.includes(origin) ||
+        origin.startsWith("http://localhost:") ||
+        origin.startsWith("http://127.0.0.1:")
+      ) {
         callback(null, true);
       } else {
+        console.log("Blocked by CORS:", origin);
         callback(new Error("Not allowed by CORS"));
       }
     },
@@ -87,7 +112,7 @@ app.get(
   passport.authenticate("github", { failureRedirect: "/login" }),
   (req, res) => {
     // Redirect to frontend with token or session info
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5174";
     res.redirect(
       `${frontendUrl}/auth/github/callback?success=true&userId=${req.user._id}`
     );
@@ -96,12 +121,12 @@ app.get(
 
 app.use("/auth", authRoute);
 app.use("/api", chatRoute);
-app.use("/api/deploy", deployRoute);
 app.use("/api/export", exportRoute);
 app.use("/api", userRoute);
 app.use("/api", apiRoute);
 app.use("/api/subscription", subscriptionRoute);
 app.use("/api/payments", paymentRoute);
+app.use("/api/phonepe", require("./routes/phonePeRoute"));
 app.use("/api/prompt", promptEnhancerRoute);
 app.use("/api/activities", logRoute);
 app.use("/api/web", webScraperRoute);
@@ -109,14 +134,34 @@ app.use("/api", contactRoute);
 app.use("/api/join-waiting-list", waitingListRoute);
 app.use("/api/openrouter", openrouterRoute);
 app.use("/api/web-search", webSearchRoute);
+app.use("/api/admin", adminTokenUsageRoute);
+app.use("/api/admin", adminPaymentsRoute);
+app.use("/api/admin/coupons", require("./routes/adminCoupons"));
+app.use("/api/admin", require("./routes/adminDashboard"));
+app.use("/api/admin/service-health", require("./routes/adminServiceHealth"));
+app.use("/api", collaboratorsRoute);
+app.use("/api", versionRoute);
+app.use("/api/notifications", notificationRoute);
+app.use("/api/deploy", require("./routes/deployRoute"));
+app.use("/api/deploy-zip", deployZipRoute);
+
+const ServiceHealthService = require("./services/ServiceHealthService");
+setInterval(() => {
+  ServiceHealthService.checkAllServices().catch((err) =>
+    console.error("Scheduled health check failed:", err)
+  );
+}, 5 * 60 * 1000);
+setTimeout(() => {
+  ServiceHealthService.checkAllServices().catch((err) =>
+    console.error("Initial health check failed:", err)
+  );
+}, 10000);
 
 app.get("/", (req, res) => {
   res.send("Hello, Devplex-AI!");
 });
 
 app.post("/upload", upload.single("file"), (req, res) => {
-  console.log("File Uploaded:", req.file); // Debugging
-
   if (!req.file) {
     return res.status(400).json({ error: "No file uploaded" });
   }
@@ -131,5 +176,5 @@ app.post("/upload", upload.single("file"), (req, res) => {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server running at ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });

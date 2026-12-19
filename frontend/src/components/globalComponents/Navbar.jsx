@@ -3,41 +3,37 @@ import {
   X,
   Menu,
   LogOut,
-  Linkedin,
-  User,
-  Settings,
-  LogIn,
-  UserPlus,
-  Sparkle,
-  Sparkles,
-  MessageSquareQuote,
   Info,
   CreditCard,
   Phone,
-  Lightbulb,
+  LayoutDashboard,
+  Settings,
+  User,
+  ChevronRight,
+  Sparkles,
+  Zap,
+  Folders,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout, setUser } from "../../../redux/authSlice";
-import Avatar from "react-avatar";
-import { toast } from "react-hot-toast";
 import { fetchUserData } from "../../../redux/authActions";
-import { Link } from "react-router-dom";
 import { DropdownMenu } from "./Dropdown";
 import { userData } from "../../context/UserDetailContext";
-import { ThemeToggle } from "./ThemeTogler";
 import TokenCounter from "./tokenCounterUpgrade";
+import InboxDropdown from "./InboxDropdown";
 import Logo from "../globalComponents/Logo";
+import BRAND from "../../config/brand";
 import { TbMenuDeep } from "react-icons/tb";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
+import CustomAvatar from "./CustomAvatar";
 
 const Navbar = ({ scrollContainerRef }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const menuRef = useRef(null);
-  const profileRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   const { userDetails } = userData();
@@ -62,40 +58,23 @@ const Navbar = ({ scrollContainerRef }) => {
     }
   }, [user]);
 
+  // Handle Scroll
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (profileRef.current && !profileRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        !event.target.closest(".menu-button")
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    const scrollContainer = scrollContainerRef.current;
-
+    const scrollContainer = scrollContainerRef?.current;
     if (!scrollContainer) return;
 
     const handleScroll = () => {
-      // 3. Check the scrollTop of the container, not window.scrollY
       setIsScrolled(scrollContainer.scrollTop > 10);
     };
 
-    // 4. Add the event listener to the specific container
     scrollContainer.addEventListener("scroll", handleScroll);
-
-    // 5. Clean up by removing the listener from the same container
     return () => scrollContainer.removeEventListener("scroll", handleScroll);
   }, [scrollContainerRef]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     localStorage.clear();
@@ -103,202 +82,298 @@ const Navbar = ({ scrollContainerRef }) => {
       dispatch(logout());
       const response = await axios.post(`${apiURL}/auth/logout`, { user });
       if (response.data.success) {
-        toast.success("Sign Out Successfully");
         setTimeout(() => {
           window.location.href = "/";
         }, 1000);
       }
     } catch (error) {
       console.error("Logout error:", error);
-      toast.error("Error during logout. Please try again.");
-    }
-  };
-
-  const handleScrollToWaitlist = () => {
-    const section = document.getElementById("waitlist");
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   const menuItems = [
-    { name: "About", link: "/about", icon: <Info size={18} /> },
-    { name: "Pricing", link: "/pricing", icon: <CreditCard size={18} /> },
-    { name: "Contact", link: "/contact", icon: <Phone size={18} /> },
+    { name: "About", link: "/about", icon: Info },
+    { name: "Pricing", link: "/pricing", icon: CreditCard },
+    { name: "Contact", link: "/contact", icon: Phone },
   ];
 
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen]);
+
   return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 z-50"
-      initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-    >
-      <nav
-        className={`transition-all duration-300 ease-out
-        ${
-          user
-            ? "w-full px-2 sm:px-4 md:px-6 py-3 md:py-4"
-            : "w-[90%] md:w-[90%] lg:w-[60%] mx-auto rounded-full py-2 px-4 sm:px-10 md:px-8"
-        }
-        flex items-center ${user ? "justify-end" : "justify-between"}
-          ${
-            !user && isScrolled
-              ? "bg-white dark:bg-zinc-900/60 backdrop-blur-sm border border-white/20 dark:border-gray-800"
-              : "bg-transparent border-transparent"
-          }
-          text-black dark:text-white`}
+    <>
+      <motion.div
+        className="fixed top-0 left-0 right-0 z-50"
+        initial={{ y: -50, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
       >
-        {/* Logo + Desktop Nav */}
-        {!user && (
-          <>
+        <nav
+          className={`transition-all duration-300 ease-out
+          w-full h-14 px-4 md:px-8
+          flex items-center justify-between
+        
+          ${
+            isScrolled
+              ? "bg-black/85 backdrop-blur-xl border-b border-zinc-800/80 shadow-sm"
+              : "bg-transparent border-b border-transparent"
+          }
+          text-zinc-100`}
+        >
+          {/* Left: Logo + Desktop Nav */}
+          <div className="flex items-center gap-8">
             <div
               onClick={() => navigate("/")}
               className="cursor-pointer flex gap-2 items-center hover:opacity-80 transition-all duration-200"
             >
-              <Logo />
-              <h1 className="text-xl md:text-2xl">Devplex</h1>
+              <Logo width={8} height={8} className="rounded" />
+              <h1 className="text-lg md:text-xl font-semibold tracking-tight lowercase">
+                {BRAND.name}
+              </h1>
             </div>
 
-            <ul className="hidden lg:flex items-center space-x-1 text-gray-600 dark:text-gray-400 cursor-pointer text-md">
+            {/* Desktop Menu Items */}
+            <ul className="hidden lg:flex items-center space-x-1 text-xs font-medium">
               {menuItems.map((item, index) => (
-                <li key={index} className="relative group">
+                <li key={index}>
                   <Link
                     to={item.link}
-                    className="flex items-center gap-1 px-4 py-2 rounded-md transition-all duration-300 group-hover:text-gray-900 dark:group-hover:text-white"
+                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 focus:outline-none ${
+                      location.pathname === item.link
+                        ? "text-white bg-white/15"
+                        : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                    }`}
                   >
-                    <span className="relative">
-                      {item.name}
-                      <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 rounded-full group-hover:w-full"></span>
-                    </span>
+                    {item.name}
                   </Link>
                 </li>
               ))}
             </ul>
+          </div>
+
+          {/* Right Section */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {user ? (
+              <>
+                {/* Desktop: Token Counter */}
+                <div className="hidden md:block">
+                  <TokenCounter />
+                </div>
+
+                {/* Desktop: User Dropdown */}
+                <div className="hidden md:block">
+                  <DropdownMenu user={user} />
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Desktop: Auth Buttons */}
+                <div className="hidden md:flex items-center gap-3">
+                  <InboxDropdown />
+                  <button
+                    onClick={() => navigate("/login")}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
+                  >
+                    Login
+                  </button>
+                  <button
+                    onClick={() => navigate("/signup")}
+                    className="bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer shadow-sm"
+                  >
+                    Get Started
+                  </button>
+                </div>
+
+                {/* Mobile: Inbox (Logged Out) */}
+                <div className="md:hidden flex items-center gap-2">
+                  <InboxDropdown />
+                </div>
+              </>
+            )}
+
+            {/* Mobile Menu Trigger (Hamburger) - Always visible on mobile */}
+            <button
+              className="md:hidden p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-600 dark:text-gray-300 transition-colors"
+              onClick={() => setIsOpen(true)}
+              aria-label="Open menu"
+            >
+              <TbMenuDeep size={24} />
+            </button>
+          </div>
+        </nav>
+      </motion.div>
+
+      {/* Mobile Drawer Overlay */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 bg-black/20 dark:bg-black/60 backdrop-blur-sm z-[60] md:hidden"
+            />
+
+            {/* Drawer */}
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed inset-y-0 right-0 w-[280px] sm:w-[320px] bg-white dark:bg-zinc-900 shadow-2xl z-[70] md:hidden border-l border-gray-200 dark:border-zinc-800 overflow-y-auto"
+            >
+              <div className="flex flex-col h-full">
+                {/* Drawer Header */}
+                <div className="p-4 flex items-center justify-between border-b border-gray-100 dark:border-zinc-800">
+                  <span className="font-bold text-lg">Menu</span>
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                {/* Drawer Content */}
+                <div className="flex-1 p-4 space-y-6">
+                  {user ? (
+                    // Logged In Content
+                    <>
+                      {/* User Profile Card */}
+                      <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-zinc-800/50 border border-gray-100 dark:border-zinc-800">
+                        <CustomAvatar user={user} size="sm" />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-sm truncate">
+                            {user?.name}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                            {user?.email}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Token Counter (Mobile View) */}
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-500/20">
+                        <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+                          <Sparkles size={16} />
+                          <span className="text-sm font-medium">Tokens</span>
+                        </div>
+                        <TokenCounter />
+                      </div>
+
+                      {/* Main Navigation */}
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider px-2 mb-2">
+                          Navigation
+                        </p>
+                        <Link
+                          to="/projects"
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                            location.pathname === "/projects"
+                              ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                              : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                          }`}
+                        >
+                          <LayoutDashboard size={18} />
+                          <span className="font-medium text-sm">Projects</span>
+                        </Link>
+                        {menuItems.map((item, index) => (
+                          <Link
+                            key={index}
+                            to={item.link}
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                              location.pathname === item.link
+                                ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                                : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                            }`}
+                          >
+                            <item.icon size={18} />
+                            <span className="font-medium text-sm">
+                              {item.name}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+
+                      <div className="border-t border-gray-100 dark:border-zinc-800 my-2" />
+
+                      {/* Account Actions */}
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider px-2 mb-2">
+                          Account
+                        </p>
+                        <button
+                          onClick={() => navigate("/settings")}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors text-left"
+                        >
+                          <Settings size={18} />
+                          <span className="font-medium text-sm">Settings</span>
+                        </button>
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 transition-colors text-left"
+                        >
+                          <LogOut size={18} />
+                          <span className="font-medium text-sm">Sign Out</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    // Logged Out Content
+                    <>
+                      <div className="space-y-1">
+                        {menuItems.map((item, index) => (
+                          <Link
+                            key={index}
+                            to={item.link}
+                            className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
+                              location.pathname === item.link
+                                ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"
+                                : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                            }`}
+                          >
+                            <item.icon size={18} />
+                            <span className="font-medium">{item.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+
+                      <div className="border-t border-gray-100 dark:border-zinc-800 my-4" />
+
+                      <div className="space-y-3">
+                        <button
+                          onClick={() => navigate("/login")}
+                          className="w-full py-3 px-4 rounded-xl border border-gray-200 dark:border-zinc-700 font-semibold text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                        >
+                          Login
+                        </button>
+                        <button
+                          onClick={() => navigate("/signup")}
+                          className="w-full py-3 px-4 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white font-semibold hover:bg-indigo-700 dark:hover:bg-indigo-400 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                        >
+                          Join Waitlist
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </motion.div>
           </>
         )}
-
-        {/* Right Section */}
-        {user ? (
-          <motion.div
-            className="flex items-center gap-2 sm:gap-3 w-full justify-end pr-2 sm:pr-4"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <div className="flex items-center gap-2 sm:gap-3">
-              <TokenCounter />
-              <DropdownMenu username={user?.name} />
-            </div>
-          </motion.div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-3">
-              <button
-                onClick={() => navigate("/login")}
-                className="text-gray-700 cursor-pointer dark:text-gray-300 flex items-center gap-2 px-4 py-2 rounded-md text-md  transition-all duration-200 relative group"
-              >
-                <span className="relative">
-                  Login
-                  <span className="absolute left-1/2 -bottom-1 w-0 h-0.5 bg-current transition-all duration-300 group-hover:left-0 group-hover:w-full"></span>
-                </span>
-              </button>
-              <button
-                onClick={() => navigate("/signup")}
-                className="bg-indigo-500 cursor-pointer  flex gap-2 items-center hover:bg-indigo-600 px-4 py-2 rounded-full text-md font-medium transition-all duration-200 text-white hover:shadow-lg hover:shadow-blue-500/20"
-              >
-                Join Waitlist
-              </button>
-            </div>
-
-            {/* Mobile Section */}
-            <div className="flex items-center gap-2 lg:hidden">
-              <div className="flex gap-1 items-center">
-                <button
-                  className="menu-button  w-14 p-2 flex items-center justify-center rounded-full  hover:bg-zinc-500 dark:bg-white bg-black dark:text-gray-600 text-white transition-colors"
-                  onClick={() => setIsOpen(!isOpen)}
-                  aria-label="Toggle menu"
-                >
-                  {isOpen ? <X size={24} /> : <TbMenuDeep size={24} />}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isOpen && (
-          <div
-            ref={menuRef}
-            className={`fixed lg:hidden ${
-              isScrolled ? "right-0" : "right-4"
-            } top-14 w-[180px] shadow-lg p-2 shadow-black/30 rounded-xl z-20 
-    bg-white dark:bg-zinc-900 `}
-          >
-            <ul className="flex flex-col border border-zinc-200 dark:border-zinc-800 rounded-lg p-2 text-gray-800 dark:text-gray-200 text-sm">
-              {!user &&
-                menuItems.map((item, index) => (
-                  <li key={index}>
-                    <Link
-                      to={item.link}
-                      className="block px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
-
-              {user ? (
-                <>
-                  <li>
-                    <div
-                      onClick={() => {
-                        navigate("/settings");
-                        setIsOpen(false);
-                      }}
-                      className="block px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"
-                    >
-                      Settings
-                    </div>
-                  </li>
-                  <li>
-                    <button
-                      onClick={handleLogout}
-                      className="block px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"
-                    >
-                      Sign Out
-                    </button>
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <Link
-                      to="/login"
-                      className="block px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      Login
-                    </Link>
-                  </li>
-                  <li className="m-2 mt-3">
-                    <button
-                      onClick={() => {
-                        navigate("/signup");
-                        setIsOpen(false);
-                      }}
-                      className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:shadow-lg hover:shadow-blue-500/30 px-3 py-2.5 rounded-full text-sm font-medium transition-all duration-200 text-white"
-                    >
-                      Try Now
-                    </button>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-        )}
-      </nav>
-    </motion.div>
+      </AnimatePresence>
+    </>
   );
 };
 
