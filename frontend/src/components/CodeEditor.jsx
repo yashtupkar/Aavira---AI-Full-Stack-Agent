@@ -65,7 +65,7 @@ const CodeEditor = ({
   const { isDarkTheme } = useAppTheme();
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [sandpackError, setSandpackError] = useState(null);
-  const [activeFile, setActiveFile] = useState("App.jsx");
+  const [activeFile, setActiveFile] = useState("/App.jsx");
   const [saveStatus, setSaveStatus] = useState("saved"); // 'saved', 'saving', 'unsaved'
   const [lastSavedTime, setLastSavedTime] = useState(null);
   const [hasCodeFiles, setHasCodeFiles] = useState(false);
@@ -159,27 +159,55 @@ const CodeEditor = ({
         };
       }
 
-      // Ensure entry file exists for Sandpack
-      const mergedFiles = { ...Lookup.DEFAULT_FILE, ...formattedFiles };
+      // Reconcile App.jsx vs App.js with Sandpack's react template
+      const hasAppJsx = Boolean(formattedFiles["/App.jsx"]);
+      const hasAppJs = Boolean(formattedFiles["/App.js"]);
 
-      // If no entry file exists, ensure index.js is present
-      if (
-        !mergedFiles["/index.js"] &&
-        Object.keys(formattedFiles).length === 0
-      ) {
-        // Keep DEFAULT_FILE which should have index.js
+      const baseFiles = { ...Lookup.DEFAULT_FILE };
+      if (hasAppJs && !hasAppJsx) {
+        delete baseFiles["/App.jsx"];
+      }
+
+      const mergedFiles = { ...baseFiles, ...formattedFiles };
+
+      if (hasAppJsx && !hasAppJs) {
+        if (mergedFiles["/index.js"]?.code) {
+          mergedFiles["/index.js"] = {
+            ...mergedFiles["/index.js"],
+            code: mergedFiles["/index.js"].code.replace(
+              /(['"])\.\/App(?:\.js)?\1/g,
+              "$1./App.jsx$1"
+            ),
+          };
+        }
+
+        // Override and hide Sandpack's built-in /App.js template file
+        mergedFiles["/App.js"] = {
+          code: "export { default } from './App.jsx';\n",
+          hidden: true,
+        };
+      } else if (hasAppJs && !hasAppJsx && mergedFiles["/index.js"]?.code) {
+        mergedFiles["/index.js"] = {
+          ...mergedFiles["/index.js"],
+          code: mergedFiles["/index.js"].code.replace(
+            /(['"])\.\/App\.jsx\1/g,
+            "$1./App.js$1"
+          ),
+        };
       }
 
       setFiles(mergedFiles);
       setHasCodeFiles(true); // Actual code files found
 
-      // Set active file - prioritize currently generating file, then entry file
+      // Set active file - prioritize currently generating file, then App entry, then index.js
       if (currentGeneratingFile && mergedFiles[currentGeneratingFile]) {
         setActiveFile(currentGeneratingFile);
-      } else if (mergedFiles["/index.js"]) {
-        setActiveFile("/index.js");
       } else if (mergedFiles["/App.jsx"]) {
         setActiveFile("/App.jsx");
+      } else if (mergedFiles["/App.js"]) {
+        setActiveFile("/App.js");
+      } else if (mergedFiles["/index.js"]) {
+        setActiveFile("/index.js");
       } else if (Object.keys(mergedFiles).length > 0) {
         setActiveFile(Object.keys(mergedFiles)[0]);
       }
@@ -215,14 +243,14 @@ const CodeEditor = ({
       try {
         setSaveStatus("saving");
 
-        // Convert files object to array format for API
-        const filesArray = Object.entries(filesToSave).map(
-          ([filename, content]) => ({
+        // Convert files object to array format for API (excluding hidden synthetic bridge files)
+        const filesArray = Object.entries(filesToSave)
+          .filter(([, content]) => content && !content.hidden)
+          .map(([filename, content]) => ({
             filename: filename.startsWith("/") ? filename.slice(1) : filename,
             code: content.code,
             type: content.type || "tsx",
-          })
-        );
+          }));
 
         await axios.put(`${apiURL}/api/projects/${sessionId}`, {
           files: filesArray,
